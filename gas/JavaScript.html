@@ -1,0 +1,4272 @@
+
+<script>
+
+// ==========================================
+// 01. APPLICATION STATE
+// ==========================================
+
+const App = {
+  user: null,
+  language: 'TH',
+  view: 'dashboard',
+
+  dashboard: null,
+  masterData: null,
+
+  tasks: [],
+  taskPage: 1,
+  taskTotal: 0,
+  taskTotalPages: 0,
+
+  projects: [],
+  projectPage: 1,
+  projectTotal: 0,
+  projectTotalPages: 0,
+
+  kanbanTasks: [],
+  todayTasks: [],
+
+  requests: {},
+  loading: {},
+  errors: {},
+
+  saving: false,
+  draggedTaskId: null
+};
+
+const STATUS = Object.freeze({
+  NOT_START: 'S01',
+  ONGOING: 'S02',
+  WAITING: 'S05',
+  PENDING: 'S03',
+  COMPLETED: 'S04',
+  CANCEL: 'S06'
+});
+
+const STATUS_ORDER = [
+  'S01', 'S02', 'S05',
+  'S03', 'S04', 'S06'
+];
+
+const OPEN_STATUS = [
+  'S01', 'S02', 'S05', 'S03'
+];
+
+const PAGE_SIZE = 25;
+
+// Projects page: 20 projects a page (Previous / Next below the list)
+const PROJECT_PAGE_SIZE = 20;
+
+const $ = id => document.getElementById(id);
+
+
+// ==========================================
+// 02. TRANSLATIONS
+// ==========================================
+
+const translations = {
+
+  workspace: ['พื้นที่ทำงาน', 'Workspace', 'ワークスペース'],
+  management: ['การจัดการ', 'Management', '管理'],
+
+  dashboard: ['ภาพรวม・คัมบัง', 'Overview · Kanban', '概要・かんばん'],
+  todayTasks: ['งานวันนี้', 'Task Today', '今日のタスク'],
+  kanban: ['โปรเจกต์ทั้งหมด', 'All Projects', '全プロジェクト'],
+  taskList: ['รายการงาน', 'Task List', 'タスク一覧'],
+  teamNav: ['ทีม', 'Team', 'チーム'],
+  teamOverviewNav: ['ภาพรวมทีม', 'Team Overview', 'チーム概要'],
+  projects: ['โปรเจกต์', 'Projects', 'プロジェクト'],
+
+  calendar: ['ปฏิทิน', 'Calendar', 'カレンダー'],
+  templates: ['เทมเพลต', 'Templates', 'テンプレート'],
+  settings: ['ตั้งค่า', 'Settings', '設定'],
+
+  teamTitle: [
+    'ทำงานเป็นทีมได้ง่ายขึ้น',
+    'Work Better Together',
+    'チームで効率よく働く'
+  ],
+
+  teamDescription: [
+    'รวมงานและโปรเจกต์ไว้ในที่เดียว',
+    'Manage tasks and projects in one place',
+    'タスクとプロジェクトを一元管理'
+  ],
+
+  overview: [
+    'ภาพรวมพื้นที่ทำงาน',
+    'WORKSPACE OVERVIEW',
+    'ワークスペース概要'
+  ],
+
+  heroTitle: [
+    'จัดการงานของทีมคุณ',
+    'Manage Your Team Tasks',
+    'チームのタスク管理'
+  ],
+
+  heroDescription: [
+    'ติดตามทุกงานและทุกโปรเจกต์',
+    'Track tasks and projects together',
+    'タスクとプロジェクトの進捗を確認'
+  ],
+
+  newTask: ['+ สร้างงานใหม่', '+ New Task', '+ 新規タスク'],
+  newProject: ['+ สร้างโปรเจกต์', '+ New Project', '+ 新規プロジェクト'],
+
+  total: ['งานของฉันทั้งหมด', 'My Tasks', '自分の全タスク'],
+  totalNote: ['งานที่คุณรับผิดชอบ', 'Tasks Assigned To You', '担当タスク'],
+
+  openTasks: ['งานที่ยังไม่เสร็จ', 'Open Tasks', '未完了タスク'],
+  openNote: ['งานที่ยังต้องดำเนินการ', 'Remaining Tasks', '残りのタスク'],
+
+  overdue: ['เลยกำหนด', 'Overdue', '期限超過'],
+  overdueNote: ['งานที่ควรติดตาม', 'Tasks Requiring Attention', '要確認タスク'],
+
+  dueToday: ['ครบกำหนดวันนี้', 'Due Today', '本日期限'],
+  dueTodayNote: ['งานที่ต้องส่งวันนี้', 'Tasks Due Today', '今日が期限のタスク'],
+
+  upcoming: ['ใกล้ถึงกำหนด', 'Upcoming', '今後の予定'],
+  ongoing: ['กำลังทำ', 'In Progress', '進行中'],
+
+  relatedTasks: ['งานที่เกี่ยวข้อง', 'Related Tasks', '関連タスク'],
+  accessibleTasks: ['งานที่เข้าถึงได้', 'Accessible Tasks', '閲覧可能タスク'],
+  myTasks: ['งานของฉัน', 'My Tasks', '自分のタスク'],
+  allTasks: ['งานทั้งหมด', 'All Tasks', '全タスク'],
+
+  projectCount: ['โปรเจกต์ที่เข้าถึงได้', 'Accessible Projects', '閲覧可能プロジェクト'],
+  completionRate: ['อัตราความสำเร็จ', 'Completion Rate', '完了率'],
+  noDueDate: ['ไม่มีกำหนดส่ง', 'No Due Date', '期限未設定'],
+
+  quickAdd: ['เพิ่มงานอย่างรวดเร็ว', 'Quick Add Task', 'クイック追加'],
+
+  quickAddDescription: [
+    'พิมพ์ชื่องานแล้วกด Enter เพื่อสร้างงาน',
+    'Enter a task name and press Enter',
+    'タスク名を入力してEnterキーを押す'
+  ],
+
+  quickAddPlaceholder: [
+    'พิมพ์ชื่องาน...',
+    'Enter task name...',
+    'タスク名を入力...'
+  ],
+
+  addTask: ['+ เพิ่มงาน', '+ Add Task', '+ タスク追加'],
+
+  todayDescription: [
+    'งานที่ต้องติดตามและดำเนินการวันนี้',
+    'Tasks Requiring Attention Today',
+    '今日確認・対応するタスク'
+  ],
+
+  kanbanDescription: [
+    'จัดการงานและเปลี่ยนสถานะด้วยการลากการ์ด',
+    'Manage tasks by moving cards',
+    'カードを移動してタスクを管理'
+  ],
+
+  taskListDescription: [
+    'ค้นหาและจัดการรายการงาน',
+    'Search And Manage Tasks',
+    'タスクの検索と管理'
+  ],
+
+  projectDescription: [
+    'ติดตามความคืบหน้าของโปรเจกต์',
+    'Track Project Progress',
+    'プロジェクトの進捗確認'
+  ],
+
+  projectList: ['รายการโปรเจกต์', 'Project List', 'プロジェクト一覧'],
+
+  search: ['ค้นหางาน...', 'Search tasks...', 'タスク検索...'],
+  searchProjects: ['ค้นหาโปรเจกต์...', 'Search projects...', 'プロジェクト検索...'],
+
+  allPriorities: ['ทุกความสำคัญ', 'All Priorities', '全優先度'],
+  allStatuses: ['ทุกสถานะ', 'All Statuses', '全ステータス'],
+
+  filter: ['ค้นหา', 'Filter', '検索'],
+  refresh: ['รีเฟรชข้อมูล', 'Refresh', '更新'],
+
+  showPending: ['แสดง “พักไว้”', 'Show “On Hold”', '「保留」を表示'],
+  showCancelled: ['แสดง “ยกเลิก”', 'Show “Cancelled”', '「取消」を表示'],
+
+  taskName: ['ชื่องาน', 'Task Name', 'タスク名'],
+  projectName: ['ชื่อโปรเจกต์', 'Project Name', 'プロジェクト名'],
+  project: ['โปรเจกต์', 'Project', 'プロジェクト'],
+  assignee: ['ผู้รับผิดชอบ', 'Assignee', '担当者'],
+  dueDate: ['กำหนดส่ง', 'Due Date', '期限'],
+  priority: ['ความสำคัญ', 'Priority', '優先度'],
+  status: ['สถานะ', 'Status', 'ステータス'],
+
+  previous: ['ก่อนหน้า', 'Previous', '前へ'],
+  next: ['ถัดไป', 'Next', '次へ'],
+
+  loading: ['กำลังโหลดข้อมูล...', 'Loading...', '読み込み中...'],
+  saving: ['กำลังบันทึก...', 'Saving...', '保存中...'],
+  empty: ['ไม่พบข้อมูล', 'No Records Found', 'データがありません'],
+  loadError: ['ไม่สามารถโหลดข้อมูลได้', 'Unable To Load Data', '読み込みに失敗しました'],
+
+  saveSuccess: ['บันทึกสำเร็จ', 'Saved Successfully', '保存しました'],
+
+  saveError: [
+    'ไม่สามารถยืนยันผลการบันทึก กรุณาตรวจสอบข้อมูลก่อนลองใหม่',
+    'Unable to confirm saving. Check records before retrying.',
+    '保存結果を確認できません。再試行前に確認してください。'
+  ],
+
+  waitingReason: ['เหตุผลการรอ', 'Waiting Reason', '待機理由'],
+
+  waitingRequired: [
+    'กรุณาระบุเหตุผลการรอ',
+    'Please enter a waiting reason',
+    '待機理由を入力してください'
+  ],
+
+  permissionDenied: [
+    'คุณไม่มีสิทธิ์แก้ไขงานนี้',
+    'You cannot edit this task',
+    'このタスクを編集できません'
+  ],
+
+  notReady: [
+    'ฟังก์ชันนี้ยังไม่เปิดใช้งาน',
+    'This feature is not available yet',
+    'この機能はまだ利用できません'
+  ],
+
+  Staff: ['พนักงาน', 'Staff', 'スタッフ'],
+  Admin: ['ผู้ดูแลระบบ', 'Admin', '管理者'],
+  Owner: ['เจ้าของระบบ', 'Owner', 'オーナー'],
+
+  S01: ['ยังไม่เริ่ม', 'Not Started', '未着手'],
+  S02: ['กำลังทำ', 'In Progress', '進行中'],
+  S05: ['รอ', 'Waiting', '待機中'],
+  S03: ['พักไว้', 'On Hold', '保留'],
+  S04: ['เสร็จ', 'Done', '完了'],
+  S06: ['ยกเลิก', 'Cancelled', '取消'],
+
+  P01: ['สูง', 'High', '高'],
+  P02: ['ปานกลาง', 'Medium', '中'],
+  P03: ['ต่ำ', 'Low', '低'],
+
+  // Design C (kanban views, summary strip, Today page)
+  teamTasks: ['งานของทีม', 'Team Tasks', 'チームのタスク'],
+  useTemplate: ['ใช้เทมเพลต', 'Use Template', 'テンプレートを使う'],
+  voiceInput: ['ป้อนด้วยเสียง', 'Voice Input', '音声入力'],
+  notReadyShort: ['ยังไม่เปิดใช้งาน', 'Not Available Yet', 'まだ利用できません'],
+  viewLabel: ['มุมมอง', 'View', '表示'],
+  viewBoard: ['บอร์ด', 'Board', 'ボード'],
+  viewCards: ['การ์ดใหญ่', 'Large Cards', '大きいカード'],
+  viewList: ['รายการ', 'List', '一覧'],
+  viewTable: ['ตาราง', 'Table', '表'],
+  viewCardsShort: ['การ์ด', 'Cards', 'カード'],
+  progress: ['ความคืบหน้า', 'Progress', '進捗'],
+  doneTasksOf: ['เสร็จ {d}/{t} งาน', '{d} of {t} tasks done', '{t}件中{d}件完了'],
+  noTasksYet: ['ยังไม่มีงาน', 'No Tasks Yet', 'タスクなし'],
+  lateN: ['ล่าช้า {n}', '{n} Late', '遅延 {n}'],
+  dueOn: ['ส่ง {d}', 'Due {d}', '期限 {d}'],
+  progressHint: ['ชี้ที่แถบเพื่อดูจำนวนงาน', 'Point at a bar to see the task counts', 'バーを指すと件数が見られます'],
+  barLabel: ['เสร็จ {d} · กำลังทำ {g} · จากทั้งหมด {t} งาน', 'Done {d} · In progress {g} · of {t} tasks', '完了 {d}・進行中 {g}・全 {t} 件'],
+  barRest: ['งานที่เหลือ', 'Remaining Tasks', '残りのタスク'],
+  progressOff: ['ความคืบหน้ายังไม่แสดง (ยังไม่ได้ติดตั้ง SQL 006)', 'Progress is not shown yet (SQL 006 is not installed)', '進捗はまだ表示されません（SQL 006 未インストール）'],
+  viewDetails: ['รายละเอียด', 'Details', '詳細'],
+  statusBreakdown: ['สัดส่วนสถานะ', 'Status Breakdown', 'ステータス内訳'],
+  totalTasksN: ['ทั้งหมด {n} งาน', '{n} Tasks In Total', '全{n}件'],
+  doneOf: ['เสร็จ {d}/{t}', 'Done {d}/{t}', '完了 {d}/{t}'],
+  lateStart: ['เริ่มช้า', 'Late Start', '着手遅れ'],
+  daysLate: ['เกิน {n} วัน', '{n} Days Overdue', '{n}日超過'],
+  dayLate: ['เกิน 1 วัน', '1 day overdue', '1日超過'],
+  dueTodayChip: ['ถึงวันนี้', 'Due Today', '今日まで'],
+  startedLate: ['เริ่มช้า {n} วัน', 'Started {n} Days Late', '着手遅れ {n}日'],
+  startedLate1: ['เริ่มช้า 1 วัน', 'Started 1 Day Late', '着手遅れ 1日'],
+  subOf: ['ย่อย {d}/{t}', 'Sub {d}/{t}', 'サブ {d}/{t}'],
+  startDate: ['วันเริ่ม', 'Start Date', '開始日'],
+  subtasks: ['งานย่อย', 'Subtasks', 'サブタスク'],
+  colAddPlaceholder: ['+ เพิ่ม… (พิมพ์แล้วกด Enter)', '+ Add… (type, then Enter)', '+ 追加…(入力してEnter)'],
+  parentAutoDone: ['งานย่อยเสร็จครบแล้ว งานหลัก “{name}” เปลี่ยนเป็น “เสร็จ” อัตโนมัติ', 'All subtasks are done. Main task “{name}” is now Done', 'サブタスクがすべて完了しました。親タスク「{name}」を「完了」にしました'],
+  parentAutoReopened: ['มีงานย่อยที่ยังไม่เสร็จ งานหลัก “{name}” กลับเป็น “กำลังทำ”', 'A subtask is not done. Main task “{name}” is back to In progress', '未完了のサブタスクがあります。親タスク「{name}」を「進行中」に戻しました'],
+  todayAddPlaceholder: ['+ เพิ่มงานวันนี้… (กด Enter · วันเริ่ม = วันนี้)', '+ Add a task for today… (Enter · start = today)', '+ 今日のタスクを追加…(Enter · 開始日＝今日)'],
+  todayAddPlaceholderLite: ['+ เพิ่มงานวันนี้… (กด Enter · เริ่มทำทันที)', '+ Add a task for today… (Enter · starts now)', '+ 今日のタスクを追加…(Enter · すぐ着手)'],
+  allSubtasksDone: ['งานย่อยของ “{name}” ครบแล้ว ย้ายงานหลักไป “เสร็จ” ได้เลย', 'All subtasks of “{name}” are done. You can move it to Done now', '「{name}」のサブタスクがすべて完了しました。「完了」に移動できます'],
+  moreSubtasks: ['+ อีก {n} งาน', '+ {n} more', '+ ほか {n} 件'],
+  subtasksBlockDone: ['ยังมีงานย่อยค้าง {n} งาน ติ๊กให้ครบก่อนจึงย้ายไป “เสร็จ” ได้', '{n} subtask(s) still open. Tick them all before moving to Done', 'サブタスクが {n} 件残っています。すべて完了してから「完了」にしてください'],
+  todayDoneToast: ['เสร็จแล้ว: {name}', 'Done: {name}', '完了: {name}'],
+  undo: ['ยกเลิก', 'Undo', '元に戻す'],
+  todayAddNotStarted: ['สร้างงานแล้ว แต่เปลี่ยนเป็น “กำลังทำ” ไม่สำเร็จ งานอยู่ในคัมบัง ช่อง “ยังไม่เริ่ม”', 'Task created, but it could not be set to “In progress”. It is in the kanban’s “Not started” column', 'タスクは作成されましたが「進行中」にできませんでした。カンバンの「未着手」列にあります'],
+  moreDetails: ['ใส่รายละเอียด…', 'Add details…', '詳細を入力…'],
+  doneToday: ['เสร็จวันนี้', 'Done Today', '今日完了'],
+  startsToday: ['เริ่มวันนี้', 'Starts Today', '今日開始'],
+  waitingPaused: ['รอ・พักไว้', 'Waiting · On Hold', '待ち・保留'],
+  todaySub: ['{date} · งานของฉัน · เรียงตามความสำคัญ', '{date} · My tasks · most urgent first', '{date} · 自分のタスク · 優先順'],
+  markDone: ['ปิดงาน: {name}', 'Mark done: {name}', '完了にする: {name}'],
+  reopenTask: ['เปิดงานอีกครั้ง: {name}', 'Reopen: {name}', '再開: {name}'],
+  cannotTick: ['งานที่รอหรือพักไว้ ต้องเปลี่ยนเป็น “กำลังทำ” ก่อน', 'Move a waiting or on-hold task back to In progress first', '待ち・保留のタスクは先に進行中へ戻してください'],
+  sortBy: ['เรียงตาม {col}', 'Sort By {col}', '{col}で並べ替え'],
+  kanbanWord: ['คัมบัง', 'Kanban', 'かんばん'],
+  C01: ['งานประจำ', 'Routine', '定常業務'],
+  C02: ['งานนอกแผน', 'Unplanned', '予定外業務'],
+  C03: ['งานไม่ประจำ', 'Not Routine', '非定常業務'],
+  C04: ['งานเคส', 'Case', '案件'],
+  C05: ['งานพัฒนา', 'Develop', '開発'],
+
+  // Design C (exact): layout, chips, cards
+  newTaskLabel: ['สร้างงานใหม่', 'New Task', '新規タスク'],
+  lateWaiting: ['รายการล่าช้า・รอ', 'Late & Waiting', '遅延・待ち一覧'],
+  templatesRecurring: ['เทมเพลต・งานประจำ', 'Templates & Recurring', 'テンプレート・定期タスク'],
+  filterLabel: ['ตัวกรอง', 'Filters', '絞り込み'],
+  chipMine: ['ของฉัน', 'Mine', '自分'],
+  chipTeam: ['ทีม', 'Team', 'チーム'],
+  chipRelated: ['ที่เกี่ยวข้อง', 'Related', '関係'],
+  chipLate: ['ล่าช้า', 'Late', '遅延'],
+  searchTasks: ['ค้นหางาน…', 'Search tasks…', 'タスクを検索…'],
+  voiceShort: ['เสียง', 'Voice', '音声'],
+  suggestion: ['ข้อเสนอ', 'Suggestion', '提案'],
+  aiNotReady: ['ข้อเสนอ AI ยังไม่เปิดใช้งาน', 'AI suggestions are not available yet', 'AI提案はまだ使えません'],
+  waitingSince: ['รอตั้งแต่ {d}', 'Waiting Since {d}', '{d}から待ち'],
+  daysShort: ['{n} วัน', '{n} Days', '{n}日'],
+  linked: ['เชื่อมระบบ', 'Linked', '連携'],
+  emptyColumn: ['เพิ่มงานแรกด้านล่าง', 'Add the first task below', '下から最初のタスクを追加'],
+  tookMinutes: ['ใช้ไป {t}', 'Took {t}', '所要 {t}'],
+  // People on the cards
+  openTasksN: ['{n} งาน', '{n} Tasks', '{n}件'],
+  openTasks: ['งานที่ยังไม่เสร็จ', 'Open Tasks', '未完了のタスク'],
+  doingNow: ['กำลังทำอยู่', 'In Progress Now', '進行中'],
+  nothingDoing: ['ไม่มีงานที่กำลังทำ', 'Nothing In Progress', '進行中のタスクはありません'],
+  moreN: ['และอีก {n} งาน', 'and {n} more', 'ほか{n}件'],
+  saveErrorMoved: ['บันทึกไม่สำเร็จ การ์ดกลับไปที่คอลัมน์เดิมแล้ว', 'Couldn’t save. The card was moved back to its column.', '保存できませんでした。カードは元の列に戻りました。'],
+  retry: ['ลองอีกครั้ง', 'Retry', '再試行'],
+  addedTo: ['เพิ่มงานใน “{col}” แล้ว', 'Added To “{col}”', '「{col}」に追加しました'],
+  minutesN: ['{n} นาที', '{n} min', '{n}分'],
+  hoursN: ['{n} ชั่วโมง', '{n} h', '{n}時間'],
+  halfDay: ['ครึ่งวัน', 'Half Day', '半日'],
+  oneDay: ['1 วัน', '1 day', '1日']
+};
+
+// Fill {placeholders} in a translated text
+function tf(key, values) {
+  return Object.keys(values || {}).reduce(
+    (text, name) => text.split('{' + name + '}').join(values[name]),
+    t(key)
+  );
+}
+
+
+// ==========================================
+// 03. COMMON UTILITIES
+// ==========================================
+
+function t(key) {
+
+  const index = {
+    TH: 0,
+    EN: 1,
+    JP: 2
+  }[App.language] ?? 0;
+
+  return translations[key]
+    ? translations[key][index]
+    : key;
+
+}
+
+
+function textValue(value) {
+
+  return value == null
+    ? ''
+    : String(value).trim();
+
+}
+
+
+function escapeHtml(value) {
+
+  return textValue(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+}
+
+
+function setText(id, value) {
+
+  const node = $(id);
+
+  if (node) {
+
+    node.textContent =
+      value == null ? '—' : value;
+
+  }
+
+}
+
+
+function formatNumber(value) {
+
+  const number = Number(value);
+
+  return Number.isFinite(number)
+    ? number.toLocaleString()
+    : '—';
+
+}
+
+
+function errorMessage(error) {
+
+  return error && error.message
+    ? error.message
+    : String(error || 'UNKNOWN_ERROR');
+
+}
+
+
+let dashboardWritesPending = 0;
+
+function callServer(method, ...args) {
+  const writes = /^(create|update|add|delete|remove|save)/i.test(method);
+  if (writes) { dashboardWritesPending++; invalidateDashboardCache(); }
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const finish = (ok, value) => {
+      if (settled) return;
+      settled = true;
+      if (writes) { dashboardWritesPending--; invalidateDashboardCache(); refreshPeopleSoon(); }
+      // The main task followed its subtasks (done when all are done / back to In progress): say so
+      if (ok && value && value.parentStatus) announceParentStatus(value.parentStatus);
+      if (ok) resolve(value); else reject(value);
+    };
+    try {
+      google.script.run.withSuccessHandler(value => finish(true, value))
+        .withFailureHandler(error => finish(false, error))[method](...args);
+    } catch (error) { finish(false, error); }
+  });
+}
+
+
+// Shown a moment later, so it is not replaced by the "saved" message of the same action
+function announceParentStatus(change) {
+  const key = change.statusId === STATUS.COMPLETED ? 'parentAutoDone'
+    : change.statusId === STATUS.ONGOING ? 'parentAutoReopened' : '';
+  if (!key) return;
+  setTimeout(() => notify(tf(key, { name: textValue(change.taskName) })), 900);
+}
+
+function requireSuccess(result) {
+
+  if (!result || result.success !== true) {
+
+    throw new Error(
+      result && result.message
+        ? result.message
+        : 'API_REQUEST_FAILED'
+    );
+
+  }
+
+  return result;
+
+}
+
+
+function isPrivileged() {
+
+  return !!App.user &&
+    ['Admin', 'Owner'].includes(App.user.role);
+
+}
+
+
+function matchesCurrentUser(value) {
+
+  if (!App.user) return false;
+
+  const email = textValue(
+    App.user.email
+  ).toLowerCase();
+
+  const staffId = textValue(
+    App.user.staffId
+  );
+
+  return textValue(value)
+    .split(',')
+    .map(v => v.trim())
+    .filter(Boolean)
+    .some(v => {
+
+      return (
+        email &&
+        v.toLowerCase() === email
+      ) || (
+        staffId &&
+        v === staffId
+      );
+
+    });
+
+}
+
+
+function canEditTask(task) {
+
+  if (!App.user || !task) return false;
+
+  return isPrivileged() ||
+    matchesCurrentUser(
+      task.Person_In_Charge
+    );
+
+}
+
+
+function localizedName(row, field) {
+
+  if (!row) return '—';
+
+  const suffix = {
+    TH: 'TrTH',
+    EN: 'TrEN',
+    JP: 'TrJP'
+  }[App.language];
+
+  return textValue(
+    row[field + '_' + suffix]
+  ) || textValue(row[field]) || '—';
+
+}
+
+
+function statusBadge(statusId) {
+
+  const id = textValue(statusId);
+
+  const safeClass = STATUS_ORDER.includes(id)
+    ? id
+    : '';
+
+  return '<span class="badge ' +
+    safeClass + '">' +
+    escapeHtml(id ? t(id) : '—') +
+    '</span>';
+
+}
+
+
+function priorityBadge(priorityId) {
+
+  const id = textValue(priorityId);
+
+  const safeClass = ['P01', 'P02', 'P03']
+    .includes(id) ? id : '';
+
+  return '<span class="badge ' +
+    safeClass + '">' +
+    escapeHtml(id ? t(id) : '—') +
+    '</span>';
+
+}
+
+
+function emptyState() {
+
+  return '<div class="empty-state">' +
+    '<span class="empty-state-icon">○</span>' +
+    escapeHtml(t('empty')) +
+    '</div>';
+
+}
+
+
+// Loading / saving text is shown in one small box in the middle of the screen,
+// so the page does not move. Each caller (message area id) holds its own line.
+const busyLines = {};
+let busyShowTimer = null;
+let busyHideTimer = null;
+let busyGuardTimer = null;
+
+function renderBusy() {
+  const box = $('busyPop');
+  if (!box) return;
+  const keys = Object.keys(busyLines);
+  clearTimeout(busyShowTimer);
+  clearTimeout(busyGuardTimer);
+  if (!keys.length) {
+    box.classList.remove('is-on');
+    clearTimeout(busyHideTimer);
+    busyHideTimer = setTimeout(() => {
+      try { if (box.matches(':popover-open')) box.hidePopover(); } catch (error) { /* older browser */ }
+    }, 220);
+    return;
+  }
+  setText('busyText', busyLines[keys[keys.length - 1]]);
+  if (box.classList.contains('is-on')) {
+    clearTimeout(busyHideTimer);
+  } else {
+    // A very short wait shows nothing, so quick loads do not flash
+    busyShowTimer = setTimeout(() => {
+      clearTimeout(busyHideTimer);
+      try {
+        // Open again so the box is above a dialog that opened meanwhile
+        if (box.matches(':popover-open')) box.hidePopover();
+        box.showPopover();
+      } catch (error) { /* older browser: plain fixed box */ }
+      requestAnimationFrame(() => box.classList.add('is-on'));
+    }, 150);
+  }
+  // Never leave the box on screen if a caller forgets to clear it
+  busyGuardTimer = setTimeout(() => {
+    Object.keys(busyLines).forEach(key => delete busyLines[key]);
+    renderBusy();
+  }, 30000);
+}
+
+function showBusy(key, message) {
+  delete busyLines[key];
+  busyLines[key] = message;
+  renderBusy();
+}
+
+function hideBusy(key) {
+  if (!(key in busyLines)) return;
+  delete busyLines[key];
+  renderBusy();
+}
+
+function showMessage(id, message, type) {
+
+  const node = $(id);
+
+  if (!node) return;
+
+  // Page message areas: "loading / saving" goes to the middle box, "saved" is
+  // left to the toast; only errors and warnings stay in the page
+  if (id !== 'globalMessage') {
+    if (message && !type) {
+      showBusy(id, message);
+      message = '';
+    } else {
+      hideBusy(id);
+      if (type === 'success') { message = ''; type = ''; }
+    }
+  }
+
+  node.classList.remove(
+    'error', 'success', 'warning'
+  );
+
+  if (type) node.classList.add(type);
+
+  node.textContent = message || '';
+
+}
+
+
+let globalMessageTimer = null;
+
+function notify(message, type = 'success', options = {}) {
+
+  const node = $('globalMessage');
+
+  if (!node) return;
+
+  clearTimeout(globalMessageTimer);
+
+  showMessage('globalMessage', message, type);
+
+  // Today page (staff): "done" toast at the bottom with an Undo button
+  node.classList.toggle('is-bottom', !!(options && options.bottom));
+  if (options && typeof options.undo === 'function') {
+    const undo = document.createElement('button');
+    undo.type = 'button';
+    undo.className = 'c-toast-undo';
+    undo.textContent = options.undoLabel || t('undo');
+    undo.addEventListener('click', () => {
+      clearTimeout(globalMessageTimer);
+      node.hidden = true;
+      options.undo();
+    });
+    node.appendChild(undo);
+  }
+
+  // Design C: an error can offer "Retry"
+  if (options && typeof options.retry === 'function') {
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'c-toast-retry';
+    retry.textContent = t('retry');
+    retry.addEventListener('click', () => {
+      node.hidden = true;
+      options.retry();
+    });
+    node.appendChild(retry);
+  }
+
+  node.hidden = false;
+
+  globalMessageTimer = setTimeout(function() {
+
+    node.hidden = true;
+
+  }, (options && options.duration) || 5000);
+
+}
+
+
+// ==========================================
+// 04. DATE UTILITIES
+// ==========================================
+
+function normalizeDate(value) {
+
+  const raw = textValue(value);
+
+  if (!raw) return null;
+
+  let match;
+  let year;
+  let month;
+  let day;
+
+  match = raw.match(
+    /^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[ T].*)?$/
+  );
+
+  if (match) {
+
+    year = Number(match[1]);
+    month = Number(match[2]);
+    day = Number(match[3]);
+
+  } else {
+
+    match = raw.match(
+      /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T].*)?$/
+    );
+
+    if (!match) return null;
+
+    day = Number(match[1]);
+    month = Number(match[2]);
+    year = Number(match[3]);
+
+    if (month > 12 && day <= 12) {
+
+      [day, month] = [month, day];
+
+    }
+
+  }
+
+  if (year >= 2400 && year <= 2699) {
+
+    year -= 543;
+
+  }
+
+  if (
+    year < 1900 ||
+    year > 2399 ||
+    month < 1 ||
+    month > 12 ||
+    day < 1 ||
+    day > 31
+  ) return null;
+
+  const date = new Date(
+    Date.UTC(year, month - 1, day)
+  );
+
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) return null;
+
+  return date.toISOString().slice(0, 10);
+
+}
+
+
+function todayDate() {
+
+  const parts = new Intl.DateTimeFormat(
+    'en-GB',
+    {
+      timeZone: 'Asia/Bangkok',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }
+  ).formatToParts(new Date());
+
+  const values = {};
+
+  parts.forEach(p => {
+
+    values[p.type] = p.value;
+
+  });
+
+  return values.year + '-' +
+    values.month + '-' + values.day;
+
+}
+
+
+function isOverdue(task) {
+
+  const due = normalizeDate(task.Due_Date);
+
+  return !!due &&
+    OPEN_STATUS.includes(task.ID_Status) &&
+    due < todayDate();
+
+}
+
+
+function displayDate(value) {
+
+  return normalizeDate(value) ||
+    textValue(value) || '—';
+
+}
+
+
+// ==========================================
+// 05. LANGUAGE SWITCHER
+// ==========================================
+
+function setLanguage(language) {
+
+  if (!['TH', 'EN', 'JP'].includes(language)) {
+
+    return;
+
+  }
+
+  App.language = language;
+
+  setTimeout(() => {
+    if (window.MyTaskPages) MyTaskPages.onLanguage();
+  }, 0);
+
+  document.documentElement.lang = {
+    TH: 'th',
+    EN: 'en',
+    JP: 'ja'
+  }[language];
+
+  document.querySelectorAll('[data-i18n]')
+    .forEach(node => {
+
+      node.textContent = t(node.dataset.i18n);
+
+    });
+
+  document.querySelectorAll('[data-placeholder]')
+    .forEach(node => {
+      node.placeholder = t(
+        node.dataset.placeholder
+      );
+    });
+
+  document.querySelectorAll('[data-i18n-title]')
+    .forEach(node => {
+      node.title = t(node.dataset.i18nTitle);
+    });
+
+  document.querySelectorAll('[data-i18n-aria]')
+    .forEach(node => {
+      node.setAttribute('aria-label', t(node.dataset.i18nAria));
+    });
+
+  document.querySelectorAll('[data-lang]')
+    .forEach(button => {
+
+      const active =
+        button.dataset.lang === language;
+
+      button.classList.toggle('active', active);
+
+      button.setAttribute(
+        'aria-pressed',
+        String(active)
+      );
+
+    });
+
+  renderUser();
+  renderDashboard();
+  renderTasks();
+  renderKanban();
+  renderToday();
+  renderProjects();
+  renderViewTitle();
+
+  document.dispatchEvent(
+    new CustomEvent('mytask:languagechange')
+  );
+
+}
+
+
+// ==========================================
+// 06. AUTHENTICATION
+// ==========================================
+
+function resetFrontendSession() {
+  MyTaskFrontendCache.reset();
+  ['dashboard','tasks','today','kanban','projects'].forEach(key => {
+    App.requests[key] = (App.requests[key] || 0) + 1;
+    App.loading[key] = false;
+    App.errors[key] = '';
+  });
+  App.dashboard = null;
+  App.confirmedBoardRefresh = false;
+  App.todayRenderedKey = null; App.kanbanRenderedKey = null;
+  App.masterData = null;
+  App.tasks = []; App.todayTasks = []; App.kanbanTasks = []; App.projects = [];
+  App.taskPage = 1; App.projectPage = 1;
+  App.taskTotal = 0; App.taskTotalPages = 0;
+  App.projectTotal = 0; App.projectTotalPages = 0;
+  ['taskScope','kanbanScope'].forEach(id => { if ($(id)) $(id).value = 'my'; });
+}
+
+async function initializeApp() {
+
+  resetFrontendSession();
+  const authGeneration = MyTaskFrontendCache.getGeneration();
+  App.user = null;
+
+  $('app').hidden = true;
+  $('authScreen').hidden = false;
+  $('authSpinner').hidden = false;
+  $('retryButton').hidden = true;
+
+  setText(
+    'authMessage',
+    'กำลังตรวจสอบบัญชีผู้ใช้งาน...'
+  );
+
+  try {
+
+    // Speed: use the user sent with the page on the first start;
+    // "Retry" and later starts ask the server.
+    const boot = window.MYTASK_BOOT_USER;
+    window.MYTASK_BOOT_USER = null;
+
+    const result = boot && typeof boot === 'object'
+      ? boot
+      : await callServer(
+        'getMyTaskCurrentUser'
+      );
+
+    if (authGeneration !== MyTaskFrontendCache.getGeneration()) return;
+
+    if (
+      !result ||
+      !result.authenticated ||
+      !result.user ||
+      !['Staff', 'Admin', 'Owner']
+        .includes(result.user.role)
+    ) {
+
+      throw new Error(
+        result && result.code
+          ? result.code
+          : 'AUTHENTICATION_FAILED'
+      );
+
+    }
+
+    if (!MyTaskFrontendCache.setUser(result.user)) {
+      throw new Error('INVALID_CACHE_USER');
+    }
+    App.user = result.user;
+
+    [
+      'allTasksOption',
+      'kanbanAllTasksOption'
+    ].forEach(id => {
+
+      if ($(id)) {
+
+        $(id).hidden = !isPrivileged();
+        $(id).disabled = !isPrivileged();
+
+      }
+
+    });
+
+    $('authScreen').hidden = true;
+    $('app').hidden = false;
+
+    // Design C (Settings): a language picked in this browser wins
+    const savedLanguage = window.MyTaskPages ? MyTaskPages.readPref('language', '') : '';
+
+    setLanguage(
+      ['TH', 'EN', 'JP'].includes(savedLanguage)
+        ? savedLanguage
+        : ['TH', 'EN', 'JP']
+          .includes(App.user.language)
+          ? App.user.language
+          : 'TH'
+    );
+
+    if (window.MyTaskPages && MyTaskPages.readPref('kanbanScope', 'mine') === 'team') {
+      $('kanbanScope').value = scopeChipValue('team');
+    }
+
+    $('newTaskButton').disabled = false;
+
+    $('useTemplateButton').disabled = false;
+
+    if (window.MyTaskPages) MyTaskPages.afterLogin();
+
+    const startView = window.MyTaskPages ? MyTaskPages.readPref('startView', 'dashboard') : 'dashboard';
+
+    navigate(['today', 'dashboard'].includes(startView) ? startView : 'dashboard');
+
+    loadMasterData();
+
+    // Photos, positions and open-task numbers for the cards
+    loadPeople();
+
+  } catch (error) {
+
+    showAuthError(error);
+
+  }
+
+}
+
+
+function showAuthError(error) {
+
+  resetFrontendSession();
+  App.user = null;
+
+  $('app').hidden = true;
+  $('authScreen').hidden = false;
+  $('authSpinner').hidden = true;
+  $('retryButton').hidden = false;
+
+  setText(
+    'authMessage',
+    'Access denied: ' + errorMessage(error)
+  );
+
+}
+
+
+function renderUser() {
+
+  if (!App.user) return;
+
+  const name =
+    App.user.name ||
+    App.user.email ||
+    'User';
+
+  setText('userName', name);
+  setText('userRole', t(App.user.role));
+
+  // "Team" page: Admin and Owner only (nobody has the "Task list" page any more)
+  const teamNav = document.querySelector('.nav-item[data-view="team"]');
+  if (teamNav) teamNav.hidden = !isPrivileged();
+  // "Team overview": leaders (Owner) and admins
+  const overviewNav = document.querySelector('.nav-item[data-view="teamOverview"]');
+  if (overviewNav) overviewNav.hidden = !isPrivileged();
+
+  setText(
+    'userAvatar',
+    Array.from(name)[0].toUpperCase()
+  );
+
+}
+
+
+// ==========================================
+// 07. MASTER DATA
+// ==========================================
+
+async function loadMasterData() {
+
+  const user = App.user;
+  try {
+
+    const result = await callServer(
+      'getMasterData'
+    );
+
+    if (!result) {
+
+      throw new Error('MASTER_DATA_LOAD_FAILED');
+
+    }
+
+    if (!user || App.user !== user) return;
+    App.masterData = result;
+
+    document.dispatchEvent(
+      new CustomEvent('mytask:masterdata')
+    );
+
+  } catch (error) {
+
+    console.error(
+      'Master Data:',
+      error
+    );
+
+    notify(t('loadError'), 'warning');
+
+  }
+
+}
+
+
+// ==========================================
+// 08. NAVIGATION
+// ==========================================
+
+function renderViewTitle() {
+
+  // Dashboard shows the friendlier hero phrase up top
+  // instead of the plain "Dashboard" breadcrumb label.
+  const keys = {
+    dashboard: 'heroTitle',
+    today: 'todayTasks',
+    tasks: 'taskList',
+    team: 'teamNav',
+    teamOverview: 'teamOverviewNav',
+    projects: 'projects'
+  };
+
+  setText(
+    'currentViewTitle',
+    t(keys[App.view] || App.view)
+  );
+
+}
+
+
+function navigate(view) {
+
+  if (!App.user) return;
+
+  const allowed = [
+    'dashboard',
+    'today',
+    'projects',
+    // Design C: new pages (PagesUI.html)
+    'team',
+    'teamOverview',
+    'templatePick',
+    'late',
+    'templates',
+    'settings'
+  ];
+
+  // The "Task list" page is gone: its links open the kanban
+  if (view === 'tasks') view = 'dashboard';
+  if ((view === 'team' || view === 'teamOverview') && !isPrivileged()) view = 'today';
+
+  if (!allowed.includes(view)) {
+
+    notify(t('notReady'), 'warning');
+
+    return;
+
+  }
+
+  App.view = view;
+
+  document.querySelectorAll('[data-page]')
+    .forEach(page => {
+
+      page.hidden = page.dataset.page !== view;
+
+    });
+
+  document.querySelectorAll('[data-view]')
+    .forEach(button => {
+
+      button.classList.toggle(
+        'active',
+        button.dataset.view === view
+      );
+
+    });
+
+  renderViewTitle();
+
+  if (window.MyTaskPages) MyTaskPages.afterNavigate(view);
+
+  loadCurrentView();
+
+}
+
+
+function loadCurrentView() {
+
+  switch (App.view) {
+
+    case 'dashboard':
+      // Kanban Board is now shown inside the Dashboard view,
+      // so both load together whenever Dashboard is opened.
+      loadDashboard();
+      return loadKanban();
+
+    case 'today':
+      return loadToday();
+
+    case 'tasks':
+      return loadTasks();
+
+    case 'projects':
+      return loadProjects();
+
+    default:
+      // Design C: new pages
+      if (window.MyTaskPages && MyTaskPages[App.view]) return MyTaskPages[App.view]();
+
+  }
+
+}
+
+
+function refreshAll() {
+
+  if (!App.user) return;
+
+  invalidateDashboardCache();
+  // Kanban Board now lives inside the Dashboard view, so 'dashboard'
+  // takes the place 'kanban' used to hold here.
+  if (!['today','dashboard'].includes(App.view)) App.confirmedBoardRefresh = false;
+
+  return loadCurrentView();
+
+}
+
+
+// Bug #001: synchronize confirmed status changes before reloading.
+function syncTaskStatusUI(taskId, statusId, waitingReason) {
+  const updateRows = rows => {
+    if (!Array.isArray(rows)) return;
+    rows.forEach(task => {
+      if (task.ID_Task !== taskId) return;
+      const oldStatus = task.ID_Status;
+      task.ID_Status = statusId;
+      task.Waiting_Reason = statusId === STATUS.WAITING
+        ? waitingReason : null;
+      if (oldStatus !== statusId) {
+        task.Completed_Date = statusId === STATUS.COMPLETED
+          ? todayDate() : null;
+      }
+    });
+  };
+  ['kanban', 'tasks', 'today'].forEach(key => {
+    App.requests[key] = (App.requests[key] || 0) + 1;
+    App.loading[key] = false;
+  });
+  updateRows(App.kanbanTasks);
+  updateRows(App.tasks);
+  updateRows(App.todayTasks);
+  App.confirmedBoardRefresh = true;
+  invalidateDashboardCache();
+  renderKanban();
+}
+
+// ==========================================
+// 09. REQUEST PROTECTION
+// ==========================================
+
+function beginRequest(key) {
+
+  App.requests[key] =
+    (App.requests[key] || 0) + 1;
+
+  App.loading[key] = true;
+  App.errors[key] = '';
+
+  return App.requests[key];
+
+}
+
+
+function isCurrentRequest(key, id) {
+
+  return App.requests[key] === id;
+
+}
+
+
+function endRequest(key, id, error) {
+
+  if (!isCurrentRequest(key, id)) {
+
+    return false;
+
+  }
+
+  App.loading[key] = false;
+
+  App.errors[key] = error
+    ? errorMessage(error)
+    : '';
+
+  return true;
+
+}
+
+
+function renderLoadMessage(key, elementId) {
+
+  if (App.loading[key]) {
+
+    showMessage(elementId, t('loading'));
+
+  } else if (App.errors[key]) {
+
+    showMessage(
+      elementId,
+      t('loadError') + ': ' + App.errors[key],
+      'error'
+    );
+
+  } else {
+
+    showMessage(elementId, '');
+
+  }
+
+}
+
+
+// ==========================================
+// 10. DASHBOARD
+// ==========================================
+
+// Step 6.3: dashboard cache-first, server revalidation on every visit.
+function invalidateDashboardCache() {
+  MyTaskFrontendCache.invalidateTaskData();
+  ['today','kanban'].forEach(key => {
+    App.requests[key] = (App.requests[key] || 0) + 1;
+    App.loading[key] = false;
+  });
+  App.requests.dashboard = (App.requests.dashboard || 0) + 1;
+  App.loading.dashboard = false;
+  App.dashboard = null;
+  renderDashboard();
+}
+
+function validDashboardResponse(data, day) {
+  return !!data && data.success === true && !!App.user &&
+    data.role === App.user.role && data.today === day &&
+    ['myTasks','relatedTasks','accessibleTasks','projects'].every(key =>
+      data[key] && Number.isSafeInteger(data[key].total) && data[key].total >= 0) &&
+    ['overdueTasks','dueTodayTasks','upcomingTasks'].every(key => Array.isArray(data[key]));
+}
+
+async function loadDashboard() {
+  if (!App.user) return;
+  const start = performance.now();
+  const day = todayDate();
+  const params = { day };
+  const generation = MyTaskFrontendCache.getGeneration();
+  const id = beginRequest('dashboard');
+  const user = App.user;
+  const current = () => App.user === user && isCurrentRequest('dashboard', id);
+  const cached = MyTaskFrontendCache.get('dashboard', params);
+  const hit = dashboardWritesPending === 0 && validDashboardResponse(cached, day);
+  App.dashboard = hit ? cached : null;
+  if (hit) App.loading.dashboard = false;
+  renderDashboard();
+  console.info('[Dashboard] ' + (hit ? 'CACHE HIT' : 'CACHE MISS') +
+    ' | render ' + (performance.now() - start).toFixed(1) + ' ms');
+  try {
+    const result = requireSuccess(await callServer('getMyTaskDashboard'));
+    if (!current()) return;
+    if (todayDate() !== day) { return loadDashboard(); }
+    if (!validDashboardResponse(result, day)) throw new Error('INVALID_DASHBOARD_RESPONSE');
+    if (dashboardWritesPending === 0) MyTaskFrontendCache.set('dashboard', params, result, generation);
+    App.dashboard = result;
+    endRequest('dashboard', id);
+    renderDashboard();
+    console.info('[Dashboard] SERVER SYNC | ' + (performance.now() - start).toFixed(1) + ' ms');
+  } catch (error) {
+    if (!current()) return;
+    // Fail closed: never retain cached dashboard after a failed revalidation.
+    MyTaskFrontendCache.invalidate('dashboard');
+    App.dashboard = null;
+    endRequest('dashboard', id, error);
+    renderDashboard();
+    if (/ACCESS_DENIED|AUTHENTICATION|UNAUTHORIZED|FORBIDDEN/i.test(errorMessage(error))) {
+      showAuthError(error);
+    }
+  }
+}
+
+
+function renderDashboard() {
+
+  renderLoadMessage(
+    'dashboard',
+    'dashboardMessage'
+  );
+
+  const data = App.dashboard;
+
+  if (!data || !data.myTasks) {
+    ['totalCount','openCount','overdueCount','dueTodayCount','notStartCount',
+      'ongoingCount','waitingCount','pendingCount','completedCount','cancelledCount',
+      'noDueDateCount','relatedCount','projectCount','completionRate'].forEach(id => setText(id, '—'));
+    ['dashboardOverdueList','dashboardTodayList','dashboardUpcomingList'].forEach(id => {
+      if ($(id)) $(id).innerHTML = '';
+    });
+    return;
+  }
+
+  const summary = data.myTasks;
+
+  const counts = {
+
+    totalCount: summary.total,
+    openCount: summary.open,
+    overdueCount: summary.overdue,
+    dueTodayCount: summary.dueToday,
+
+    notStartCount: summary.notStart,
+    ongoingCount: summary.ongoing,
+    waitingCount: summary.waiting,
+    pendingCount: summary.pending,
+    completedCount: summary.completed,
+    cancelledCount: summary.cancelled,
+
+    noDueDateCount: summary.noDueDate,
+
+    relatedCount: data.relatedTasks
+      ? data.relatedTasks.total
+      : 0,
+
+    projectCount: data.projects
+      ? data.projects.total
+      : 0
+
+  };
+
+  Object.entries(counts)
+    .forEach(([id, value]) => {
+
+      setText(id, formatNumber(value));
+
+    });
+
+  setText(
+    'completionRate',
+    summary.completionRate + '%'
+  );
+
+  renderSmallTaskList(
+    'dashboardOverdueList',
+    data.overdueTasks || []
+  );
+
+  renderSmallTaskList(
+    'dashboardTodayList',
+    data.dueTodayTasks || []
+  );
+
+  renderSmallTaskList(
+    'dashboardUpcomingList',
+    data.upcomingTasks || []
+  );
+
+}
+
+
+function renderSmallTaskList(id, tasks) {
+
+  const node = $(id);
+
+  if (!node) return;
+
+  if (!tasks.length) {
+
+    node.innerHTML = emptyState();
+
+    return;
+
+  }
+
+  node.innerHTML = tasks.map(task => {
+
+    return `
+      <button
+        type="button"
+        class="dashboard-task-item
+          ${isOverdue(task) ? 'overdue' : ''}"
+        data-open-task="${escapeHtml(task.ID_Task)}"
+      >
+        <div class="dashboard-task-name">
+          ${escapeHtml(localizedName(task, 'Task_Name'))}
+        </div>
+
+        <div class="dashboard-task-meta">
+          <span>${escapeHtml(displayDate(task.Due_Date))}</span>
+          ${statusBadge(task.ID_Status)}
+        </div>
+      </button>
+    `;
+
+  }).join('');
+
+}
+
+
+// ==========================================
+// 11. QUICK ADD TASK
+// ==========================================
+
+// ==========================================
+// 12. TASK LIST
+// ==========================================
+
+function taskFilters() {
+
+  return {
+
+    scope: $('taskScope').value,
+    status: $('taskStatus').value,
+    priority: $('taskPriority').value,
+    search: $('taskSearch').value.trim(),
+
+    page: App.taskPage,
+    pageSize: PAGE_SIZE
+
+  };
+
+}
+
+
+async function loadTasks() {
+
+  const id = beginRequest('tasks');
+
+  renderTasks();
+
+  try {
+
+    const result = requireSuccess(
+      await callServer(
+        'getMyTaskList',
+        taskFilters()
+      )
+    );
+
+    if (!isCurrentRequest('tasks', id)) {
+
+      return;
+
+    }
+
+    App.tasks = result.tasks || [];
+    App.taskTotal = Number(result.total || 0);
+    App.taskTotalPages = Number(result.totalPages || 0);
+    App.taskPage = Number(result.page || 1);
+
+    endRequest('tasks', id);
+
+  } catch (error) {
+
+    endRequest('tasks', id, error);
+
+  }
+
+  renderTasks();
+
+}
+
+
+function renderTasks() {
+
+  renderLoadMessage('tasks', 'taskMessage');
+
+  const body = $('taskTableBody');
+
+  if (!body) return;
+
+  if (!App.tasks.length) {
+
+    body.innerHTML =
+      '<tr><td colspan="6">' +
+      emptyState() +
+      '</td></tr>';
+
+  } else {
+
+    body.innerHTML = App.tasks.map(task => {
+
+      return `
+        <tr data-task-id="${escapeHtml(task.ID_Task)}">
+
+          <td>
+            <button
+              class="task-link"
+              data-open-task="${escapeHtml(task.ID_Task)}"
+            >
+              ${escapeHtml(localizedName(task, 'Task_Name'))}
+            </button>
+
+            <small class="task-id">
+              ${escapeHtml(task.ID_Task)}
+            </small>
+          </td>
+
+          <td>${escapeHtml(task.ID_Project || '—')}</td>
+
+          <td>${escapeHtml(task.Person_In_Charge || '—')}</td>
+
+          <td class="${isOverdue(task) ? 'date-overdue' : ''}">
+            ${escapeHtml(displayDate(task.Due_Date))}
+          </td>
+
+          <td>${priorityBadge(task.ID_Priority)}</td>
+
+          <td>${statusBadge(task.ID_Status)}</td>
+
+        </tr>
+      `;
+
+    }).join('');
+
+  }
+
+  setText(
+    'taskSummary',
+    formatNumber(App.taskTotal) + ' ' + t('taskList')
+  );
+
+  setText(
+    'pageInfo',
+    (App.taskTotalPages ? App.taskPage : 0) +
+      ' / ' + App.taskTotalPages
+  );
+
+  $('previousPage').disabled =
+    App.loading.tasks ||
+    App.taskPage <= 1;
+
+  $('nextPage').disabled =
+    App.loading.tasks ||
+    App.taskPage >= App.taskTotalPages;
+
+}
+
+
+function changePage(direction) {
+
+  if (App.loading.tasks) return;
+
+  const next = App.taskPage + direction;
+
+  if (
+    next < 1 ||
+    next > App.taskTotalPages
+  ) return;
+
+  App.taskPage = next;
+
+  loadTasks();
+
+}
+
+
+// ==========================================
+// 13. PAGINATED TASK FETCH
+// ==========================================
+
+// ==========================================
+// 13. OPTIMIZED BULK TASK FETCH
+// Version: 2.0.0
+// ==========================================
+
+async function fetchAllTasks(options, stillCurrent) {
+
+  // Prevent outdated requests
+
+  if (stillCurrent && !stillCurrent()) {
+
+    return null;
+
+  }
+
+
+  // Fetch all permitted tasks in one request
+
+  const result = requireSuccess(
+
+    await callServer(
+
+      'getMyTaskBoard',
+
+      // Speed: extras (standard / actual time, waiting since) in the same answer
+      Object.assign({}, options, { withExtras: true })
+
+    )
+
+  );
+
+
+  // Ignore outdated responses
+
+  if (stillCurrent && !stillCurrent()) {
+
+    return null;
+
+  }
+
+
+  // Validate response
+
+  if (
+
+    result.role !== App.user.role || result.scope !== options.scope ||
+    !Array.isArray(result.tasks) ||
+
+    !Number.isSafeInteger(result.total) ||
+
+    result.total < 0 ||
+
+    result.total !== result.tasks.length
+
+  ) {
+
+    throw new Error(
+      'INVALID_TASK_BOARD_RESPONSE'
+    );
+
+  }
+
+
+  // Validate task IDs
+
+  const ids = new Set();
+
+  const rows = [];
+
+
+  result.tasks.forEach(task => {
+
+    const id = textValue(task.ID_Task);
+
+    if (!id) {
+
+      throw new Error(
+        'INVALID_TASK_BOARD_ID'
+      );
+
+    }
+
+    if (ids.has(id)) {
+
+      throw new Error(
+        'DUPLICATE_TASK_BOARD_ID'
+      );
+
+    }
+
+    ids.add(id);
+
+    rows.push(task);
+
+  });
+
+
+  // Speed: keep the extras that came with the board, so loadTaskExtras
+  // and the new pages do not have to ask again
+  if (Array.isArray(result.extras)) {
+    rows.forEach(task => { App.taskExtras[task.ID_Task] = {}; });
+    result.extras.forEach(row => {
+      if (row && ids.has(textValue(row.taskId))) App.taskExtras[row.taskId] = row;
+    });
+  }
+
+  // New pages (late badge) reuse this list when it is the same one
+  if (window.MyTaskPages && MyTaskPages.onBoardRows) {
+    try { MyTaskPages.onBoardRows(options, rows); } catch (error) { console.warn(error); }
+  }
+
+  // Return complete task records
+
+  return rows;
+
+}
+
+
+// ==========================================
+// 13b. DESIGN C — SHARED HELPERS
+// ==========================================
+
+const KANBAN_VIEWS = ['board', 'cards', 'list', 'details'];
+
+const STATUS_COLOR = {
+  S01: '#64748b', S02: '#4765e8', S05: '#c26a00',
+  S04: '#1f7a4a', S03: '#8a97b4', S06: '#b42318'
+};
+
+const AVATAR_COLORS = [
+  '#4765e8', '#7b8ff0', '#2b45b8', '#5a6fd6', '#8a97b4', '#3653d1'
+];
+
+// The chosen kanban view is remembered in this browser only
+// Subtask counts on cards / rows come from the board they are drawn on
+// (the Today page draws the same cards from its own task list)
+let cardPool = null;
+
+function readSavedTodayView() {
+  try {
+    const value = window.localStorage.getItem('mytask.todayView');
+    return KANBAN_VIEWS.includes(value) ? value : 'board';
+  } catch (error) {
+    return 'board';
+  }
+}
+
+function readSavedKanbanView() {
+  try {
+    const value = window.localStorage.getItem('mytask.kanbanView');
+    return KANBAN_VIEWS.includes(value) ? value : 'board';
+  } catch (error) {
+    return 'board';
+  }
+}
+
+App.kanbanView = readSavedKanbanView();
+App.todayView = readSavedTodayView();
+
+// Projects page: table or cards, remembered in this browser only
+const PROJECT_VIEWS = ['table', 'cards'];
+
+App.projectView = (() => {
+  try {
+    const value = window.localStorage.getItem('mytask.projectView');
+    return PROJECT_VIEWS.includes(value) ? value : 'table';
+  } catch (error) {
+    return 'table';
+  }
+})();
+
+function setProjectView(view) {
+  if (!PROJECT_VIEWS.includes(view)) return;
+  App.projectView = view;
+  try {
+    window.localStorage.setItem('mytask.projectView', view);
+  } catch (error) {
+    // Storage can be blocked; the choice then lasts for this page only
+  }
+  renderProjects();
+}
+App.kanbanSort = { key: 'due', dir: 1 };
+
+// Short display name for Person_In_Charge (email, staff id or name)
+function personLabel(value) {
+  const first = textValue(value).split(',')[0].trim();
+  if (!first) return '—';
+  const name = first.includes('@') ? first.split('@')[0] : first;
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+function avatarHtml(value, size) {
+  const label = personLabel(value);
+  let hash = 0;
+  Array.from(label).forEach(ch => {
+    hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  });
+  const initial = label === '—' ? '?' : Array.from(label)[0].toUpperCase();
+  // Photo from MD_Staff.Photo; the letter stays underneath until / unless it loads
+  const info = personInfo(value);
+  const photo = info ? safePhotoUrl(info.photoUrl || staffPhoto(info.photoKey)) : '';
+  // undefined = not asked yet, null = on its way: either way the circle waits for it
+  const waiting = !photo && info && info.photoKey &&
+    (App.photos[info.photoKey] === undefined || App.photos[info.photoKey] === null);
+  if (waiting && App.photos[info.photoKey] === undefined) queuePhoto(info.photoKey);
+  return '<span class="c-avatar" aria-hidden="true"' +
+    (waiting ? ' data-photo-key="' + escapeHtml(info.photoKey) + '"' : '') +
+    ' style="width:' + size +
+    'px;height:' + size + 'px;font-size:' + Math.round(size * 0.42) +
+    'px;background:' + AVATAR_COLORS[hash % AVATAR_COLORS.length] + '">' +
+    escapeHtml(initial) +
+    (photo ? '<img class="c-avatar-img" src="' + escapeHtml(photo) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') +
+    '</span>';
+}
+
+
+// ==========================================
+// PEOPLE ON THE CARDS (photo, name, position, open tasks)
+// ==========================================
+
+// { byEmail, byStaffId, list } from getMyTaskPeople (PeopleService.js)
+App.people = null;
+
+// The first person of a "Person_In_Charge" value (email or staff id)
+function personInfo(value) {
+  if (!App.people) return null;
+  const first = textValue(value).split(',')[0].trim();
+  if (!first) return null;
+  return App.people.byEmail[first.toLowerCase()] || App.people.byStaffId[first] || null;
+}
+
+// Name from MD_Staff (NickName), else the part of the email before @
+function personName(value) {
+  const info = personInfo(value);
+  return info && info.name ? info.name : personLabel(value);
+}
+
+// ---------- Photos of AppSheet (MD_Staff.Photo → getMyTaskStaffPhotos) ----------
+// key → "data:image/…" ('' = no photo). Also kept in this browser (localStorage).
+App.photos = {};
+const photoQueue = new Set();
+let photoTimer = null;
+
+function staffPhoto(key) {
+  if (!key) return '';
+  if (App.photos[key] === undefined) {
+    try {
+      const saved = localStorage.getItem('mytask.photo.' + key);
+      if (saved) App.photos[key] = saved;
+    } catch (error) { /* storage blocked */ }
+  }
+  return App.photos[key] || '';
+}
+
+function queuePhoto(key) {
+  photoQueue.add(key);
+  clearTimeout(photoTimer);
+  photoTimer = setTimeout(loadQueuedPhotos, 200);
+}
+
+async function loadQueuedPhotos() {
+  const keys = Array.from(photoQueue).filter(key => App.photos[key] === undefined).slice(0, 20);
+  keys.forEach(key => photoQueue.delete(key));
+  if (!keys.length || !App.user) return;
+  keys.forEach(key => { App.photos[key] = null; });   // asked for: do not ask twice
+  let result;
+  try {
+    result = await callServer('getMyTaskStaffPhotos', keys);
+  } catch (error) {
+    console.warn('[Photos] not loaded', error);
+    keys.forEach(key => { delete App.photos[key]; });
+    return;
+  }
+  const photos = (result && result.photos) || {};
+  keys.forEach(key => {
+    if ((result.remaining || []).includes(key)) {        // the server ran out of time: ask again
+      delete App.photos[key];
+      queuePhoto(key);
+      return;
+    }
+    const url = safePhotoUrl(photos[key]);
+    App.photos[key] = url;
+    if (url) {
+      savePhoto(key, url);
+      // Put the photo into the circles already on screen
+      document.querySelectorAll('.c-avatar[data-photo-key]').forEach(node => {
+        if (node.getAttribute('data-photo-key') !== key || node.querySelector('.c-avatar-img')) return;
+        const img = document.createElement('img');
+        img.className = 'c-avatar-img';
+        img.alt = '';
+        img.src = url;
+        node.appendChild(img);
+      });
+    }
+  });
+  if (photoQueue.size) queuePhoto(Array.from(photoQueue)[0]);
+}
+
+function savePhoto(key, url) {
+  try {
+    localStorage.setItem('mytask.photo.' + key, url);
+  } catch (error) {
+    // Storage full: drop the saved photos and keep them for this visit only
+    try {
+      Object.keys(localStorage).filter(name => name.startsWith('mytask.photo.'))
+        .forEach(name => localStorage.removeItem(name));
+    } catch (ignore) { /* storage blocked */ }
+  }
+}
+
+// Only https photos and images sent by the server (and the demo's sample pictures)
+function safePhotoUrl(url) {
+  const value = textValue(url);
+  return /^https:\/\/[^\s"'<>\\]+$/i.test(value) || /^data:image\/(png|jpe?g|gif|webp|svg\+xml)[;,][^"'<>\s]*$/i.test(value)
+    ? value : '';
+}
+
+// A photo that does not load leaves the letter
+document.addEventListener('error', event => {
+  const img = event.target;
+  if (img && img.classList && img.classList.contains('c-avatar-img')) img.remove();
+}, true);
+
+let peopleTimer = null;
+
+async function loadPeople() {
+  if (!App.user) return;
+  const user = App.user;
+  try {
+    const result = requireSuccess(await callServer('getMyTaskPeople'));
+    if (App.user !== user || !Array.isArray(result.people)) return;
+    const byEmail = {};
+    const byStaffId = {};
+    result.people.forEach(person => {
+      if (person.email && !byEmail[person.email]) byEmail[person.email] = person;
+      if (person.staffId && !byStaffId[person.staffId]) byStaffId[person.staffId] = person;
+    });
+    App.people = { byEmail, byStaffId, list: result.people };
+    if (App.view === 'dashboard') renderKanban();
+    if (App.view === 'today') renderToday();
+    if (window.MyTaskPages && MyTaskPages.onPeople) MyTaskPages.onPeople();
+  } catch (error) {
+    console.warn('[People] not loaded', error);
+  }
+}
+
+// After a change the numbers refresh quietly a moment later
+function refreshPeopleSoon() {
+  clearTimeout(peopleTimer);
+  peopleTimer = setTimeout(loadPeople, 2500);
+}
+
+// Hover card (tap on phones): photo, position, open tasks, tasks in progress
+function personPopHtml(value) {
+  const info = personInfo(value);
+  const stats = info && info.stats;
+  const doing = stats
+    ? stats.doing.map(task => `
+        <button type="button" class="c-pop-task" data-pop-task="${escapeHtml(task.ID_Task)}">
+          ${icon('play', 11)}<span>${escapeHtml(localizedName(task, 'Task_Name'))}</span>
+        </button>`).join('')
+    : '';
+  return `
+    <div class="c-pop-head">
+      ${avatarHtml(value, 46)}
+      <div><b>${escapeHtml(personName(value))}</b>${info && info.position ? `<small>${escapeHtml(info.position)}</small>` : ''}</div>
+    </div>
+    ${stats ? `
+      <div class="c-pop-count"><span>${escapeHtml(t('openTasks'))}</span><b>${escapeHtml(tf('openTasksN', { n: stats.openCount }))}</b></div>
+      <div class="c-pop-label">${escapeHtml(t('doingNow'))} · ${stats.doingCount}</div>
+      ${doing || `<div class="c-pop-none">${escapeHtml(t('nothingDoing'))}</div>`}
+      ${stats.doingCount > stats.doing.length
+        ? `<div class="c-pop-none">${escapeHtml(tf('moreN', { n: stats.doingCount - stats.doing.length }))}</div>` : ''}
+    ` : ''}
+  `;
+}
+
+const personPop = { el: null, anchor: null, timer: null };
+
+function canHover() {
+  return window.matchMedia && window.matchMedia('(hover: hover)').matches;
+}
+
+function showPersonPop(anchor) {
+  if (!personPop.el) {
+    const el = document.createElement('div');
+    el.className = 'c-person-pop';
+    el.hidden = true;
+    el.addEventListener('mouseenter', () => clearTimeout(personPop.timer));
+    el.addEventListener('mouseleave', () => hidePersonPopSoon());
+    el.addEventListener('click', event => {
+      const task = event.target.closest('[data-pop-task]');
+      if (!task) return;
+      hidePersonPop();
+      if (typeof window.openTaskDetail === 'function') window.openTaskDetail(task.dataset.popTask);
+    });
+    document.body.appendChild(el);
+    personPop.el = el;
+  }
+  clearTimeout(personPop.timer);
+  personPop.anchor = anchor;
+  personPop.el.innerHTML = personPopHtml(anchor.dataset.person);
+  personPop.el.hidden = false;
+  const box = anchor.getBoundingClientRect();
+  const width = personPop.el.offsetWidth;
+  const height = personPop.el.offsetHeight;
+  const left = Math.max(8, Math.min(box.left, window.innerWidth - width - 8));
+  const below = box.bottom + 6;
+  const top = below + height > window.innerHeight - 8 ? Math.max(8, box.top - height - 6) : below;
+  personPop.el.style.left = left + 'px';
+  personPop.el.style.top = top + 'px';
+}
+
+function hidePersonPop() {
+  clearTimeout(personPop.timer);
+  personPop.anchor = null;
+  if (personPop.el) personPop.el.hidden = true;
+}
+
+function hidePersonPopSoon() {
+  clearTimeout(personPop.timer);
+  personPop.timer = setTimeout(hidePersonPop, 180);
+}
+
+document.addEventListener('mouseover', event => {
+  const anchor = event.target.closest && event.target.closest('[data-person]');
+  if (!anchor || !canHover() || anchor === personPop.anchor) return;
+  clearTimeout(personPop.timer);
+  personPop.timer = setTimeout(() => showPersonPop(anchor), 250);
+});
+
+document.addEventListener('mouseout', event => {
+  const anchor = event.target.closest && event.target.closest('[data-person]');
+  // Phones close it with a tap elsewhere (they send a "mouse out" right after a tap)
+  if (!anchor || !canHover() || anchor.contains(event.relatedTarget)) return;
+  if (personPop.el && personPop.el.contains(event.relatedTarget)) return;
+  hidePersonPopSoon();
+});
+
+// Phones: a tap on the person shows the card instead of opening the task
+document.addEventListener('click', event => {
+  const anchor = event.target.closest && event.target.closest('[data-person]');
+  if (anchor && !canHover()) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (personPop.anchor === anchor && personPop.el && !personPop.el.hidden) hidePersonPop();
+    else showPersonPop(anchor);
+    return;
+  }
+  if (personPop.el && !personPop.el.hidden && !personPop.el.contains(event.target)) hidePersonPop();
+}, true);
+
+['dragstart', 'scroll', 'resize'].forEach(name => window.addEventListener(name, () => {
+  if (personPop.el && !personPop.el.hidden) hidePersonPop();
+}, true));
+
+function daysBetween(fromDate, toDate) {
+  return Math.round(
+    (Date.parse(toDate + 'T00:00:00Z') - Date.parse(fromDate + 'T00:00:00Z')) / 86400000
+  );
+}
+
+// over = past due · today = due today · late = start date passed, not started
+function taskState(task) {
+  const today = todayDate();
+  const due = normalizeDate(task.Due_Date);
+  const start = normalizeDate(task.Start_Date);
+  const open = OPEN_STATUS.includes(task.ID_Status);
+  if (task.ID_Status === STATUS.COMPLETED) return { kind: 'done', due };
+  if (open && due && due < today) return { kind: 'over', due, days: daysBetween(due, today) };
+  if (open && due && due === today) return { kind: 'today', due };
+  if (task.ID_Status === STATUS.NOT_START && start && start < today) {
+    return { kind: 'late', due, days: daysBetween(start, today) };
+  }
+  return { kind: 'normal', due };
+}
+
+function shortDate(value) {
+  const date = normalizeDate(value);
+  return date ? date.slice(5, 7) + '/' + date.slice(8, 10) : '—';
+}
+
+// Not started and the start date is today (these are no longer listed on the Today page)
+function startTodayChip(task) {
+  return todayLite() && task.ID_Status === STATUS.NOT_START && normalizeDate(task.Start_Date) === todayDate()
+    ? '<span class="c-chip c-chip-start">' + escapeHtml(t('startsToday')) + '</span>'
+    : '';
+}
+
+function dueChip(task) {
+  const state = taskState(task);
+  if (state.kind === 'over') {
+    return '<span class="c-chip c-chip-over">' + icon('alert', 12) +
+      escapeHtml(state.days === 1 ? t('dayLate') : tf('daysLate', { n: state.days })) + '</span>';
+  }
+  if (state.kind === 'today') {
+    return '<span class="c-chip c-chip-today">' + icon('clock', 12) + escapeHtml(t('dueTodayChip')) + '</span>';
+  }
+  if (state.kind === 'late') {
+    return '<span class="c-chip c-chip-late">' + icon('clock', 12) + escapeHtml(t('lateStart')) + '</span>';
+  }
+  if (state.kind === 'done') {
+    return '<span class="c-chip c-chip-done">' + icon('check', 12) +
+      escapeHtml(shortDate(task.Completed_Date || task.Due_Date)) + '</span>';
+  }
+  return state.due
+    ? '<span class="c-chip">' + icon('clock', 12) + escapeHtml(shortDate(state.due)) + '</span>'
+    : '';
+}
+
+// Subtask progress, counted from the child rows that are loaded
+// Subtasks are a checklist inside their main task: no card, no status, no dates of their own
+function isSubtask(task) {
+  return !!textValue(task && task.Parent_Task_ID);
+}
+
+function mainTasks(rows) {
+  return (rows || []).filter(task => !isSubtask(task));
+}
+
+// Cancelled subtasks (older data) are left out of the checklist and the counts
+function childStats(task, rows) {
+  const children = (rows || []).filter(row => row.Parent_Task_ID === task.ID_Task && row.ID_Status !== STATUS.CANCEL);
+  return {
+    total: children.length,
+    done: children.filter(row => row.ID_Status === STATUS.COMPLETED).length
+  };
+}
+
+function ringSvg(percent, size, stroke, color, label) {
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const p = Math.max(0, Math.min(100, Number(percent) || 0));
+  const mid = size / 2;
+  return '<span class="c-ring" style="width:' + size + 'px;height:' + size + 'px">' +
+    '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" aria-hidden="true">' +
+    '<circle cx="' + mid + '" cy="' + mid + '" r="' + r.toFixed(2) + '" fill="none" stroke="#e3e8f2" stroke-width="' + stroke + '"></circle>' +
+    '<circle cx="' + mid + '" cy="' + mid + '" r="' + r.toFixed(2) + '" fill="none" stroke="' + color +
+    '" stroke-width="' + stroke + '" stroke-linecap="round" stroke-dasharray="' + c.toFixed(2) +
+    '" stroke-dashoffset="' + (c * (1 - p / 100)).toFixed(2) + '" transform="rotate(-90 ' + mid + ' ' + mid + ')"></circle></svg>' +
+    (label ? '<span class="c-ring-label">' + escapeHtml(label) + '</span>' : '') + '</span>';
+}
+
+// Design C: line icons (stroke follows the text colour)
+const ICONS = {
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  check: '<path d="m5 12 5 5 9-10"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+  play: '<path d="M8 5v14l11-7z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  pause: '<path d="M9 5v14M15 5v14"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  chev: '<path d="m6 9 6 6 6-6"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  columns: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v10"/>',
+  copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
+};
+
+function icon(name, size = 14) {
+  return '<svg class="c-ic" width="' + size + '" height="' + size +
+    '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"' +
+    ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    (ICONS[name] || '') + '</svg>';
+}
+
+// 1 day = 8 working hours (480 minutes)
+function minutesText(minutes) {
+  const n = Number(minutes);
+  if (!Number.isFinite(n) || n <= 0) return '';
+  if (n === 240) return t('halfDay');
+  if (n === 480) return t('oneDay');
+  if (n < 60 || n % 60) return tf('minutesN', { n: n });
+  return tf('hoursN', { n: n / 60 });
+}
+
+// Design C: extra fields (standard / actual time, postpone count, waiting since).
+// They normally arrive with the board (fetchAllTasks); loadTaskExtras only asks
+// for rows that came without them.
+App.taskExtras = App.taskExtras || {};
+
+function taskExtra(task) {
+  return App.taskExtras[task.ID_Task] || {};
+}
+
+let extrasTimer = null;
+
+function loadTaskExtras(rows) {
+  const ids = (rows || [])
+    .map(row => row.ID_Task)
+    .filter(id => id && !App.taskExtras[id]);
+  if (!ids.length || !App.user) return;
+  clearTimeout(extrasTimer);
+  extrasTimer = setTimeout(async () => {
+    try {
+      const result = await callServer('getMyTaskExtras', ids.slice(0, 1000));
+      if (!result || result.success !== true) return;
+      (result.extras || []).forEach(row => { App.taskExtras[row.taskId] = row; });
+      // Rows the server did not return still count as "loaded"
+      ids.forEach(id => { if (!App.taskExtras[id]) App.taskExtras[id] = {}; });
+      if (App.view === 'dashboard') renderKanban();
+      if (App.view === 'today') renderToday();
+    } catch (error) {
+      console.warn('[Extras] not loaded', error);
+    }
+  }, 60);
+}
+
+function isLockedTask(task) {
+  return task.Locked === true || textValue(task.Locked).toUpperCase() === 'TRUE';
+}
+
+function localeDateLine() {
+  const locale = { TH: 'th-TH-u-ca-gregory', EN: 'en-US', JP: 'ja-JP' }[App.language] || 'th-TH-u-ca-gregory';
+  try {
+    return new Intl.DateTimeFormat(locale, {
+      timeZone: 'Asia/Bangkok', weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
+    }).format(new Date());
+  } catch (error) {
+    return todayDate();
+  }
+}
+
+// Statuses shown in the kanban views (On hold / Cancelled only when ticked)
+function visibleKanbanStatuses() {
+  return STATUS_ORDER.filter(id => {
+    if (id === STATUS.PENDING) return $('kanbanShowPending').checked;
+    if (id === STATUS.CANCEL) return $('kanbanShowCancelled').checked;
+    return true;
+  });
+}
+
+
+// ==========================================
+// 14. TODAY'S TASKS  (design C)
+// ==========================================
+
+async function loadToday() {
+  return loadCachedBoard('today', { scope: 'my', status: '', priority: '', search: '' });
+}
+
+// Everyone (Staff, Admin, Owner) gets the short Today page: overdue, due today, in progress,
+// as three columns, and the same kanban look (no "N tasks" chip, no people rings, no suggestion circle).
+function todayLite() {
+  return !!App.user;
+}
+
+function todayGroupList() {
+  return todayLite() ? TODAY_GROUPS.slice(0, 3) : TODAY_GROUPS;
+}
+
+// Own tasks that are not done and whose start or due date has arrived
+// (in-progress tasks always show), plus the tasks finished today.
+// Short page: "Starts today" and "Waiting · on hold" are not listed (they are on the kanban).
+function todayBuckets() {
+  const today = todayDate();
+  const lite = todayLite();
+  const groups = { over: [], today: [], doing: [], start: [], wait: [] };
+  const done = [];
+  mainTasks(App.todayTasks).forEach(task => {
+    if (task.ID_Status === STATUS.COMPLETED) {
+      if (normalizeDate(task.Completed_Date) === today) done.push(task);
+      return;
+    }
+    if (!OPEN_STATUS.includes(task.ID_Status)) return;
+    const due = normalizeDate(task.Due_Date);
+    const start = normalizeDate(task.Start_Date);
+    const arrived = (start && start <= today) || (due && due <= today);
+    if (!arrived && task.ID_Status !== STATUS.ONGOING) return;
+    if (due && due < today) groups.over.push(task);
+    else if (due && due === today) groups.today.push(task);
+    else if (task.ID_Status === STATUS.ONGOING) groups.doing.push(task);
+    else if (lite) return;
+    else if (task.ID_Status === STATUS.NOT_START) groups.start.push(task);
+    else groups.wait.push(task);
+  });
+  const byDue = (a, b) =>
+    (normalizeDate(a.Due_Date) || '9999').localeCompare(normalizeDate(b.Due_Date) || '9999');
+  Object.keys(groups).forEach(key => groups[key].sort(byDue));
+  return { groups, done };
+}
+
+const TODAY_GROUPS = [
+  { key: 'over', label: 'overdue', color: '#d64545', bg: '#fdeceb', icon: 'alert' },
+  { key: 'today', label: 'dueToday', color: '#d97706', bg: '#fff1de', icon: 'clock' },
+  { key: 'doing', label: 'ongoing', color: '#4765e8', bg: '#edf1ff', icon: 'play' },
+  { key: 'start', label: 'startsToday', color: '#64748b', bg: '#eef1f7', icon: 'plus' },
+  { key: 'wait', label: 'waitingPaused', color: '#8a6a3a', bg: '#f6efe4', icon: 'pause' }
+];
+
+// The "done" tick of the Today page. It is also drawn on the cards, list rows and
+// table rows of the other three views (cardTick is on while those are drawn).
+let cardTick = false;
+
+function todayTickHtml(task) {
+  const done = task.ID_Status === STATUS.COMPLETED;
+  const canTick = canEditTask(task) && !isLockedTask(task) &&
+    [STATUS.NOT_START, STATUS.ONGOING, STATUS.COMPLETED].includes(task.ID_Status);
+  const label = tf(done ? 'reopenTask' : 'markDone', { name: localizedName(task, 'Task_Name') });
+  return `<input type="checkbox" class="c-tick"
+        data-today-tick="${escapeHtml(task.ID_Task)}"
+        aria-label="${escapeHtml(label)}"
+        ${done ? 'checked' : ''}
+        ${canTick ? '' : 'disabled'}
+        ${canTick ? '' : 'title="' + escapeHtml(t(OPEN_STATUS.includes(task.ID_Status) ? 'cannotTick' : 'permissionDenied')) + '"'}>`;
+}
+
+function todayRow(task, group) {
+  const id = escapeHtml(task.ID_Task);
+  const name = localizedName(task, 'Task_Name');
+  const done = task.ID_Status === STATUS.COMPLETED;
+  const canTick = canEditTask(task) && !isLockedTask(task) &&
+    [STATUS.NOT_START, STATUS.ONGOING, STATUS.COMPLETED].includes(task.ID_Status);
+  const state = taskState(task);
+  const kids = childStats(task, App.todayTasks);
+  const chips = [];
+  if (state.kind === 'late') {
+    chips.push('<span class="c-chip c-chip-late">' +
+      escapeHtml(state.days === 1 ? t('startedLate1') : tf('startedLate', { n: state.days })) + '</span>');
+  }
+  if (kids.total) {
+    chips.push('<span class="c-chip">' + escapeHtml(tf('subOf', { d: kids.done, t: kids.total })) + '</span>');
+  }
+  const took = minutesText(taskExtra(task).actualMinutes);
+  if (done && took) {
+    chips.push('<span class="c-chip">' + escapeHtml(tf('tookMinutes', { t: took })) + '</span>');
+  }
+  if (task.ID_Status === STATUS.WAITING && textValue(task.Waiting_Reason)) {
+    chips.push('<span class="c-chip c-chip-today">' + escapeHtml(task.Waiting_Reason) + '</span>');
+  }
+  const due = normalizeDate(task.Due_Date);
+  const tickLabel = tf(done ? 'reopenTask' : 'markDone', { name: name });
+  return `
+    <div class="c-today-row ${done ? 'is-done' : ''}">
+      <input type="checkbox" class="c-tick"
+        data-today-tick="${id}"
+        aria-label="${escapeHtml(tickLabel)}"
+        ${done ? 'checked' : ''}
+        ${canTick ? '' : 'disabled'}
+        ${canTick ? '' : 'title="' + escapeHtml(t(OPEN_STATUS.includes(task.ID_Status) ? 'cannotTick' : 'permissionDenied')) + '"'}>
+      <button type="button" class="c-today-name" data-open-task="${id}">
+        ${escapeHtml(name)}
+      </button>
+      ${chips.join('')}
+      ${due ? `<span class="c-chip c-date-${group}">${escapeHtml(shortDate(due))}</span>` : ''}
+      ${isLockedTask(task) ? '<span class="c-lock" title="Locked">🔒</span>' : ''}
+    </div>
+    ${cardSubtasksHtml(task, App.todayTasks, 'today')}
+  `;
+}
+
+function todayGroupHtml(group, tasks) {
+  return `
+    <section class="c-today-group" style="--g:${group.color};--gb:${group.bg}">
+      <header class="c-today-group-head">
+        <span class="c-today-icon" aria-hidden="true">${icon(group.icon, 15)}</span>
+        <h2>${escapeHtml(t(group.label))}</h2>
+        <strong>${tasks.length}</strong>
+      </header>
+      <div class="c-today-rows">
+        ${tasks.length ? tasks.map(task => todayRow(task, group.key)).join('') : emptyState()}
+      </div>
+    </section>
+  `;
+}
+
+function renderToday() {
+
+  renderLoadMessage('today', 'todayMessage');
+
+  if (!$('todayGroups')) return;
+
+  const lite = todayLite();
+  $('viewToday').classList.toggle('c-today-lite', lite);
+  $('todayTaskName').placeholder = t(lite ? 'todayAddPlaceholderLite' : 'todayAddPlaceholder');
+
+  const data = todayBuckets();
+  const lateCount = data.groups.start.filter(task => taskState(task).kind === 'late').length;
+  const open = Object.values(data.groups).reduce((sum, list) => sum + list.length, 0);
+  const total = open + data.done.length;
+
+  setText('todayDateLine', tf('todaySub', { date: localeDateLine() }));
+
+  // Phone: short line + small chips (design SCR-03 mobile)
+  $('todayMobile').innerHTML =
+    `<span class="c-mchip c-mchip-over">${escapeHtml(t('overdue'))} ${data.groups.over.length}</span>` +
+    `<span class="c-mchip c-mchip-today">${escapeHtml(t('dueTodayChip'))} ${data.groups.today.length}</span>` +
+    (lite
+      ? `<span class="c-mchip c-mchip-doing">${escapeHtml(t('ongoing'))} ${data.groups.doing.length}</span>`
+      : `<span class="c-mchip c-mchip-late">${escapeHtml(t('lateStart'))} ${lateCount}</span>`);
+
+  $('todayRing').innerHTML =
+    ringSvg(total ? data.done.length * 100 / total : 0, lite ? 72 : 118, lite ? 8 : 12, '#1f7a4a', '') +
+    `<div class="c-today-ring-text"><strong>${data.done.length}/${total}</strong>` +
+    `<span>${escapeHtml(t('doneToday'))}</span></div>`;
+
+  $('todayTiles').innerHTML = todayGroupList()
+    .filter(group => group.key !== 'wait' || data.groups.wait.length)
+    .map(group => `
+      <div class="c-tile" style="--g:${group.color};--gb:${group.bg}">
+        <span>${escapeHtml(t(group.label))}</span>
+        <strong>${data.groups[group.key].length}</strong>
+      </div>
+    `).join('');
+
+  // The same four views as the kanban page (board = the columns of this page)
+  const view = App.todayView;
+  $('todayViewBar').hidden = false;
+  document.querySelectorAll('[data-today-view]').forEach(button => {
+    const active = button.dataset.todayView === view;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  $('todayGroups').classList.toggle('is-alt', view !== 'board');
+
+  if (view === 'board') {
+    $('todayGroups').innerHTML = todayGroupList()
+      .filter(group => group.key !== 'wait' || data.groups.wait.length)
+      .map(group => todayGroupHtml(group, data.groups[group.key]))
+      .join('');
+  } else {
+    cardPool = App.todayTasks;
+    cardTick = true;
+    try {
+      $('todayGroups').innerHTML = view === 'details'
+        ? renderKanbanDetails(todayGroupList().reduce((all, group) => all.concat(data.groups[group.key]), []))
+        : todayGroupList().filter(group => group.key !== 'wait' || data.groups.wait.length).map(group => {
+          const tasks = data.groups[group.key];
+          const body = !tasks.length
+            ? emptyState()
+            : view === 'cards'
+              ? `<div class="c-cards-grid">${tasks.map(task => renderKanbanCard(task, false)).join('')}</div>`
+              : `<div class="c-list">${tasks.map(renderKanbanListRow).join('')}</div>`;
+          return `
+            <section class="c-group" style="--g:${group.color}">
+              <h3 class="c-group-head">
+                <span class="c-dot"></span>${escapeHtml(t(group.label))}
+                <span class="c-group-count">${tasks.length}</span>
+              </h3>
+              ${body}
+            </section>
+          `;
+        }).join('');
+    } finally {
+      cardPool = null;
+      cardTick = false;
+    }
+  }
+
+  // Short page: no "Done today" list; a finished task shows a toast with Undo instead
+  if (lite) {
+    $('todayDone').innerHTML = '';
+    return;
+  }
+
+  loadTaskExtras(data.done);
+
+  $('todayDone').innerHTML = data.done.length
+    ? todayGroupHtml(
+        { key: 'done', label: 'doneToday', color: '#1f7a4a', bg: '#e7f5ed', icon: 'check' },
+        data.done
+      )
+    : '';
+}
+
+// Tick = done (ST-02 / ST-07), untick = back to In progress (ST-08)
+async function toggleTodayTask(checkbox) {
+  const taskId = checkbox.dataset.todayTick;
+  const target = checkbox.checked ? STATUS.COMPLETED : STATUS.ONGOING;
+  if (App.saving) {
+    checkbox.checked = !checkbox.checked;
+    return;
+  }
+  checkbox.disabled = true;
+  await moveKanbanTask(taskId, target, {
+    undoToast: todayLite() && target === STATUS.COMPLETED
+  });
+  renderToday();
+}
+
+// "Undo" on the done toast: back to In progress (ST-08), same as unticking
+async function undoTodayDone(taskId) {
+  for (let i = 0; i < 50 && App.saving; i += 1) {
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  await moveKanbanTask(taskId, STATUS.ONGOING);
+  renderToday();
+}
+
+async function submitTodayAdd(event) {
+  event.preventDefault();
+  if (!App.user || App.saving) return;
+  const name = $('todayTaskName').value.trim();
+  if (!name || name.length > 300) return;
+  App.saving = true;
+  $('todayTaskName').disabled = true;
+  $('todayAddButton').disabled = true;
+  showMessage('todayMessage', t('saving'));
+  try {
+    const created = requireSuccess(
+      await callServer('createMyTask', {
+        taskName: name,
+        taskDetail: '',
+        priorityId: 'P02',
+        categoryId: 'C03',
+        startDate: todayDate(),
+        dueDate: ''
+      })
+    );
+    $('todayTaskName').value = '';
+    // Short page: a task added here is being worked on now: In progress, so it stays on this page
+    let started = true;
+    if (todayLite()) {
+      started = false;
+      try {
+        requireSuccess(await callServer('updateMyTaskStatus', created.taskId, STATUS.ONGOING));
+        started = true;
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    showMessage('todayMessage', t(started ? 'saveSuccess' : 'todayAddNotStarted'), started ? 'success' : 'error');
+    notify(t(started ? 'saveSuccess' : 'todayAddNotStarted'));
+    refreshAll();
+  } catch (error) {
+    console.error(error);
+    showMessage('todayMessage', t('saveError'), 'error');
+  } finally {
+    App.saving = false;
+    $('todayTaskName').disabled = false;
+    $('todayAddButton').disabled = false;
+    $('todayTaskName').focus();
+  }
+}
+
+// ==========================================
+// 15. KANBAN BOARD
+// ==========================================
+
+async function loadKanban(force = false) {
+  return loadCachedBoard('kanban', {
+    scope: $('kanbanScope').value,
+    status: '', priority: $('kanbanPriority').value,
+    search: $('kanbanSearch').value.trim()
+  }, force === true);
+}
+
+// Step 6.4: independent filter keys, cache-first and server revalidation.
+async function loadCachedBoard(type, options, force = false) {
+  if (!App.user) return;
+  const user = App.user;
+  const field = type === 'today' ? 'todayTasks' : 'kanbanTasks';
+  const render = type === 'today' ? renderToday : renderKanban;
+  const label = type === 'today' ? 'Today' : 'Kanban';
+  const start = performance.now();
+  const params = Object.assign({}, options);
+  const generation = MyTaskFrontendCache.getGeneration();
+  const id = beginRequest(type);
+  const current = () => App.user === user && isCurrentRequest(type, id);
+  const cached = force ? null : MyTaskFrontendCache.get(type, params);
+  const hit = dashboardWritesPending === 0 && Array.isArray(cached);
+  // Preserve confirmed card movement during a write-triggered refresh only.
+  const key = JSON.stringify(params);
+  const preserve = !hit && !force && App.confirmedBoardRefresh && App[type + 'RenderedKey'] === key;
+  App.confirmedBoardRefresh = false;
+  App[field] = hit ? cached : preserve ? App[field] : [];
+  App[type + 'RenderedKey'] = key;
+  if (hit) App.loading[type] = false;
+  render();
+  console.info('[' + label + '] ' + (hit ? 'CACHE HIT' : 'CACHE MISS') +
+    ' | render ' + (performance.now() - start).toFixed(1) + ' ms');
+  try {
+    const rows = await fetchAllTasks(options, current);
+    if (!current() || !rows) return;
+    if (dashboardWritesPending > 0) { endRequest(type, id); render(); return; }
+    MyTaskFrontendCache.set(type, params, rows, generation);
+    if (type === 'kanban' && App.draggedTaskId) { endRequest(type, id); return; }
+    App[field] = rows;
+    endRequest(type, id);
+    render();
+    console.info('[' + label + '] SERVER SYNC | ' + (performance.now() - start).toFixed(1) + ' ms');
+  } catch (error) {
+    if (!current()) return;
+    MyTaskFrontendCache.invalidate(type);
+    App[field] = [];
+    endRequest(type, id, error);
+    render();
+    if (/ACCESS_DENIED|AUTHENTICATION|UNAUTHORIZED|FORBIDDEN/i.test(errorMessage(error))) showAuthError(error);
+  }
+}
+
+
+// "Done" column: the most recently finished first. A main task and its finished
+// subtasks stay together: main task on top, its subtasks right below it.
+function kanbanDoneOrder(tasks) {
+  const key = task => {
+    const raw = textValue(task.Completed_Date);
+    const time = (raw.match(/\d{1,2}:\d{2}(:\d{2})?/) || [''])[0];
+    return (normalizeDate(raw) || '') + ' ' + time.padStart(8, '0');
+  };
+  const here = new Set(tasks.map(task => task.ID_Task));
+  const rootOf = task => {
+    const parent = textValue(task.Parent_Task_ID);
+    return parent && here.has(parent) ? parent : task.ID_Task;
+  };
+  const families = new Map();
+  tasks.forEach((task, index) => {
+    const root = rootOf(task);
+    if (!families.has(root)) families.set(root, { latest: '', first: index, main: null, subs: [] });
+    const family = families.get(root);
+    if (task.ID_Task === root) family.main = task;
+    else family.subs.push(task);
+    if (key(task) > family.latest) family.latest = key(task);
+  });
+  return Array.from(families.values())
+    .sort((a, b) => b.latest.localeCompare(a.latest) || a.first - b.first)
+    .reduce((list, family) => list.concat(
+      family.main ? [family.main] : [],
+      family.subs.slice().sort((a, b) => key(b).localeCompare(key(a)))
+    ), []);
+}
+
+// Not started / In progress / Waiting columns: overdue cards on top (most days late first),
+// then due today, then late start (longest late first), then the rest in their usual order.
+const KANBAN_ALERT_FIRST = [STATUS.NOT_START, STATUS.ONGOING, STATUS.WAITING];
+
+function kanbanAlertOrder(tasks) {
+  const rank = task => {
+    const state = taskState(task);
+    if (state.kind === 'over') return [0, normalizeDate(task.Due_Date) || ''];
+    if (state.kind === 'today') return [1, ''];
+    if (state.kind === 'late') return [2, normalizeDate(task.Start_Date) || ''];
+    return [3, ''];
+  };
+  return tasks
+    .map((task, index) => ({ task, index, key: rank(task) }))
+    .sort((a, b) => a.key[0] - b.key[0] || a.key[1].localeCompare(b.key[1]) || a.index - b.index)
+    .map(item => item.task);
+}
+
+function renderKanban() {
+
+  renderLoadMessage('kanban', 'kanbanMessage');
+
+  if (!$('kanbanBoard')) return;
+
+  $('kanbanColumnS03').hidden =
+    !$('kanbanShowPending').checked;
+
+  $('kanbanColumnS06').hidden =
+    !$('kanbanShowCancelled').checked;
+
+  // Design C: chip filters that work on the loaded tasks
+  renderKanbanChips();
+
+  const shown = kanbanFilteredTasks();
+
+  STATUS_ORDER.forEach(statusId => {
+
+    let tasks = shown.filter(task => {
+
+      return task.ID_Status === statusId;
+
+    });
+
+    if (statusId === STATUS.COMPLETED) tasks = kanbanDoneOrder(tasks);
+    if (KANBAN_ALERT_FIRST.includes(statusId)) tasks = kanbanAlertOrder(tasks);
+
+    const container = $('kanbanCards' + statusId);
+
+    setText(
+      'kanbanCount' + statusId,
+      tasks.length
+    );
+
+    if (container) {
+
+      container.innerHTML = tasks.length
+        ? tasks.map(task => renderKanbanCard(task, true)).join('')
+        : App.loading.kanban ? emptyState() : emptyColumnHtml();
+
+    }
+
+  });
+
+  const statuses = visibleKanbanStatuses();
+
+  const visible = App.kanbanTasks.filter(task => {
+
+    return !isSubtask(task) && statuses.includes(task.ID_Status);
+
+  });
+
+  setText(
+    'kanbanSummary',
+    formatNumber(shown.filter(task => statuses.includes(task.ID_Status)).length) +
+      ' / ' +
+      formatNumber(mainTasks(App.kanbanTasks).length)
+  );
+
+  renderKanbanSummary(visible, statuses);
+  renderKanbanAltView(shown.filter(task => statuses.includes(task.ID_Status)), statuses);
+  loadTaskExtras(App.kanbanTasks);
+
+}
+
+
+// Design C: empty column ("+" circle, add below)
+function emptyColumnHtml() {
+  return `
+    <div class="c-empty-col">
+      <span class="c-empty-plus">${icon('plus', 20)}</span>
+      <span>${escapeHtml(t('emptyColumn'))}</span>
+    </div>
+  `;
+}
+
+
+// Design C: Mine / Team / Related chips drive the existing scope filter
+function scopeChipValue(kind) {
+  if (kind === 'my') return 'my';
+  if (kind === 'related') return 'related';
+  const all = $('kanbanAllTasksOption');
+  return all && !all.disabled ? 'all' : 'accessible';
+}
+
+function setScopeChip(kind) {
+  $('kanbanScope').value = scopeChipValue(kind);
+  App.kanbanProject = '';
+  App.kanbanPerson = '';
+  loadKanban();
+  renderKanbanChips();
+}
+
+function kanbanIsLate(task) {
+  const kind = taskState(task).kind;
+  return kind === 'over' || kind === 'late';
+}
+
+function kanbanFilteredTasks() {
+  return App.kanbanTasks.filter(task => {
+    if (isSubtask(task)) return false;
+    if (App.kanbanProject && textValue(task.ID_Project) !== App.kanbanProject) return false;
+    if (App.kanbanLateOnly && !kanbanIsLate(task)) return false;
+    if (App.kanbanPerson && !textValue(task.Person_In_Charge).toLowerCase()
+      .split(',').map(item => item.trim()).includes(App.kanbanPerson.toLowerCase())) return false;
+    return true;
+  });
+}
+
+function renderKanbanChips() {
+  const scope = $('kanbanScope').value;
+  document.querySelectorAll('[data-scope-chip]').forEach(button => {
+    const on = scopeChipValue(button.dataset.scopeChip) === scope ||
+      (button.dataset.scopeChip === 'team' && scope === 'accessible');
+    button.setAttribute('aria-pressed', String(on));
+  });
+
+  setText('kanbanLateCount', mainTasks(App.kanbanTasks).filter(kanbanIsLate).length);
+
+  const personChip = $('kanbanPersonChip');
+  personChip.hidden = !App.kanbanPerson;
+  personChip.textContent = App.kanbanPerson ? personLabel(App.kanbanPerson) + ' ✕' : '';
+  $('kanbanLateChip').setAttribute('aria-pressed', String(Boolean(App.kanbanLateOnly)));
+
+  setText('kanbanPendingCount',
+    '(' + mainTasks(App.kanbanTasks).filter(task => task.ID_Status === STATUS.PENDING).length + ')');
+  setText('kanbanCancelledCount',
+    '(' + mainTasks(App.kanbanTasks).filter(task => task.ID_Status === STATUS.CANCEL).length + ')');
+
+  // Projects found on the loaded tasks (name when the project list knows it)
+  const select = $('kanbanProject');
+  const ids = Array.from(new Set(
+    App.kanbanTasks.map(task => textValue(task.ID_Project)).filter(Boolean)
+  )).sort();
+  const names = {};
+  (App.projects || []).forEach(project => {
+    names[project.ID_Project] = localizedName(project, 'Project_Name');
+  });
+  if (App.kanbanProject && !ids.includes(App.kanbanProject)) ids.push(App.kanbanProject);
+  select.innerHTML = `<option value="">${escapeHtml(t('projects'))}</option>` +
+    ids.map(id => `<option value="${escapeHtml(id)}">${escapeHtml(names[id] || id)}</option>`).join('');
+  select.value = App.kanbanProject || '';
+  select.closest('.c-chip-select').classList.toggle('is-on', Boolean(App.kanbanProject));
+}
+
+
+// Design C: type a name in any column and press Enter.
+// New tasks start as S01; the task is then moved to the column's status.
+async function submitColumnAdd(form) {
+  if (!App.user || App.saving) return;
+  const input = form.querySelector('input');
+  const target = form.dataset.colAdd;
+  const name = input.value.trim();
+  if (!name || name.length > 300) return;
+
+  let reason = '';
+  if (target === STATUS.WAITING) {
+    reason = typeof window.requestWaitingReason === 'function'
+      ? await window.requestWaitingReason()
+      : null;
+    if (reason === null || !textValue(reason)) return;
+  }
+
+  App.saving = true;
+  input.disabled = true;
+  try {
+    const created = requireSuccess(await callServer('createMyTask', {
+      taskName: name, taskDetail: '', priorityId: 'P02', categoryId: 'C03', startDate: todayDate(), dueDate: ''
+    }));
+    if (target === STATUS.ONGOING || target === STATUS.COMPLETED) {
+      requireSuccess(await callServer('updateMyTaskStatus', created.taskId, target));
+    }
+    if (target === STATUS.WAITING) {
+      // Waiting comes after In progress (ST-03)
+      try {
+        requireSuccess(await callServer('updateMyTaskStatus', created.taskId, STATUS.WAITING, reason));
+      } catch (error) {
+        requireSuccess(await callServer('updateMyTaskStatus', created.taskId, STATUS.ONGOING));
+        requireSuccess(await callServer('updateMyTaskStatus', created.taskId, STATUS.WAITING, reason));
+      }
+    }
+    input.value = '';
+    notify(tf('addedTo', { col: t(target) }));
+    refreshAll();
+  } catch (error) {
+    console.error(error);
+    notify(t('saveError'), 'error');
+    refreshAll();
+  } finally {
+    App.saving = false;
+    input.disabled = false;
+    input.focus();
+  }
+}
+
+
+// Design C card. inBoard = drag & drop allowed (board view only)
+// Subtasks listed on the main task's card, each with its own tick
+const CARD_SUBTASKS_MAX = 5;
+
+function cardSubtasksHtml(task, pool, variant) {
+  const seen = new Set();
+  const subs = (pool || []).filter(row => {
+    if (row.Parent_Task_ID !== task.ID_Task || row.ID_Status === STATUS.CANCEL || seen.has(row.ID_Task)) return false;
+    seen.add(row.ID_Task);
+    return true;
+  });
+  if (!subs.length) return '';
+  const rows = subs.slice(0, CARD_SUBTASKS_MAX).map(sub => {
+    const done = sub.ID_Status === STATUS.COMPLETED;
+    const canTick = canEditTask(sub) && !isLockedTask(sub) &&
+      [STATUS.NOT_START, STATUS.ONGOING, STATUS.COMPLETED].includes(sub.ID_Status);
+    const name = localizedName(sub, 'Task_Name');
+    return `
+      <label class="c-card-sub ${done ? 'is-done' : ''}">
+        <input type="checkbox" class="c-tick" data-card-sub-tick="${escapeHtml(sub.ID_Task)}"
+          aria-label="${escapeHtml(tf(done ? 'reopenTask' : 'markDone', { name }))}"
+          ${done ? 'checked' : ''} ${canTick ? '' : 'disabled'}>
+        <span>${escapeHtml(name)}</span>
+      </label>
+    `;
+  }).join('');
+  const more = subs.length - CARD_SUBTASKS_MAX;
+  return `<div class="c-card-subs${variant ? ' c-subs-' + variant : ''}">${rows}${more > 0
+    ? `<span class="c-card-sub-more">${escapeHtml(tf('moreSubtasks', { n: more }))}</span>` : ''}</div>`;
+}
+
+// Tick a subtask on a card: shown at once, saved, then the board is read again
+async function toggleCardSubtask(input) {
+  const id = input.dataset.cardSubTick;
+  const sub = App.kanbanTasks.find(row => row.ID_Task === id) || App.todayTasks.find(row => row.ID_Task === id);
+  if (!sub || App.saving) {
+    renderKanban();
+    return;
+  }
+  const before = sub.ID_Status;
+  const target = input.checked ? STATUS.COMPLETED : STATUS.ONGOING;
+  [App.kanbanTasks, App.todayTasks].forEach(rows => rows.forEach(row => {
+    if (row.ID_Task === id) row.ID_Status = target;
+  }));
+  App.saving = true;
+  renderKanban();
+  if (App.view === 'today') renderToday();
+  let parentChange = null;
+  try {
+    parentChange = requireSuccess(await callServer('updateMyTaskStatus', id, target)).parentStatus || null;
+    // The main task followed its subtasks (all ticked -> Done, one opened again -> In progress)
+    if (parentChange && parentChange.taskId && parentChange.statusId) {
+      [App.kanbanTasks, App.todayTasks].forEach(rows => rows.forEach(row => {
+        if (row.ID_Task === parentChange.taskId) row.ID_Status = parentChange.statusId;
+      }));
+    }
+  } catch (error) {
+    console.error(error);
+    [App.kanbanTasks, App.todayTasks].forEach(rows => rows.forEach(row => {
+      if (row.ID_Task === id) row.ID_Status = before;
+    }));
+    notify(t('saveError'), 'error');
+  } finally {
+    App.saving = false;
+  }
+  renderKanban();
+  if (App.view === 'today') renderToday();
+  // Every subtask ticked but the main task is Waiting / On hold (it does not close by itself)
+  const parentId = textValue(sub.Parent_Task_ID);
+  const parent = App.kanbanTasks.find(row => row.ID_Task === parentId) || App.todayTasks.find(row => row.ID_Task === parentId);
+  if (!parentChange && target === STATUS.COMPLETED && parent && parent.ID_Status !== STATUS.COMPLETED && subtasksLeft(parent) === 0) {
+    notify(tf('allSubtasksDone', { name: localizedName(parent, 'Task_Name') }));
+  }
+  await refreshAll();
+}
+
+function renderKanbanCard(task, inBoard) {
+
+  const editable = canEditTask(task);
+
+  const state = taskState(task);
+
+  const locked = isLockedTask(task);
+
+  const reason =
+    task.ID_Status === STATUS.WAITING
+      ? textValue(task.Waiting_Reason)
+      : '';
+
+  const kids = childStats(task, cardPool || App.kanbanTasks);
+
+  const tag = task.Type_Task_Category
+    ? t(task.Type_Task_Category)
+    : '';
+
+  // Who works on it: first person (+ how many others), from MD_Staff
+  const assignees = textValue(task.Person_In_Charge).split(',').map(item => item.trim()).filter(Boolean);
+  const person = assignees[0] || '';
+  const others = Math.max(0, assignees.length - 1);
+  const info = personInfo(task.Person_In_Charge);
+
+  // Waiting: days since the task moved to "Waiting" (Waiting_Since)
+  const since = normalizeDate(taskExtra(task).waitingSince);
+  const waitDays = since ? Math.max(0, daysBetween(since, todayDate())) : null;
+
+  return `
+    <article
+      class="kanban-card c-card c-state-${state.kind}
+        ${state.kind === 'over' ? 'overdue' : ''}
+        ${editable ? '' : 'readonly'}"
+      draggable="${editable && !locked && inBoard === true}"
+      data-task-id="${escapeHtml(task.ID_Task)}"
+      data-open-task="${escapeHtml(task.ID_Task)}"
+      tabindex="0"
+      role="button"
+    >
+
+      <div class="c-card-top c-card-person" data-person="${escapeHtml(person)}">
+        ${avatarHtml(task.Person_In_Charge, 28)}
+        <span class="c-card-who">
+          <span class="c-who-line"><b>${escapeHtml(personName(task.Person_In_Charge))}</b>${others ? `<em>+${others}</em>` : ''}</span>${info && info.position
+            ? `<small>${escapeHtml(info.position)}</small>` : ''}
+        </span>
+        ${info && info.stats && !todayLite()
+          ? `<span class="c-card-count" title="${escapeHtml(t('openTasks'))}">${escapeHtml(tf('openTasksN', { n: info.stats.openCount }))}</span>`
+          : ''}
+      </div>
+
+      <div class="kanban-card-title${cardTick ? ' c-title-tick' : ''}">
+        ${cardTick ? todayTickHtml(task) : ''}${escapeHtml(localizedName(task, 'Task_Name'))}
+      </div>
+
+      ${cardSubtasksHtml(task, cardPool || App.kanbanTasks)}
+
+      ${reason ? `
+        <div class="c-wait-box">
+          ${waitDays !== null
+            ? `<span class="c-wait-ring">${ringSvg(Math.min(100, waitDays * 100 / 7), 30, 4, '#d97706', tf('daysShort', { n: waitDays }))}</span>`
+            : ''}
+          <div>
+            <strong>${escapeHtml(reason)}</strong>
+            ${since ? `<small>${escapeHtml(tf('waitingSince', { d: shortDate(since) }))}</small>` : ''}
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="c-card-bottom">
+        ${dueChip(task)}${startTodayChip(task)}
+        ${locked
+          ? `<span class="c-card-tag">${icon('lock', 11)}${escapeHtml(t('linked'))}</span>`
+          : (tag ? `<span class="c-card-tag">${escapeHtml(tag)}</span>` : '')}
+        ${kids.total ? `<span class="c-card-ring">${
+          ringSvg(kids.done * 100 / kids.total, 32, 4, '#4765e8', kids.done + '/' + kids.total)
+        }</span>` : ''}
+      </div>
+
+    </article>
+  `;
+
+}
+
+
+// ==========================================
+// 15b. DESIGN C — SUMMARY STRIP
+// ==========================================
+
+function renderKanbanSummary(visible, statuses) {
+
+  const node = $('kanbanSummaryStrip');
+
+  if (!node) return;
+
+  setText('kanbanDateLine', t('kanbanWord') + ' · ' + localeDateLine());
+
+  const counts = statuses
+    .map(id => ({ id, n: visible.filter(task => task.ID_Status === id).length }))
+    .filter(row => row.n > 0 || ['S01', 'S02', 'S05', 'S04'].includes(row.id));
+
+  const bar = visible.length
+    ? counts.filter(row => row.n).map(row =>
+        `<span style="flex:${row.n};background:${STATUS_COLOR[row.id]}" title="${escapeHtml(t(row.id))} ${row.n}">${row.n}</span>`
+      ).join('')
+    : '<span style="flex:1;background:#e3e8f2"></span>';
+
+  const legend = counts.map(row =>
+    `<span><i style="background:${STATUS_COLOR[row.id]}"></i>${escapeHtml(t(row.id))} <b>${row.n}</b></span>`
+  ).join('');
+
+  // People: the four with the most tasks on the board
+  const people = {};
+  visible.forEach(task => {
+    const key = personLabel(task.Person_In_Charge);
+    if (!people[key]) people[key] = { value: task.Person_In_Charge, total: 0, done: 0 };
+    people[key].total++;
+    if (task.ID_Status === STATUS.COMPLETED) people[key].done++;
+  });
+  const top = Object.keys(people)
+    .sort((a, b) => people[b].total - people[a].total || a.localeCompare(b))
+    .slice(0, 4)
+    .map(key => {
+      const row = people[key];
+      return `
+        <div class="c-person">
+          <span class="c-person-ring">
+            ${ringSvg(row.done * 100 / row.total, 56, 5, '#4765e8', '')}
+            <span class="c-person-avatar">${avatarHtml(row.value, 38)}</span>
+          </span>
+          <strong>${escapeHtml(key)}</strong>
+          <small>${escapeHtml(tf('doneOf', { d: row.done, t: row.total }))}</small>
+        </div>
+      `;
+    }).join('');
+
+  const over = visible.filter(task => taskState(task).kind === 'over').length;
+  const late = visible.filter(task => taskState(task).kind === 'late').length;
+  
+
+  node.innerHTML = `
+    <div class="c-summary-status">
+      <div class="c-summary-title">
+        <strong>${escapeHtml(t('statusBreakdown'))}</strong>
+        <span>${escapeHtml(tf('totalTasksN', { n: visible.length }))}</span>
+      </div>
+      <div class="c-stackbar">${bar}</div>
+      <div class="c-legend">${legend}</div>
+    </div>
+    ${top && !todayLite() ? `<div class="c-summary-sep"></div><div class="c-people">${top}</div>` : ''}
+    <div class="c-summary-sep"></div>
+    <div class="c-alerts">
+      <div class="c-alert c-alert-over"><b>${over}</b><span>${escapeHtml(t('overdue'))}</span></div>
+      <div class="c-alert c-alert-late"><b>${late}</b><span>${escapeHtml(t('lateStart'))}</span></div>
+      ${todayLite() ? '' : `<div class="c-alert c-alert-ai" title="${escapeHtml(t('aiNotReady'))}"><b>–</b><span>${escapeHtml(t('suggestion'))}</span></div>`}
+    </div>
+  `;
+
+}
+
+
+// ==========================================
+// 15c. DESIGN C — CARDS / LIST / DETAILS VIEWS
+// ==========================================
+
+function setTodayView(view) {
+  if (!KANBAN_VIEWS.includes(view)) return;
+  App.todayView = view;
+  try {
+    window.localStorage.setItem('mytask.todayView', view);
+  } catch (error) {
+    // Storage can be blocked; the choice then lasts for this page only
+  }
+  renderToday();
+}
+
+function setKanbanView(view) {
+
+  if (!KANBAN_VIEWS.includes(view)) return;
+
+  App.kanbanView = view;
+
+  try {
+    window.localStorage.setItem('mytask.kanbanView', view);
+  } catch (error) {
+    // Storage can be blocked; the choice then lasts for this page only
+  }
+
+  renderKanban();
+
+}
+
+function renderKanbanAltView(visible, statuses) {
+
+  const view = App.kanbanView;
+  const board = $('kanbanBoard');
+  const alt = $('kanbanAltView');
+
+  document.querySelectorAll('[data-kanban-view]').forEach(button => {
+    const active = button.dataset.kanbanView === view;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+
+  board.hidden = view !== 'board';
+  alt.hidden = view === 'board';
+
+  if (view === 'board') {
+    alt.innerHTML = '';
+    return;
+  }
+
+  if (view === 'details') {
+    alt.innerHTML = renderKanbanDetails(visible);
+    return;
+  }
+
+  alt.innerHTML = statuses.map(statusId => {
+    let tasks = visible.filter(task => task.ID_Status === statusId);
+    if (statusId === STATUS.COMPLETED) tasks = kanbanDoneOrder(tasks);
+    if (KANBAN_ALERT_FIRST.includes(statusId)) tasks = kanbanAlertOrder(tasks);
+    if (!tasks.length && [STATUS.PENDING, STATUS.CANCEL].includes(statusId)) return '';
+    const body = !tasks.length
+      ? emptyState()
+      : view === 'cards'
+        ? `<div class="c-cards-grid">${tasks.map(task => renderKanbanCard(task, false)).join('')}</div>`
+        : `<div class="c-list">${tasks.map(renderKanbanListRow).join('')}</div>`;
+    return `
+      <section class="c-group" style="--g:${STATUS_COLOR[statusId]}">
+        <h3 class="c-group-head">
+          <span class="c-dot"></span>${escapeHtml(t(statusId))}
+          <span class="c-group-count">${tasks.length}</span>
+        </h3>
+        ${body}
+      </section>
+    `;
+  }).join('');
+
+}
+
+function renderKanbanListRow(task) {
+
+  const kids = childStats(task, cardPool || App.kanbanTasks);
+  const tag = task.ID_Project || (task.Type_Task_Category ? t(task.Type_Task_Category) : '');
+
+  return `
+    <div class="c-list-row c-keyopen c-state-${taskState(task).kind}"
+      data-open-task="${escapeHtml(task.ID_Task)}"
+      tabindex="0" role="button">
+      ${cardTick ? todayTickHtml(task) : `<span class="c-dot" style="background:${STATUS_COLOR[task.ID_Status] || '#8a97b4'}"></span>`}
+      <span class="c-list-name">
+        ${escapeHtml(localizedName(task, 'Task_Name'))}
+        ${tag ? `<small>${escapeHtml(tag)}</small>` : ''}
+      </span>
+      <span class="c-list-who">
+        ${avatarHtml(task.Person_In_Charge, 22)}
+        ${escapeHtml(personLabel(task.Person_In_Charge))}
+      </span>
+      <span class="c-list-chips">
+        <span class="c-list-pri">${task.ID_Priority === 'P01' ? priorityBadge(task.ID_Priority) : ''}</span>
+        <span class="c-list-sub">${kids.total ? `<span class="c-chip">${escapeHtml(tf('subOf', { d: kids.done, t: kids.total }))}</span>` : ''}</span>
+        <span class="c-list-due">${dueChip(task)}${startTodayChip(task)}${isLockedTask(task) || !canEditTask(task) ? '<span class="c-lock" title="Read only">🔒</span>' : ''}</span>
+      </span>
+    </div>
+    ${cardSubtasksHtml(task, cardPool || App.kanbanTasks, 'list')}
+  `;
+
+}
+
+const DETAIL_COLUMNS = [
+  { key: 'name', label: 'taskName' },
+  { key: 'project', label: 'project' },
+  { key: 'who', label: 'assignee' },
+  { key: 'status', label: 'status' },
+  { key: 'priority', label: 'priority' },
+  { key: 'start', label: 'startDate' },
+  { key: 'due', label: 'dueDate' },
+  { key: 'sub', label: 'subtasks' }
+];
+
+function detailSortValue(task, key) {
+  switch (key) {
+    case 'name': return localizedName(task, 'Task_Name').toLowerCase();
+    case 'project': return textValue(task.ID_Project || (task.Type_Task_Category ? t(task.Type_Task_Category) : '')).toLowerCase();
+    case 'who': return personLabel(task.Person_In_Charge).toLowerCase();
+    case 'status': return STATUS_ORDER.indexOf(task.ID_Status);
+    case 'priority': return ['P01', 'P02', 'P03'].indexOf(task.ID_Priority);
+    case 'start': return normalizeDate(task.Start_Date) || '';
+    case 'due': return normalizeDate(task.Due_Date) || '';
+    case 'sub': {
+      const kids = childStats(task, cardPool || App.kanbanTasks);
+      return kids.total ? kids.done / kids.total : -1;
+    }
+  }
+  return '';
+}
+
+function renderKanbanDetails(visible) {
+
+  const sort = App.kanbanSort;
+
+  const rows = visible.slice().sort((a, b) => {
+    const x = detailSortValue(a, sort.key);
+    const y = detailSortValue(b, sort.key);
+    // Empty dates always go last
+    if (x === '' && y !== '') return 1;
+    if (y === '' && x !== '') return -1;
+    const result = typeof x === 'number' ? x - y : String(x).localeCompare(String(y));
+    return result * sort.dir || localizedName(a, 'Task_Name').localeCompare(localizedName(b, 'Task_Name'));
+  });
+
+  const head = DETAIL_COLUMNS.map(col => {
+    const active = sort.key === col.key;
+    const label = t(col.label);
+    return `
+      <th scope="col" aria-sort="${active ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none'}">
+        <button type="button" data-sort-key="${col.key}"
+          aria-label="${escapeHtml(tf('sortBy', { col: label }))}">
+          ${escapeHtml(label)}
+          <span aria-hidden="true">${active ? (sort.dir > 0 ? '▲' : '▼') : '↕'}</span>
+        </button>
+      </th>
+    `;
+  }).join('');
+
+  const body = rows.map(task => {
+    const kids = childStats(task, cardPool || App.kanbanTasks);
+    const project = task.ID_Project || (task.Type_Task_Category ? t(task.Type_Task_Category) : '');
+    return `
+      <tr class="c-keyopen c-state-${taskState(task).kind}"
+        data-open-task="${escapeHtml(task.ID_Task)}" tabindex="0">
+        <td class="c-td-name">${cardTick ? todayTickHtml(task) : ''}${escapeHtml(localizedName(task, 'Task_Name'))}
+          ${isLockedTask(task) ? '<span class="c-lock" title="Locked">🔒</span>' : ''}</td>
+        <td>${escapeHtml(project || '—')}</td>
+        <td><span class="c-list-who">${avatarHtml(task.Person_In_Charge, 22)}${escapeHtml(personLabel(task.Person_In_Charge))}</span></td>
+        <td>${statusBadge(task.ID_Status)}</td>
+        <td>${priorityBadge(task.ID_Priority)}</td>
+        <td>${escapeHtml(shortDate(task.Start_Date))}</td>
+        <td><span class="c-td-due">${escapeHtml(shortDate(task.Due_Date))} ${['over', 'today', 'late'].includes(taskState(task).kind) ? dueChip(task) : ''}</span></td>
+        <td>${kids.total ? escapeHtml(kids.done + '/' + kids.total) : '—'}</td>
+      </tr>
+      ${kids.total ? `<tr class="c-sub-tr"><td colspan="${DETAIL_COLUMNS.length}">${cardSubtasksHtml(task, cardPool || App.kanbanTasks, 'table')}</td></tr>` : ''}
+    `;
+  }).join('');
+
+  return `
+    <div class="c-table-wrap">
+      <table class="c-table">
+        <thead><tr>${head}</tr></thead>
+        <tbody>${body || `<tr><td colspan="${DETAIL_COLUMNS.length}">${emptyState()}</td></tr>`}</tbody>
+      </table>
+    </div>
+  `;
+
+}
+
+function sortKanbanDetails(key) {
+
+  if (App.kanbanSort.key === key) {
+    App.kanbanSort.dir = -App.kanbanSort.dir;
+  } else {
+    App.kanbanSort = { key, dir: 1 };
+  }
+
+  renderKanban();
+  if (App.view === 'today') renderToday();
+
+  const button = document.querySelector('.app-view:not([hidden]) [data-sort-key="' + key + '"]') ||
+    document.querySelector('[data-sort-key="' + key + '"]');
+  if (button) button.focus();
+
+}
+
+// ==========================================
+// 16. KANBAN DRAG & DROP
+// ==========================================
+
+function clearDragState() {
+
+  App.draggedTaskId = null;
+
+  document.querySelectorAll(
+    '.dragging, .drag-over, .drop-denied'
+  ).forEach(node => {
+
+    node.classList.remove(
+      'dragging',
+      'drag-over',
+      'drop-denied'
+    );
+
+  });
+
+}
+
+
+function bindKanbanDragEvents() {
+
+  const board = $('kanbanBoard');
+
+  board.addEventListener('dragstart', event => {
+
+    const card = event.target.closest(
+      '.kanban-card'
+    );
+
+    if (!card || App.saving) {
+
+      event.preventDefault();
+
+      return;
+
+    }
+
+    const task = App.kanbanTasks.find(row => {
+
+      return row.ID_Task === card.dataset.taskId;
+
+    });
+
+    if (!canEditTask(task)) {
+
+      event.preventDefault();
+
+      return;
+
+    }
+
+    App.draggedTaskId = task.ID_Task;
+
+    event.dataTransfer.effectAllowed = 'move';
+
+    event.dataTransfer.setData(
+      'text/plain',
+      task.ID_Task
+    );
+
+    card.classList.add('dragging');
+
+  });
+
+  board.addEventListener('dragover', event => {
+
+    const column = event.target.closest(
+      '.kanban-column'
+    );
+
+    if (
+      !column ||
+      !App.draggedTaskId ||
+      App.saving
+    ) return;
+
+    event.preventDefault();
+
+    event.dataTransfer.dropEffect = 'move';
+
+    document.querySelectorAll('.drag-over')
+      .forEach(node => {
+
+        node.classList.remove('drag-over');
+
+      });
+
+    column.classList.add('drag-over');
+
+  });
+
+  board.addEventListener('dragend', clearDragState);
+
+  board.addEventListener('drop', async event => {
+
+    const column = event.target.closest(
+      '.kanban-column'
+    );
+
+    if (!column || !App.draggedTaskId) {
+
+      clearDragState();
+
+      return;
+
+    }
+
+    event.preventDefault();
+
+    const taskId = App.draggedTaskId;
+
+    const targetStatus = column.dataset.status;
+
+    clearDragState();
+
+    await moveKanbanTask(taskId, targetStatus);
+
+  });
+
+}
+
+
+function subtasksLeft(task) {
+  const pool = App.kanbanTasks.concat(App.todayTasks.filter(row => !App.kanbanTasks.includes(row)));
+  const seen = new Set();
+  const kids = pool.filter(row => {
+    if (row.Parent_Task_ID !== task.ID_Task || row.ID_Status === STATUS.CANCEL || seen.has(row.ID_Task)) return false;
+    seen.add(row.ID_Task);
+    return true;
+  });
+  return kids.filter(row => row.ID_Status !== STATUS.COMPLETED).length;
+}
+
+function blockDoneForSubtasks(task, left) {
+  const n = left === undefined ? subtasksLeft(task) : left;
+  if (!n) return false;
+  notify(tf('subtasksBlockDone', { n }), 'warning');
+  return true;
+}
+
+async function moveKanbanTask(taskId, targetStatus, options) {
+
+  if (App.saving) return;
+
+  // Design C: the Today page ticks tasks through this same function
+  const task = App.kanbanTasks.find(row => {
+
+    return row.ID_Task === taskId;
+
+  }) || App.todayTasks.find(row => {
+
+    return row.ID_Task === taskId;
+
+  });
+
+  if (!task || !canEditTask(task)) {
+
+    notify(t('permissionDenied'), 'error');
+
+    return;
+
+  }
+
+  if (
+    !STATUS_ORDER.includes(targetStatus) ||
+    task.ID_Status === targetStatus
+  ) return;
+
+  // A main task moves to Done only when every subtask is ticked
+  if (targetStatus === STATUS.COMPLETED && blockDoneForSubtasks(task)) {
+    renderKanban();
+    return;
+  }
+
+  let reason = '';
+
+  if (targetStatus === STATUS.WAITING) {
+
+    // TaskUI.html จะเพิ่ม Dialog ในขั้นตอนถัดไป
+
+    if (
+      typeof window.requestWaitingReason
+        === 'function'
+    ) {
+
+      reason = await window.requestWaitingReason();
+
+    } else {
+
+      reason = window.prompt(
+        t('waitingRequired'),
+        ''
+      );
+
+    }
+
+    if (reason === null) return;
+
+    reason = textValue(reason);
+
+    if (!reason || reason.length > 1000) {
+
+      notify(t('waitingRequired'), 'warning');
+
+      return;
+
+    }
+
+  }
+
+  // Design C (ST-07): ask how long it took when a task is done
+  let actualMinutes;
+
+  if (
+    targetStatus === STATUS.COMPLETED &&
+    typeof window.requestDoneTime === 'function'
+  ) {
+
+    actualMinutes = await window.requestDoneTime(task);
+
+    if (actualMinutes === false) return;
+
+  }
+
+  if (App.saving) return;
+
+  App.saving = true;
+
+  try {
+
+    const args = [taskId, targetStatus];
+
+    if (targetStatus === STATUS.WAITING) {
+
+      args.push(reason);
+
+    }
+
+    requireSuccess(
+      await callServer(
+        'updateMyTaskStatus',
+        ...args
+      )
+    );
+
+    syncTaskStatusUI(taskId, targetStatus, reason);
+
+    if (Number(actualMinutes) > 0) {
+      try {
+        await callServer('updateMyTaskExtra', taskId, { actualMinutes: Number(actualMinutes) });
+        App.taskExtras[taskId] = Object.assign({}, App.taskExtras[taskId], { actualMinutes: Number(actualMinutes) });
+      } catch (error) {
+        console.warn('Actual time not saved', error);
+      }
+    }
+
+    if (options && options.undoToast) {
+      notify(tf('todayDoneToast', { name: localizedName(task, 'Task_Name') }), 'success', {
+        bottom: true,
+        duration: 4000,
+        undo: () => undoTodayDone(taskId)
+      });
+    } else {
+      notify(t('saveSuccess'));
+    }
+
+    await refreshAll();
+
+  } catch (error) {
+
+    console.error(error);
+
+    notify(t('saveErrorMoved'), 'error', {
+      retry: () => moveKanbanTask(taskId, targetStatus)
+    });
+
+    await refreshAll();
+
+  } finally {
+
+    App.saving = false;
+
+  }
+
+}
+
+
+// ==========================================
+// 17. PROJECT LIST
+// ==========================================
+
+async function loadProjects() {
+
+  const id = beginRequest('projects');
+
+  renderProjects();
+
+  try {
+
+    const result = requireSuccess(
+      await callServer(
+        'getMyTaskProjectList',
+        {
+          scope: 'accessible',
+          search: $('projectSearch').value.trim(),
+          status: $('projectStatus').value,
+          page: App.projectPage,
+          pageSize: PROJECT_PAGE_SIZE,
+          withProgress: true
+        }
+      )
+    );
+
+    if (!isCurrentRequest('projects', id)) {
+
+      return;
+
+    }
+
+    App.projects = result.projects || [];
+
+    App.projectProgressAvailable = result.progressAvailable === true;
+
+    App.projectTotal = Number(
+      result.total || 0
+    );
+
+    App.projectTotalPages = Number(
+      result.totalPages || 0
+    );
+
+    App.projectPage = Number(
+      result.page || 1
+    );
+
+    endRequest('projects', id);
+
+  } catch (error) {
+
+    endRequest('projects', id, error);
+
+  }
+
+  renderProjects();
+
+}
+
+
+// Design C: % done of a project = done ÷ main tasks (cancelled left out, SQL 006)
+function projectPercent(progress) {
+  return progress && progress.total ? Math.round(progress.done * 100 / progress.total) : null;
+}
+
+// Bar in two colours: done (green) and in progress (blue); the rest is the empty part
+function projectBarHtml(progress) {
+  const rest = Math.max(0, progress.total - progress.done - progress.doing);
+  const parts = [['S04', progress.done], ['S02', progress.doing], ['', rest]].filter(part => part[1] > 0);
+  const label = tf('barLabel', { d: progress.done, g: progress.doing, t: progress.total });
+  return '<div class="c-pbar" role="img" aria-label="' + escapeHtml(label) + '" title="' + escapeHtml(label) + '">' +
+    parts.map(part => '<span style="flex:' + part[1] + (part[0] ? ';background:' + STATUS_COLOR[part[0]] : '') + '"></span>').join('') +
+    '</div>';
+}
+
+function projectProgressHtml(project) {
+  const progress = project.progress;
+  if (!progress) return '<span class="muted" title="' + escapeHtml(t('progressOff')) + '">—</span>';
+  if (!progress.total) return '<span class="c-pnone">' + escapeHtml(t('noTasksYet')) + '</span>';
+  const percent = projectPercent(progress);
+  return '<div class="c-progress">' +
+    '<div class="c-progress-line">' +
+      '<b class="c-pct' + (percent === 100 ? ' is-done' : '') + '">' + percent + '%</b>' +
+      '<span>' + escapeHtml(tf('doneTasksOf', { d: progress.done, t: progress.total })) + '</span>' +
+      (progress.late ? '<em class="c-plate">' + escapeHtml(tf('lateN', { n: progress.late })) + '</em>' : '') +
+    '</div>' + projectBarHtml(progress) + '</div>';
+}
+
+function projectPersonHtml(value) {
+  if (!textValue(value)) return '—';
+  return '<span class="c-proj-person">' + avatarHtml(value, 24) + '<span>' + escapeHtml(personName(value)) + '</span></span>';
+}
+
+function projectCardHtml(project) {
+  const progress = project.progress;
+  const percent = projectPercent(progress);
+  const ring = progress
+    ? ringSvg(percent || 0, 64, 7, '#1f7a4a', percent === null ? '—' : percent + '%')
+    : ringSvg(0, 64, 7, '#1f7a4a', '—');
+  const line = !progress ? escapeHtml(t('progressOff'))
+    : progress.total ? escapeHtml(tf('doneTasksOf', { d: progress.done, t: progress.total }))
+    : escapeHtml(t('noTasksYet'));
+  return `
+    <button type="button" class="c-proj-card" data-open-project="${escapeHtml(project.ID_Project)}">
+      <span class="c-proj-top">
+        <span class="c-proj-ring">${ring}</span>
+        <span class="c-proj-title">
+          <b>${escapeHtml(localizedName(project, 'Project_Name'))}</b>
+          <small>${escapeHtml(project.ID_Project)}</small>
+        </span>
+        ${statusBadge(project.ID_Status)}
+      </span>
+      <span class="c-proj-mid">
+        ${progress && progress.total ? projectBarHtml(progress) : '<span class="c-pbar"></span>'}
+        <span class="c-proj-line">
+          <span>${line}</span>
+          ${progress && progress.late ? `<em class="c-plate">${escapeHtml(tf('lateN', { n: progress.late }))}</em>` : ''}
+        </span>
+      </span>
+      <span class="c-proj-foot">
+        ${projectPersonHtml(project.Person_In_Charge)}
+        <span class="c-proj-due">${escapeHtml(tf('dueOn', { d: displayDate(project.Due_Date) }))}</span>
+        ${priorityBadge(project.ID_Priority)}
+      </span>
+    </button>`;
+}
+
+function projectLegendHtml() {
+  if (!App.projectProgressAvailable) return '';
+  return ['S04', 'S02'].map(id =>
+    '<span><i style="background:' + STATUS_COLOR[id] + '"></i>' + escapeHtml(t(id)) + '</span>'
+  ).join('') + '<span><i class="is-empty"></i>' + escapeHtml(t('barRest')) + '</span>' +
+    '<span class="muted">· ' + escapeHtml(t('progressHint')) + '</span>';
+}
+
+function renderProjects() {
+
+  renderLoadMessage(
+    'projects',
+    'projectMessage'
+  );
+
+  const body = $('projectTableBody');
+
+  if (!body) return;
+
+  const cards = App.projectView === 'cards';
+
+  document.querySelectorAll('[data-project-view]').forEach(button => {
+    const on = button.dataset.projectView === App.projectView;
+    button.classList.toggle('active', on);
+    button.setAttribute('aria-pressed', String(on));
+  });
+
+  $('projectTableWrap').hidden = cards;
+  $('projectCards').hidden = !cards;
+
+  if (!App.projects.length) {
+
+    body.innerHTML =
+      '<tr><td colspan="6">' +
+      emptyState() +
+      '</td></tr>';
+
+    $('projectCards').innerHTML = emptyState();
+
+  } else if (cards) {
+
+    $('projectCards').innerHTML = App.projects.map(projectCardHtml).join('');
+
+  } else {
+
+    body.innerHTML = App.projects.map(project => {
+
+      return `
+        <tr data-project-id="${escapeHtml(project.ID_Project)}">
+
+          <td>
+
+            <button
+              class="project-link"
+              data-open-project="${escapeHtml(project.ID_Project)}"
+            >
+              ${escapeHtml(localizedName(project, 'Project_Name'))}
+            </button>
+
+            <small class="project-id">
+              ${escapeHtml(project.ID_Project)}
+            </small>
+
+          </td>
+
+          <td class="c-progress-col">
+            ${projectProgressHtml(project)}
+          </td>
+
+          <td>
+            ${projectPersonHtml(project.Person_In_Charge)}
+          </td>
+
+          <td>
+            ${escapeHtml(displayDate(project.Due_Date))}
+          </td>
+
+          <td>
+            ${priorityBadge(project.ID_Priority)}
+          </td>
+
+          <td>
+            ${statusBadge(project.ID_Status)}
+          </td>
+
+        </tr>
+      `;
+
+    }).join('');
+
+  }
+
+  $('projectLegend').innerHTML = App.projects.length ? projectLegendHtml() : '';
+
+  setText(
+    'projectSummary',
+    formatNumber(App.projectTotal) +
+      ' ' + t('projects')
+  );
+
+  setText(
+    'projectPageInfo',
+    (App.projectTotalPages ? App.projectPage : 0) +
+      ' / ' + App.projectTotalPages
+  );
+
+  $('projectPreviousPage').disabled =
+    App.loading.projects ||
+    App.projectPage <= 1;
+
+  $('projectNextPage').disabled =
+    App.loading.projects ||
+    App.projectPage >= App.projectTotalPages;
+
+}
+
+
+function changeProjectPage(direction) {
+
+  if (App.loading.projects) return;
+
+  const next = App.projectPage + direction;
+
+  if (
+    next < 1 ||
+    next > App.projectTotalPages
+  ) return;
+
+  App.projectPage = next;
+
+  loadProjects();
+
+}
+
+
+// ==========================================
+// 18. TASK UI CONNECTION
+// ==========================================
+
+function requestOpenTask(taskId) {
+
+  if (!taskId || !App.user) return;
+
+  if (typeof window.openTaskDetail === 'function') {
+
+    window.openTaskDetail(taskId);
+
+  } else {
+
+    notify(t('notReady'), 'warning');
+
+  }
+
+}
+
+
+function requestOpenProject(projectId) {
+
+  if (!projectId || !App.user) return;
+
+  if (
+    typeof window.openProjectDetail === 'function'
+  ) {
+
+    window.openProjectDetail(projectId);
+
+  } else {
+
+    notify(t('notReady'), 'warning');
+
+  }
+
+}
+
+
+function requestCreateTask() {
+
+  if (!App.user || App.saving) return;
+
+  if (
+    typeof window.openCreateTask === 'function'
+  ) {
+
+    window.openCreateTask();
+
+  } else {
+
+    notify(t('notReady'), 'warning');
+
+  }
+
+}
+
+
+// ==========================================
+// 19. EVENT LISTENERS
+// ==========================================
+
+function bindEvents() {
+
+  document.querySelectorAll('[data-view]')
+    .forEach(button => {
+
+      button.addEventListener('click', () => {
+
+        if (!button.disabled) {
+
+          navigate(button.dataset.view);
+
+        }
+
+      });
+
+    });
+
+  // Design C: every column has an add box
+  document.querySelectorAll('form[data-col-add]').forEach(form => {
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      submitColumnAdd(form);
+    });
+  });
+
+  document.querySelectorAll('[data-scope-chip]').forEach(button => {
+    button.addEventListener('click', () => setScopeChip(button.dataset.scopeChip));
+  });
+
+  $('kanbanPersonChip').addEventListener('click', () => {
+    App.kanbanPerson = '';
+    renderKanban();
+  });
+
+  $('kanbanLateChip').addEventListener('click', () => {
+    App.kanbanLateOnly = !App.kanbanLateOnly;
+    renderKanban();
+  });
+
+  $('kanbanProject').addEventListener('change', event => {
+    App.kanbanProject = event.target.value;
+    renderKanban();
+  });
+
+  $('kanbanPriority').addEventListener('change', () => loadKanban());
+
+  $('todayAddForm').addEventListener(
+    'submit',
+    submitTodayAdd
+  );
+
+  document.addEventListener('change', event => {
+    const tick = event.target.closest('[data-today-tick]');
+    if (tick) toggleTodayTask(tick);
+    const subTick = event.target.closest('[data-card-sub-tick]');
+    if (subTick) toggleCardSubtask(subTick);
+  });
+
+  $('filterForm').addEventListener(
+    'submit',
+    event => {
+
+      event.preventDefault();
+
+      App.taskPage = 1;
+
+      loadTasks();
+
+    }
+  );
+
+  $('kanbanFilterForm').addEventListener(
+    'submit',
+    event => {
+
+      event.preventDefault();
+
+      loadKanban();
+
+    }
+  );
+
+  $('kanbanRefreshButton').addEventListener(
+    'click',
+    () => loadKanban(true)
+  );
+
+  $('kanbanShowPending').addEventListener(
+    'change',
+    renderKanban
+  );
+
+  $('kanbanShowCancelled').addEventListener(
+    'change',
+    renderKanban
+  );
+
+  $('projectFilterForm').addEventListener(
+    'submit',
+    event => {
+
+      event.preventDefault();
+
+      App.projectPage = 1;
+
+      loadProjects();
+
+    }
+  );
+
+  document.querySelectorAll('[data-project-view]').forEach(button => {
+    button.addEventListener('click', () => setProjectView(button.dataset.projectView));
+  });
+
+  $('projectRefreshButton').addEventListener(
+    'click',
+    loadProjects
+  );
+
+  $('projectPreviousPage').addEventListener(
+    'click',
+    () => changeProjectPage(-1)
+  );
+
+  $('projectNextPage').addEventListener(
+    'click',
+    () => changeProjectPage(1)
+  );
+
+  // ป้องกันการสร้างงานผิดสถานะ
+  // Backend กำหนดงานใหม่เป็น S01 เสมอ
+
+  document.querySelectorAll('[data-add-status]')
+    .forEach(button => {
+
+      if (
+        button.dataset.addStatus !== STATUS.NOT_START
+      ) {
+
+        button.disabled = true;
+
+      }
+
+    });
+
+  document.addEventListener('click', event => {
+
+    const target = event.target;
+
+    // A "done" tick inside a card or row: the tick only, the task does not open
+    if (target.closest('[data-today-tick], [data-card-sub-tick], .c-card-sub')) return;
+
+    const viewButton = target.closest('[data-kanban-view]');
+
+    if (viewButton) {
+      setKanbanView(viewButton.dataset.kanbanView);
+      return;
+    }
+
+    const todayViewButton = target.closest('[data-today-view]');
+
+    if (todayViewButton) {
+      setTodayView(todayViewButton.dataset.todayView);
+      return;
+    }
+
+    const sortButton = target.closest('[data-sort-key]');
+
+    if (sortButton) {
+      sortKanbanDetails(sortButton.dataset.sortKey);
+      return;
+    }
+
+    const task = target.closest('[data-open-task]');
+
+    if (task) {
+
+      requestOpenTask(task.dataset.openTask);
+
+      return;
+
+    }
+
+    const project = target.closest(
+      '[data-open-project]'
+    );
+
+    if (project) {
+
+      requestOpenProject(
+        project.dataset.openProject
+      );
+
+      return;
+
+    }
+
+    const add = target.closest('[data-add-status]');
+
+    if (add && !add.disabled) {
+
+      requestCreateTask();
+
+      return;
+
+    }
+
+    const create = target.closest(
+      '[data-action="create-task"]'
+    );
+
+    if (create && !create.disabled) {
+
+      // ใช้ global function จาก TaskUI ฉบับใหม่
+      // ไม่เรียกซ้ำกับ listener ของ TaskUI เดิม
+
+      if (
+        typeof window.openCreateTask === 'function'
+      ) {
+
+        requestCreateTask();
+
+      }
+
+    }
+
+  });
+
+  document.addEventListener('keydown', event => {
+
+    if (
+      event.key !== 'Enter' &&
+      event.key !== ' '
+    ) return;
+
+    const card = event.target.closest(
+      '.kanban-card, .c-keyopen'
+    );
+
+    if (!card || event.target !== card) return;
+
+    event.preventDefault();
+
+    requestOpenTask(card.dataset.taskId || card.dataset.openTask);
+
+  });
+
+  bindKanbanDragEvents();
+
+}
+
+
+// ==========================================
+// 20. INITIALIZATION
+// ==========================================
+
+document.addEventListener(
+  'DOMContentLoaded',
+  function() {
+
+    bindEvents();
+
+    initializeApp();
+
+  }
+);
+
+</script>

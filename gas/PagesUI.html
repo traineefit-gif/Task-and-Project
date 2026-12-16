@@ -1,0 +1,1428 @@
+<!--
+  MyTask V2 · Design C (exact) · new pages
+  SCR-05 Choose template · SCR-06 Late & waiting · SCR-07 Templates & recurring
+  SCR-08 Settings · SCR-03 Team tasks today (leaders)
+  Uses the globals of JavaScript.html (App, t, callServer, icon, avatarHtml …).
+-->
+<style>
+/* ---------- shared page head ---------- */
+.c-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.c-page-head h1 { margin: 0; font-size: 26px; }
+.c-page-head .sub { margin: 2px 0 0; color: #636366; font-size: 12.5px; }
+.c-page-tools { display: flex; align-items: center; gap: 10px; }
+.c-page-tools .c-search { flex: 0 1 260px; min-width: 220px; height: 38px; }
+.c-page-tools .c-search input { flex: 1; min-width: 0; height: 36px; padding: 0; background: none; border: 0; outline: 0; box-shadow: none; }
+.c-card-box { background: #ffffff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 6px 18px rgba(0,0,0,.04); }
+.c-note { color: #636366; font-size: 11.5px; }
+.c-page-msg { margin: 8px 0; }
+.c-off { opacity: .55; cursor: not-allowed !important; }
+
+/* ---------- template cards ---------- */
+.c-tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 12px 0; }
+.c-tpl-card {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 108px;
+  padding: 14px; color: #1c1c1e; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 14px; text-align: left; cursor: pointer;
+}
+.c-tpl-card:hover { border-color: #d1d1d6; }
+.c-tpl-card[aria-pressed="true"] { background: #f2f2f7; border: 2px solid #007aff; }
+.c-tpl-icon { display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 8px; color: #ffffff; border-radius: 8px; }
+.c-tpl-card b { font-size: 13px; line-height: 1.3; }
+.c-tpl-card small { color: #636366; font-size: 11px; }
+.c-tpl-dots { position: absolute; top: 16px; right: 14px; display: flex; gap: 3px; }
+.c-tpl-dots i { width: 6px; height: 6px; background: #007aff; border-radius: 50%; }
+.c-cat-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ---------- SCR-05 pick panel ---------- */
+.c-pick-panel { padding: 16px 16px 14px; }
+.c-pick-form { display: grid; grid-template-columns: 2fr 1.2fr 1fr 1fr; gap: 12px; }
+.c-pick-form label { display: block; margin-bottom: 6px; font-size: 11.5px; font-weight: 700; }
+.c-pick-form input, .c-pick-form select, .c-pick-form .c-fake-select {
+  width: 100%; height: 40px; padding: 0 12px; border: 1px solid #d1d1d6; border-radius: 10px; font: inherit; font-weight: 600; background: #ffffff;
+}
+.c-pick-form .c-fake-select { display: flex; align-items: center; gap: 8px; color: #636366; background: #f9f9fb; }
+.c-pick-title { display: flex; align-items: baseline; gap: 8px; margin: 16px 0 10px; }
+.c-pick-title h3 { margin: 0; font-size: 14px; }
+.c-tree { display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1.4fr); align-items: center; }
+.c-tree-parent {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 14px;
+  color: #ffffff; background: linear-gradient(135deg, #007aff, #8e8e93); border-radius: 12px;
+}
+.c-tree-parent b { font-size: 14px; }
+.c-tree-parent small { display: block; color: rgba(255,255,255,.85); font-size: 11px; }
+.c-tree-parent .c-chip { color: #1c1c1e; background: #ffffff; }
+.c-tree-line { align-self: stretch; margin: 0 auto; width: 14px; border-top: 1px solid #d1d1d6; border-left: 1px solid #d1d1d6; border-bottom: 1px solid #d1d1d6; }
+.c-tree-kids { display: flex; flex-direction: column; gap: 8px; }
+.c-tree-kid { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 9px 12px; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 12px; }
+.c-tree-kid b { display: block; font-size: 12.5px; }
+.c-tree-kid small { color: #636366; font-size: 11px; }
+.c-tree-kid .c-chip, .c-tree-parent .c-chip { color: #1c1c1e; background: #f2f2f7; }
+.c-pick-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+.c-pick-actions button { min-height: 40px; padding: 0 18px; border-radius: 10px; font-weight: 700; }
+
+/* ---------- SCR-06 late & waiting ---------- */
+.c-late-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.c-late-tile {
+  display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 12px; color: #1c1c1e;
+  background: #ffffff; border: 1px solid #e5e5ea; border-radius: 14px; text-align: left; cursor: pointer;
+}
+.c-late-tile b { display: block; font-size: 12.5px; }
+.c-late-tile small { color: #636366; font-size: 11px; }
+.c-late-tile[aria-pressed="true"] { color: #b42318; background: #fdeceb; border: 2px solid #d64545; }
+.c-late-tile[aria-pressed="true"] b { color: #b42318; }
+.c-late-tile.is-off { cursor: not-allowed; opacity: .6; }
+.c-late-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 14px; align-items: start; }
+.c-heat { padding: 14px; }
+.c-heat-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.c-heat-head h3 { margin: 0; font-size: 14px; }
+.c-heat-scale { display: flex; align-items: center; gap: 4px; color: #636366; font-size: 11px; }
+.c-heat-scale i { width: 14px; height: 8px; border-radius: 3px; }
+.c-heat { overflow-x: auto; }
+.c-heat table { width: 100%; min-width: 460px; table-layout: fixed; border-collapse: separate; border-spacing: 4px; }
+.c-heat th, .c-heat td { padding: 0; background: none; border: 0; }
+.c-heat th { padding: 2px 2px 4px; color: #636366; font-size: 10.5px; font-weight: 700; line-height: 1.25; text-align: center; white-space: normal; vertical-align: bottom; }
+.c-heat th:first-child { width: 26%; }
+.c-heat th:first-child { text-align: left; }
+.c-heat th button { padding: 0; color: inherit; background: none; border: 0; font: inherit; cursor: pointer; }
+.c-heat th.is-on, .c-heat th.is-on button { color: #b42318; }
+.c-heat td.c-heat-who { white-space: nowrap; font-size: 12.5px; font-weight: 700; }
+.c-heat td.c-heat-who > span { display: inline-flex; align-items: center; gap: 8px; }
+.c-heat-cell {
+  width: 100%; height: 34px; padding: 0; color: #b42318; background: #fff4f3; border: 0; border-radius: 8px;
+  font-weight: 800; font-size: 13px; cursor: pointer;
+}
+.c-heat-cell.h0 { color: #b9c1d0; background: #f9f9fb; cursor: default; }
+.c-heat-cell.h1 { background: #fde2df; }
+.c-heat-cell.h2 { background: #f8b4ad; }
+.c-heat-cell.h3 { color: #ffffff; background: #e0675c; }
+.c-heat-cell.is-on { outline: 2px solid #007aff; outline-offset: -2px; }
+.c-heat-cell:disabled { cursor: not-allowed; }
+.c-late-list h3 { margin: 0 0 8px; color: #b42318; font-size: 14px; }
+.c-late-row {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; width: 100%; margin-bottom: 8px;
+  padding: 12px; color: #1c1c1e; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 14px; text-align: left; cursor: pointer;
+}
+.c-late-row b { display: block; font-size: 13px; }
+.c-late-row small { color: #636366; font-size: 11px; }
+.c-days { display: grid; justify-items: center; min-width: 42px; padding: 4px 6px; color: #b42318; background: #fdeceb; border-radius: 10px; }
+.c-days strong { font-size: 18px; line-height: 1; }
+.c-days span { font-size: 9.5px; font-weight: 700; }
+.c-late-filter { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding: 2px 8px; color: #1c1c1e; background: #f2f2f7; border: 0; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+/* ---------- SCR-07 templates & recurring ---------- */
+.c-edit { padding: 16px; }
+.c-edit-names { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.c-edit label { display: block; margin-bottom: 6px; font-size: 11.5px; font-weight: 700; }
+.c-edit input[type="text"], .c-edit input[type="number"], .c-edit select {
+  width: 100%; height: 38px; padding: 0 10px; border: 1px solid #d1d1d6; border-radius: 10px; font: inherit; font-weight: 600; background: #ffffff;
+}
+.c-edit input:disabled, .c-edit select:disabled { color: #636366; background: #f9f9fb; }
+.c-edit-row2 { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 12px; margin-top: 12px; }
+.c-active { display: inline-flex; align-items: center; gap: 8px; height: 38px; font-size: 13px; font-weight: 700; }
+.c-active input { width: 18px; height: 18px; accent-color: #007aff; }
+.c-edit-body { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 14px; margin-top: 16px; align-items: start; }
+.c-steps-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.c-steps-head h3 { margin: 0; font-size: 14px; }
+.c-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.c-step-card { display: grid; gap: 8px; padding: 10px; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.c-step-card.is-drag { opacity: .5; }
+.c-step-card.is-over { border-color: #007aff; }
+.c-step-top { display: flex; align-items: center; gap: 6px; }
+.c-step-no { display: grid; place-items: center; width: 22px; height: 22px; color: #ffffff; background: #007aff; border-radius: 50%; font-size: 11px; font-weight: 800; }
+.c-step-off { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding: 2px 8px; color: #1c1c1e; background: #f2f2f7; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.c-step-off input { width: 38px !important; height: 20px !important; padding: 0 2px !important; color: #1c1c1e; background: transparent !important; border: 0 !important; text-align: center; font-weight: 800; }
+.c-step-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.c-step-pair select, .c-step-pair input { height: 32px !important; font-size: 12px !important; }
+.c-step-move { display: flex; gap: 2px; }
+.c-step-move button { width: 22px; height: 22px; padding: 0; color: #636366; background: #f2f2f7; border: 0; border-radius: 6px; cursor: pointer; }
+.c-step-move button:disabled { opacity: .35; cursor: default; }
+.c-add-step { margin-top: 10px; padding: 8px 14px; color: #1c1c1e; background: #ffffff; border: 1px dashed #d1d1d6; border-radius: 10px; font-weight: 700; cursor: pointer; }
+.c-recur { padding: 14px; border: 1px solid #e5e5ea; border-radius: 14px; }
+.c-recur-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.c-cal { display: grid; width: 52px; overflow: hidden; text-align: center; border: 1px solid #e5e5ea; border-radius: 10px; }
+.c-cal span { color: #ffffff; background: #007aff; font-size: 10px; font-weight: 700; }
+.c-cal b { font-size: 22px; line-height: 1.4; }
+.c-switch { width: 38px; height: 22px; margin-left: auto; background: #d1d1d6; border-radius: 999px; position: relative; }
+.c-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; background: #ffffff; border-radius: 50%; }
+.c-switch.is-on { background: #007aff; }
+.c-switch.is-on::after { left: 19px; }
+.c-recur select { margin-bottom: 8px; }
+.c-edit-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+.c-edit-foot button { min-height: 40px; padding: 0 18px; border-radius: 10px; font-weight: 700; }
+.c-del-step { width: 22px; height: 22px; padding: 0; color: #8e8e93; background: none; border: 0; cursor: pointer; }
+
+/* ---------- SCR-08 settings ---------- */
+.c-set-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.c-set-card { padding: 14px 16px; }
+.c-set-card h3 { margin: 0 0 10px; font-size: 13.5px; }
+.c-lang-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.c-lang-tile {
+  display: grid; justify-items: center; gap: 4px; padding: 16px 8px; color: #1c1c1e; background: #ffffff;
+  border: 1px solid #d1d1d6; border-radius: 14px; cursor: pointer;
+}
+.c-lang-tile b { font-size: 28px; line-height: 1.1; }
+.c-lang-tile span { font-size: 12px; font-weight: 700; }
+.c-lang-tile[aria-pressed="true"] { color: #1c1c1e; background: #f2f2f7; border: 2px solid #007aff; }
+.c-lang-tile:disabled { cursor: not-allowed; opacity: .5; }
+.c-start-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.c-start-tile {
+  display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; color: #1c1c1e;
+  background: #ffffff; border: 1px solid #d1d1d6; border-radius: 14px; font-weight: 700; cursor: pointer;
+}
+.c-start-tile i { display: grid; place-items: center; width: 30px; height: 30px; color: #636366; background: #f2f2f7; border-radius: 8px; }
+.c-start-tile[aria-pressed="true"] { color: #1c1c1e; background: #f2f2f7; border: 2px solid #007aff; }
+.c-start-tile[aria-pressed="true"] i { color: #ffffff; background: #007aff; }
+.c-profile { display: flex; align-items: center; gap: 14px; }
+.c-alert-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #ebebf0; }
+.c-alert-row:first-of-type { border-top: 0; }
+.c-alert-row b { display: block; font-size: 12.5px; }
+.c-alert-row small { color: #636366; font-size: 11px; }
+.c-alert-row .c-switch { flex: none; }
+
+/* ---------- team today (leaders) ---------- */
+.c-team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; align-items: start; }
+.c-person-card { padding: 14px; }
+.c-person-head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; margin-bottom: 10px; }
+.c-person-head .c-ring { cursor: pointer; }
+.c-person-name { padding: 0; color: #1c1c1e; background: none; border: 0; font-size: 17px; font-weight: 800; text-align: left; cursor: pointer; }
+.c-person-name:hover { color: #1c1c1e; text-decoration: underline; }
+.c-person-head small { display: block; color: #636366; font-size: 11px; }
+.c-person-done { text-align: right; }
+.c-person-done strong { display: block; font-size: 22px; line-height: 1; }
+.c-person-done small { font-size: 10.5px; }
+.c-pbar { display: flex; gap: 2px; height: 7px; margin-bottom: 6px; border-radius: 999px; overflow: hidden; background: #ebebf0; }
+.c-plegend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 8px; color: #636366; font-size: 11px; }
+.c-plegend i { display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 50%; }
+.c-team-row {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 10px; width: 100%; padding: 9px 0; color: #1c1c1e;
+  background: none; border: 0; border-top: 1px solid #ebebf0; text-align: left; cursor: pointer;
+}
+.c-team-row .c-today-icon { width: 24px; height: 24px; color: #ffffff; background: var(--g); border-radius: 7px; display: grid; place-items: center; }
+.c-team-row b { display: block; font-size: 12.5px; }
+.c-team-row.is-done b { color: #636366; text-decoration: line-through; }
+.c-team-row .c-chips-line { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.c-out { padding: 0 7px; height: 20px; color: var(--g, #636366); background: #ffffff; border: 1px solid currentColor; }
+.c-watch { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #d1d1d6; }
+.c-watch h4 { margin: 0 0 6px; color: #636366; font-size: 11.5px; }
+.c-watch .c-team-row { padding: 8px 10px; background: #f9f9fb; border: 0; border-radius: 10px; margin-bottom: 6px; }
+.c-team-none { margin: 0; padding: 12px 0 2px; color: #8e8e93; border-top: 1px solid #ebebf0; font-size: 12.5px; text-align: center; }
+.c-team-list { position: relative; overflow-y: auto; padding-right: 3px; }
+.c-person-card.is-free { opacity: .78; }
+
+@media (max-width: 1100px) {
+  .c-late-body, .c-edit-body, .c-set-grid { grid-template-columns: minmax(0, 1fr); }
+  .c-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .c-page-head { flex-direction: column; align-items: stretch; padding-right: 0; }
+  .c-pick-form, .c-edit-names, .c-edit-row2 { grid-template-columns: minmax(0, 1fr); }
+  .c-tree { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .c-tree-line { display: none; }
+  .c-late-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .c-steps { grid-template-columns: minmax(0, 1fr); }
+  .c-lang-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+
+<script>
+(function () {
+
+  // ==========================================
+  // 1. TEXT (ไทย · English · 日本語)
+  // ==========================================
+
+  const P = {
+    pickTitle: ['สร้างงานจากเทมเพลต', 'Create tasks from a template', 'テンプレートからタスク作成'],
+    pickSub: ['เลือก → ตรวจ → สร้าง', 'Pick → check → create', '選ぶ → 確認 → 作成'],
+    searchTemplates: ['ค้นหาเทมเพลต…', 'Search templates…', 'テンプレートを検索…'],
+    all: ['ทั้งหมด', 'All', 'すべて'],
+    nSub: ['{n} งานย่อย', '{n} Subtasks', 'サブタスク{n}件'],
+    nDays: ['{n} วัน', '{n} Days', '{n}日'],
+    parentName: ['ชื่องานหลัก', 'Parent Task Name', '親タスク名'],
+    startDate: ['วันที่เริ่ม', 'Start Date', '開始日'],
+    assignee: ['ผู้รับผิดชอบ', 'Assignee', '担当者'],
+    project: ['โปรเจกต์', 'Project', 'プロジェクト'],
+    me: ['(ฉัน)', '(me)', '（自分）'],
+    none: ['— ไม่มี —', '— None —', '— なし —'],
+    toCreate: ['งานที่จะถูกสร้าง', 'Tasks To Be Created', '作成されるタスク'],
+    toCreateNote: ['งานหลัก 1 + งานย่อย {n} · กำหนดส่ง = วันเริ่ม + จำนวนวัน', '1 parent + {n} subtasks · due = start + days', '親1 + サブ{n} · 期限＝開始日＋日数'],
+    createN: ['สร้างงานหลัก 1 + งานย่อย {n}', 'Create 1 parent + {n} subtasks', '親1 + サブ{n}件を作成'],
+    cancel: ['ยกเลิก', 'Cancel', 'キャンセル'],
+    noTemplates: ['ยังไม่มีเทมเพลต', 'No Templates Yet', 'テンプレートはまだありません'],
+    notReady: ['ยังไม่เปิดใช้งาน', 'Not Available Yet', 'まだ使えません'],
+    templatesNotReady: ['ยังใช้เทมเพลตไม่ได้ ต้องรัน SQL ใน Supabase ก่อน', 'Templates aren’t set up yet: run the SQL in Supabase first', 'テンプレートは未設定です。先にSupabaseでSQLを実行してください'],
+    loadError: ['โหลดข้อมูลไม่สำเร็จ', 'Couldn’t Load The Data', '読み込めませんでした'],
+    loading: ['กำลังโหลด…', 'Loading…', '読み込み中…'],
+    created: ['สร้างงานแล้ว', 'Task Created', 'タスクを作成しました'],
+    createdN: ['สร้างงานแล้ว พร้อมงานย่อย {n} งาน', 'Task created with {n} subtasks', 'サブタスク{n}件付きで作成しました'],
+    saveError: ['บันทึกไม่สำเร็จ', 'Couldn’t Save', '保存できませんでした'],
+    emptyName: ['กรุณาใส่ชื่องาน', 'Please enter a task name', 'タスク名を入力してください'],
+
+    lateTitle: ['รายการล่าช้า・รอ', 'Late & Waiting', '遅延・待ち一覧'],
+    asOf: ['ข้อมูล ณ {t}', 'As Of {t}', '{t} 時点'],
+    team: ['ทีม', 'Team', 'チーム'],
+    allTeams: ['ทุกทีม', 'All Teams', '全チーム'],
+    typeOver: ['เลยกำหนด', 'Overdue', '期限超過'],
+    typeLate: ['เริ่มช้า', 'Late Start', '着手遅れ'],
+    typeStall: ['หยุดนิ่ง', 'Stalled', '停滞'],
+    typeAi: ['ข้อเสนอที่ยังไม่ตอบ', 'Unanswered Suggestions', '未回答の提案'],
+    typeWait: ['รอนาน', 'Long Wait', '長期待ち'],
+    ofN: ['จาก {n}', 'of {n}', '{n}件中'],
+    heatmap: ['ฮีตแมป: ผู้รับผิดชอบ × ประเภท', 'Heatmap: assignee × type', 'ヒートマップ：担当者 × 種類'],
+    few: ['น้อย', 'Few', '少'],
+    many: ['มาก', 'Many', '多'],
+    lateLegend: ['เลยกำหนด = เลยวันส่งและยังไม่เสร็จ · หยุดนิ่ง = กำลังทำแต่ไม่อัปเดต 3 วัน · รอนาน = อยู่ใน “รอ” 3 วันขึ้นไป', 'Overdue = past due, not done · Stalled = in progress, no update for 3 days · Long wait = “Waiting” for 3+ days', '期限超過＝期限切れ未完了・停滞＝進行中で3日更新なし・長期待ち＝「待ち」3日以上'],
+    nTasks: ['{n} งาน', '{n} Tasks', '{n}件'],
+    daysLate: ['วันที่ช้า', 'days late', '日遅れ'],
+    daysWaiting: ['วันที่รอ', 'days waiting', '日待ち'],
+    daysStill: ['วันที่นิ่ง', 'days idle', '日停滞'],
+    dueOn: ['ส่ง {d}', 'due {d}', '期限 {d}'],
+    clickHint: ['คลิกช่องเพื่อกรองตามคนและประเภท · คลิกการ์ดเพื่อดูรายละเอียด', 'Click a cell to filter by person and type · click a card for details', 'セルで担当者と種類を絞り込み・カードで詳細'],
+    clearFilter: ['ล้างตัวกรอง', 'Clear Filter', '絞り込み解除'],
+    nothingLate: ['ไม่มีงานในกลุ่มนี้', 'Nothing In This Group', 'この種類のタスクはありません'],
+    assigneeCol: ['ผู้รับผิดชอบ', 'Assignee', '担当者'],
+
+    tplTitle: ['เทมเพลต・งานประจำ', 'Templates & Recurring', 'テンプレート・定期タスク'],
+    tplSub: ['แก้ได้เฉพาะหัวหน้า ผู้บริหาร และแอดมิน', 'Only leaders, owners and admins can edit', 'リーダー・オーナー・管理者のみ編集できます'],
+    newTemplate: ['เทมเพลตใหม่', 'New Template', '新しいテンプレート'],
+    tplName: ['ชื่อเทมเพลต', 'Template Name', 'テンプレート名'],
+    taskType: ['ประเภทงาน', 'Task Type', 'タスク分類'],
+    active: ['ใช้งาน', 'Active', '有効'],
+    namesNote: ['ชื่อภาษาอื่นแก้ได้เอง (ยังไม่แปลอัตโนมัติ)', 'Names in other languages are editable (not translated automatically yet)', '他言語の名前は編集できます（自動翻訳はまだ）'],
+    workflow: ['ขั้นตอน · {n} ขั้น', 'Workflow · {n} Steps', 'ワークフロー・{n}ステップ'],
+    dragNote: ['ลากเพื่อเรียงใหม่', 'Drag To Reorder', 'ドラッグで並べ替え'],
+    startPlus: ['เริ่ม +', 'Start +', '開始 +'],
+    stepName: ['ชื่อขั้นตอน', 'Step Name', 'ステップ名'],
+    role: ['บทบาท', 'Role', '役割'],
+    addStep: ['+ เพิ่มขั้นตอน', '+ Add Step', '+ ステップ追加'],
+    removeStep: ['ลบขั้นตอน', 'Remove Step', 'ステップ削除'],
+    moveLeft: ['เลื่อนไปก่อน', 'Move Earlier', '前へ'],
+    moveRight: ['เลื่อนไปหลัง', 'Move Later', '後へ'],
+    recurring: ['งานประจำ', 'Recurring Task', '定期タスク'],
+    monthly: ['รายเดือน', 'Monthly', '毎月'],
+    nextRun: ['ครั้งถัดไป: — · สร้างล่วงหน้า — วัน', 'Next: — · — days ahead', '次回：—・—日前に作成'],
+    targetProject: ['โปรเจกต์ปลายทาง', 'Target Project', '登録先プロジェクト'],
+    recurNote: ['ตรวจทุกวันเวลา 0:30 และสร้างให้อัตโนมัติ ไม่ซ้ำ — ยังไม่เปิดใช้งาน', 'Checked daily at 0:30 and created automatically · no duplicates — not available yet', '毎日0:30に確認し自動作成・重複なし — まだ使えません'],
+    saveTemplate: ['บันทึกเทมเพลต', 'Save Template', 'テンプレートを保存'],
+    saved: ['บันทึกเทมเพลตแล้ว', 'Template Saved', 'テンプレートを保存しました'],
+    std: ['เวลามาตรฐาน', 'Standard Time', '標準時間'],
+    unknown: ['ไม่ทราบ', 'Not Sure', '不明'],
+    stepRequired: ['ทุกขั้นตอนต้องมีชื่อ', 'Every step needs a name', 'すべてのステップに名前が必要です'],
+    nameRequired: ['กรุณาใส่ชื่อเทมเพลต', 'Please enter a template name', 'テンプレート名を入力してください'],
+    readOnlyTpl: ['ดูได้อย่างเดียว · แก้ได้เฉพาะหัวหน้า ผู้บริหาร และแอดมิน', 'View only · leaders, owners and admins can edit', '閲覧のみ・編集はリーダー・オーナー・管理者'],
+
+    setTitle: ['ตั้งค่า', 'Settings', '設定'],
+    setSub: ['บันทึกอัตโนมัติเมื่อเปลี่ยนค่า (ในเบราว์เซอร์นี้)', 'Changes are saved automatically (in this browser)', '変更は自動保存（このブラウザ）'],
+    displayLang: ['ภาษาที่แสดง', 'Display Language', '表示言語'],
+    langNote: ['ชื่องานและรายละเอียดแสดงเป็นภาษานี้ · ถ้าไม่มีคำแปลจะแสดงต้นฉบับ', 'Task names and details show in this language · original text if there is no translation', 'タスク名と詳細をこの言語で表示・翻訳がなければ原文'],
+    draft: ['(ร่าง)', '(draft)', '（案）'],
+    startScreen: ['หน้าแรก', 'Start Screen', '最初の画面'],
+    kanbanDefault: ['ตัวกรองคัมบังเริ่มต้น', 'Default Kanban Filter', 'かんばんの初期フィルター'],
+    mine: ['ของฉัน', 'Mine', '自分'],
+    profile: ['โปรไฟล์', 'Profile', 'プロフィール'],
+    teamUndefined: ['ทีม: — (ยังไม่กำหนด)', 'Team: — (not defined yet)', 'チーム：—（未設定）'],
+    roleNote: ['เจ้าของระบบหรือ IT เป็นคนเปลี่ยนบทบาทและทีม', 'Owners or IT change roles and teams', '役割とチームはオーナーかITが変更します'],
+    chatAlert: ['แจ้งเตือนรายวันทาง Google Chat', 'Daily Google Chat Alert', '毎日のGoogle Chat通知'],
+    chatTime: ['8:00 (ร่าง) · ส่งเป็นภาษาของคุณ — ยังไม่เปิดใช้งาน', '8:00 (draft) · sent in your language — not available yet', '8:00（案）・あなたの言語で送信 — まだ使えません'],
+    alOver: ['งานเลยกำหนด', 'Overdue Tasks', '期限超過タスク'],
+    alOverS: ['เลยวันส่งและยังไม่เสร็จ', 'Past due and not done', '期限切れで未完了'],
+    alLate: ['งานเริ่มช้า', 'Late-start Tasks', '着手遅れタスク'],
+    alLateS: ['เลยวันเริ่มแต่ยังไม่เริ่ม', 'Past the start date, not started', '開始日を過ぎて未着手'],
+    alStall: ['งานหยุดนิ่ง', 'Stalled Tasks', '停滞タスク'],
+    alStallS: ['ไม่อัปเดต 3 วัน', 'No update for 3 days', '3日間更新なし'],
+    alAi: ['ข้อเสนอ AI ที่ยังไม่ตอบ', 'Unanswered AI Suggestions', '未回答のAI提案'],
+    alAiS: ['ตั้งแต่ 1 วันขึ้นไป', '1 day or more', '1日以上'],
+    alWait: ['รอ 3 วันขึ้นไป', 'Waiting 3+ Days', '3日以上待ち'],
+    alWaitS: ['เฉพาะหัวหน้า', 'Leaders Only', 'リーダーのみ'],
+    prefSaved: ['บันทึกแล้ว', 'Saved', '保存しました'],
+
+    leadersOnly: ['เฉพาะหัวหน้าและผู้บริหาร', 'Leaders And Owners Only', 'リーダー・オーナーのみ'],
+    teamToday: ['งานวันนี้ของทีม', 'Team Tasks Today', 'チームの今日のタスク'],
+    teamSub: ['{date} · {n} คน', '{date} · {n} People', '{date}・{n}人'],
+    doneTodayShort: ['เสร็จวันนี้', 'Done Today', '今日完了'],
+    alsoWatcher: ['เกี่ยวข้องในฐานะผู้ติดตามด้วย', 'Also involved as a watcher', 'ウォッチャーとしても関与'],
+    assigneeIs: ['ผู้รับผิดชอบ: {p}', 'Assignee: {p}', '担当：{p}'],
+    dayOfWaiting: ['รอวันที่ {n}', 'Day {n} Of Waiting', '待ち{n}日目'],
+    teamHint: ['คลิกชื่อเพื่อดูคัมบังของคนนั้น · คลิกงานเพื่อดูรายละเอียด · หน้านี้ไว้ดูอย่างเดียว ปิดหรือแก้งานในรายละเอียดการ์ด', 'Click a name to see that person’s kanban · click a task for card details · this screen is for viewing; complete or change tasks in card details', '名前でその人のかんばん・タスクで詳細・この画面は閲覧用（完了や変更はカード詳細で）'],
+    nobodyToday: ['วันนี้ยังไม่มีงานของทีม', 'No team tasks for today', '今日のチームタスクはありません'],
+    noTasksToday: ['ไม่มีงาน', 'No Tasks', 'タスクなし']
+  };
+
+  const lang = () => ({ TH: 0, EN: 1, JP: 2 }[App.language] ?? 0);
+  const pt = key => (P[key] || [key, key, key])[lang()];
+  const ptf = (key, values) => Object.keys(values || {}).reduce(
+    (text, name) => text.split('{' + name + '}').join(values[name]), pt(key));
+  const esc = value => escapeHtml(value);
+  const $p = id => document.getElementById(id);
+
+  const S = {
+    templates: null, canManage: false, templatesError: '',
+    pickId: null, pickCat: '', pickSearch: '', pickName: '', pickStart: '',
+    late: null, lateType: 'over', latePerson: '',
+    editId: null, draft: null, dragIndex: null,
+    team: null
+  };
+
+  // Category look (design: Project / Case / Routine / Issue)
+  const CAT = {
+    C01: { icon: 'clock', color: '#7b8ff0' },
+    C02: { icon: 'alert', color: '#8490a5' },
+    C03: { icon: 'columns', color: '#5b6fd8' },
+    C04: { icon: 'copy', color: '#3653d1' },
+    C05: { icon: 'folder', color: '#4765e8' }
+  };
+
+  const TIMES = [15, 30, 60, 240, 480];
+
+  function readPref(key, fallback) {
+    try { return localStorage.getItem('mytask.' + key) || fallback; } catch (error) { return fallback; }
+  }
+
+  function writePref(key, value) {
+    try { localStorage.setItem('mytask.' + key, value); return true; } catch (error) { return false; }
+  }
+
+  function addDaysTo(date, days) {
+    const value = new Date(date + 'T00:00:00Z');
+    value.setUTCDate(value.getUTCDate() + Number(days || 0));
+    return value.toISOString().slice(0, 10);
+  }
+
+  function nowLine() {
+    const locale = { TH: 'th-TH-u-ca-gregory', EN: 'en-US', JP: 'ja-JP' }[App.language] || 'th-TH';
+    try {
+      const time = new Intl.DateTimeFormat(locale, { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit' }).format(new Date());
+      return time + ', ' + localeDateLine();
+    } catch (error) {
+      return localeDateLine();
+    }
+  }
+
+  function pageHead(title, sub, tools) {
+    return `
+      <section class="c-page-head">
+        <div><h1>${esc(title)}</h1><p class="sub">${esc(sub)}</p></div>
+        <div class="c-page-tools">${tools || ''}</div>
+      </section>
+    `;
+  }
+
+  function show(id, html) {
+    const node = $p(id);
+    if (node) node.innerHTML = html;
+  }
+
+  // Extras for many tasks, 1,000 ids per call
+  async function extrasFor(rows) {
+    const out = {};
+    // Speed: the board answer normally carries them (fetchAllTasks)
+    rows.forEach(row => { if (App.taskExtras[row.ID_Task]) out[row.ID_Task] = App.taskExtras[row.ID_Task]; });
+    const ids = rows.map(row => row.ID_Task).filter(id => !App.taskExtras[id]);
+    for (let i = 0; i < ids.length; i += 1000) {
+      try {
+        const result = await callServer('getMyTaskExtras', ids.slice(i, i + 1000));
+        (result && result.extras || []).forEach(row => { out[row.taskId] = row; });
+      } catch (error) {
+        console.warn('[Pages] extras not loaded', error);
+      }
+    }
+    Object.assign(App.taskExtras, out);
+    return out;
+  }
+
+
+  // Speed: the same task lists as the kanban, so both share the browser cache
+  function boardParams(scope) {
+    return { scope, status: '', priority: '', search: '' };
+  }
+
+  function cachedRows(scope) {
+    const rows = MyTaskFrontendCache.get('kanban', boardParams(scope));
+    return Array.isArray(rows) ? rows : null;
+  }
+
+  async function freshRows(scope) {
+    const generation = MyTaskFrontendCache.getGeneration();
+    const rows = (await fetchAllTasks(boardParams(scope))) || [];
+    if (dashboardWritesPending === 0) MyTaskFrontendCache.set('kanban', boardParams(scope), rows, generation);
+    return rows;
+  }
+
+  function lateScope() {
+    return isPrivileged() ? 'all' : 'my';
+  }
+
+  function lateFrom(rows) {
+    return mainTasks(rows).map(task => ({ task, kinds: lateKinds(task, App.taskExtras[task.ID_Task]) }))
+      .filter(row => Object.keys(row.kinds).length);
+  }
+
+  // Run when the first screen has finished loading (or after 15 s at most)
+  function whenIdle(run) {
+    const started = Date.now();
+    const timer = setInterval(() => {
+      const busy = Object.values(App.loading || {}).some(Boolean);
+      if ((!busy && Date.now() - started > 1500) || Date.now() - started > 15000) {
+        clearInterval(timer);
+        run();
+      }
+    }, 300);
+  }
+
+
+  // ==========================================
+  // 2. TEMPLATES (shared by SCR-05 and SCR-07)
+  // ==========================================
+
+  async function getTemplates(force) {
+    if (S.templates && !force) return S.templates;
+    try {
+      const result = requireSuccess(await callServer('listMyTaskTemplates'));
+      S.templates = result.templates || [];
+      S.canManage = result.canManage === true;
+      S.templatesError = '';
+    } catch (error) {
+      console.error(error);
+      S.templates = [];
+      S.templatesError = /TEMPLATES_NOT_READY/.test(String(error && error.message)) ? 'templatesNotReady' : 'loadError';
+    }
+    return S.templates;
+  }
+
+  function tplName(tpl) {
+    return (tpl.names && tpl.names[App.language]) || tpl.templateName;
+  }
+
+  function tplDays(tpl) {
+    const all = [tpl.dueInDays].concat((tpl.subItems || []).map(item => item.dueInDays));
+    return Math.max(0, ...all.map(value => Number(value) || 0));
+  }
+
+  function tplMeta(tpl) {
+    return [
+      tpl.categoryId ? t(tpl.categoryId) : '',
+      ptf('nSub', { n: (tpl.subItems || []).length }),
+      ptf('nDays', { n: tplDays(tpl) })
+    ].filter(Boolean).join(' · ');
+  }
+
+  function tplCard(tpl, selected, attr, dots) {
+    const look = CAT[tpl.categoryId] || CAT.C03;
+    const steps = Math.min(8, (tpl.subItems || []).length);
+    return `
+      <button type="button" class="c-tpl-card" ${attr}="${esc(tpl.templateId)}" aria-pressed="${selected}">
+        <span class="c-tpl-icon" style="background:${look.color}">${icon(look.icon, 16)}</span>
+        ${dots && steps ? `<span class="c-tpl-dots" aria-hidden="true">${'<i></i>'.repeat(steps)}</span>` : ''}
+        <b>${esc(tplName(tpl))}</b>
+        <small>${esc(tplMeta(tpl))}</small>
+      </button>
+    `;
+  }
+
+  function catChips(current, attr) {
+    const cats = Array.from(new Set((S.templates || []).map(tpl => tpl.categoryId).filter(Boolean))).sort();
+    return `<div class="c-cat-chips">
+      <button type="button" class="c-chip-btn" ${attr}="" aria-pressed="${!current}">${esc(pt('all'))}</button>
+      ${cats.map(cat => `<button type="button" class="c-chip-btn" ${attr}="${cat}" aria-pressed="${current === cat}">${esc(t(cat))}</button>`).join('')}
+    </div>`;
+  }
+
+
+  // ==========================================
+  // 3. SCR-05 CHOOSE TEMPLATE
+  // ==========================================
+
+  async function loadPick() {
+    if (!S.pickStart) S.pickStart = todayDate();
+    // Speed: show the templates already loaded, then refresh quietly
+    const before = S.templates ? JSON.stringify(S.templates) : null;
+    if (before) renderPick();
+    else show('viewTemplatePick', pageHead(pt('pickTitle'), pt('pickSub')) + `<p class="muted">${esc(pt('loading'))}</p>`);
+    markTemplatesNav();
+    await getTemplates(true);
+    if (App.view !== 'templatePick') return;
+    if (JSON.stringify(S.templates) !== before) renderPick();
+    markTemplatesNav();
+  }
+
+  function pickList() {
+    const query = S.pickSearch.trim().toLowerCase();
+    return (S.templates || []).filter(tpl =>
+      (!S.pickCat || tpl.categoryId === S.pickCat) &&
+      (!query || (tplName(tpl) + ' ' + tpl.templateName).toLowerCase().includes(query)));
+  }
+
+  function renderPick() {
+    const list = pickList();
+    if (!list.some(tpl => tpl.templateId === S.pickId)) {
+      S.pickId = list.length ? list[0].templateId : null;
+      S.pickName = '';
+    }
+    const tpl = (S.templates || []).find(item => item.templateId === S.pickId);
+    if (tpl && !S.pickName) S.pickName = tpl.taskName || tplName(tpl);
+
+    const tools = `
+      <label class="c-search">${icon('search', 15)}
+        <input id="pickSearch" type="search" value="${esc(S.pickSearch)}" placeholder="${esc(pt('searchTemplates'))}">
+      </label>`;
+
+    let body = '';
+    if (S.templatesError) {
+      body = `<p class="message error c-page-msg">${esc(pt(S.templatesError))}</p>`;
+    } else if (!(S.templates || []).length) {
+      body = `<p class="muted c-page-msg">${esc(pt('noTemplates'))}</p>`;
+    } else {
+      body = catChips(S.pickCat, 'data-pick-cat') +
+        `<div class="c-tpl-grid">${list.map(item => tplCard(item, item.templateId === S.pickId, 'data-pick-id', false)).join('')}</div>` +
+        (tpl ? pickPanel(tpl) : '');
+    }
+    show('viewTemplatePick', pageHead(pt('pickTitle'), pt('pickSub'), tools) + body);
+  }
+
+  function pickPanel(tpl) {
+    const start = S.pickStart || todayDate();
+    const me = App.user ? App.user.email : '';
+    const parentDue = tpl.dueInDays == null ? '' : addDaysTo(start, tpl.dueInDays);
+    const kids = (tpl.subItems || []).map(item => {
+      const due = item.dueInDays == null ? '' : addDaysTo(start, item.dueInDays);
+      const meta = [item.role || personLabel(me), item.standardMinutes ? minutesText(item.standardMinutes) : ''].filter(Boolean).join(' · ');
+      return `
+        <div class="c-tree-kid">
+          ${avatarHtml(me, 26)}
+          <div><b>${esc(item.taskName)}</b><small>${esc(meta)}</small></div>
+          ${due ? `<span class="c-chip">${esc(shortDate(due))}</span>` : '<span></span>'}
+        </div>`;
+    }).join('');
+    const n = (tpl.subItems || []).length;
+    return `
+      <section class="c-card-box c-pick-panel">
+        <div class="c-pick-form">
+          <div><label for="pickName">${esc(pt('parentName'))}</label>
+            <input id="pickName" maxlength="300" value="${esc(S.pickName)}"></div>
+          <div><label for="pickStart">${esc(pt('startDate'))}</label>
+            <input id="pickStart" type="date" value="${esc(start)}"></div>
+          <div><label>${esc(pt('assignee'))}</label>
+            <div class="c-fake-select c-off" title="${esc(pt('notReady'))}">${avatarHtml(me, 22)}<span>${esc(personLabel(me))} ${esc(pt('me'))}</span></div></div>
+          <div><label>${esc(pt('project'))}</label>
+            <select disabled class="c-off" title="${esc(pt('notReady'))}"><option>${esc(pt('none'))}</option></select></div>
+        </div>
+        <div class="c-pick-title"><h3>${esc(pt('toCreate'))}</h3><span class="c-note">${esc(ptf('toCreateNote', { n }))}</span></div>
+        <div class="c-tree">
+          <div class="c-tree-parent">
+            ${avatarHtml(me, 30)}
+            <div><b>${esc(S.pickName || tplName(tpl))}</b><small>${esc(personLabel(me))}${tpl.standardMinutes ? ' · ' + esc(minutesText(tpl.standardMinutes)) : ''}</small></div>
+            ${parentDue ? `<span class="c-chip">${esc(shortDate(parentDue))}</span>` : '<span></span>'}
+          </div>
+          ${n ? `<span class="c-tree-line"></span><div class="c-tree-kids">${kids}</div>` : ''}
+        </div>
+        <div id="pickMessage" class="message c-page-msg"></div>
+        <div class="c-pick-actions">
+          <button type="button" class="secondary" id="pickCancel">${esc(pt('cancel'))}</button>
+          <button type="button" class="primary" id="pickCreate">${esc(ptf('createN', { n }))}</button>
+        </div>
+      </section>
+    `;
+  }
+
+  async function createFromPick() {
+    const tpl = (S.templates || []).find(item => item.templateId === S.pickId);
+    if (!tpl || App.saving) return;
+    const name = String(S.pickName || '').trim();
+    if (!name || name.length > 300) {
+      showMessage('pickMessage', pt('emptyName'), 'error');
+      return;
+    }
+    const start = S.pickStart || todayDate();
+    App.saving = true;
+    $p('pickCreate').disabled = true;
+    showMessage('pickMessage', t('saving'));
+    try {
+      const result = requireSuccess(await callServer('createMyTask', {
+        taskName: name,
+        taskDetail: tpl.taskDetail || '',
+        categoryId: tpl.categoryId || 'C03',
+        priorityId: tpl.priorityId || 'P02',
+        startDate: start,
+        dueDate: tpl.dueInDays == null ? '' : addDaysTo(start, tpl.dueInDays),
+        standardMinutes: tpl.standardMinutes || null,
+        templateId: tpl.templateId
+      }));
+      const made = (result.templateSubtasks && result.templateSubtasks.created) || 0;
+      notify(made ? ptf('createdN', { n: made }) : pt('created'));
+      hideBusy('pickMessage');
+      if (result.templateSubtasks && result.templateSubtasks.failed) {
+        notify(pt('saveError'), 'warning');
+      }
+      S.pickName = '';
+      App.saving = false;
+      navigate('dashboard');
+      refreshAll();
+    } catch (error) {
+      console.error(error);
+      showMessage('pickMessage', pt('saveError'), 'error');
+    } finally {
+      App.saving = false;
+      if ($p('pickCreate')) $p('pickCreate').disabled = false;
+    }
+  }
+
+  function markTemplatesNav() {
+    document.querySelectorAll('[data-view="templates"]').forEach(button => button.classList.add('active'));
+  }
+
+
+  // ==========================================
+  // 4. SCR-06 LATE & WAITING
+  // ==========================================
+
+  const LATE_TYPES = ['over', 'late', 'stall', 'ai', 'wait'];
+  const LATE_LABEL = { over: 'typeOver', late: 'typeLate', stall: 'typeStall', ai: 'typeAi', wait: 'typeWait' };
+
+  function textDay(value) {
+    const match = String(value || '').match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+    return match ? match[1] + '-' + ('0' + match[2]).slice(-2) + '-' + ('0' + match[3]).slice(-2) : '';
+  }
+
+  // Which late groups a task is in, with "days" for the badge
+  function lateKinds(task, extra) {
+    const today = todayDate();
+    const open = OPEN_STATUS.includes(task.ID_Status);
+    const due = normalizeDate(task.Due_Date);
+    const start = normalizeDate(task.Start_Date);
+    const kinds = {};
+    if (open && due && due < today) kinds.over = daysBetween(due, today);
+    if (task.ID_Status === STATUS.NOT_START && start && start < today) kinds.late = daysBetween(start, today);
+    const updated = textDay(extra && extra.updateDate);
+    if (task.ID_Status === STATUS.ONGOING && updated && daysBetween(updated, today) >= 3) kinds.stall = daysBetween(updated, today);
+    const since = textDay(extra && extra.waitingSince);
+    if (task.ID_Status === STATUS.WAITING && since && daysBetween(since, today) >= 3) kinds.wait = daysBetween(since, today);
+    return kinds;
+  }
+
+  async function loadLate(quiet) {
+    if (!App.user) return;
+    if (!quiet && !S.late) show('viewLate', pageHead(pt('lateTitle'), ptf('asOf', { t: nowLine() })) + `<p class="muted">${esc(pt('loading'))}</p>`);
+    try {
+      const rows = await freshRows(lateScope());
+      await extrasFor(rows);
+      S.late = lateFrom(rows);
+      setBadge();
+      if (!quiet && App.view === 'late') renderLate();
+    } catch (error) {
+      console.error(error);
+      if (!quiet) show('viewLate', pageHead(pt('lateTitle'), '') + `<p class="message error">${esc(pt('loadError'))}</p>`);
+    }
+  }
+
+  function setBadge() {
+    const badge = $p('navLateBadge');
+    if (!badge || !S.late) return;
+    badge.textContent = String(S.late.length);
+    badge.hidden = S.late.length === 0;
+  }
+
+  function renderLate() {
+    const rows = S.late || [];
+    const total = rows.length;
+    const count = type => rows.filter(row => type in row.kinds).length;
+
+    const tiles = LATE_TYPES.map(type => {
+      const n = type === 'ai' ? null : count(type);
+      const pct = total && n ? n * 100 / total : 0;
+      const color = { over: '#d64545', late: '#4765e8', stall: '#4765e8', ai: '#4765e8', wait: '#4765e8' }[type];
+      return `
+        <button type="button" class="c-late-tile ${type === 'ai' ? 'is-off' : ''}" data-late-type="${type}"
+          aria-pressed="${S.lateType === type}" ${type === 'ai' ? `disabled title="${esc(pt('notReady'))}"` : ''}>
+          ${ringSvg(pct, 40, 4, color, n === null ? '–' : String(n))}
+          <span><b>${esc(pt(LATE_LABEL[type]))}</b><small>${esc(ptf('ofN', { n: total }))}</small></span>
+        </button>`;
+    }).join('');
+
+    // Heatmap: assignee × type
+    const people = {};
+    rows.forEach(row => {
+      const key = personLabel(row.task.Person_In_Charge);
+      if (!people[key]) people[key] = { value: row.task.Person_In_Charge, counts: {} };
+      Object.keys(row.kinds).forEach(type => { people[key].counts[type] = (people[key].counts[type] || 0) + 1; });
+    });
+    const names = Object.keys(people).sort((a, b) =>
+      Object.values(people[b].counts).reduce((x, y) => x + y, 0) - Object.values(people[a].counts).reduce((x, y) => x + y, 0) || a.localeCompare(b));
+    const level = n => n >= 3 ? 'h3' : n === 2 ? 'h2' : n === 1 ? 'h1' : 'h0';
+    const heat = `
+      <section class="c-card-box c-heat">
+        <div class="c-heat-head"><h3>${esc(pt('heatmap'))}</h3>
+          <span class="c-heat-scale">${esc(pt('few'))} <i style="background:#f6f7fb"></i><i style="background:#fde2df"></i><i style="background:#f8b4ad"></i><i style="background:#e0675c"></i> ${esc(pt('many'))}</span></div>
+        <table>
+          <thead><tr><th>${esc(pt('assigneeCol'))}</th>
+            ${LATE_TYPES.map(type => `<th class="${S.lateType === type ? 'is-on' : ''}">${type === 'ai' ? esc(pt(LATE_LABEL[type])) :
+              `<button type="button" data-late-type="${type}">${esc(pt(LATE_LABEL[type]))}</button>`}</th>`).join('')}</tr></thead>
+          <tbody>
+            ${names.map(name => `<tr>
+              <td class="c-heat-who"><span>${avatarHtml(people[name].value, 24)}${esc(name)}</span></td>
+              ${LATE_TYPES.map(type => {
+                const n = type === 'ai' ? 0 : (people[name].counts[type] || 0);
+                const on = S.latePerson === name && S.lateType === type;
+                return `<td><button type="button" class="c-heat-cell ${level(n)} ${on ? 'is-on' : ''}"
+                  data-heat-person="${esc(name)}" data-heat-type="${type}" ${n && type !== 'ai' ? '' : 'disabled'}>${type === 'ai' ? '–' : n}</button></td>`;
+              }).join('')}
+            </tr>`).join('') || `<tr><td colspan="6" class="muted">${esc(pt('nothingLate'))}</td></tr>`}
+          </tbody>
+        </table>
+        <p class="c-note">${esc(pt('lateLegend'))}</p>
+      </section>`;
+
+    const list = rows
+      .filter(row => S.lateType in row.kinds && (!S.latePerson || personLabel(row.task.Person_In_Charge) === S.latePerson))
+      .sort((a, b) => b.kinds[S.lateType] - a.kinds[S.lateType]);
+    const unit = { over: 'daysLate', late: 'daysLate', stall: 'daysStill', wait: 'daysWaiting' }[S.lateType] || 'daysLate';
+    const cards = list.map(row => {
+      const task = row.task;
+      const meta = [personLabel(task.Person_In_Charge), task.Type_Task_Category ? t(task.Type_Task_Category) : '',
+        task.Due_Date ? ptf('dueOn', { d: shortDate(task.Due_Date) }) : ''].filter(Boolean).join(' · ');
+      return `
+        <button type="button" class="c-late-row" data-open-task="${esc(task.ID_Task)}">
+          ${avatarHtml(task.Person_In_Charge, 32)}
+          <span><b>${esc(localizedName(task, 'Task_Name'))}</b><small>${esc(meta)}</small></span>
+          <span class="c-days"><strong>${row.kinds[S.lateType]}</strong><span>${esc(pt(unit))}</span></span>
+        </button>`;
+    }).join('');
+
+    const tools = `
+      <label class="c-note" for="lateTeam">${esc(pt('team'))}</label>
+      <label class="c-chip-select c-off" title="${esc(pt('notReady'))}">
+        <select id="lateTeam" disabled><option>${esc(pt('allTeams'))}</option></select>
+      </label>`;
+
+    show('viewLate', pageHead(pt('lateTitle'), ptf('asOf', { t: nowLine() }), tools) + `
+      <div class="c-late-tiles">${tiles}</div>
+      <div class="c-late-body">
+        ${heat}
+        <section class="c-late-list">
+          <h3>${esc(pt(LATE_LABEL[S.lateType]))} · ${esc(ptf('nTasks', { n: list.length }))}
+            ${S.latePerson ? `<button type="button" class="c-late-filter" data-late-clear>${esc(S.latePerson)} ✕</button>` : ''}</h3>
+          ${cards || `<p class="muted">${esc(pt('nothingLate'))}</p>`}
+          <p class="c-note">${esc(pt('clickHint'))}</p>
+        </section>
+      </div>`);
+  }
+
+
+  // ==========================================
+  // 5. SCR-07 TEMPLATES & RECURRING
+  // ==========================================
+
+  async function loadTemplatesPage() {
+    // Speed: show the templates already loaded, then refresh quietly
+    const before = S.templates ? JSON.stringify(S.templates) : null;
+    if (before && S.draft) renderTemplates();
+    else show('viewTemplates', pageHead(pt('tplTitle'), pt('tplSub')) + `<p class="muted">${esc(pt('loading'))}</p>`);
+    await getTemplates(true);
+    if (App.view !== 'templates') return;
+    if (before && S.draft && JSON.stringify(S.templates) === before) return;
+    if (before && S.draft) readDraftFromForm();
+    if (!S.draft || (S.editId && !(S.templates || []).some(tpl => tpl.templateId === S.editId))) {
+      const first = (S.templates || [])[0];
+      S.editId = first ? first.templateId : null;
+      S.draft = first ? draftFrom(first) : newDraft();
+    }
+    renderTemplates();
+  }
+
+  function newDraft() {
+    return {
+      templateId: '', names: { TH: '', EN: '', JP: '' }, categoryId: 'C03', active: true,
+      taskName: '', taskDetail: '', priorityId: 'P02', standardMinutes: null, dueInDays: null,
+      steps: [{ taskName: '', standardMinutes: null, dueInDays: 1, role: '' }]
+    };
+  }
+
+  function draftFrom(tpl) {
+    const names = Object.assign({ TH: '', EN: '', JP: '' }, tpl.names || {});
+    if (!names[App.language]) names[App.language] = tpl.templateName;
+    return {
+      templateId: tpl.templateId, names, categoryId: tpl.categoryId || 'C03', active: true,
+      taskName: tpl.taskName, taskDetail: tpl.taskDetail || '', priorityId: tpl.priorityId || 'P02',
+      standardMinutes: tpl.standardMinutes, dueInDays: tpl.dueInDays,
+      steps: (tpl.subItems || []).map(item => ({
+        taskName: item.taskName, standardMinutes: item.standardMinutes, dueInDays: item.dueInDays,
+        role: item.role || '', categoryId: item.categoryId, priorityId: item.priorityId, taskDetail: item.taskDetail
+      }))
+    };
+  }
+
+  function timeOptions(value) {
+    const current = value == null ? null : Number(value);
+    const list = TIMES.slice();
+    if (current !== null && !list.includes(current)) list.push(current);
+    return `<option value="">${esc(pt('unknown'))}</option>` +
+      list.map(m => `<option value="${m}" ${m === current ? 'selected' : ''}>${esc(minutesText(m))}</option>`).join('');
+  }
+
+  function renderTemplates() {
+    const can = S.canManage;
+    const dis = can ? '' : 'disabled';
+    const d = S.draft || newDraft();
+    const roles = Array.from(new Set((S.templates || []).flatMap(tpl => (tpl.subItems || []).map(item => item.role)).filter(Boolean)));
+
+    const tools = can ? `<button type="button" class="primary" id="tplNew">${icon('plus', 14)} ${esc(pt('newTemplate'))}</button>` : '';
+    const cards = S.templatesError
+      ? `<p class="message error c-page-msg">${esc(pt(S.templatesError))}</p>`
+      : `<div class="c-tpl-grid">${(S.templates || []).map(tpl => tplCard(tpl, tpl.templateId === S.editId, 'data-edit-id', true)).join('')}</div>`;
+
+    const langField = (code, label) => `
+      <div><label for="tplName${code}">${esc(label)}</label>
+        <input type="text" id="tplName${code}" data-name-lang="${code}" maxlength="200" value="${esc(d.names[code] || '')}" ${dis}></div>`;
+
+    const steps = d.steps.map((step, index) => `
+      <div class="c-step-card" draggable="${can}" data-step-index="${index}">
+        <div class="c-step-top">
+          <span class="c-step-no">${index + 1}</span>
+          ${can ? `<span class="c-step-move">
+            <button type="button" data-step-move="-1" data-step-at="${index}" aria-label="${esc(pt('moveLeft'))}" ${index === 0 ? 'disabled' : ''}>‹</button>
+            <button type="button" data-step-move="1" data-step-at="${index}" aria-label="${esc(pt('moveRight'))}" ${index === d.steps.length - 1 ? 'disabled' : ''}>›</button>
+          </span>` : ''}
+          <span class="c-step-off">${icon('clock', 11)}${esc(pt('startPlus'))}<input type="number" min="0" max="365"
+            data-step-field="dueInDays" data-step-at="${index}" value="${step.dueInDays == null ? '' : esc(step.dueInDays)}"
+            aria-label="${esc(pt('startPlus'))}" ${dis}>d</span>
+          ${can ? `<button type="button" class="c-del-step" data-step-del="${index}" aria-label="${esc(pt('removeStep'))}">${icon('x', 12)}</button>` : ''}
+        </div>
+        <input type="text" maxlength="300" data-step-field="taskName" data-step-at="${index}" value="${esc(step.taskName)}"
+          placeholder="${esc(pt('stepName'))}" aria-label="${esc(pt('stepName'))}" ${dis}>
+        <div class="c-step-pair">
+          <select data-step-field="standardMinutes" data-step-at="${index}" aria-label="${esc(pt('std'))}" ${dis}>${timeOptions(step.standardMinutes)}</select>
+          <input type="text" maxlength="100" list="tplRoles" data-step-field="role" data-step-at="${index}" value="${esc(step.role || '')}"
+            placeholder="${esc(pt('role'))}" aria-label="${esc(pt('role'))}" ${dis}>
+        </div>
+      </div>`).join('');
+
+    const editor = `
+      <section class="c-card-box c-edit">
+        ${can ? '' : `<div class="mt-warning" style="margin-bottom:12px">${esc(pt('readOnlyTpl'))}</div>`}
+        <div class="c-edit-names">
+          ${langField(App.language, pt('tplName') + ' (' + { TH: 'ไทย', EN: 'English', JP: '日本語' }[App.language] + ')')}
+          ${['TH', 'EN', 'JP'].filter(code => code !== App.language).map(code => langField(code, { TH: 'ไทย', EN: 'English', JP: '日本語' }[code])).join('')}
+        </div>
+        <div class="c-edit-row2">
+          <div><label for="tplCategory">${esc(pt('taskType'))}</label>
+            <select id="tplCategory" ${dis}>${['C01', 'C02', 'C03', 'C04', 'C05'].map(c => `<option value="${c}" ${c === d.categoryId ? 'selected' : ''}>${esc(t(c))}</option>`).join('')}</select></div>
+          <label class="c-active"><input type="checkbox" id="tplActive" ${d.active ? 'checked' : ''} ${dis}> ${esc(pt('active'))}</label>
+          <p class="c-note">${esc(pt('namesNote'))}</p>
+        </div>
+        <div class="c-edit-body">
+          <div>
+            <div class="c-steps-head"><h3>${esc(ptf('workflow', { n: d.steps.length }))}</h3>${can ? `<span class="c-note">${esc(pt('dragNote'))}</span>` : ''}</div>
+            <div class="c-steps" id="tplSteps">${steps}</div>
+            <datalist id="tplRoles">${roles.map(role => `<option value="${esc(role)}"></option>`).join('')}</datalist>
+            ${can && d.steps.length < 30 ? `<button type="button" class="c-add-step" id="tplAddStep">${esc(pt('addStep'))}</button>` : ''}
+          </div>
+          <aside class="c-recur c-off" title="${esc(pt('notReady'))}">
+            <div class="c-recur-top">
+              <span class="c-cal"><span>${esc(pt('monthly'))}</span><b>25</b></span>
+              <div><b>${esc(pt('recurring'))}</b><br><small class="c-note">${esc(pt('nextRun'))}</small></div>
+              <span class="c-switch" aria-hidden="true"></span>
+            </div>
+            <select disabled><option>${esc(pt('assignee'))}</option></select>
+            <label class="c-note">${esc(pt('targetProject'))}</label>
+            <select disabled><option>${esc(pt('none'))}</option></select>
+            <p class="c-note">${esc(pt('recurNote'))}</p>
+          </aside>
+        </div>
+        <div id="tplMessage" class="message c-page-msg"></div>
+        ${can ? `<div class="c-edit-foot">
+          <button type="button" class="secondary" id="tplCancel">${esc(pt('cancel'))}</button>
+          <button type="button" class="primary" id="tplSave">${esc(pt('saveTemplate'))}</button>
+        </div>` : ''}
+      </section>`;
+
+    show('viewTemplates', pageHead(pt('tplTitle'), pt('tplSub'), tools) + cards + editor);
+  }
+
+  function readDraftFromForm() {
+    const d = S.draft;
+    if (!d) return;
+    document.querySelectorAll('#viewTemplates [data-name-lang]').forEach(input => { d.names[input.dataset.nameLang] = input.value; });
+    if ($p('tplCategory')) d.categoryId = $p('tplCategory').value;
+    if ($p('tplActive')) d.active = $p('tplActive').checked;
+    document.querySelectorAll('#viewTemplates [data-step-field]').forEach(input => {
+      const step = d.steps[Number(input.dataset.stepAt)];
+      if (!step) return;
+      const field = input.dataset.stepField;
+      if (field === 'standardMinutes') step[field] = input.value ? Number(input.value) : null;
+      else if (field === 'dueInDays') step[field] = input.value === '' ? null : Math.max(0, Math.min(365, Math.round(Number(input.value)) || 0));
+      else step[field] = input.value;
+    });
+  }
+
+  async function saveTemplatePage() {
+    readDraftFromForm();
+    const d = S.draft;
+    const name = String(d.names[App.language] || d.names.TH || d.names.EN || d.names.JP || '').trim();
+    if (!name) { showMessage('tplMessage', pt('nameRequired'), 'error'); return; }
+    if (d.steps.some(step => !String(step.taskName || '').trim())) { showMessage('tplMessage', pt('stepRequired'), 'error'); return; }
+    $p('tplSave').disabled = true;
+    showMessage('tplMessage', t('saving'));
+    try {
+      const result = requireSuccess(await callServer('saveMyTaskTemplate', {
+        templateId: d.templateId || undefined,
+        templateName: name,
+        names: { TH: d.names.TH || '', EN: d.names.EN || '', JP: d.names.JP || '' },
+        active: d.active,
+        taskName: String(d.taskName || name).trim(),
+        taskDetail: d.taskDetail || '',
+        categoryId: d.categoryId,
+        priorityId: d.priorityId || 'P02',
+        standardMinutes: d.standardMinutes,
+        dueInDays: d.dueInDays,
+        subtasks: d.steps.map(step => ({
+          taskName: String(step.taskName).trim(),
+          taskDetail: step.taskDetail || '',
+          categoryId: step.categoryId || d.categoryId,
+          priorityId: step.priorityId || 'P02',
+          standardMinutes: step.standardMinutes,
+          dueInDays: step.dueInDays,
+          role: String(step.role || '').trim()
+        }))
+      }));
+      notify(pt('saved'));
+      hideBusy('tplMessage');
+      S.editId = d.active ? result.templateId : null;
+      S.draft = null;
+      await loadTemplatesPage();
+    } catch (error) {
+      console.error(error);
+      showMessage('tplMessage', pt('saveError'), 'error');
+      if ($p('tplSave')) $p('tplSave').disabled = false;
+    }
+  }
+
+
+  // ==========================================
+  // 6. SCR-08 SETTINGS
+  // ==========================================
+
+  function renderSettings() {
+    const user = App.user || {};
+    const startView = readPref('startView', 'dashboard');
+    const scope = readPref('kanbanScope', 'mine');
+    const langTile = (code, glyph, label, disabled) => `
+      <button type="button" class="c-lang-tile" data-set-lang="${code}" aria-pressed="${App.language === code}" ${disabled ? `disabled title="${esc(pt('notReady'))}"` : ''}>
+        <b>${glyph}</b><span>${label}</span>
+      </button>`;
+    const alert = (title, sub) => `
+      <div class="c-alert-row c-off" title="${esc(pt('notReady'))}">
+        <div style="flex:1"><b>${esc(pt(title))}</b><small>${esc(pt(sub))}</small></div>
+        <span class="c-switch" aria-hidden="true"></span>
+      </div>`;
+    show('viewSettings', pageHead(pt('setTitle'), pt('setSub')) + `
+      <section class="c-card-box c-set-card" style="margin-bottom:12px">
+        <h3>${esc(pt('displayLang'))}</h3>
+        <div class="c-lang-tiles">
+          ${langTile('TH', 'ก', 'ไทย')}${langTile('EN', 'A', 'English')}${langTile('JP', 'あ', '日本語')}
+          ${langTile('MY', 'မ', 'မြန်မာ ' + pt('draft'), true)}
+        </div>
+        <p class="c-note">${esc(pt('langNote'))}</p>
+      </section>
+      <div class="c-set-grid">
+        <div style="display:grid;gap:12px">
+          <section class="c-card-box c-set-card">
+            <h3>${esc(pt('startScreen'))}</h3>
+            <div class="c-start-tiles">
+              <button type="button" class="c-start-tile" data-set-start="today" aria-pressed="${startView === 'today'}"><i>${icon('clock', 15)}</i>${esc(t('todayTasks'))}</button>
+              <button type="button" class="c-start-tile" data-set-start="dashboard" aria-pressed="${startView === 'dashboard'}"><i>${icon('columns', 15)}</i>${esc(t('dashboard'))}</button>
+            </div>
+          </section>
+          <section class="c-card-box c-set-card">
+            <h3>${esc(pt('kanbanDefault'))}</h3>
+            <div class="c-chips">
+              <button type="button" class="c-chip-btn" data-set-scope="mine" aria-pressed="${scope === 'mine'}">${esc(pt('mine'))}</button>
+              <button type="button" class="c-chip-btn" data-set-scope="team" aria-pressed="${scope === 'team'}">${esc(pt('team'))}</button>
+            </div>
+          </section>
+          <section class="c-card-box c-set-card">
+            <h3>${esc(pt('profile'))}</h3>
+            <div class="c-profile">
+              ${avatarHtml(user.email, 46)}
+              <div><b style="font-size:16px">${esc(user.name || user.email || '—')}</b>
+                <div class="c-note">${esc(t(user.role || ''))} · ${esc(pt('teamUndefined'))}</div>
+                <div class="c-note">${esc(pt('roleNote'))}</div></div>
+            </div>
+          </section>
+        </div>
+        <section class="c-card-box c-set-card">
+          <h3>${esc(pt('chatAlert'))}</h3>
+          <div class="c-alert-row c-off" title="${esc(pt('notReady'))}">
+            <i class="c-start-tile" style="min-height:34px;width:34px;border:0;background:#edf1ff;color:#4765e8">${icon('clock', 15)}</i>
+            <div style="flex:1"><b>${esc(pt('chatTime'))}</b></div>
+            <span class="c-switch" aria-hidden="true"></span>
+          </div>
+          ${alert('alOver', 'alOverS')}${alert('alLate', 'alLateS')}${alert('alStall', 'alStallS')}${alert('alAi', 'alAiS')}${alert('alWait', 'alWaitS')}
+        </section>
+      </div>`);
+  }
+
+
+  // ==========================================
+  // 7. SCR-03 TEAM TASKS TODAY (leaders)
+  // ==========================================
+
+  const GROUP_LOOK = {
+    over: { label: 'overdue', color: '#d64545', icon: 'alert' },
+    today: { label: 'dueToday', color: '#d97706', icon: 'clock' },
+    doing: { label: 'ongoing', color: '#4765e8', icon: 'play' },
+    start: { label: 'startsToday', color: '#64748b', icon: 'plus' },
+    wait: { label: 'S05', color: '#b45309', icon: 'pause' },
+    done: { label: 'doneToday', color: '#1f7a4a', icon: 'check' }
+  };
+
+  function bucketOf(task, today) {
+    if (task.ID_Status === STATUS.COMPLETED) return normalizeDate(task.Completed_Date) === today ? 'done' : null;
+    if (!OPEN_STATUS.includes(task.ID_Status)) return null;
+    const due = normalizeDate(task.Due_Date);
+    const start = normalizeDate(task.Start_Date);
+    const arrived = (start && start <= today) || (due && due <= today);
+    if (!arrived && task.ID_Status !== STATUS.ONGOING && task.ID_Status !== STATUS.WAITING) return null;
+    if (due && due < today) return 'over';
+    if (due && due === today) return 'today';
+    if (task.ID_Status === STATUS.ONGOING) return 'doing';
+    if (task.ID_Status === STATUS.WAITING) return 'wait';
+    return 'start';
+  }
+
+  async function loadTeamToday() {
+    // Everyone (with photos) comes from the staff list; it may still be on its way
+    if (!App.people && typeof loadPeople === 'function') loadPeople();
+    // Speed: show the last team list (or the kanban's "all" list) at once
+    if (!S.team && cachedRows('all')) S.team = { rows: cachedRows('all'), extras: App.taskExtras };
+    if (S.team) renderTeamToday();
+    else show('todayTeam', `<p class="muted">${esc(pt('loading'))}</p>`);
+    try {
+      const rows = await freshRows('all');
+      const extras = await extrasFor(rows);
+      S.team = { rows, extras };
+      if (App.view === 'team') renderTeamToday();
+    } catch (error) {
+      console.error(error);
+      show('todayTeam', `<p class="message error">${esc(pt('loadError'))}</p>`);
+    }
+  }
+
+  function teamRow(task, group, extras, asWatcher) {
+    const look = GROUP_LOOK[group];
+    const state = taskState(task);
+    const kids = childStats(task, S.team.rows);
+    const chips = [];
+    const statusColor = STATUS_COLOR[task.ID_Status] || '#4a556b';
+    chips.push(`<span class="c-chip c-out" style="--g:${statusColor}">${esc(t(task.ID_Status))}</span>`);
+    if (state.kind === 'over') chips.push(`<span class="c-chip c-chip-over">${esc(state.days === 1 ? t('dayLate') : tf('daysLate', { n: state.days }))}</span>`);
+    if (state.kind === 'late') chips.push(`<span class="c-chip c-chip-late">${esc(state.days === 1 ? t('startedLate1') : tf('startedLate', { n: state.days }))}</span>`);
+    if (kids.total) chips.push(`<span class="c-chip">${esc(tf('subOf', { d: kids.done, t: kids.total }))}</span>`);
+    if (task.ID_Status === STATUS.WAITING) {
+      if (textValue(task.Waiting_Reason)) chips.push(`<span class="c-chip c-chip-today">${esc(task.Waiting_Reason)}</span>`);
+      const since = textDay(extras[task.ID_Task] && extras[task.ID_Task].waitingSince);
+      if (since) chips.push(`<span class="c-chip c-chip-today">${esc(ptf('dayOfWaiting', { n: daysBetween(since, todayDate()) + 1 }))}</span>`);
+    }
+    const took = minutesText(extras[task.ID_Task] && extras[task.ID_Task].actualMinutes);
+    if (group === 'done' && took) chips.push(`<span class="c-chip">${esc(tf('tookMinutes', { t: took }))}</span>`);
+    if (asWatcher) chips.push(`<span class="c-chip">${esc(ptf('assigneeIs', { p: personLabel(task.Person_In_Charge) }))}</span>`);
+    const due = normalizeDate(task.Due_Date);
+    return `
+      <button type="button" class="c-team-row ${group === 'done' ? 'is-done' : ''}" data-open-task="${esc(task.ID_Task)}" style="--g:${look.color}">
+        <span class="c-today-icon">${icon(look.icon, 13)}</span>
+        <span><b>${esc(localizedName(task, 'Task_Name'))}</b><span class="c-chips-line">${chips.join('')}</span></span>
+        ${due ? `<span class="c-chip c-date-${group === 'wait' ? 'today' : group}">${esc(shortDate(due))}</span>` : '<span></span>'}
+      </button>`;
+  }
+
+  // One person's card shows 5 tasks; the rest scroll inside that card only (like a kanban column)
+  const TEAM_CARD_ROWS = 5;
+
+  function fitTeamLists() {
+    document.querySelectorAll('#todayTeam .c-team-list').forEach(list => {
+      const rows = list.querySelectorAll('.c-team-row');
+      list.style.maxHeight = '';
+      if (rows.length <= TEAM_CARD_ROWS) return;
+      const last = rows[TEAM_CARD_ROWS - 1];
+      if (!last.offsetHeight) return;
+      list.style.maxHeight = (last.offsetTop + last.offsetHeight) + 'px';
+    });
+  }
+
+  let teamFitFrame = 0;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(teamFitFrame);
+    teamFitFrame = requestAnimationFrame(() => {
+      if (App.view === 'team') fitTeamLists();
+    });
+  });
+
+  function renderTeamToday() {
+    if (!S.team) return;
+    const today = todayDate();
+    const { extras } = S.team;
+    const rows = mainTasks(S.team.rows);
+    const people = {};
+    const order = ['over', 'today', 'doing', 'start', 'wait', 'done'];
+    // A task belongs to its first person in charge: the staff record (email) when known
+    const keyOf = value => {
+      const info = personInfo(value);
+      return info ? (info.email || info.staffId) : personLabel(value);
+    };
+    const add = (key, value, info) => {
+      if (!people[key]) people[key] = { value, info: info || null, tasks: [], watch: [] };
+      return people[key];
+    };
+    // Everyone who works here (MD_Staff, Status = Available), also with no task today
+    ((App.people && App.people.list) || []).forEach(info => {
+      if (!info.available) return;
+      const value = info.email || info.staffId;
+      if (value) add(keyOf(value), value, info);
+    });
+    rows.forEach(task => {
+      const group = bucketOf(task, today);
+      if (!group) return;
+      add(keyOf(task.Person_In_Charge), task.Person_In_Charge, personInfo(task.Person_In_Charge)).tasks.push({ task, group });
+    });
+    // watchers: tasks of others where this person is in Related_Person_In_Charge
+    rows.forEach(task => {
+      const group = bucketOf(task, today);
+      if (!group || group === 'done') return;
+      textValue(task.Related_Person_In_Charge).split(',').map(v => v.trim()).filter(Boolean).forEach(person => {
+        const key = keyOf(person);
+        if (people[key] && key !== keyOf(task.Person_In_Charge)) people[key].watch.push({ task, group });
+      });
+    });
+    const nameOf = key => people[key].info && people[key].info.name ? people[key].info.name : personLabel(people[key].value);
+    const names = Object.keys(people).sort((a, b) => people[b].tasks.length - people[a].tasks.length || nameOf(a).localeCompare(nameOf(b)));
+    const all = names.flatMap(name => people[name].tasks);
+    const count = group => all.filter(row => row.group === group).length;
+    const done = count('done');
+
+    const tiles = ['over', 'today', 'doing', 'start', 'wait'].map(group => {
+      const look = GROUP_LOOK[group];
+      const bg = { over: '#fdeceb', today: '#fff1de', doing: '#edf1ff', start: '#eef1f7', wait: '#fff1de' }[group];
+      return `<div class="c-tile" style="--g:${look.color};--gb:${bg}"><span>${esc(t(look.label))}</span><strong>${count(group)}</strong></div>`;
+    }).join('');
+
+    const cards = names.map(key => {
+      const person = people[key];
+      const list = person.tasks.slice().sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
+      const mineDone = list.filter(row => row.group === 'done').length;
+      const bar = order.map(group => {
+        const n = list.filter(row => row.group === group).length;
+        return n ? `<span style="flex:${n};background:${GROUP_LOOK[group].color}"></span>` : '';
+      }).join('');
+      const legend = order.map(group => {
+        const n = list.filter(row => row.group === group).length;
+        return n ? `<span><i style="background:${GROUP_LOOK[group].color}"></i>${esc(t(GROUP_LOOK[group].label))} ${n}</span>` : '';
+      }).join('');
+      const sub = person.info && person.info.position ? person.info.position : textValue(person.value).split(',')[0];
+      const free = !list.length && !person.watch.length;
+      return `
+        <section class="c-card-box c-person-card${free ? ' is-free' : ''}">
+          <div class="c-person-head">
+            <span class="c-person-ring c-ring" data-team-person="${esc(person.value)}">${ringSvg(list.length ? mineDone * 100 / list.length : 0, 56, 5, '#1f7a4a', '')}
+              <span class="c-person-avatar">${avatarHtml(person.value, 40)}</span></span>
+            <div><button type="button" class="c-person-name" data-team-person="${esc(person.value)}">${esc(nameOf(key))}</button>
+              <small>${esc(sub)}</small></div>
+            <div class="c-person-done"><strong>${mineDone}/${list.length}</strong><small>${esc(pt('doneTodayShort'))}</small></div>
+          </div>
+          ${free ? `<p class="c-team-none">${esc(pt('noTasksToday'))}</p>` : `
+          ${list.length ? `<div class="c-pbar">${bar}</div>
+          <div class="c-plegend">${legend}</div>` : ''}
+          <div class="c-team-list">
+          ${list.map(row => teamRow(row.task, row.group, extras, false)).join('')}
+          ${person.watch.length ? `<div class="c-watch"><h4>${esc(pt('alsoWatcher'))}</h4>
+            ${person.watch.map(row => teamRow(row.task, row.group, extras, true)).join('')}</div>` : ''}
+          </div>`}
+        </section>`;
+    }).join('');
+
+    show('todayTeam', `
+      <section class="panel c-today-hero">
+        <div class="c-today-ring">${ringSvg(all.length ? done * 100 / all.length : 0, 118, 12, '#1f7a4a', '')}
+          <div class="c-today-ring-text"><strong>${done}/${all.length}</strong><span>${esc(pt('doneTodayShort'))}</span></div></div>
+        <div class="c-today-head"><h1>${esc(pt('teamToday'))}</h1>
+          <p class="sub">${esc(ptf('teamSub', { date: localeDateLine(), n: names.length }))}</p>
+          <div class="c-tiles">${tiles}</div></div>
+      </section>
+      ${cards ? `<div class="c-team-grid">${cards}</div>` : `<p class="muted">${esc(pt('nobodyToday'))}</p>`}
+      <p class="c-note" style="margin-top:12px">${esc(pt('teamHint'))}</p>`);
+    fitTeamLists();
+    requestAnimationFrame(fitTeamLists);
+  }
+
+
+  // ==========================================
+  // 8. EVENTS (one delegated listener per page)
+  // ==========================================
+
+  document.addEventListener('click', event => {
+    const target = event.target;
+
+    // SCR-05
+    const pickCat = target.closest('[data-pick-cat]');
+    if (pickCat) { S.pickCat = pickCat.dataset.pickCat; renderPick(); return; }
+    const pickId = target.closest('[data-pick-id]');
+    if (pickId) { S.pickId = pickId.dataset.pickId; S.pickName = ''; renderPick(); return; }
+    if (target.closest('#pickCreate')) { createFromPick(); return; }
+    if (target.closest('#pickCancel')) { navigate('dashboard'); return; }
+
+    // SCR-06
+    const lateType = target.closest('[data-late-type]');
+    if (lateType && !lateType.disabled) { S.lateType = lateType.dataset.lateType; renderLate(); return; }
+    const cell = target.closest('[data-heat-person]');
+    if (cell && !cell.disabled) { S.latePerson = cell.dataset.heatPerson; S.lateType = cell.dataset.heatType; renderLate(); return; }
+    if (target.closest('[data-late-clear]')) { S.latePerson = ''; renderLate(); return; }
+
+    // SCR-07
+    const editId = target.closest('[data-edit-id]');
+    if (editId) {
+      const tpl = (S.templates || []).find(item => item.templateId === editId.dataset.editId);
+      if (tpl) { S.editId = tpl.templateId; S.draft = draftFrom(tpl); renderTemplates(); }
+      return;
+    }
+    if (target.closest('#tplNew')) { S.editId = null; S.draft = newDraft(); renderTemplates(); return; }
+    if (target.closest('#tplAddStep')) { readDraftFromForm(); S.draft.steps.push({ taskName: '', standardMinutes: null, dueInDays: null, role: '' }); renderTemplates(); return; }
+    const del = target.closest('[data-step-del]');
+    if (del) { readDraftFromForm(); S.draft.steps.splice(Number(del.dataset.stepDel), 1); if (!S.draft.steps.length) S.draft.steps.push({ taskName: '', standardMinutes: null, dueInDays: null, role: '' }); renderTemplates(); return; }
+    const move = target.closest('[data-step-move]');
+    if (move && !move.disabled) {
+      readDraftFromForm();
+      const from = Number(move.dataset.stepAt);
+      const to = from + Number(move.dataset.stepMove);
+      const steps = S.draft.steps;
+      if (to >= 0 && to < steps.length) { const item = steps.splice(from, 1)[0]; steps.splice(to, 0, item); }
+      renderTemplates();
+      return;
+    }
+    if (target.closest('#tplSave')) { saveTemplatePage(); return; }
+    if (target.closest('#tplCancel')) { S.draft = null; loadTemplatesPage(); return; }
+
+    // SCR-08
+    const setLang = target.closest('[data-set-lang]');
+    if (setLang && !setLang.disabled) { setLanguage(setLang.dataset.setLang); writePref('language', setLang.dataset.setLang); notify(pt('prefSaved')); return; }
+    const setStart = target.closest('[data-set-start]');
+    if (setStart) { writePref('startView', setStart.dataset.setStart); renderSettings(); notify(pt('prefSaved')); return; }
+    const setScope = target.closest('[data-set-scope]');
+    if (setScope) { writePref('kanbanScope', setScope.dataset.setScope); renderSettings(); notify(pt('prefSaved')); return; }
+
+    // Team page: a name opens that person's kanban
+    const person = target.closest('[data-team-person]');
+    if (person) {
+      App.kanbanPerson = textValue(person.dataset.teamPerson).split(',')[0].trim();
+      if ($p('kanbanScope')) $p('kanbanScope').value = scopeChipValue('team');
+      navigate('dashboard');
+      return;
+    }
+  });
+
+  document.addEventListener('input', event => {
+    if (event.target.id === 'pickSearch') {
+      S.pickSearch = event.target.value;
+      const at = event.target.selectionStart;
+      renderPick();
+      const box = $p('pickSearch');
+      if (box) { box.focus(); box.setSelectionRange(at, at); }
+    }
+    if (event.target.id === 'pickName') {
+      S.pickName = event.target.value;
+      const parent = document.querySelector('.c-tree-parent b');
+      if (parent) parent.textContent = event.target.value;
+    }
+  });
+
+  document.addEventListener('change', event => {
+    if (event.target.id === 'pickStart') { S.pickStart = event.target.value || todayDate(); renderPick(); }
+  });
+
+  // SCR-07: drag steps to reorder
+  document.addEventListener('dragstart', event => {
+    const card = event.target.closest && event.target.closest('#tplSteps .c-step-card');
+    if (!card) return;
+    readDraftFromForm();
+    S.dragIndex = Number(card.dataset.stepIndex);
+    card.classList.add('is-drag');
+    try { event.dataTransfer.setData('text/plain', String(S.dragIndex)); event.dataTransfer.effectAllowed = 'move'; } catch (error) { /* old browsers */ }
+  });
+  document.addEventListener('dragover', event => {
+    const card = event.target.closest && event.target.closest('#tplSteps .c-step-card');
+    if (!card || S.dragIndex === null) return;
+    event.preventDefault();
+    document.querySelectorAll('#tplSteps .is-over').forEach(node => node.classList.remove('is-over'));
+    card.classList.add('is-over');
+  });
+  document.addEventListener('drop', event => {
+    const card = event.target.closest && event.target.closest('#tplSteps .c-step-card');
+    if (!card || S.dragIndex === null) return;
+    event.preventDefault();
+    const to = Number(card.dataset.stepIndex);
+    const steps = S.draft.steps;
+    const item = steps.splice(S.dragIndex, 1)[0];
+    steps.splice(to, 0, item);
+    S.dragIndex = null;
+    renderTemplates();
+  });
+  document.addEventListener('dragend', () => {
+    S.dragIndex = null;
+    document.querySelectorAll('#tplSteps .is-drag, #tplSteps .is-over').forEach(node => node.classList.remove('is-drag', 'is-over'));
+  });
+
+
+  // ==========================================
+  // 9. HOOKS USED BY JavaScript.html
+  // ==========================================
+
+  window.MyTaskPages = {
+    templatePick: loadPick,
+    late: () => {
+      // Speed: last result, or the kanban's list if it is the same one
+      if (!S.late && cachedRows(lateScope())) S.late = lateFrom(cachedRows(lateScope()));
+      if (S.late) renderLate();
+      return loadLate(false);
+    },
+    templates: loadTemplatesPage,
+    settings: renderSettings,
+    // Team page (Admin and Owner; navigate() sends others to Today)
+    team: loadTeamToday,
+    // The staff list (names, photos) arrived: the team page shows everyone
+    onPeople() { if (App.view === 'team' && S.team) renderTeamToday(); },
+
+    // After sign-in: enable the new menu items, badge count in the background
+    afterLogin() {
+      document.querySelectorAll('[data-view="late"], [data-view="templates"], [data-view="settings"]')
+        .forEach(button => { button.disabled = false; });
+      // Speed: wait until the first screen has loaded; reuse its list if it is the same
+      whenIdle(() => {
+        if (!App.user) return;
+        const rows = cachedRows(lateScope());
+        if (rows) { S.late = lateFrom(rows); setBadge(); }
+        else loadLate(true);
+      });
+    },
+
+    // The kanban / Today loaded a list: keep the late badge up to date for free
+    onBoardRows(options, rows) {
+      const params = boardParams(lateScope());
+      const same = Object.keys(params).every(key => String(options[key] || '') === params[key]);
+      if (!same || !Array.isArray(rows)) return;
+      S.late = lateFrom(rows);
+      setBadge();
+      if (App.view === 'late') renderLate();
+    },
+
+    onLanguage() {
+      if (!App.user) return;
+      if (App.view === 'templatePick') renderPick();
+      if (App.view === 'late' && S.late) renderLate();
+      if (App.view === 'templates' && S.draft) { readDraftFromForm(); renderTemplates(); }
+      if (App.view === 'settings') renderSettings();
+      if (App.view === 'team' && S.team) renderTeamToday();
+    },
+
+    readPref,
+    afterNavigate(view) {
+      if (view === 'templatePick') markTemplatesNav();
+    }
+  };
+
+})();
+</script>

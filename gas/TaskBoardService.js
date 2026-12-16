@@ -1,0 +1,343 @@
+/**
+ * MyTask V2 - Task Board Service
+ * Version: 1.0.0
+ *
+ * Kanban & Today Bulk API
+ */
+
+function getMyTaskBoard(options) {
+
+  const user = requireMyTaskUser_();
+
+  const config = myTaskTaskOptions_(
+    options,
+    user
+  );
+
+  // Speed (Design C): standard / actual time, waiting since in the same answer
+  if (options && options.withExtras === true) {
+
+    // SQL 003: board + extras in one database call
+    const combined = myTaskFetchBoardWithExtras_(user, config);
+
+    if (combined) {
+      return myTaskBoardAddSubtasks_(combined);
+    }
+
+  }
+
+  const result = myTaskFetchBoardRows_(
+    user,
+    config
+  );
+
+  if (options && options.withExtras === true) {
+    result.extras = myTaskBoardExtras_(user, result.tasks);
+  }
+
+  return myTaskBoardAddSubtasks_(result);
+
+}
+
+
+// Subtasks are shown inside their main task's card. Subtasks of the main tasks on the
+// board that the board did not include (another person in charge) are added, so a card
+// lists all of them. Never fails the board: on an error the board comes back as it was.
+const MYTASK_BOARD_SUBTASK_COLUMNS = [
+  'ID_Task', 'Parent_Task_ID', 'ID_Project',
+  'Task_Name', 'Task_Name_TrTH', 'Task_Name_TrEN', 'Task_Name_TrJP',
+  'Person_In_Charge', 'Related_Person_In_Charge',
+  'ID_Status', 'ID_Priority', 'Waiting_Reason',
+  'Start_Date', 'Due_Date', 'Completed_Date'
+].join(',');
+
+function myTaskBoardAddSubtasks_(result) {
+
+  if (!result || !Array.isArray(result.tasks) || !result.tasks.length) {
+    return result;
+  }
+
+  try {
+
+    const have = {};
+    const mains = [];
+
+    result.tasks.forEach(function(task) {
+      const id = String((task && task.ID_Task) || '').trim();
+      if (!id) return;
+      have[id] = true;
+      if (!String(task.Parent_Task_ID || '').trim()) mains.push(id);
+    });
+
+    const added = [];
+
+    for (let i = 0; i < mains.length; i += 100) {
+
+      const list = mains.slice(i, i + 100).map(function(id) {
+        return '"' + id.replace(/["\\]/g, '\\$&') + '"';
+      }).join(',');
+
+      myTaskSupabaseGet_(
+        'TD_Task',
+        {
+          select: MYTASK_BOARD_SUBTASK_COLUMNS,
+          Parent_Task_ID: 'in.(' + list + ')',
+          order: 'ID_Task.asc',
+          limit: 5000
+        },
+        true
+      ).forEach(function(row) {
+        const id = String((row && row.ID_Task) || '').trim();
+        if (!id || have[id]) return;
+        have[id] = true;
+        added.push(row);
+      });
+
+    }
+
+    if (added.length) {
+      result.tasks = result.tasks.concat(added);
+      result.total = result.tasks.length;
+    }
+
+  } catch (error) {
+
+    console.warn('Subtasks not added to the board: ' + error.message);
+
+  }
+
+  return result;
+
+}
+
+
+// null = SQL 003 not run yet (the caller then uses two calls).
+// Remembered for 10 minutes so the missing function is not tried every time.
+function myTaskFetchBoardWithExtras_(user, config) {
+
+  if (myTaskCacheGet_('BOARD_V3_MISSING')) {
+    return null;
+  }
+
+  try {
+
+    const board = myTaskFetchBoardRows_(user, config, 'mytask_get_task_board_v3');
+
+    return Array.isArray(board.extras) ? board : null;
+
+  } catch (error) {
+
+    if (/SUPABASE RPC ERROR: 404 \|/.test(String(error && error.message))) {
+      myTaskCachePut_('BOARD_V3_MISSING', true, 600);
+      return null;
+    }
+
+    throw error;
+
+  }
+
+}
+
+
+// rpcName: mytask_get_task_board_v2 (default) or _v3 (same rows + extras)
+function myTaskFetchBoardRows_(user, config, rpcName) {
+
+  const result = myTaskSupabaseRpc_(
+    rpcName || 'mytask_get_task_board_v2',
+    {
+      p_actor: {
+        staffId: user.staffId,
+        email: user.email,
+        role: user.role
+      },
+
+      p_scope: config.scope,
+      p_status: config.status,
+      p_priority: config.priority,
+      p_search: config.search
+    }
+  );
+
+
+  // Validate response
+
+  if (
+    !result ||
+    result.success !== true ||
+    !Array.isArray(result.tasks) ||
+    !Number.isSafeInteger(result.total) ||
+    result.total < 0 ||
+    result.total > 5000 ||
+    result.total !== result.tasks.length ||
+    result.role !== user.role ||
+    result.scope !== config.scope
+  ) {
+
+    throw new Error(
+      'INVALID_TASK_BOARD_RESPONSE'
+    );
+
+  }
+
+
+  // Validate duplicate IDs
+
+  const ids = new Set();
+
+
+  // Validate permission and filters
+
+  result.tasks.forEach(function(task) {
+
+    if (
+      !task ||
+      !String(task.ID_Task || '').trim()
+    ) {
+
+      throw new Error(
+        'INVALID_TASK_BOARD_RECORD'
+      );
+
+    }
+
+    if (ids.has(task.ID_Task)) {
+
+      throw new Error(
+        'DUPLICATE_TASK_BOARD_ID'
+      );
+
+    }
+
+    ids.add(task.ID_Task);
+
+
+    if (!myTaskCanReadTask_(user, task)) {
+
+      throw new Error(
+        'TASK_BOARD_PERMISSION_MISMATCH'
+      );
+
+    }
+
+
+    if (
+      config.scope === 'my' &&
+      !myTaskMatchesPerson_(
+        task.Person_In_Charge,
+        user
+      )
+    ) {
+
+      throw new Error(
+        'TASK_BOARD_SCOPE_MISMATCH'
+      );
+
+    }
+
+
+    if (
+      config.scope === 'related' &&
+      !myTaskMatchesPerson_(
+        task.Related_Person_In_Charge,
+        user
+      )
+    ) {
+
+      throw new Error(
+        'TASK_BOARD_SCOPE_MISMATCH'
+      );
+
+    }
+
+
+    if (
+      config.status &&
+      task.ID_Status !== config.status
+    ) {
+
+      throw new Error(
+        'TASK_BOARD_STATUS_MISMATCH'
+      );
+
+    }
+
+
+    if (
+      config.priority &&
+      task.ID_Priority !== config.priority
+    ) {
+
+      throw new Error(
+        'TASK_BOARD_PRIORITY_MISMATCH'
+      );
+
+    }
+
+
+    if (config.search) {
+
+      const matched = [
+
+        task.ID_Task,
+        task.Task_Name,
+        task.Task_Name_TrTH,
+        task.Task_Name_TrEN,
+        task.Task_Name_TrJP
+
+      ].some(function(value) {
+
+        return String(value || '')
+          .toLowerCase()
+          .includes(config.search);
+
+      });
+
+      if (!matched) {
+
+        throw new Error(
+          'TASK_BOARD_SEARCH_MISMATCH'
+        );
+
+      }
+
+    }
+
+
+    if (
+      !Object.prototype.hasOwnProperty.call(
+        task,
+        'Waiting_Reason'
+      )
+    ) {
+
+      throw new Error(
+        'TASK_BOARD_WAITING_REASON_MISSING'
+      );
+
+    }
+
+  });
+
+
+  const board = {
+
+    success: true,
+
+    role: result.role,
+
+    scope: result.scope,
+
+    total: result.total,
+
+    tasks: result.tasks
+
+  };
+
+  // v3 only: extras of these rows, filtered by the same read permission
+  if (Array.isArray(result.extras)) {
+    board.extras = myTaskExtrasFromRpcRows_(user, result.extras);
+  }
+
+  return board;
+
+}

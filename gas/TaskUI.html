@@ -1,0 +1,4926 @@
+
+<style>
+/* ==========================================
+   MYTASK V2 - DIALOG COMPONENTS
+   ========================================== */
+
+.mt-dialog {
+  width: min(760px, 94vw);
+  max-height: 90vh;
+  padding: 26px;
+  border: 1px solid #e5e5ea;
+  border-radius: 18px;
+  background: #ffffff;
+  color: #1c1c1e;
+  box-shadow: 0 20px 60px #18181b30;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.mt-dialog::backdrop {
+  background: rgba(0,0,0,.45);
+}
+
+.mt-dialog.small {
+  width: min(520px, 94vw);
+}
+
+.mt-dialog h2 {
+  font-size: 21px;
+  margin: 0 0 10px;
+}
+
+.mt-dialog h3 {
+  font-size: 15px;
+  margin: 20px 0 12px;
+}
+
+.mt-dialog .mt-muted {
+  font-size: 12px;
+  color: #8e8e93;
+}
+
+.mt-dialog .mt-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #ebebf0;
+  margin-bottom: 18px;
+}
+
+.mt-dialog .mt-field {
+  margin-bottom: 15px;
+  min-width: 0;
+}
+
+.mt-dialog label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+
+.mt-dialog input,
+.mt-dialog textarea,
+.mt-dialog select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #e5e5ea;
+  border-radius: 9px;
+  background: #fff;
+  color: #1c1c1e;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.mt-dialog input:focus,
+.mt-dialog textarea:focus,
+.mt-dialog select:focus {
+  outline: 2px solid #c7c7cc;
+  border-color: #007aff;
+}
+
+.mt-dialog textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.mt-dialog input:disabled,
+.mt-dialog textarea:disabled,
+.mt-dialog select:disabled {
+  background: #f9f9fb;
+  color: #8e8e93;
+}
+
+.mt-dialog .mt-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 15px;
+}
+
+.mt-dialog .mt-value {
+  background: #f9f9fb;
+  border-radius: 9px;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+
+.mt-dialog button {
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid #e5e5ea;
+  background: white;
+  color: #1c1c1e;
+  border-radius: 8px;
+  padding: 10px 15px;
+  cursor: pointer;
+}
+
+.mt-dialog button.primary {
+  background: #007aff;
+  color: #fff;
+  border-color: #007aff;
+}
+
+.mt-dialog button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.mt-dialog .mt-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 18px;
+  margin-top: 20px;
+  border-top: 1px solid #ebebf0;
+}
+
+.mt-dialog .mt-message {
+  font-size: 13px;
+  margin: 12px 0;
+  white-space: pre-wrap;
+}
+
+.mt-dialog .mt-message.error {
+  color: #dc2626;
+}
+
+.mt-dialog .mt-message.success {
+  color: #16834d;
+}
+
+.mt-dialog .mt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 8px;
+  border: 1px solid #ebebf0;
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+
+.mt-dialog .mt-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.mt-dialog .mt-row-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.mt-dialog .mt-row-meta {
+  color: #8e8e93;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.mt-dialog .mt-comment {
+  border: 1px solid #ebebf0;
+  padding: 12px;
+  margin-bottom: 10px;
+  border-radius: 9px;
+}
+
+.mt-dialog .mt-comment-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-top: 8px;
+}
+
+.mt-dialog .mt-section {
+  border-top: 1px solid #ebebf0;
+  margin-top: 20px;
+  padding-top: 10px;
+}
+
+.mt-dialog .mt-progress {
+  background: #ebebf0;
+  border-radius: 10px;
+  height: 8px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+
+.mt-dialog .mt-progress-bar {
+  height: 100%;
+  background: #007aff;
+  border-radius: 10px;
+}
+
+.mt-dialog .mt-warning {
+  background: #fff7e6;
+  color: #946015;
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.mt-dialog .mt-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+
+.mt-dialog .mt-tabs button.active {
+  background: #f2f2f7;
+  color: #1c1c1e;
+  border-color: #d1d1d6;
+}
+
+.mt-dialog [hidden] {
+  display: none !important;
+}
+
+@media (max-width: 540px) {
+  .mt-dialog {
+    padding: 18px;
+  }
+
+  .mt-dialog .mt-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+/* ==========================================
+   DESIGN C — details drawer + create popup
+   ========================================== */
+
+/* Card details open as a panel on the right */
+#entityDetailDialog.mt-dialog {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(720px, 100vw);
+  max-width: 100vw;
+  height: 100vh;
+  max-height: 100vh;
+  padding: 24px 28px;
+  border: 0;
+  border-radius: 22px 0 0 22px;
+  box-shadow: -16px 0 40px rgba(0,0,0,.2);
+}
+#entityDetailDialog[open] { animation: c-drawer-in .24s cubic-bezier(.2,.8,.2,1); }
+@keyframes c-drawer-in {
+  from { transform: translateX(40px); opacity: .6; }
+  to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #entityDetailDialog[open] { animation: none; }
+}
+#entityClose {
+  width: 38px; height: 38px; padding: 0; border-radius: 50%;
+  background: #f2f2f7; border-color: transparent;
+}
+
+/* Tiles at the top of the drawer */
+.c-dtiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+.c-dtile {
+  display: flex; flex-direction: column; justify-content: center; gap: 1px;
+  padding: 12px 14px; color: #636366; background: #f2f2f7; border-radius: 14px;
+}
+.c-dtile span { font-size: 12px; }
+.c-dtile strong { color: inherit; font-size: 20px; font-weight: 800; line-height: 1.2; }
+.c-dtile small { min-height: 15px; font-size: 11px; }
+.c-dtile-ring { flex-direction: row; align-items: center; gap: 10px; }
+.c-dtile-ring > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.c-dtile-blue { color: #1c1c1e; background: #f2f2f7; }
+.c-dtile-over { color: #b42318; background: #fdeceb; }
+.c-dtile-today { color: #8a4a00; background: #fff1de; }
+.c-dtile-late { color: #7a4f00; background: #fff4d6; }
+
+/* Create popup */
+#createTaskDialog.c-create {
+  width: min(860px, 94vw);
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  overflow: hidden auto;
+}
+.c-create .c-create-head {
+  align-items: center;
+  justify-content: flex-start;
+  margin: 0;
+  padding: 20px 26px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #007aff, #8e8e93);
+  border: 0;
+}
+.c-create .c-create-head h2 { margin: 0; color: #ffffff; font-size: 22px; }
+.c-create .c-create-head .mt-muted { color: rgba(255,255,255,.9); font-size: 13px; }
+.c-create-icon {
+  display: grid; place-items: center; flex: none; width: 40px; height: 40px;
+  border-radius: 12px; background: rgba(255,255,255,.2); font-size: 22px; font-weight: 700;
+}
+.c-create .c-create-close {
+  flex: none; width: 38px; height: 38px; margin-left: auto; padding: 0;
+  color: #ffffff; background: rgba(255,255,255,.2); border: 0; border-radius: 50%;
+}
+.c-create form { padding: 22px 26px 0; }
+.c-create .mt-grid { gap: 4px 24px; }
+.c-create label { display: flex; align-items: baseline; gap: 4px; }
+.c-req { color: #b42318; }
+.c-count { margin-left: auto; color: #8e8e93; font-size: 11px; font-weight: 400; }
+.c-help { margin-top: 6px; color: #636366; font-size: 11.5px; line-height: 1.45; }
+/* Field help: an (i) icon beside the label; the text shows on hover, focus or tap */
+.c-create label:has(> .c-tip) { position: relative; }
+.mt-dialog button.c-tip {
+  display: inline-grid; place-items: center; align-self: center; flex: 0 0 20px;
+  width: 20px; height: 20px; min-height: 0; margin-left: 2px; padding: 0;
+  color: #8e8e93; background: none; border: 0; border-radius: 50%; cursor: help;
+}
+.mt-dialog button.c-tip:hover, .mt-dialog button.c-tip:focus-visible, .mt-dialog button.c-tip.is-open { color: #1c1c1e; background: #e5e5ea; }
+.c-tip-pop {
+  display: none; position: absolute; left: 0; top: calc(100% + 2px); z-index: 30;
+  width: max-content; max-width: min(260px, 100%); padding: 8px 10px;
+  color: #ffffff; background: #0a6fe0; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.25);
+  font-size: 12px; font-weight: 500; line-height: 1.45; text-align: left; white-space: normal; cursor: default;
+}
+.c-tip:hover .c-tip-pop, .c-tip:focus-visible .c-tip-pop, .c-tip.is-open .c-tip-pop { display: block; }
+.c-create #ctTaskName { border: 2px solid #007aff; box-shadow: 0 0 0 4px #e5e5ea; font-weight: 600; }
+.c-create textarea { min-height: 70px; }
+.c-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.mt-dialog .c-quick button { padding: 4px 12px; border-radius: 999px; font-size: 12px; }
+.c-create .c-create-foot {
+  display: flex; align-items: center; gap: 10px;
+  margin: 8px -26px 0; padding: 16px 26px;
+  background: #f9f9fb; border-top: 1px solid #e5e5ea;
+  position: sticky; bottom: 0; z-index: 1;
+}
+.c-create .c-create-foot .c-help { margin: 0; }
+#createTaskDialog [hidden] { display: none !important; }
+.c-time-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.mt-dialog .c-time-tiles button {
+  min-height: 42px; padding: 6px 8px; border-radius: 12px;
+  background: #ffffff; border: 1px solid #d1d1d6; font-weight: 600;
+}
+.mt-dialog .c-time-tiles button[aria-checked="true"] {
+  color: #1c1c1e; background: #f2f2f7; border: 2px solid #007aff;
+}
+.c-template-row { padding: 12px 14px; background: #f2f2f7; border-radius: 14px; }
+.c-template-pick { display: flex; align-items: center; gap: 12px; }
+.c-template-pick select { flex: 1; min-width: 0; }
+.mt-dialog .c-link-btn {
+  flex: none; padding: 4px 6px; color: #b42318; background: none; border: 0;
+  font-size: 12.5px; text-decoration: underline;
+}
+.mt-dialog .c-foot-btn { padding: 8px 12px; border-radius: 10px; }
+.c-check { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; font-size: 13px; }
+.c-check input { width: 16px; height: 16px; accent-color: var(--primary); }
+.c-create .mt-message:empty { display: none; }
+
+@media (max-width: 760px) {
+  #entityDetailDialog.mt-dialog { border-radius: 0; padding: 18px; }
+  .c-dtiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .c-time-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .c-create .c-create-foot { flex-wrap: wrap; }
+}
+
+/* ==========================================
+   DESIGN C — EXACT: details panel, popup, sheets
+   ========================================== */
+
+/* ---------- Details panel (SCR-02) ---------- */
+#entityDetailDialog.mt-dialog { padding: 20px 26px 0; }
+#entityDetailDialog .mt-header { align-items: flex-start; margin-bottom: 4px; }
+.c-head-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 11.5px; }
+.c-pill { padding: 3px 10px; color: #1c1c1e; background: #f2f2f7; border-radius: 999px; font-weight: 700; }
+.c-head-meta { color: #636366; }
+.mt-dialog .c-head-link {
+  padding: 0; color: #1c1c1e; background: none; border: 0; font-size: 11.5px; text-decoration: underline;
+}
+.c-head-link.is-off { color: #8e8e93; cursor: default; }
+.c-title-input, .c-title-text {
+  width: 100%; margin: 6px 0 2px; padding: 4px 6px; color: #1c1c1e; background: transparent;
+  border: 1px solid transparent; border-radius: 8px; font-size: 22px; font-weight: 800;
+}
+.c-title-input:hover { border-color: #e5e5ea; }
+.c-title-input:focus { border-color: #007aff; outline: 0; box-shadow: 0 0 0 3px #e5e5ea; }
+.mt-dialog .c-detail-input {
+  width: 100%; min-height: 34px; padding: 6px; color: #636366; background: transparent;
+  border: 1px solid transparent; border-radius: 8px; resize: none; font-size: 13px; overflow: hidden;
+}
+.mt-dialog .c-detail-input:hover:not(:disabled) { border-color: #e5e5ea; }
+.mt-dialog .c-detail-input:focus { background: #ffffff; border-color: #007aff; outline: 0; }
+.mt-dialog .c-detail-input:disabled { background: transparent; }
+
+.c-stepper { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); margin: 14px 0 4px; }
+.c-stepper::before {
+  content: ""; position: absolute; left: 12.5%; right: 12.5%; top: 14px; height: 2px; background: #d1d1d6;
+}
+.mt-dialog .c-step {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 0; color: #636366; background: none; border: 0; font-size: 11.5px;
+}
+.c-step-dot {
+  display: grid; place-items: center; width: 30px; height: 30px; background: #ffffff;
+  border: 2px solid #d1d1d6; border-radius: 50%;
+}
+.c-step.is-past .c-step-dot { border-color: #007aff; }
+.c-step.is-current .c-step-dot { background: #8e8e93; border-color: #e5e5ea; box-shadow: 0 0 0 3px #e5e5ea; }
+.c-step.is-current .c-step-dot::after { content: ""; width: 9px; height: 9px; background: #ffffff; border-radius: 50%; }
+.c-step.is-current .c-step-label { color: #1c1c1e; font-weight: 800; }
+.mt-dialog .c-step:hover:not(:disabled) .c-step-dot { border-color: #007aff; }
+.c-stepper.is-other .c-step-dot { border-style: dashed; }
+.c-status-extra { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; min-height: 26px; margin-bottom: 8px; }
+.c-status-now { margin-right: auto; color: #636366; font-size: 12px; }
+.c-mini-select select { min-height: 28px; padding: 0 8px; color: #636366; font-size: 11.5px; border-radius: 8px; }
+.mt-dialog .c-wait-reason {
+  display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 12px; padding: 10px 12px;
+  color: #8a4a00; background: #fff1de; border: 1px solid #f5d9ad; border-radius: 12px; text-align: left;
+}
+.c-wait-reason small { margin-left: auto; }
+
+.c-dtiles { gap: 8px; margin-bottom: 12px; }
+.mt-dialog .c-dtile-btn { text-align: left; border: 0; cursor: pointer; }
+.mt-dialog .c-dtile-btn:hover:not(:disabled) { box-shadow: inset 0 0 0 2px #007aff; }
+.mt-dialog .c-dtile-btn:disabled { cursor: default; }
+
+.c-ai-box {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; padding: 12px 14px;
+  border: 2px solid #d1d1d6; border-radius: 14px; font-size: 12.5px;
+}
+.c-ai-box.is-off { color: #8e8e93; border-style: dashed; background: #f9f9fb; }
+.c-ai-box b { color: #636366; font-size: 13.5px; }
+.c-ai-dot {
+  display: grid; place-items: center; width: 26px; height: 26px; color: #ffffff;
+  background: #8e8e93; border-radius: 8px;
+}
+
+.c-parent-prompt {
+  display: grid; justify-items: center; gap: 8px; margin-bottom: 16px; padding: 16px;
+  text-align: center; border: 2px solid #007aff; border-radius: 14px;
+}
+.c-parent-prompt p { margin: 0; font-size: 13px; }
+.c-prompt-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.c-parent-prompt small { color: #636366; font-size: 11px; }
+
+.c-subtasks h3, .c-activity h3 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; font-size: 14px; }
+.c-subtasks h3 small { color: #636366; font-size: 11.5px; font-weight: 500; }
+.c-timebar { display: flex; gap: 2px; height: 18px; margin-bottom: 8px; border-radius: 6px; overflow: hidden; }
+.c-timebar span {
+  display: grid; place-items: center; min-width: 34px; color: #1c1c1e; background: #d1d1d6;
+  font-size: 9.5px; font-weight: 700; white-space: nowrap; overflow: hidden;
+}
+.c-timebar span.is-done { color: #ffffff; background: #4fb47a; }
+.c-sub-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.c-sub-row {
+  display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 4px 10px;
+  background: #f9f9fb; border-radius: 10px;
+}
+.c-sub-row.is-done { background: #e8f6ee; }
+.mt-dialog .c-sub-name {
+  flex: 1; min-width: 0; padding: 0; color: #1c1c1e; background: none; border: 0;
+  font-size: 13px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.c-sub-row.is-done .c-sub-name { color: #636366; text-decoration: line-through; }
+.c-sub-min { padding: 2px 8px; color: #1c1c1e; background: #ffffff; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.mt-dialog .c-dashed-input {
+  width: 100%; height: 38px; padding: 0 12px; background: #ffffff;
+  border: 1px dashed #d1d1d6; border-radius: 10px; font-size: 12.5px;
+}
+.mt-dialog .c-dashed-input:focus { border-style: solid; border-color: #007aff; outline: 0; }
+/* "Type then Enter" boxes also have a small add button on the right */
+.c-add-inline { display: flex; align-items: center; gap: 8px; }
+.c-add-inline .c-dashed-input { flex: 1; min-width: 0; }
+.mt-dialog button.c-add-go {
+  display: grid; place-items: center; flex: none; width: 38px; height: 38px; padding: 0;
+  color: #007aff; background: rgba(0,122,255,.10); border: 0; border-radius: 10px; cursor: pointer;
+}
+.mt-dialog button.c-add-go:hover { background: rgba(0,122,255,.18); }
+
+.c-dgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; margin: 18px 0 8px; }
+.c-dgrid input.is-over { border-color: #d64545; }
+.c-fake-select {
+  display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px;
+  background: #ffffff; border: 1px solid #d1d1d6; border-radius: 10px; font-weight: 700; font-size: 13px;
+}
+.c-fake-select.is-off, .mt-dialog select.is-off { color: #636366; background: #f9f9fb; cursor: not-allowed; }
+.c-watchers { display: flex; align-items: center; gap: 6px; min-height: 40px; }
+.mt-dialog .c-add-person {
+  display: grid; place-items: center; width: 30px; height: 30px; padding: 0; color: #8e8e93;
+  background: #ffffff; border: 2px dashed #d1d1d6; border-radius: 50%;
+}
+/* Assignee / watchers (SQL 005): the field opens a list of people */
+.mt-dialog .c-person-btn { width: 100%; color: #1c1c1e; font: inherit; font-weight: 700; font-size: 13px; text-align: left; cursor: pointer; }
+.mt-dialog .c-person-btn:hover { border-color: #007aff; }
+.c-person-btn .c-pick-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-person-btn > svg { flex: none; color: #8e8e93; }
+.mt-dialog .c-add-person:not(:disabled) { color: #1c1c1e; border-color: #c7c7cc; cursor: pointer; }
+.mt-dialog .c-add-person:not(:disabled):hover { border-color: #007aff; }
+.c-watchers .c-watcher { display: inline-flex; }
+.c-ppick {
+  position: fixed; z-index: 60; display: flex; flex-direction: column; width: 280px; max-height: 340px; padding: 8px;
+  color: #1c1c1e; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.18);
+}
+.c-ppick .c-ppick-search {
+  flex: none; width: 100%; height: 36px; padding: 0 10px; background: #ffffff;
+  border: 1px solid #d1d1d6; border-radius: 8px; font: inherit; font-size: 13px;
+}
+.c-ppick .c-ppick-search:focus { border-color: #007aff; outline: 0; }
+.c-ppick-list { flex: 1; min-height: 0; margin-top: 6px; overflow-y: auto; }
+.c-ppick .c-ppick-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin: 0; padding: 6px 8px;
+  color: #1c1c1e; background: none; border: 0; border-radius: 8px; font: inherit; text-align: left; cursor: pointer;
+}
+.c-ppick .c-ppick-row:hover, .c-ppick .c-ppick-row:focus-visible { background: #f2f2f7; outline: 0; }
+.c-ppick-text { flex: 1; min-width: 0; }
+.c-ppick-text b, .c-ppick-text small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-ppick-text b { font-size: 13px; }
+.c-ppick-text small { color: #8e8e93; font-size: 11.5px; }
+.c-ppick-check {
+  display: grid; place-items: center; flex: none; width: 18px; height: 18px; color: transparent;
+  border: 1.5px solid #d1d1d6; border-radius: 5px;
+}
+.c-ppick-row[aria-selected="true"] .c-ppick-check { color: #ffffff; background: #007aff; border-color: #007aff; }
+.c-ppick-one .c-ppick-check { border: 0; border-radius: 50%; }
+.c-ppick-one .c-ppick-row[aria-selected="true"] .c-ppick-check { color: #1c1c1e; background: none; }
+.c-ppick-empty { padding: 10px; color: #8e8e93; font-size: 12.5px; }
+.c-ppick-note { flex: none; margin: 6px 2px 0; color: #8e8e93; font-size: 11.5px; line-height: 1.4; }
+.c-ppick-foot { display: flex; flex: none; justify-content: flex-end; gap: 6px; margin-top: 6px; padding-top: 8px; border-top: 1px solid #e5e5ea; }
+.c-ppick-foot button { min-height: 34px; padding: 0 14px; font-size: 12.5px; }
+.c-project-row { display: flex; align-items: center; gap: 8px; }
+.c-project-row select { flex: 1; }
+.mt-dialog .c-link-blue { color: #1c1c1e; text-decoration: underline; }
+
+.c-activity { margin-top: 10px; }
+.c-feed { display: flex; flex-direction: column; gap: 12px; margin-bottom: 10px; }
+.c-feed-row { display: flex; gap: 10px; }
+.c-feed-row p { margin: 0; font-size: 12.5px; line-height: 1.45; }
+.c-feed-row small { color: #636366; font-size: 11px; }
+.c-comment-form input {
+  width: 100%; height: 40px; padding: 0 12px; background: #ffffff; border: 1px solid #d1d1d6; border-radius: 10px;
+}
+
+.c-detail-foot {
+  position: sticky; bottom: 0; z-index: 1; display: flex; align-items: center; gap: 10px;
+  margin: 16px -26px 0; padding: 14px 26px; background: #ffffff; border-top: 1px solid #e5e5ea;
+}
+.c-detail-foot button {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px;
+  border-radius: 10px; font-weight: 700;
+}
+.mt-dialog .c-btn-danger { color: #b42318; background: #ffffff; border: 1px solid #f0b8b1; }
+.c-detail-foot button:disabled { opacity: .5; cursor: not-allowed; }
+.c-save-state { margin-left: auto; color: #636366; font-size: 11.5px; }
+.c-save-state.is-error { color: #b42318; font-weight: 700; }
+
+/* ---------- Create popup (page 6) ---------- */
+.c-name-box { position: relative; }
+.c-name-box input { padding-right: 70px; }
+.c-name-box .c-count { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); margin: 0; }
+.c-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.mt-dialog .c-seg button {
+  min-height: 40px; padding: 0 6px; color: #1c1c1e; background: #ffffff;
+  border: 1px solid #d1d1d6; border-radius: 10px; font-weight: 700; font-size: 12.5px;
+}
+.mt-dialog .c-seg button[aria-checked="true"] { color: #1c1c1e; background: #f2f2f7; border: 2px solid #007aff; }
+.c-time-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.c-sub-label { margin-top: 12px; }
+.c-box { width: 16px; height: 16px; flex: none; border: 2px solid #d1d1d6; border-radius: 4px; }
+.mt-dialog .c-sub-remove {
+  display: grid; place-items: center; width: 26px; height: 26px; padding: 0;
+  color: #8e8e93; background: none; border: 0; border-radius: 6px;
+}
+.c-ai-note {
+  display: flex; align-items: center; gap: 10px; margin: 6px 0 4px; padding: 10px 12px;
+  color: #1c1c1e; background: #f2f2f7; border-radius: 12px; font-size: 12px;
+}
+.mt-dialog .c-foot-btn { display: inline-flex; align-items: center; gap: 6px; }
+.mt-dialog .c-foot-btn:disabled { opacity: .5; cursor: not-allowed; }
+.c-create .c-create-foot #ctSave { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ---------- Sheets: reason tiles, postpone, time tiles (page 12) ---------- */
+.mt-dialog.c-sheet { width: min(420px, 94vw); padding: 0; border: 0; border-radius: 18px; overflow: hidden; }
+.c-sheet-head { padding: 14px 18px; color: #ffffff; background: linear-gradient(135deg, #007aff, #8e8e93); }
+.c-sheet-head.is-green { background: linear-gradient(135deg, #007aff, #8e8e93); }
+.c-sheet-head h2 { margin: 0; color: #ffffff; font-size: 15px; }
+.c-sheet-body { padding: 16px 18px 18px; }
+.c-sheet-lead { margin: 0 0 12px; font-size: 13px; }
+.c-reasons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.mt-dialog .c-reason {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 72px; padding: 8px 6px; color: #1c1c1e; background: #ffffff;
+  border: 1px solid #d1d1d6; border-radius: 12px; font-size: 12px; font-weight: 700; text-align: center;
+}
+.mt-dialog .c-reason[aria-checked="true"] { color: #1c1c1e; background: #f2f2f7; border: 2px solid #007aff; }
+.c-sheet-foot { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-top: 14px; }
+.c-sheet-foot button { min-height: 42px; border-radius: 10px; font-weight: 700; }
+.c-due-pair { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
+.c-due-box { display: grid; justify-items: center; gap: 2px; padding: 14px 8px; border-radius: 14px; }
+.c-due-box span, .c-due-box small { font-size: 11.5px; }
+.c-due-box strong { font-size: 28px; line-height: 1.1; }
+.c-due-old { color: #b42318; background: #fdeceb; }
+.c-due-new { color: #1c1c1e; background: #f2f2f7; }
+.c-postpone-note { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; padding: 10px 12px; background: #f2f2f7; border-radius: 10px; font-size: 12.5px; }
+.c-count-ring { display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid #d1d1d6; border-radius: 50%; font-size: 11px; font-weight: 800; }
+.c-time-task { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.c-time-ring { width: 34px; height: 34px; flex: none; border: 4px solid #1f7a4a; border-radius: 50%; }
+.c-time-task strong { display: block; font-size: 14px; }
+.c-time-task small { color: #636366; font-size: 11.5px; }
+.c-big-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mt-dialog .c-big-tiles button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 58px; color: #1c1c1e; background: #ffffff; border: 1px solid #d1d1d6; border-radius: 12px;
+}
+.c-big-tiles b { font-size: 17px; }
+.c-big-tiles small { color: #1c1c1e; font-size: 10.5px; }
+.mt-dialog .c-big-tiles button[aria-checked="true"] { color: #1c1c1e; background: #f2f2f7; border: 2px solid #007aff; }
+.mt-dialog .c-btn-green { color: #ffffff; background: #1f7a4a; border-color: #1f7a4a; }
+
+@media (max-width: 760px) {
+  .c-dgrid { grid-template-columns: minmax(0, 1fr); }
+  .c-reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .c-detail-foot { flex-wrap: wrap; margin: 16px -18px 0; padding: 12px 18px; }
+}
+
+
+/* Design C exact: fixes over the generic dialog field rules */
+#entityDetailDialog .c-title-input {
+  width: 100%; margin: 6px 0 0; padding: 4px 6px; color: #1c1c1e; background: transparent;
+  border: 1px solid transparent; border-radius: 8px; font-size: 22px; font-weight: 800; line-height: 1.25;
+}
+#entityDetailDialog .c-title-input:hover { border-color: #e5e5ea; }
+#entityDetailDialog .c-title-input:focus { background: #ffffff; border-color: #007aff; outline: 0; box-shadow: 0 0 0 3px #e5e5ea; }
+.c-title-tr { margin: 0 6px 2px; color: #636366; font-size: 12px; }
+#entityDetailDialog .c-detail-input { min-height: 30px; padding: 4px 6px; border: 1px solid transparent; background: transparent; }
+#entityDetailDialog .c-detail-input:hover:not(:disabled) { border-color: #e5e5ea; }
+#entityDetailDialog .c-detail-input:focus { background: #ffffff; border-color: #007aff; outline: 0; }
+#entityMessage.error:not(:empty) { margin: 14px 28px 0; padding: 10px 14px; color: #b42318; background: #fdeceb; border-radius: 12px; font-size: 13px; font-weight: 600; }
+#entityDetailDialog .c-sub-row .c-tick, .c-today-row .c-tick { width: 18px; height: 18px; flex: none; padding: 0; }
+#entityDetailDialog .c-dtile-btn { background: #f2f2f7; color: #636366; padding: 12px 14px; border-radius: 14px; }
+#entityDetailDialog .c-dtile-btn:hover:not(:disabled) { box-shadow: inset 0 0 0 2px #007aff; }
+#entityDetailDialog .c-dashed-input, #createTaskDialog .c-dashed-input { padding: 0 12px; border: 1px dashed #d1d1d6; }
+#entityDetailDialog .c-comment-form input { padding: 0 12px; }
+#entityDetailDialog .c-mini-select select { width: auto; padding: 4px 8px; font-size: 11.5px; }
+
+/* Create project popup (design: สร้างโปรเจกต์ใหม่) */
+#createProjectDialog.c-create { width: min(760px, 94vw); padding: 0; border: 0; border-radius: 22px; overflow: hidden auto; }
+#createProjectDialog [hidden] { display: none !important; }
+.c-create #pcName { border: 2px solid #007aff; box-shadow: 0 0 0 4px #e5e5ea; font-weight: 600; }
+#createProjectDialog .c-dashed-input { padding: 0 12px; border: 1px dashed #d1d1d6; }
+.c-pc-id { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 14px; font-size: 12.5px; }
+.c-pc-id .c-help { margin: 0; }
+.c-pc-id label { margin: 0; font-weight: 700; }
+.mt-dialog .c-pc-code { width: 170px; min-height: 36px; padding: 0 10px; font-weight: 700; letter-spacing: .02em; }
+.c-pc-types { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Create-task popup: project types narrow the project list */
+.c-ct-types { gap: 8px; }
+.c-ct-types:empty { display: none; }
+.mt-dialog .c-ct-types .c-pc-type[aria-pressed="true"] { padding: 0 13px; color: #007aff; background: rgba(0,122,255,.10); border: 2px solid #007aff; font-weight: 700; }
+.mt-dialog .c-pc-type {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px;
+  color: #1c1c1e; background: #ffffff; border: 1px solid #d1d1d6; border-radius: 10px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.mt-dialog .c-pc-type:hover { border-color: #007aff; }
+.mt-dialog .c-pc-type[aria-checked="true"] { padding: 0 13px; background: #f2f2f7; border: 2px solid #007aff; font-weight: 700; }
+.c-pc-type i { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.c-pc-tasks {
+  display: flex; flex-direction: column; gap: 8px; margin: 6px 0 14px; padding: 14px;
+  background: #f9f9fb; border: 1px solid #e5e5ea; border-radius: 14px;
+}
+.c-pc-tasks-head { position: relative; display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.c-pc-badge { padding: 2px 8px; color: #ffffff; background: #007aff; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.c-pc-task-list { display: flex; flex-direction: column; gap: 6px; }
+.c-pc-task-list:empty { display: none; }
+.c-pc-task {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 6px 4px 10px;
+  background: #ffffff; border: 1px solid #e5e5ea; border-radius: 10px;
+}
+.c-pc-num { flex: none; min-width: 14px; color: #aeaeb2; font-size: 12px; font-weight: 700; }
+.c-pc-task-name { flex: 1; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mt-dialog .c-pc-task-person {
+  display: grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0;
+  background: none; border: 0; border-radius: 50%; cursor: pointer;
+}
+.mt-dialog .c-pc-task-person:hover { box-shadow: 0 0 0 2px #007aff; }
+.mt-dialog .c-pc-task-due { flex: none; width: 142px; min-height: 34px; padding: 0 8px; font-size: 12px; }
+.c-pc-pct { display: flex; align-items: center; gap: 10px; color: #636366; font-size: 12px; }
+.c-pc-pct b { color: #1c1c1e; }
+.c-pc-pct:empty { display: none; }
+.c-pc-bar { flex: 1; height: 8px; background: #e5e5ea; border-radius: 999px; }
+.c-pc-tasks .c-help { margin: 0; }
+.c-pc-note { margin: 0 0 6px; padding: 10px 12px; color: #636366; background: #f2f2f7; border-radius: 10px; font-size: 12px; line-height: 1.5; }
+.c-pcreate .c-create-foot > .c-help { margin-right: auto; }
+.c-create .c-create-foot #pcSave { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 560px) {
+  .c-pc-task { flex-wrap: wrap; padding: 6px 6px 6px 10px; }
+  .c-pc-task-name { flex: 1 1 calc(100% - 34px); white-space: normal; }
+  .mt-dialog .c-pc-task-due { flex: 1; width: auto; min-width: 0; }
+}
+</style>
+
+
+<!-- ==========================================
+     1. CREATE TASK DIALOG
+     ========================================== -->
+
+<dialog id="createTaskDialog" class="mt-dialog small c-create">
+
+  <!-- DESIGN C: popup header -->
+  <div class="mt-header c-create-head">
+    <span class="c-create-icon" aria-hidden="true"><svg class="c-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+    <div>
+      <h2 data-mt="createTitle">สร้างงานใหม่</h2>
+      <div class="mt-muted" data-mt="createSubtitle">
+        จำเป็นแค่ชื่องาน ช่องอื่นเว้นว่างได้ และแก้ทีหลังได้ในรายละเอียดการ์ด
+      </div>
+    </div>
+    <button type="button" id="ctClose" class="c-create-close"
+      data-mt-aria="cancel" aria-label="ยกเลิก"><svg class="c-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+
+  <form id="createTaskForm">
+
+    <fieldset id="createTaskFields"
+      style="border:0;padding:0;margin:0;min-width:0;">
+
+      <!-- Design C: start from a template (MD_TaskTemplate) -->
+      <div class="mt-field c-template-row" id="ctTemplateRow" hidden>
+        <label for="ctTemplate" data-mt="templateLabel">เทมเพลต</label>
+        <div class="c-template-pick">
+          <select id="ctTemplate"></select>
+          <button type="button" id="ctDeleteTemplate" class="c-link-btn"
+            data-mt="deleteTemplate" hidden>ลบเทมเพลตนี้</button>
+        </div>
+        <div class="c-help" id="ctTemplateHelp"></div>
+      </div>
+
+      <div class="mt-field">
+        <label for="ctTaskName">
+          <span data-mt="nameLabel">ชื่องาน</span><span class="c-req">*</span>
+        <button type="button" class="c-tip" data-tip aria-label="พิมพ์ได้ทุกภาษา ระบบแปลชื่องานให้อัตโนมัติ" data-mt-aria="helpName"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpName">พิมพ์ได้ทุกภาษา ระบบแปลชื่องานให้อัตโนมัติ</span></button></label>
+        <div class="c-name-box">
+          <input id="ctTaskName" maxlength="300" required>
+          <span id="ctNameCount" class="c-count">0/300</span>
+        </div>
+      </div>
+
+      <div class="mt-field">
+        <label for="ctTaskDetail"><span data-mt="detail">รายละเอียด</span><button type="button" class="c-tip" data-tip aria-label="ไม่บังคับ · แปลอัตโนมัติเหมือนชื่องาน" data-mt-aria="helpDetail"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpDetail">ไม่บังคับ · แปลอัตโนมัติเหมือนชื่องาน</span></button></label>
+        <textarea id="ctTaskDetail" maxlength="10000"></textarea>
+      </div>
+
+      <div class="mt-field" id="ctProjectTypeField" hidden>
+        <label><span data-mt="pcType">ประเภทโปรเจกต์</span><button type="button" class="c-tip" data-tip aria-label="กดประเภทเพื่อให้ช่อง “โปรเจกต์” ด้านล่างเหลือเฉพาะประเภทนั้น · กดซ้ำเพื่อยกเลิก" data-mt-aria="helpProjectType"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpProjectType">กดประเภทเพื่อให้ช่อง “โปรเจกต์” ด้านล่างเหลือเฉพาะประเภทนั้น · กดซ้ำเพื่อยกเลิก</span></button></label>
+        <div id="ctProjectTypes" class="c-pc-types c-ct-types" role="group" data-mt-aria="pcType" aria-label="ประเภทโปรเจกต์"></div>
+      </div>
+
+      <div class="mt-grid c-create-grid">
+
+        <div class="mt-field">
+          <label for="ctAssigneeBtn"><span data-mt="assignee">ผู้รับผิดชอบ</span><button type="button" class="c-tip" data-tip aria-label="ค่าเริ่มต้น: คุณ · เลือกได้ 1 คน" data-mt-aria="helpAssignee"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpAssignee">ค่าเริ่มต้น: คุณ · เลือกได้ 1 คน</span></button></label>
+          <button type="button" class="c-fake-select c-person-btn" id="ctAssigneeBtn" aria-haspopup="listbox">
+            <span id="ctAssigneeAvatar"></span>
+            <span id="ctAssignee" class="c-pick-name">—</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
+
+        <div class="mt-field">
+          <label><span data-mt="watchers">ผู้เกี่ยวข้อง</span><button type="button" class="c-tip" data-tip aria-label="ไม่บังคับ · เพิ่มได้หลายคน · ดูงานได้ แต่แก้ไขไม่ได้" data-mt-aria="helpWatchers"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpWatchers">ไม่บังคับ · เพิ่มได้หลายคน · ดูงานได้ แต่แก้ไขไม่ได้</span></button></label>
+          <div class="c-watchers" id="ctWatchers"></div>
+        </div>
+
+        <div class="mt-field" id="ctStatusField">
+          <label id="ctStatusLabel"><span data-mt="status">สถานะ</span><button type="button" class="c-tip" data-tip aria-label="ค่าเริ่มต้น: ยังไม่เริ่ม · “รอ” ต้องระบุเหตุผล" data-mt-aria="helpStatus"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpStatus">ค่าเริ่มต้น: ยังไม่เริ่ม · “รอ” ต้องระบุเหตุผล</span></button></label>
+          <div class="c-seg" id="ctStatusTiles" role="radiogroup" aria-labelledby="ctStatusLabel">
+            <button type="button" role="radio" data-status-tile="S01" data-mt="S01">ยังไม่เริ่ม</button>
+            <button type="button" role="radio" data-status-tile="S02" data-mt="S02">กำลังทำ</button>
+            <button type="button" role="radio" data-status-tile="S05" data-mt="S05">รอ</button>
+          </div>
+        </div>
+
+        <div class="mt-field">
+          <label id="ctPriorityLabel"><span data-mt="priority">ความสำคัญ</span><button type="button" class="c-tip" data-tip aria-label="เลือก สูง ปานกลาง หรือ ต่ำ" data-mt-aria="helpPriority"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpPriority">เลือก สูง ปานกลาง หรือ ต่ำ</span></button></label>
+          <div class="c-seg" id="ctPriorityTiles" role="radiogroup" aria-labelledby="ctPriorityLabel">
+            <button type="button" role="radio" data-priority-tile="P01" data-mt="P01">สูง</button>
+            <button type="button" role="radio" data-priority-tile="P02" data-mt="P02">ปานกลาง</button>
+            <button type="button" role="radio" data-priority-tile="P03" data-mt="P03">ต่ำ</button>
+          </div>
+          <select id="ctPriority" hidden></select>
+        </div>
+
+        <div class="mt-field">
+          <label for="ctStartDate"><span data-mt="startDate">วันที่เริ่ม</span><button type="button" class="c-tip" data-tip aria-label="ค่าเริ่มต้น: วันนี้ · ลบออกให้ว่างได้" data-mt-aria="helpStart"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpStart">ค่าเริ่มต้น: วันนี้ · ลบออกให้ว่างได้</span></button></label>
+          <input id="ctStartDate" type="date">
+          <div class="c-quick" data-quick-for="ctStartDate">
+            <button type="button" data-quick-days="0" data-mt="today">วันนี้</button>
+            <button type="button" data-quick-days="1" data-mt="tomorrow">พรุ่งนี้</button>
+            <button type="button" data-quick-days="7" data-mt="nextWeek">สัปดาห์หน้า</button>
+          </div>
+        </div>
+
+        <div class="mt-field">
+          <label for="ctDueDate"><span data-mt="dueDate">กำหนดส่ง</span><button type="button" class="c-tip" data-tip aria-label="ต้องไม่ก่อนวันที่เริ่ม · เลื่อนออกไปนับเป็นการเลื่อน" data-mt-aria="helpDue"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpDue">ต้องไม่ก่อนวันที่เริ่ม · เลื่อนออกไปนับเป็นการเลื่อน</span></button></label>
+          <input id="ctDueDate" type="date">
+          <div class="c-quick" data-quick-for="ctDueDate">
+            <button type="button" data-quick-days="0" data-mt="today">วันนี้</button>
+            <button type="button" data-quick-days="1" data-mt="tomorrow">พรุ่งนี้</button>
+            <button type="button" data-quick-days="7" data-mt="nextWeek">สัปดาห์หน้า</button>
+          </div>
+        </div>
+
+        <div class="mt-field">
+          <label><span data-mt="project">โปรเจกต์</span><button type="button" class="c-tip" data-tip aria-label="ไม่บังคับ · พิมพ์ค้นหาได้ · มีเฉพาะโปรเจกต์ที่คุณเกี่ยวข้องและยังไม่ปิด" data-mt-aria="helpProject"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpProject">ไม่บังคับ · พิมพ์ค้นหาได้ · มีเฉพาะโปรเจกต์ที่คุณเกี่ยวข้องและยังไม่ปิด</span></button></label>
+          <button type="button" class="c-fake-select c-person-btn" id="ctProjectBtn" aria-haspopup="listbox">
+            <span id="ctProjectName" class="c-pick-name">— ไม่มี —</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <label for="ctCategory" data-mt="category" class="c-sub-label">ประเภทงาน</label>
+          <select id="ctCategory"></select>
+        </div>
+
+        <!-- Design C: standard time (TD_Task.Std_Minutes) -->
+        <div class="mt-field" id="ctStandardField">
+          <label id="ctStandardLabel"><span data-mt="standardTime">เวลามาตรฐาน</span><button type="button" class="c-tip" data-tip aria-label="มาจากเทมเพลตได้ · ใช้เทียบกับเวลาที่ใช้จริง (1 วัน = 8 ชั่วโมง)" data-mt-aria="helpStandard"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpStandard">มาจากเทมเพลตได้ · ใช้เทียบกับเวลาที่ใช้จริง (1 วัน = 8 ชั่วโมง)</span></button></label>
+          <div class="c-time-tiles" id="ctStandardTiles"
+            role="radiogroup" aria-labelledby="ctStandardLabel">
+            <button type="button" role="radio" data-minutes="15" data-mt="min15">15 นาที</button>
+            <button type="button" role="radio" data-minutes="30" data-mt="min30">30 นาที</button>
+            <button type="button" role="radio" data-minutes="60" data-mt="hour1">1 ชั่วโมง</button>
+            <button type="button" role="radio" data-minutes="240" data-mt="halfDay">ครึ่งวัน</button>
+            <button type="button" role="radio" data-minutes="480" data-mt="day1">1 วัน</button>
+            <button type="button" role="radio" data-minutes="" data-mt="unknownTime">ไม่ทราบ</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Design C: subtasks typed here are created with the task -->
+      <div class="mt-field" id="ctSubtaskField">
+        <label><span data-mt="subtasks">งานย่อย</span><button type="button" class="c-tip" data-tip aria-label="ไม่บังคับ · ใช้เทมเพลตเพื่อเพิ่มหลายงานพร้อมกัน" data-mt-aria="helpSubtasks"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpSubtasks">ไม่บังคับ · ใช้เทมเพลตเพื่อเพิ่มหลายงานพร้อมกัน</span></button></label>
+        <div id="ctSubtaskList" class="c-sub-list"></div>
+        <div class="c-add-inline">
+          <input id="ctSubtaskInput" class="c-dashed-input" maxlength="300" autocomplete="off"
+            data-mt-placeholder="addSubtaskType" placeholder="+ เพิ่มงานย่อย (พิมพ์แล้วกด Enter)">
+          <button type="button" class="c-add-go" data-add-for="ctSubtaskInput" data-mt-aria="addIt" data-mt-title="addIt" aria-label="เพิ่ม" title="เพิ่ม"><svg class="c-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+      </div>
+
+      <div class="c-ai-note">
+        <span class="c-ai-dot"><svg class="c-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></span>
+        <span data-mt="aiCreateNote">หลังสร้าง AI จะแปลชื่องานและเสนอค่าให้ช่องที่ว่าง (RULE-11) — ยังไม่เปิดใช้งาน</span>
+      </div>
+
+    </fieldset>
+
+    <div id="createTaskMessage"
+      class="mt-message"
+      role="status"></div>
+
+    <div class="mt-footer c-create-foot">
+
+      <span class="c-help"><span class="c-req">*</span> <span data-mt="required">จำเป็น</span></span>
+
+      <button type="button" id="ctUseTemplate" class="c-foot-btn">
+        <svg class="c-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span data-mt="useTemplate">ใช้เทมเพลต</span>
+      </button>
+
+      <button type="button" id="ctVoice" class="c-foot-btn" disabled data-mt-title="notReady" title="">
+        <svg class="c-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span data-mt="voiceInput">ป้อนด้วยเสียง</span>
+      </button>
+
+      <label class="c-check" id="ctSaveTemplateLabel">
+        <input type="checkbox" id="ctSaveTemplate">
+        <span data-mt="saveAsTemplate">บันทึกเป็นเทมเพลตด้วย</span>
+      </label>
+
+      <button type="button"
+        id="ctCancel"
+        data-mt="cancel">ยกเลิก</button>
+
+      <button type="submit"
+        id="ctSave"
+        class="primary">
+        <svg class="c-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-mt="createButton">สร้างงาน</span>
+      </button>
+
+    </div>
+
+  </form>
+
+</dialog>
+
+
+<!-- ==========================================
+     2. WAITING REASON DIALOG
+     ========================================== -->
+
+<dialog id="waitingReasonDialog" class="mt-dialog small c-sheet">
+  <div class="c-sheet-head"><h2 data-mt="waitingSheetTitle">เปลี่ยนสถานะ · รอ</h2></div>
+  <form id="waitingReasonForm" class="c-sheet-body">
+    <p class="c-sheet-lead"><span id="waitingTaskName"></span> → <span data-mt="S05">รอ</span> · <span data-mt="chooseReason">เลือกเหตุผล</span> <b class="c-req" data-mt="requiredParen">(จำเป็น)</b></p>
+    <div class="c-reasons" role="radiogroup">
+      <button type="button" class="c-reason" data-reason="reasonCustomer"><svg class="c-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-mt="reasonCustomer">รอลูกค้าตอบ</span></button>
+      <button type="button" class="c-reason" data-reason="reasonApproval"><svg class="c-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span data-mt="reasonApproval">รออนุมัติภายใน</span></button>
+      <button type="button" class="c-reason" data-reason="reasonOtherDept"><svg class="c-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-mt="reasonOtherDept">รอแผนกอื่น</span></button>
+      <button type="button" class="c-reason" data-reason="reasonSupplier"><svg class="c-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v10"/></svg><span data-mt="reasonSupplier">รอซัพพลายเออร์</span></button>
+      <button type="button" class="c-reason" data-reason="reasonOther"><svg class="c-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span data-mt="reasonOther">อื่นๆ</span></button>
+    </div>
+    <div class="mt-field" id="waitingOtherField" hidden>
+      <textarea id="waitingReasonInput" maxlength="1000" data-mt-placeholder="reasonOtherPlaceholder" placeholder="ระบุเหตุผล…"></textarea>
+    </div>
+    <p class="c-help" data-mt="waitStartRecorded">ระบบบันทึกเวลาที่เริ่มรอให้อัตโนมัติ</p>
+    <div id="waitingReasonMessage" class="mt-message"></div>
+    <div class="c-sheet-foot">
+      <button type="button" id="waitingCancel" data-mt="cancel">ยกเลิก</button>
+      <button type="submit" class="primary" id="waitingConfirm" data-mt="moveToWaiting">ย้ายไป “รอ”</button>
+    </div>
+  </form>
+</dialog>
+
+
+<!-- Design C (WF-09 · RULE-06): confirm moving the due date later -->
+<dialog id="postponeDialog" class="mt-dialog small c-sheet">
+  <div class="c-sheet-head"><h2 data-mt="changeDue">เปลี่ยนกำหนดส่ง</h2></div>
+  <div class="c-sheet-body">
+    <div class="c-due-pair">
+      <div class="c-due-box c-due-old"><span data-mt="currentDue">กำหนดเดิม</span><strong id="postponeOld">—</strong><small id="postponeOldDay"></small></div>
+      <span class="c-due-arrow"><svg class="c-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      <div class="c-due-box c-due-new"><span data-mt="newDue">กำหนดใหม่</span><strong id="postponeNew">—</strong><small id="postponeNewDay"></small></div>
+    </div>
+    <p class="c-postpone-note"><span class="c-count-ring" id="postponeNumber">1</span><span id="postponeText"></span></p>
+    <div class="c-sheet-foot">
+      <button type="button" id="postponeCancel" data-mt="cancel">ยกเลิก</button>
+      <button type="button" class="primary" id="postponeConfirm" data-mt="confirm">ยืนยัน</button>
+    </div>
+  </div>
+</dialog>
+
+
+<!-- Design C (ST-07): pick a time tile (done = actual time; or standard time) -->
+<dialog id="timeDialog" class="mt-dialog small c-sheet">
+  <div class="c-sheet-head" id="timeHead"><h2 id="timeTitle">งานเสร็จ</h2></div>
+  <div class="c-sheet-body">
+    <div class="c-time-task">
+      <span class="c-time-ring" aria-hidden="true"></span>
+      <div><strong id="timeTaskName">—</strong><small id="timeQuestion"></small></div>
+    </div>
+    <div class="c-big-tiles" id="timeTiles" role="radiogroup">
+      <button type="button" role="radio" data-time="15"><b data-mt="min15">15 นาที</b></button>
+      <button type="button" role="radio" data-time="30"><b data-mt="min30">30 นาที</b></button>
+      <button type="button" role="radio" data-time="60"><b data-mt="hour1">1 ชั่วโมง</b></button>
+      <button type="button" role="radio" data-time="240"><b data-mt="halfDay">ครึ่งวัน</b></button>
+      <button type="button" role="radio" data-time="480"><b data-mt="day1">1 วัน</b></button>
+      <button type="button" role="radio" data-time=""><b data-mt="unknownTime">ไม่ทราบ</b></button>
+    </div>
+    <div class="c-sheet-foot">
+      <button type="button" id="timeSkip">ข้าม</button>
+      <button type="button" class="primary c-btn-green" id="timeSave">บันทึกและปิดงาน</button>
+    </div>
+  </div>
+</dialog>
+
+
+<!-- ==========================================
+     3. TASK / PROJECT DETAIL DIALOG
+     ========================================== -->
+
+<dialog id="entityDetailDialog" class="mt-dialog">
+
+  <div class="mt-header">
+
+    <div>
+
+      <div id="entityDetailId"
+        class="mt-muted"></div>
+
+      <h2 id="entityDetailTitle">—</h2>
+
+      <div id="entityDetailStatus"></div>
+
+    </div>
+
+    <button type="button"
+      id="entityClose">✕</button>
+
+  </div>
+
+  <div id="entityMessage"
+    class="mt-message"
+    role="status"></div>
+
+  <div id="entityContent"></div>
+
+  <div class="mt-tabs" id="entityTabs">
+
+    <button type="button"
+      data-detail-tab="comments"
+      data-mt="comments">
+      ความคิดเห็น
+    </button>
+
+    <button type="button"
+      data-detail-tab="activity"
+      data-mt="activity">
+      ประวัติ
+    </button>
+
+  </div>
+
+  <section id="entityComments" hidden>
+
+    <div id="commentList"></div>
+
+    <button type="button"
+      id="commentMore"
+      data-mt="loadMore"
+      hidden>โหลดเพิ่มเติม</button>
+
+    <form id="commentForm">
+
+      <div class="mt-field">
+
+        <textarea id="commentInput"
+          maxlength="5000"
+          required></textarea>
+
+      </div>
+
+      <div class="mt-footer">
+
+        <button type="submit"
+          class="primary"
+          id="commentSave"
+          data-mt="addComment">
+          เพิ่มความคิดเห็น
+        </button>
+
+      </div>
+
+    </form>
+
+  </section>
+
+  <section id="entityActivity" hidden>
+
+    <div id="activityList"></div>
+
+    <button type="button"
+      id="activityMore"
+      data-mt="loadMore"
+      hidden>โหลดเพิ่มเติม</button>
+
+  </section>
+
+</dialog>
+
+
+<!-- ==========================================
+     CREATE PROJECT DIALOG (design: สร้างโปรเจกต์ใหม่)
+     ========================================== -->
+
+<dialog id="createProjectDialog" class="mt-dialog small c-create c-pcreate">
+
+  <div class="mt-header c-create-head">
+    <span class="c-create-icon" aria-hidden="true"><svg class="c-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/></svg></span>
+    <div>
+      <h2 data-mt="pcTitle">สร้างโปรเจกต์ใหม่</h2>
+      <div class="mt-muted" data-mt="pcSubtitle">จำเป็นแค่ชื่อ ประเภท และผู้รับผิดชอบ · % คิดจากงานในโปรเจกต์</div>
+    </div>
+    <button type="button" id="pcClose" class="c-create-close"
+      data-mt-aria="cancel" aria-label="ยกเลิก"><svg class="c-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+
+  <form id="createProjectForm" novalidate>
+
+    <fieldset id="createProjectFields"
+      style="border:0;padding:0;margin:0;min-width:0;">
+
+      <div class="c-pc-id">
+        <label for="pcCode" data-mt="pcId">รหัสโปรเจกต์</label>
+        <input id="pcCode" class="c-pc-code" maxlength="30" autocomplete="off" spellcheck="false">
+        <span class="c-help" data-mt="pcIdAuto">ระบบรันเลขให้ ต่อจากเลขเดิม · แก้ได้ แต่ห้ามซ้ำกับโปรเจกต์อื่น</span>
+      </div>
+
+      <div class="mt-field">
+        <label for="pcName">
+          <span data-mt="pcName">ชื่อโปรเจกต์</span><span class="c-req">*</span>
+        </label>
+        <div class="c-name-box">
+          <input id="pcName" maxlength="300" autocomplete="off">
+          <span id="pcNameCount" class="c-count">0/300</span>
+        </div>
+        <div class="c-help" data-mt="pcHelpName">พิมพ์ได้ทุกภาษา ระบบแปลชื่อให้อัตโนมัติ</div>
+      </div>
+
+      <div class="mt-field">
+        <label id="pcTypeLabel">
+          <span data-mt="pcType">ประเภทโปรเจกต์</span><span class="c-req">*</span>
+        </label>
+        <div class="c-pc-types" id="pcTypes" role="radiogroup" aria-labelledby="pcTypeLabel"></div>
+      </div>
+
+      <div class="mt-grid c-create-grid">
+
+        <div class="mt-field">
+          <label for="pcCompany" data-mt="pcCompany">บริษัท</label>
+          <select id="pcCompany"></select>
+          <div class="c-help" data-mt="pcHelpCompany">ไม่บังคับ · ใช้กับเคสซื้อ / ขาย</div>
+        </div>
+
+        <div class="mt-field">
+          <label id="pcPriorityLabel" data-mt="priority">ความสำคัญ</label>
+          <div class="c-seg" id="pcPriorityTiles" role="radiogroup" aria-labelledby="pcPriorityLabel">
+            <button type="button" role="radio" data-priority-tile="P01" data-mt="P01">สูง</button>
+            <button type="button" role="radio" data-priority-tile="P02" data-mt="P02">ปานกลาง</button>
+            <button type="button" role="radio" data-priority-tile="P03" data-mt="P03">ต่ำ</button>
+          </div>
+          <div class="c-help" data-mt="helpPriority">เลือก สูง ปานกลาง หรือ ต่ำ</div>
+        </div>
+
+      </div>
+
+      <div class="mt-field">
+        <label for="pcDetail" data-mt="detail">รายละเอียด</label>
+        <textarea id="pcDetail" maxlength="10000"></textarea>
+      </div>
+
+      <div class="mt-grid c-create-grid">
+
+        <div class="mt-field">
+          <label for="pcAssigneeBtn">
+            <span data-mt="assignee">ผู้รับผิดชอบ</span><span class="c-req">*</span><button type="button" class="c-tip" data-tip aria-label="ค่าเริ่มต้น: คุณ · เลือกได้ 1 คน" data-mt-aria="helpAssignee"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpAssignee">ค่าเริ่มต้น: คุณ · เลือกได้ 1 คน</span></button>
+          </label>
+          <button type="button" class="c-fake-select c-person-btn" id="pcAssigneeBtn" aria-haspopup="listbox">
+            <span id="pcAssigneeAvatar"></span>
+            <span id="pcAssignee" class="c-pick-name">—</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
+
+        <div class="mt-field">
+          <label><span data-mt="watchers">ผู้เกี่ยวข้อง</span><button type="button" class="c-tip" data-tip aria-label="ไม่บังคับ · ดูโปรเจกต์ได้ แต่แก้ไขไม่ได้" data-mt-aria="pcHelpWatchers"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="pcHelpWatchers">ไม่บังคับ · ดูโปรเจกต์ได้ แต่แก้ไขไม่ได้</span></button></label>
+          <div class="c-watchers" id="pcWatchers"></div>
+        </div>
+
+        <div class="mt-field">
+          <label for="pcStartDate" data-mt="startDate">วันที่เริ่ม</label>
+          <input id="pcStartDate" type="date">
+          <div class="c-quick" data-quick-for="pcStartDate">
+            <button type="button" data-quick-days="0" data-mt="today">วันนี้</button>
+            <button type="button" data-quick-days="1" data-mt="tomorrow">พรุ่งนี้</button>
+            <button type="button" data-quick-days="7" data-mt="nextWeek">สัปดาห์หน้า</button>
+          </div>
+        </div>
+
+        <div class="mt-field">
+          <label for="pcDueDate"><span data-mt="dueDate">กำหนดส่ง</span><button type="button" class="c-tip" data-tip aria-label="ต้องไม่ก่อนวันที่เริ่ม" data-mt-aria="pcHelpDue"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="pcHelpDue">ต้องไม่ก่อนวันที่เริ่ม</span></button></label>
+          <input id="pcDueDate" type="date">
+          <div class="c-quick" data-quick-for="pcDueDate">
+            <button type="button" data-quick-days="0" data-mt="today">วันนี้</button>
+            <button type="button" data-quick-days="1" data-mt="tomorrow">พรุ่งนี้</button>
+            <button type="button" data-quick-days="7" data-mt="nextWeek">สัปดาห์หน้า</button>
+          </div>
+        </div>
+
+      </div>
+
+      <section class="c-pc-tasks" aria-labelledby="pcTasksTitle">
+        <div class="c-pc-tasks-head">
+          <b id="pcTasksTitle" data-mt="pcTasks">งานในโปรเจกต์</b>
+          <span class="c-pc-badge" data-mt="pcUsedForPct">ใช้คิด %</span>
+          <button type="button" class="c-tip" data-tip aria-label="ไม่บังคับ · ผู้รับผิดชอบงานเริ่มต้นเป็นคนเดียวกับโปรเจกต์ (แตะรูปเพื่อเปลี่ยน) · เพิ่มงานทีหลังได้ในหน้ารายละเอียดโปรเจกต์" data-mt-aria="pcTasksHelp"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="pcTasksHelp">ไม่บังคับ · ผู้รับผิดชอบงานเริ่มต้นเป็นคนเดียวกับโปรเจกต์ (แตะรูปเพื่อเปลี่ยน) · เพิ่มงานทีหลังได้ในหน้ารายละเอียดโปรเจกต์</span></button>
+        </div>
+        <div id="pcTaskList" class="c-pc-task-list"></div>
+        <div class="c-add-inline">
+          <input id="pcTaskInput" class="c-dashed-input" maxlength="300" autocomplete="off"
+            data-mt-placeholder="pcAddTask" placeholder="+ พิมพ์ชื่องานแล้วกด Enter">
+          <button type="button" class="c-add-go" data-add-for="pcTaskInput" data-mt-aria="addIt" data-mt-title="addIt" aria-label="เพิ่ม" title="เพิ่ม"><svg class="c-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+        <div class="c-pc-pct" id="pcPct"></div>
+      </section>
+
+      <p class="c-pc-note" data-mt="pcStatusNote"></p>
+
+    </fieldset>
+
+    <div id="createProjectMessage"
+      class="mt-message"
+      role="status"></div>
+
+    <div class="mt-footer c-create-foot">
+
+      <span class="c-help"><span class="c-req">*</span> <span data-mt="required">จำเป็น</span></span>
+
+      <button type="button"
+        id="pcCancel"
+        data-mt="cancel">ยกเลิก</button>
+
+      <button type="submit"
+        id="pcSave"
+        class="primary">
+        <svg class="c-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-mt="pcCreate">สร้างโปรเจกต์</span>
+      </button>
+
+    </div>
+
+  </form>
+
+</dialog>
+
+
+<script>
+(function() {
+
+  // ==========================================
+  // 4. LOCAL STATE
+  // ==========================================
+
+  const UI = {
+    busy: false,
+    requestId: 0,
+    entityType: null,
+    entityId: null,
+    detail: null,
+    parentId: null,
+    waitingResolver: null,
+    tab: null,
+    commentPage: 0,
+    activityPage: 0,
+    timelineLoading: false,
+
+    // Design C
+    standardMinutes: null,
+    templates: null,
+    templateId: null
+
+  };
+
+  const el = id =>
+    document.getElementById(id);
+
+
+  // ==========================================
+  // 5. TRANSLATIONS
+  // ==========================================
+
+  const labels = {
+
+    createTitle: [
+      'สร้างงานใหม่',
+      'Create A New Task',
+      '新規タスク作成'
+    ],
+
+    createSubtitle: [
+      'จำเป็นแค่ชื่องาน ช่องอื่นเว้นว่างได้ และแก้ทีหลังได้ในรายละเอียดการ์ด',
+      'Only the task name is required. Leave the rest blank and edit it later in card details',
+      '必須はタスク名だけ。ほかは空欄でもよく、あとからカード詳細で編集できます'
+    ],
+
+    subtaskTitle: [
+      'สร้างงานย่อย',
+      'Create A Subtask',
+      'サブタスク作成'
+    ],
+
+    taskName: [
+      'ชื่องาน *',
+      'Task Name *',
+      'タスク名 *'
+    ],
+
+    detail: [
+      'รายละเอียด',
+      'Details',
+      '詳細'
+    ],
+
+    category: [
+      'ประเภทงาน',
+      'Task Category',
+      'タスク分類'
+    ],
+
+    priority: [
+      'ความสำคัญ',
+      'Priority',
+      '優先度'
+    ],
+
+    startDate: [
+      'วันที่เริ่ม',
+      'Start Date',
+      '開始日'
+    ],
+
+    dueDate: [
+      'กำหนดส่ง',
+      'Due',
+      '期限'
+    ],
+
+    completedDate: [
+      'วันที่เสร็จสิ้น',
+      'Completed Date',
+      '完了日'
+    ],
+
+    assignee: [
+      'ผู้รับผิดชอบ',
+      'Assignee',
+      '担当者'
+    ],
+
+    initialStatus: [
+      'สถานะเริ่มต้น',
+      'Initial Status',
+      '初期ステータス'
+    ],
+
+    status: [
+      'สถานะ',
+      'Status',
+      'ステータス'
+    ],
+
+    cancel: [
+      'ยกเลิก',
+      'Cancel',
+      'キャンセル'
+    ],
+
+    confirm: [
+      'ยืนยัน',
+      'Confirm',
+      '確認'
+    ],
+
+    save: [
+      'บันทึก',
+      'Save',
+      '保存'
+    ],
+
+    saving: [
+      'กำลังบันทึก...',
+      'Saving...',
+      '保存中...'
+    ],
+
+    loading: [
+      'กำลังโหลด...',
+      'Loading...',
+      '読み込み中...'
+    ],
+
+    waitingTitle: [
+      'ระบุเหตุผลการรอ',
+      'Waiting Reason',
+      '待機理由'
+    ],
+
+    waitingDescription: [
+      'กรุณาระบุว่างานนี้กำลังรออะไร',
+      'Explain what this task is waiting for',
+      '待機理由を入力してください'
+    ],
+
+    waitingRequired: [
+      'กรุณาระบุเหตุผลการรอ',
+      'Waiting Reason Is Required',
+      '待機理由は必須です'
+    ],
+
+    comments: [
+      'ความคิดเห็น',
+      'Comments',
+      'コメント'
+    ],
+
+    activity: [
+      'ประวัติการทำงาน',
+      'Activity',
+      '操作履歴'
+    ],
+
+    addComment: [
+      'เพิ่มความคิดเห็น',
+      'Add Comment',
+      'コメント追加'
+    ],
+
+    subtasks: [
+      'งานย่อย',
+      'Subtasks',
+      'サブタスク'
+    ],
+
+    addSubtask: [
+      '+ เพิ่มงานย่อย',
+      '+ Add Subtask',
+      '+ サブタスク追加'
+    ],
+
+    parentTask: [
+      'งานหลัก',
+      'Parent Task',
+      '親タスク'
+    ],
+
+    project: [
+      'โปรเจกต์',
+      'Project',
+      'プロジェクト'
+    ],
+
+    tasks: [
+      'รายการงาน',
+      'Tasks',
+      'タスク一覧'
+    ],
+
+    progress: [
+      'ความคืบหน้า',
+      'Progress',
+      '進捗'
+    ],
+
+    original: [
+      'ข้อความต้นฉบับ',
+      'Original Text',
+      '原文'
+    ],
+
+    readOnly: [
+      'คุณมีสิทธิ์ดูข้อมูลเท่านั้น',
+      'Read-only Access',
+      '閲覧のみ'
+    ],
+
+    empty: [
+      'ไม่พบข้อมูล',
+      'No Records Found',
+      'データがありません'
+    ],
+
+    loadMore: [
+      'โหลดเพิ่มเติม',
+      'Load More',
+      'さらに表示'
+    ],
+
+    success: [
+      'บันทึกสำเร็จ',
+      'Saved Successfully',
+      '保存しました'
+    ],
+
+    loadError: [
+      'ไม่สามารถโหลดข้อมูลได้',
+      'Unable To Load Data',
+      '読み込みに失敗しました'
+    ],
+
+    saveError: [
+      'ไม่สามารถยืนยันผลการบันทึก กรุณาตรวจสอบข้อมูลก่อนลองใหม่',
+      'Unable to confirm saving. Check records before retrying.',
+      '保存結果を確認できません。再試行前に確認してください。'
+    ],
+
+    invalidDate: [
+      'วันครบกำหนดต้องไม่อยู่ก่อนวันที่เริ่มงาน',
+      'Due date cannot be before start date',
+      '期限は開始日以降にしてください'
+    ],
+
+    emptyName: [
+      'กรุณาระบุชื่องาน',
+      'Please enter a task name',
+      'タスク名を入力してください'
+    ],
+
+    C01: ['งานประจำ','Routine','定常業務'],
+    C02: ['งานนอกแผน','Unplanned','予定外業務'],
+    C03: ['งานไม่ประจำ','Not Routine','非定常業務'],
+    C04: ['งานเคส','Case','案件'],
+    C05: ['งานพัฒนา','Develop','開発'],
+
+    P01: ['สูง','High','高'],
+    P02: ['ปานกลาง','Medium','中'],
+    P03: ['ต่ำ','Low','低'],
+
+    S01: ['ยังไม่เริ่ม','Not Started','未着手'],
+    S02: ['กำลังทำ','In Progress','進行中'],
+    S05: ['รอ','Waiting','待機中'],
+    S03: ['พักไว้','On Hold','保留'],
+    S04: ['เสร็จ','Done','完了'],
+    S06: ['ยกเลิก','Cancelled','取消'],
+
+    // Design C: create popup and details drawer
+    nameLabel: ['ชื่องาน', 'Task Name', 'タスク名'],
+    helpName: ['พิมพ์ได้ทุกภาษา ระบบแปลชื่องานให้อัตโนมัติ', 'Any language; the name is translated automatically', 'どの言語でも入力可。タスク名は自動で翻訳されます'],
+    helpOptional: ['ไม่บังคับ', 'Optional', '任意'],
+    helpAssignee: ['ค่าเริ่มต้น: คุณ · เลือกได้ 1 คน', 'Default: you · pick 1 person', '初期値：自分・1人選択'],
+    helpStatus: ['ค่าเริ่มต้น: ยังไม่เริ่ม · “รอ” ต้องระบุเหตุผล', 'Default: Not started · “Waiting” needs a reason', '初期値：未着手・「待ち」は理由が必要'],
+    helpStart: ['ค่าเริ่มต้น: วันนี้ · ลบออกให้ว่างได้', 'Default: today · you can clear it', '初期値：今日・空欄にもできます'],
+    helpDue: ['ต้องไม่ก่อนวันที่เริ่ม · เลื่อนออกไปนับเป็นการเลื่อน', 'Can’t be before the start date · moving it later counts as a postponement', '開始日より前は不可・後ろへの変更は延期として数えます'],
+    today: ['วันนี้', 'Today', '今日'],
+    tomorrow: ['พรุ่งนี้', 'Tomorrow', '明日'],
+    nextWeek: ['สัปดาห์หน้า', 'Next Week', '来週'],
+    required: ['จำเป็น', 'Required', '必須'],
+    createButton: ['สร้างงาน', 'Create Task', 'タスクを作成'],
+    subtasksLeft: ['เหลือ {n} งาน', '{n} Left', '残り{n}件'],
+    noDueDate: ['ยังไม่กำหนด', 'Not Set', '未設定'],
+
+    // Design C: standard time, postpone, templates
+    standardTime: ['เวลามาตรฐาน', 'Standard Time', '標準時間'],
+    min15: ['15 นาที', '15 min', '15分'],
+    min30: ['30 นาที', '30 min', '30分'],
+    hour1: ['1 ชั่วโมง', '1 hour', '1時間'],
+    halfDay: ['ครึ่งวัน', 'Half Day', '半日'],
+    day1: ['1 วัน', '1 day', '1日'],
+    unknownTime: ['ไม่ทราบ', 'Not Sure', '不明'],
+    minutesN: ['{n} นาที', '{n} min', '{n}分'],
+    hoursN: ['{n} ชั่วโมง', '{n} Hours', '{n}時間'],
+    notSet: ['ยังไม่กำหนด', 'Not Set', '未設定'],
+    helpStandard: ['มาจากเทมเพลตได้ · ใช้เทียบกับเวลาที่ใช้จริง (1 วัน = 8 ชั่วโมง)', 'Can also come from a template · compared with the actual time (1 day = 8 hours)', 'テンプレートからも設定可・実績時間と比較（1日=8時間）'],
+    postponed: ['เลื่อน', 'Postponed', '延期'],
+    timesN: ['{n} ครั้ง', '{n} Times', '{n}回'],
+    postponeHelp: ['เลื่อนกำหนดส่งออกไป = +1', 'Due date moved later = +1', '期限を後ろへ変更 = +1'],
+    useTemplate: ['ใช้เทมเพลต', 'Use Template', 'テンプレートを使う'],
+    templateLabel: ['เทมเพลต', 'Template', 'テンプレート'],
+    noTemplate: ['— ไม่ใช้เทมเพลต —', '— No Template —', '— 使わない —'],
+    templateHelp: ['เลือกแล้วระบบจะเติมช่องให้ แก้ต่อได้', 'Choosing one fills in the fields; you can still edit them', '選ぶと各欄が入力されます。あとで編集できます'],
+    templatesLoading: ['กำลังโหลดเทมเพลต…', 'Loading templates…', 'テンプレートを読み込み中…'],
+    templatesEmpty: ['ยังไม่มีเทมเพลต', 'No Templates Yet', 'テンプレートはまだありません'],
+    templatesEmptyHelp: ['ติ๊ก “บันทึกเป็นเทมเพลตด้วย” ตอนสร้างงาน หรือกด “บันทึกเป็นเทมเพลต” ในรายละเอียดการ์ด', 'Tick “Also save as template” when creating a task, or use “Save as template” in card details', 'タスク作成時に「テンプレートとしても保存」、またはカード詳細の「テンプレートとして保存」で作れます'],
+    templatesEmptyStaff: ['ยังไม่มีเทมเพลต หัวหน้าหรือแอดมินเป็นคนเพิ่ม', 'No templates yet. A leader or admin adds them', 'テンプレートはまだありません。リーダーか管理者が追加します'],
+    createdWithSubtasks: ['สร้างงานแล้ว พร้อมงานย่อย {n} งาน', 'Task created with {n} subtasks', 'サブタスク{n}件付きで作成しました'],
+    templateSubtasksFailed: ['สร้างงานหลักแล้ว แต่งานย่อยจากเทมเพลตสร้างไม่ครบ', 'Task created, but some template subtasks weren’t', 'タスクは作成しましたが、テンプレートのサブタスクの一部を作成できませんでした'],
+    templatesNotReady: ['ยังใช้เทมเพลตไม่ได้ ต้องรัน SQL ใน Supabase ก่อน', 'Templates aren’t set up yet: run the SQL in Supabase first', 'テンプレートは未設定です。先にSupabaseでSQLを実行してください'],
+    templatesLoadError: ['โหลดเทมเพลตไม่สำเร็จ ลองใหม่อีกครั้ง', 'Couldn’t load templates. Try again', 'テンプレートを読み込めませんでした。もう一度お試しください'],
+    subtasksN: ['+{n} งานย่อย', '+{n} Subtasks', '+サブタスク{n}件'],
+    deleteTemplate: ['ลบเทมเพลตนี้', 'Delete This Template', 'このテンプレートを削除'],
+    confirmDelete: ['กดอีกครั้งเพื่อยืนยันการลบ', 'Click Again To Confirm', 'もう一度押すと削除します'],
+    saveAsTemplate: ['บันทึกเป็นเทมเพลตด้วย', 'Also Save As Template', 'テンプレートとしても保存'],
+    saveTemplate: ['บันทึกเป็นเทมเพลต', 'Save As Template', 'テンプレートとして保存'],
+    templateSaved: ['บันทึกเทมเพลตแล้ว', 'Template Saved', 'テンプレートを保存しました'],
+    templateNotSaved: ['บันทึกเทมเพลตไม่สำเร็จ', 'Couldn’t Save The Template', 'テンプレートを保存できませんでした'],
+    templateDeleted: ['ลบเทมเพลตแล้ว', 'Template Deleted', 'テンプレートを削除しました'],
+    projectNotSaved: ['สร้างงานแล้ว แต่ใส่เข้าโปรเจกต์ไม่สำเร็จ', 'Task created, but it could not be put into the project', 'タスクは作成されましたが、プロジェクトに入れられませんでした'],
+    projectNotInstalled: ['สร้างงานแล้ว แต่ยังใส่เข้าโปรเจกต์ไม่ได้ เพราะยังไม่ได้ติดตั้ง SQL 008', 'Task created, but SQL 008 is not installed yet, so it is not in the project', 'タスクは作成されましたが、SQL 008 が未導入のためプロジェクトに入っていません'],
+    projectClosed: ['สร้างงานแล้ว แต่โปรเจกต์นี้ปิดไปแล้ว จึงไม่ได้ใส่เข้าโปรเจกต์', 'Task created, but that project is already closed', 'タスクは作成されましたが、そのプロジェクトは終了しています'],
+    standardNotSaved: ['สร้างงานแล้ว แต่บันทึกเวลามาตรฐานไม่สำเร็จ', 'Task created, but the standard time wasn’t saved', 'タスクは作成しましたが、標準時間は保存できませんでした'],
+    // Design C (exact): popup, panel, sheets
+    meParen: ['(ฉัน)', '(me)', '（自分）'],
+    watchers: ['ผู้เกี่ยวข้อง', 'Watchers', '関係者'],
+    helpDetail: ['ไม่บังคับ · แปลอัตโนมัติเหมือนชื่องาน', 'Optional · translated automatically like the name', '任意・タスク名と同様に自動翻訳'],
+    helpWatchers: ['ไม่บังคับ · เพิ่มได้หลายคน · ดูงานได้ แต่แก้ไขไม่ได้', 'Optional · add several people · they can see the task, not edit it', '任意・複数人を追加・閲覧のみ（編集不可）'],
+    addWatchers: ['เพิ่มหรือเอาผู้เกี่ยวข้องออก', 'Add Or Remove Watchers', '関係者を追加・削除'],
+    helpProjectType: ['กดประเภทเพื่อให้ช่อง “โปรเจกต์” ด้านล่างเหลือเฉพาะประเภทนั้น · กดซ้ำเพื่อยกเลิก', 'Press a type so the “Project” box below lists only that type · press again to clear', '種類を押すと下の「プロジェクト」がその種類だけになります・もう一度押すと解除'],
+    noProjectOfType: ['ยังไม่มีโปรเจกต์ประเภทนี้ให้เลือก', 'No open project of this type', 'この種類のプロジェクトはありません'],
+    addIt: ['เพิ่ม', 'Add', '追加'],
+    subtaskNotStarted: ['เพิ่มงานย่อยแล้ว แต่เปลี่ยนเป็น “กำลังทำ” ไม่สำเร็จ', 'Subtask added, but it could not be set to “In progress”', 'サブタスクは追加されましたが「進行中」にできませんでした'],
+    searchProject: ['ค้นหาชื่อหรือรหัสโปรเจกต์', 'Search Project', 'プロジェクトを検索'],
+    noProjectFound: ['ไม่พบโปรเจกต์นี้', 'No Project Found', '見つかりません'],
+    searchPeople: ['ค้นหาชื่อ', 'Search A Name', '名前で検索'],
+    noPeople: ['ไม่พบชื่อนี้', 'No One Found', '見つかりません'],
+    pickDone: ['เสร็จ', 'Done', '完了'],
+    handOverNote: ['ถ้าเลือกคนอื่น คุณจะอยู่ในผู้เกี่ยวข้อง และแก้ไขงานนี้ไม่ได้อีก', 'If you pick someone else, you become a watcher and can no longer edit this task', '他の人を選ぶと、あなたは関係者になり、このタスクを編集できなくなります'],
+    helpPriority: ['เลือก สูง ปานกลาง หรือ ต่ำ', 'Pick High, Medium or Low', '高・中・低から選択'],
+    helpProject: ['ไม่บังคับ · พิมพ์ค้นหาได้ · มีเฉพาะโปรเจกต์ที่คุณเกี่ยวข้องและยังไม่ปิด', 'Optional · type to search · only open projects you are part of', '任意・参加中で未完了のプロジェクトのみ'],
+    helpSubtasks: ['ไม่บังคับ · ใช้เทมเพลตเพื่อเพิ่มหลายงานพร้อมกัน', 'Optional · use a template to add several at once', '任意・テンプレートでまとめて追加'],
+    aiCreateNote: ['หลังสร้าง AI จะแปลชื่องานและเสนอค่าให้ช่องที่ว่าง (RULE-11) — ยังไม่เปิดใช้งาน', 'After you create it, AI translates it and suggests values for blank fields (RULE-11) — not available yet', '作成後、AIが翻訳し空欄の値を提案します（RULE-11）— まだ使えません'],
+    voiceInput: ['ป้อนด้วยเสียง', 'Voice Input', '音声入力'],
+    notReady: ['ยังไม่เปิดใช้งาน', 'Not Available Yet', 'まだ使えません'],
+    noneProject: ['— ไม่มี —', '— None —', '— なし —'],
+    addSubtaskType: ['+ เพิ่มงานย่อย (พิมพ์แล้วกด Enter)', '+ Add subtask (type, then Enter)', '+ サブタスクを追加（入力してEnter）'],
+    remove: ['ลบออก', 'Remove', '削除'],
+    // Create project popup
+    pcTitle: ['สร้างโปรเจกต์ใหม่', 'Create A New Project', '新規プロジェクト作成'],
+    pcSubtitle: ['จำเป็นแค่ชื่อ ประเภท และผู้รับผิดชอบ · % คิดจากงานในโปรเจกต์', 'Only the name, type and person in charge are required · % comes from the project’s tasks', '必須は名前・種類・担当者だけ・％はプロジェクトのタスクから計算'],
+    pcId: ['รหัสโปรเจกต์', 'Project ID', 'プロジェクトID'],
+    pcIdAuto: ['ระบบรันเลขให้ ต่อจากเลขเดิม · แก้ได้ แต่ห้ามซ้ำกับโปรเจกต์อื่น', 'Numbered for you after the last one · you can change it, but it must be unique', '既存の番号に続けて自動採番・変更可（重複は不可）'],
+    pcIdBad: ['รหัสใช้ได้แค่ A-Z, 0-9, - และ _ (ไม่เกิน 30 ตัว)', 'The ID can use A-Z, 0-9, - and _ only (up to 30)', 'IDは A-Z・0-9・- ・_ のみ（30文字まで）'],
+    pcIdTaken: ['รหัส {id} มีอยู่แล้ว ใช้เลขอื่น', 'ID {id} is already used. Pick another', 'ID {id} は使用済みです。別のIDにしてください'],
+    pcIdLater: ['ได้หลังกดสร้าง', 'Given When Created', '作成時に決定'],
+    pcName: ['ชื่อโปรเจกต์', 'Project Name', 'プロジェクト名'],
+    pcHelpName: ['พิมพ์ได้ทุกภาษา ระบบแปลชื่อให้อัตโนมัติ', 'Type in any language; the name is translated automatically', 'どの言語でも入力可・名前は自動翻訳'],
+    pcType: ['ประเภทโปรเจกต์', 'Project Type', 'プロジェクトの種類'],
+    pcCompany: ['บริษัท', 'Company', '会社'],
+    pcNoCompany: ['— ไม่ระบุ —', '— Not Set —', '— 指定なし —'],
+    pcHelpCompany: ['ไม่บังคับ · ใช้กับเคสซื้อ / ขาย', 'Optional · for buying / selling cases', '任意・買取／販売案件用'],
+    pcHelpWatchers: ['ไม่บังคับ · ดูโปรเจกต์ได้ แต่แก้ไขไม่ได้', 'Optional · they can see the project, not edit it', '任意・閲覧のみ（編集不可）'],
+    pcHelpDue: ['ต้องไม่ก่อนวันที่เริ่ม', 'Can’t be before the start date', '開始日より前は不可'],
+    pcTasks: ['งานในโปรเจกต์', 'Tasks In This Project', 'プロジェクトのタスク'],
+    pcUsedForPct: ['ใช้คิด %', 'Makes The %', '％の計算に使用'],
+    pcAddTask: ['+ พิมพ์ชื่องานแล้วกด Enter', '+ Type a task name, then Enter', '+ タスク名を入力してEnter'],
+    pcTasksHelp: ['ไม่บังคับ · ผู้รับผิดชอบงานเริ่มต้นเป็นคนเดียวกับโปรเจกต์ (แตะรูปเพื่อเปลี่ยน) · เพิ่มงานทีหลังได้ในหน้ารายละเอียดโปรเจกต์', 'Optional · each task starts with the project’s person in charge (tap the picture to change) · add more later in the project details', '任意・担当者は初期値でプロジェクトと同じ（写真をタップで変更）・後からプロジェクト詳細で追加可'],
+    pcPctLine: ['เสร็จ {d}/{n} งาน', '{d}/{n} Tasks Done', '{d}/{n} 件完了'],
+    pcNoTasks: ['ยังไม่มีงาน · % เริ่มนับเมื่อมีงาน', 'No tasks yet · % starts once there are tasks', 'タスクなし・タスクができると％を計算'],
+    pcTaskPerson: ['ผู้รับผิดชอบงานนี้', 'Person For This Task', 'このタスクの担当者'],
+    pcTaskDue: ['กำหนดส่งของงานนี้', 'Due date for this task', 'このタスクの期限'],
+    pcTooManyTasks: ['เพิ่มได้สูงสุด 30 งาน', 'Up To 30 Tasks', '最大30件まで'],
+    pcStatusNote: ['ไม่ต้องเลือกสถานะ: โปรเจกต์เริ่มที่ “ยังไม่เริ่ม” · % คิดจากงานในโปรเจกต์ (งานที่เสร็จ ÷ งานทั้งหมด) · การเปลี่ยนสถานะโปรเจกต์ยังทำในแอปนี้ไม่ได้ จะเพิ่มในขั้นถัดไป', 'No status to pick: the project starts as “Not started” · % comes from its tasks (done ÷ all) · changing a project’s status is not in this app yet; it comes next', '状態の選択は不要：プロジェクトは「未着手」で始まります・％はタスクから計算（完了÷全体）・プロジェクトの状態変更はまだこのアプリではできません（次の段階で追加）'],
+    pcCreate: ['สร้างโปรเจกต์', 'Create Project', 'プロジェクト作成'],
+    pcNeedName: ['ใส่ชื่อโปรเจกต์', 'Enter The Project Name', 'プロジェクト名を入力してください'],
+    pcNeedType: ['เลือกประเภทโปรเจกต์', 'Pick A Project Type', '種類を選んでください'],
+    pcCreated: ['สร้างโปรเจกต์ {id} แล้ว', 'Project {id} Created', 'プロジェクト {id} を作成しました'],
+    pcCreatedTasks: ['สร้างโปรเจกต์ {id} พร้อมงาน {n} งานแล้ว', 'Project {id} created with {n} tasks', 'プロジェクト {id} をタスク{n}件と一緒に作成しました'],
+    pcNotInstalled: ['ยังสร้างโปรเจกต์ไม่ได้: ยังไม่ได้ติดตั้ง SQL 007 ใน Supabase', 'Projects can’t be created yet: SQL 007 is not installed in Supabase', 'まだ作成できません：Supabase に SQL 007 が未インストールです'],
+    pcBadPerson: ['มีคนที่เลือกไม่อยู่ในรายชื่อพนักงานที่ใช้งานอยู่ เลือกใหม่', 'Someone you picked is not an active staff member. Pick again', '選んだ人が有効なスタッフではありません。選び直してください'],
+    pcBadCompany: ['ไม่พบบริษัทนี้แล้ว เลือกใหม่', 'This company was not found. Pick again', 'この会社が見つかりません。選び直してください'],
+    pcBadType: ['ไม่พบประเภทโปรเจกต์นี้แล้ว เลือกใหม่', 'This project type was not found. Pick again', 'この種類が見つかりません。選び直してください'],
+    pcMasterFailed: ['โหลดประเภทโปรเจกต์ไม่สำเร็จ ลองปิดแล้วเปิดใหม่', 'Couldn’t load the project types. Close and open again', 'プロジェクトの種類を読み込めませんでした。閉じて開き直してください'],
+    createFollowUpFailed: ['สร้างงานแล้ว แต่ตั้งสถานะหรืองานย่อยบางส่วนไม่สำเร็จ', 'Task created, but the status or some subtasks weren’t set', 'タスクは作成しましたが、状態や一部のサブタスクを設定できませんでした'],
+    translations: ['คำแปล', 'Translations', '翻訳'],
+    detailPlaceholder: ['รายละเอียด…', 'Details…', '詳細…'],
+    statusNow: ['สถานะตอนนี้', 'Current Status', '現在の状態'],
+    completedOn: ['เสร็จเมื่อ {d}', 'Done On {d}', '{d} 完了'],
+    otherStatus: ['สถานะอื่น…', 'Other status…', 'その他の状態…'],
+    actualShort: ['ใช้จริง {t}', 'Actual {t}', '実績 {t}'],
+    aiSuggestion: ['ข้อเสนอ AI', 'AI Suggestion', 'AI提案'],
+    aiNotReadyLong: ['แตะเพื่อตอบ ไม่ต้องพิมพ์ · ยังไม่เปิดใช้งาน', 'Tap to answer · no typing · not available yet', 'タップで回答・入力不要・まだ使えません'],
+    allSubDone: ['งานย่อยเสร็จครบแล้ว', 'All subtasks are done.', 'サブタスクはすべて完了しました。'],
+    completeParentQ: ['ปิดงานหลัก “{name}” เลยไหม?', 'Complete the parent task “{name}”?', '親タスク「{name}」を完了しますか？'],
+    notYet: ['ยังก่อน', 'Not Yet', 'まだ'],
+    completeParent: ['ปิดงานหลัก', 'Complete Parent', '親タスクを完了'],
+    parentNeverAuto: ['งานหลักที่ “รอ” หรือ “พักไว้” จะไม่ปิดเอง ต้องมีคนยืนยัน', 'A Waiting or Pending parent task does not close by itself (a person confirms)', '「待ち」「保留」の親タスクは自動で閉じません（人が確認）'],
+    timeBreakdown: ['แบ่งเวลา · รวม {t}', 'Time breakdown · {t} total', '時間内訳・合計 {t}'],
+    noSubtasks: ['ยังไม่มีงานย่อย', 'No Subtasks Yet', 'サブタスクはまだありません'],
+    open: ['เปิด', 'Open', '開く'],
+    addCommentPlaceholder: ['เพิ่มความคิดเห็น… (กด Enter เพื่อส่ง)', 'Add a comment… (Enter to post)', 'コメントを追加…（Enterで投稿）'],
+    templateLeadersOnly: ['หัวหน้า ผู้บริหาร และแอดมินเท่านั้น', 'Leaders, owners and admins only', 'リーダー・オーナー・管理者のみ'],
+    deleteTask: ['ลบงาน', 'Delete Task', 'タスク削除'],
+    deleteTaskHelp: ['งานจะย้ายไป “ยกเลิก” ดูได้อีกเมื่อติ๊ก “แสดง ยกเลิก” และกู้คืนได้', 'The task moves to Cancelled: tick “Show cancelled” to see it again and bring it back', 'タスクは「キャンセル」になります。「キャンセルを表示」で再表示・復元できます'],
+    deleteOwnOnly: ['ลบได้เฉพาะคนที่สร้างงาน ผู้รับผิดชอบ หัวหน้า และแอดมิน', 'Only the person who created it, the person in charge, leaders and admins can delete it', '作成者・担当者・リーダー・管理者のみ削除できます'],
+    deleteNotInstalled: ['ยังลบไม่ได้ เพราะยังไม่ได้ติดตั้ง SQL 009', 'Cannot delete yet: SQL 009 is not installed', 'SQL 009 が未導入のため削除できません'],
+    deleteFailed: ['ลบงานไม่สำเร็จ ลองใหม่อีกครั้ง', 'The task could not be deleted. Try again', '削除できませんでした。もう一度お試しください'],
+    taskDeleted: ['ลบงาน “{name}” แล้ว', 'Deleted “{name}”', '「{name}」を削除しました'],
+    restoreTask: ['กู้คืน', 'Restore', '元に戻す'],
+    taskRestored: ['กู้คืน “{name}” แล้ว', 'Restored “{name}”', '「{name}」を元に戻しました'],
+    restoreFailed: ['กู้คืนไม่สำเร็จ ติ๊ก “แสดง ยกเลิก” แล้วเปลี่ยนสถานะเองได้', 'Could not restore. Tick “Show cancelled” and change its status', '元に戻せませんでした。「キャンセルを表示」から状態を変更してください'],
+    autoSave: ['บันทึกอัตโนมัติ', 'Auto-saved', '自動保存'],
+    autoSaving: ['กำลังบันทึก…', 'Saving…', '保存中…'],
+    autoSaved: ['บันทึกอัตโนมัติแล้ว', 'Auto-saved', '自動保存しました'],
+    autoSaveError: ['บันทึกไม่สำเร็จ', 'Couldn’t Save', '保存できませんでした'],
+    actCreated: ['สร้างงาน', 'created the task', 'タスクを作成'],
+    actStatus: ['เปลี่ยนสถานะ', 'changed the status', '状態を変更'],
+    commentWord: ['ความคิดเห็น', 'Comment', 'コメント'],
+    noActivity: ['ยังไม่มีกิจกรรม', 'No Activity Yet', 'まだ活動はありません'],
+    waitingSheetTitle: ['เปลี่ยนสถานะ · รอ', 'Change Status · Waiting', '状態の変更・待ち'],
+    chooseReason: ['เลือกเหตุผล', 'choose a reason', '理由を選択'],
+    requiredParen: ['(จำเป็น)', '(required)', '（必須）'],
+    reasonCustomer: ['รอลูกค้าตอบ', 'Customer Reply', '顧客の回答待ち'],
+    reasonApproval: ['รออนุมัติภายใน', 'Internal Approval', '社内承認待ち'],
+    reasonOtherDept: ['รอแผนกอื่น', 'Other Department', '他部署待ち'],
+    reasonSupplier: ['รอซัพพลายเออร์', 'Supplier', '仕入先待ち'],
+    reasonOther: ['อื่นๆ', 'Other', 'その他'],
+    reasonOtherPlaceholder: ['ระบุเหตุผล…', 'Type the reason…', '理由を入力…'],
+    waitStartRecorded: ['ระบบบันทึกเวลาที่เริ่มรอให้อัตโนมัติ', 'The wait start time is recorded automatically', '待ち開始時刻は自動で記録されます'],
+    moveToWaiting: ['ย้ายไป “รอ”', 'Move To Waiting', '「待ち」へ移動'],
+    changeDue: ['เปลี่ยนกำหนดส่ง', 'Change Due Date', '期限の変更'],
+    currentDue: ['กำหนดเดิม', 'Current Due', '現在の期限'],
+    newDue: ['กำหนดใหม่', 'New Due', '新しい期限'],
+    postponeLogged: ['บันทึกในประวัติเป็นการเลื่อนครั้งที่ {n}', 'Logged in history as postponement #{n}', '延期{n}回目として履歴に記録'],
+    taskDoneTitle: ['งานเสร็จ', 'Task Done', 'タスク完了'],
+    howLong: ['ใช้เวลาจริงเท่าไร? (ไม่บังคับ) · วันที่เสร็จ = วันนี้', 'How long did it take? (optional) · done date = today', '実際の所要時間は？（任意）・完了日＝今日'],
+    stdQuestion: ['ตั้งเวลามาตรฐานของงานนี้', 'Set the standard time for this task', 'このタスクの標準時間'],
+    skip: ['ข้าม', 'Skip', 'スキップ'],
+    saveAndComplete: ['บันทึกและปิดงาน', 'Save & Complete', '保存して完了'],
+    standardTag: ['มาตรฐาน', 'Standard', '標準']
+  };
+
+
+  function mt(key) {
+
+    const index = {
+      TH: 0,
+      EN: 1,
+      JP: 2
+    }[App.language] ?? 0;
+
+    return labels[key]
+      ? labels[key][index]
+      : key;
+
+  }
+
+
+  function translateDialogs() {
+
+    document.querySelectorAll(
+      '.mt-dialog [data-mt-aria]'
+    ).forEach(node => {
+      node.setAttribute('aria-label', mt(node.dataset.mtAria));
+    });
+
+    document.querySelectorAll(
+      '.mt-dialog [data-mt-placeholder]'
+    ).forEach(node => {
+      node.setAttribute('placeholder', mt(node.dataset.mtPlaceholder));
+    });
+
+    document.querySelectorAll(
+      '.mt-dialog [data-mt-title]'
+    ).forEach(node => {
+      node.setAttribute('title', mt(node.dataset.mtTitle));
+    });
+
+    document.querySelectorAll(
+      '.mt-dialog [data-mt]'
+    ).forEach(node => {
+      node.textContent =
+        mt(node.dataset.mt);
+
+    });
+
+  }
+
+
+  function esc(value) {
+
+    return escapeHtml(value);
+
+  }
+
+
+  function message(id, value, type = '') {
+
+    const node = el(id);
+
+    // "Loading / saving" goes to the box in the middle of the screen
+    if (value && !type && typeof showBusy === 'function') {
+      showBusy(id, value);
+      value = '';
+    } else if (typeof hideBusy === 'function') {
+      hideBusy(id);
+    }
+
+    node.textContent = value || '';
+
+    node.classList.remove(
+      'error',
+      'success'
+    );
+
+    if (type) node.classList.add(type);
+
+  }
+
+
+  function optionsHtml(ids, selected) {
+
+    const values = ids.slice();
+
+    if (selected && !values.includes(selected)) {
+      values.unshift(selected);
+    }
+
+    return values.map(id => {
+
+      return `
+        <option
+          value="${esc(id)}"
+          ${id === selected ? 'selected' : ''}
+        >
+          ${esc(mt(id))}
+        </option>
+      `;
+
+    }).join('');
+
+  }
+
+
+  function setBusy(value) {
+
+    UI.busy = value;
+    App.saving = value;
+
+    document.querySelectorAll(
+      '.mt-dialog button'
+    ).forEach(button => {
+
+      if (value) {
+
+        button.dataset.wasDisabled =
+          String(button.disabled);
+
+        button.disabled = true;
+
+      } else if (
+        button.dataset.wasDisabled !== undefined
+      ) {
+
+        button.disabled =
+          button.dataset.wasDisabled === 'true';
+
+        delete button.dataset.wasDisabled;
+
+      }
+
+    });
+
+  }
+
+
+  function safeError(error, id) {
+
+    console.error(error);
+
+    message(
+      id,
+      mt('saveError'),
+      'error'
+    );
+
+  }
+
+
+  // ==========================================
+  // 5b. DESIGN C: STANDARD TIME + TEMPLATES
+  // ==========================================
+
+  const STANDARD_CHOICES = [15, 30, 60, 240, 480];
+
+  // Design doc 4-2: Owner / Admin edit templates; everyone uses them
+  function canManageTemplates() {
+    return Boolean(App.user && ['Owner', 'Admin'].includes(App.user.role));
+  }
+
+  function templateLabel(item) {
+    const name = (item.names && item.names[App.language]) || item.templateName;
+    return item.subItems && item.subItems.length
+      ? name + ' · ' + mt('subtasksN').replace('{n}', item.subItems.length)
+      : name;
+  }
+
+  // 1 day = 8 working hours (480 minutes)
+  function formatMinutes(minutes) {
+    if (minutes === null || minutes === undefined || minutes === '') {
+      return mt('notSet');
+    }
+    const value = Number(minutes);
+    const named = { 15: 'min15', 30: 'min30', 60: 'hour1', 240: 'halfDay', 480: 'day1' }[value];
+    if (named) return mt(named);
+    if (value < 60 || value % 60) return mt('minutesN').replace('{n}', value);
+    return mt('hoursN').replace('{n}', value / 60);
+  }
+
+  function standardOptionsHtml(current) {
+    const value = current == null ? null : Number(current);
+    const choices = STANDARD_CHOICES.slice();
+    if (value !== null && !choices.includes(value)) choices.push(value);
+    return `<option value="" ${value === null ? 'selected' : ''}>${esc(mt('unknownTime'))}</option>` +
+      choices.map(minutes =>
+        `<option value="${minutes}" ${minutes === value ? 'selected' : ''}>${esc(formatMinutes(minutes))}</option>`
+      ).join('');
+  }
+
+  function setStandardTiles(minutes) {
+    UI.standardMinutes =
+      minutes === null || minutes === undefined || minutes === ''
+        ? null
+        : Number(minutes);
+    const buttons = el('ctStandardTiles').querySelectorAll('[data-minutes]');
+    let checked = null;
+    buttons.forEach(button => {
+      const value = button.dataset.minutes === '' ? null : Number(button.dataset.minutes);
+      const on = value === UI.standardMinutes;
+      button.setAttribute('aria-checked', String(on));
+      button.tabIndex = -1;
+      if (on) checked = button;
+    });
+    (checked || buttons[0]).tabIndex = 0;
+  }
+
+  function addDays(date, days) {
+    const value = new Date(date + 'T00:00:00Z');
+    value.setUTCDate(value.getUTCDate() + days);
+    return value.toISOString().slice(0, 10);
+  }
+
+  // Due date of a template is stored as "N days after the start (or today)"
+  function templateDueInDays(start, due) {
+    if (!due) return null;
+    const from = Date.parse((start || todayDate()) + 'T00:00:00Z');
+    const days = Math.round((Date.parse(due + 'T00:00:00Z') - from) / 86400000);
+    return days >= 0 && days <= 365 ? days : null;
+  }
+
+  async function loadTemplates() {
+    if (UI.templates) return UI.templates;
+    const result = await callServer('listMyTaskTemplates');
+    requireSuccess(result);
+    UI.templates = result.templates || [];
+    return UI.templates;
+  }
+
+  async function showTemplatePicker() {
+    const select = el('ctTemplate');
+    el('ctTemplateRow').hidden = false;
+    el('ctDeleteTemplate').hidden = true;
+    select.disabled = true;
+    select.innerHTML = `<option value="">${esc(mt('templatesLoading'))}</option>`;
+    el('ctTemplateHelp').textContent = '';
+    try {
+      const templates = await loadTemplates();
+      if (!el('createTaskDialog').open) return;
+      select.innerHTML =
+        `<option value="">${esc(mt(templates.length ? 'noTemplate' : 'templatesEmpty'))}</option>` +
+        templates.map(item =>
+          `<option value="${esc(item.templateId)}">${esc(templateLabel(item))}</option>`
+        ).join('');
+      select.disabled = !templates.length;
+      el('ctTemplateHelp').textContent = mt(
+        templates.length
+          ? 'templateHelp'
+          : canManageTemplates() ? 'templatesEmptyHelp' : 'templatesEmptyStaff'
+      );
+      if (templates.length) select.focus();
+    } catch (error) {
+      console.error(error);
+      select.innerHTML = '<option value="">—</option>';
+      el('ctTemplateHelp').textContent = mt(
+        /TEMPLATES_NOT_READY/.test(String(error && error.message))
+          ? 'templatesNotReady'
+          : 'templatesLoadError'
+      );
+    }
+  }
+
+  function applyTemplate(templateId) {
+    const item = (UI.templates || []).find(entry => entry.templateId === templateId);
+    const remove = el('ctDeleteTemplate');
+    UI.templateId = item ? item.templateId : null;
+    remove.hidden = !(item && canManageTemplates());
+    remove.dataset.confirm = '';
+    remove.textContent = mt('deleteTemplate');
+    if (!item) return;
+    el('ctTaskName').value = item.taskName;
+    el('ctNameCount').textContent = item.taskName.length + '/300';
+    el('ctTaskDetail').value = item.taskDetail || '';
+    el('ctCategory').value = item.categoryId || 'C03';
+    el('ctPriority').value = item.priorityId || 'P02';
+    setChoiceTiles('ctPriorityTiles', 'priorityTile', el('ctPriority').value);
+    el('ctDueDate').value = item.dueInDays == null
+      ? ''
+      : addDays(el('ctStartDate').value || todayDate(), item.dueInDays);
+    setStandardTiles(item.standardMinutes);
+  }
+
+  // Two clicks instead of a confirm() dialog
+  async function deleteSelectedTemplate() {
+    const remove = el('ctDeleteTemplate');
+    const templateId = el('ctTemplate').value;
+    if (!templateId || UI.busy) return;
+    if (remove.dataset.confirm !== 'yes') {
+      remove.dataset.confirm = 'yes';
+      remove.textContent = mt('confirmDelete');
+      return;
+    }
+    setBusy(true);
+    let deleted = false;
+    try {
+      requireSuccess(await callServer('deleteMyTaskTemplate', templateId));
+      UI.templates = (UI.templates || []).filter(item => item.templateId !== templateId);
+      UI.templateId = null;
+      deleted = true;
+    } catch (error) {
+      safeError(error, 'createTaskMessage');
+    } finally {
+      setBusy(false);
+    }
+    if (deleted) {
+      notify(mt('templateDeleted'));
+      showTemplatePicker();
+    }
+  }
+
+  async function saveTemplateFrom(data) {
+    try {
+      requireSuccess(await callServer('saveMyTaskTemplate', data));
+      UI.templates = null;
+      notify(mt('templateSaved'));
+    } catch (error) {
+      console.error(error);
+      notify(mt('templateNotSaved'), 'error');
+    }
+  }
+
+  async function saveTemplateFromTask() {
+    if (UI.busy || !UI.detail || UI.entityType !== 'task' || !canManageTemplates()) return;
+    setBusy(true);
+    try {
+      requireSuccess(await callServer('saveMyTaskTemplateFromTask', UI.detail.task.ID_Task));
+      UI.templates = null;
+      notify(mt('templateSaved'));
+    } catch (error) {
+      console.error(error);
+      notify(mt('templateNotSaved'), 'error');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+
+  // Design C: one-of tiles (status, priority)
+  function setChoiceTiles(groupId, dataKey, value) {
+    el(groupId).querySelectorAll('button').forEach(button => {
+      const on = button.dataset[dataKey] === value;
+      button.setAttribute('aria-checked', String(on));
+      button.tabIndex = on ? 0 : -1;
+    });
+    if (groupId === 'ctStatusTiles') UI.newStatus = value;
+    if (groupId === 'ctPriorityTiles') el('ctPriority').value = value;
+    if (groupId === 'pcTypes') PC.typeId = value;
+    if (groupId === 'pcPriorityTiles') PC.priorityId = value;
+  }
+
+  function bindChoiceTiles(groupId, dataKey) {
+    const group = el(groupId);
+    group.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button || UI.busy) return;
+      setChoiceTiles(groupId, dataKey, button.dataset[dataKey]);
+    });
+    group.addEventListener('keydown', event => {
+      const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
+      if (!step || UI.busy) return;
+      const buttons = [...group.querySelectorAll('button')];
+      const index = buttons.indexOf(document.activeElement);
+      if (index < 0) return;
+      event.preventDefault();
+      const next = buttons[(index + step + buttons.length) % buttons.length];
+      setChoiceTiles(groupId, dataKey, next.dataset[dataKey]);
+      next.focus();
+    });
+  }
+
+  function renderNewSubtasks() {
+    el('ctSubtaskList').innerHTML = (UI.newSubtasks || []).map((name, index) => `
+      <div class="c-sub-row">
+        <span class="c-box" aria-hidden="true"></span>
+        <span class="c-sub-name">${esc(name)}</span>
+        <button type="button" class="c-sub-remove" data-remove-sub="${index}"
+          aria-label="${esc(mt('remove'))}">${icon('x', 13)}</button>
+      </div>
+    `).join('');
+  }
+
+
+  // ==========================================
+  // 6. CREATE TASK / SUBTASK
+  // ==========================================
+
+  window.openCreateTask = function(parentId = null, options = {}) {
+
+    if (
+      !App.user ||
+      UI.busy ||
+      App.saving
+    ) return;
+
+    if (el('createTaskDialog').open) return;
+
+    UI.parentId =
+      typeof parentId === 'string'
+        ? parentId
+        : null;
+
+    el('createTaskForm').reset();
+    // The start date of a new task is today unless the user changes it
+    el('ctStartDate').value = todayDate();
+
+    el('ctNameCount').textContent = '0/300';
+
+    // Design C: standard time + templates
+    const subtask = typeof parentId === 'string';
+    setStandardTiles(null);
+    el('ctTemplateRow').hidden = true;
+    el('ctDeleteTemplate').hidden = true;
+    el('ctUseTemplate').hidden = subtask;
+    el('ctSaveTemplateLabel').hidden = subtask || !canManageTemplates();
+    UI.templateId = null;
+
+    el('ctCategory').innerHTML =
+      optionsHtml(
+        ['C01','C02','C03','C04','C05'],
+        'C03'
+      );
+
+    el('ctPriority').innerHTML =
+      optionsHtml(
+        ['P01','P02','P03'],
+        'P02'
+      );
+
+    // Project box: open projects the user can read (a subtask follows its main task)
+    el('ctProjectBtn').disabled = subtask;
+    UI.newProject = '';
+    UI.newProjectType = '';
+    el('ctProjectTypeField').hidden = subtask || !(UI.projectTypes || []).length;
+    renderCreateProject();
+    if (!subtask) loadCreateProjects();
+
+    // Assignee: me · watchers: nobody (SQL 005 lets both be changed)
+    UI.newAssignee = App.user.email;
+    UI.newWatchers = [];
+    renderCreatePeople();
+
+    // Design C: status / priority tiles, typed subtasks
+    setChoiceTiles('ctStatusTiles', 'statusTile', 'S01');
+    setChoiceTiles('ctPriorityTiles', 'priorityTile', 'P02');
+    UI.newSubtasks = [];
+    renderNewSubtasks();
+    el('ctStatusField').hidden = subtask;
+    el('ctSubtaskField').hidden = subtask;
+
+    translateDialogs();
+
+    el('createTaskDialog')
+      .querySelector('h2')
+      .textContent = mt(
+        UI.parentId
+          ? 'subtaskTitle'
+          : 'createTitle'
+      );
+
+    message('createTaskMessage', '');
+
+    el('createTaskDialog').showModal();
+
+    if (!subtask && options && options.templates === true) {
+      showTemplatePicker();
+    } else {
+      el('ctTaskName').focus();
+    }
+
+  };
+
+
+  function closeCreateTask() {
+
+    if (UI.busy) return;
+
+    el('createTaskDialog').close();
+
+    UI.parentId = null;
+
+  }
+
+
+  // ==========================================
+  // ASSIGNEE / WATCHERS (SQL 005 · updateMyTaskPeople)
+  // One list of people opens under the field:
+  //   assignee = pick one · watchers = tick several, then "Done"
+  // ==========================================
+
+  const CHEVRON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const TICK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const picker = { node: null, anchor: null, opts: null, chosen: [] };
+
+  // "nok@…" and "ST002" can be the same person
+  function samePerson(a, b) {
+    const x = textValue(a).trim();
+    const y = textValue(b).trim();
+    if (!x || !y) return false;
+    if (x.toLowerCase() === y.toLowerCase()) return true;
+    const first = personInfo(x);
+    return Boolean(first && first === personInfo(y));
+  }
+
+  function isMe(value) {
+    return Boolean(App.user) && (samePerson(value, App.user.email) || samePerson(value, App.user.staffId));
+  }
+
+  function peopleList(value) {
+    return textValue(value).split(',').map(item => item.trim()).filter(Boolean);
+  }
+
+  function sameList(a, b) {
+    return a.length === b.length && a.every((item, index) => samePerson(item, b[index]));
+  }
+
+  // Available staff, plus anyone already chosen; me first
+  function pickerRows(query) {
+    const rows = [];
+    ((App.people && App.people.list) || []).forEach(person => {
+      const value = person.email || person.staffId;
+      if (!value) return;
+      const chosen = picker.chosen.some(item => samePerson(item, value));
+      if (!person.available && !chosen) return;
+      if (picker.opts.exclude && samePerson(picker.opts.exclude, value)) return;
+      rows.push({ value, name: person.name || personLabel(value), sub: person.position || person.email || '', me: isMe(value) });
+    });
+    picker.chosen.forEach(item => {
+      if (!rows.some(row => samePerson(row.value, item))) {
+        rows.push({ value: item, name: personName(item), sub: item.includes('@') ? item : '', me: isMe(item) });
+      }
+    });
+    const text = query.trim().toLowerCase();
+    return rows
+      .filter(row => !text || [row.name, row.sub, row.value].some(part => String(part).toLowerCase().includes(text)))
+      .sort((a, b) => (b.me - a.me) || a.name.localeCompare(b.name));
+  }
+
+  function renderPicker() {
+    if (!picker.node) return;
+    const list = picker.node.querySelector('.c-ppick-list');
+    const custom = picker.opts.rows;
+    if (custom ? (picker.opts.loading && picker.opts.loading()) : !App.people) {
+      list.innerHTML = `<p class="c-ppick-empty">${esc(mt('loading'))}</p>`;
+      return;
+    }
+    const query = picker.node.querySelector('.c-ppick-search').value;
+    const rows = custom ? custom(query) : pickerRows(query);
+    list.innerHTML = rows.length ? rows.map(row => {
+      const selected = custom ? picker.chosen[0] === row.value : picker.chosen.some(item => samePerson(item, row.value));
+      return `<button type="button" class="c-ppick-row" role="option" aria-selected="${selected}" data-pick="${esc(row.value)}">
+        ${custom ? '' : avatarHtml(row.value, 28)}
+        <span class="c-ppick-text"><b>${esc(row.name)}${row.me ? ' ' + esc(mt('meParen')) : ''}</b>${row.sub ? `<small>${esc(row.sub)}</small>` : ''}</span>
+        <span class="c-ppick-check">${TICK}</span>
+      </button>`;
+    }).join('') : `<p class="c-ppick-empty">${esc(picker.opts.empty || mt('noPeople'))}</p>`;
+  }
+
+  function placePicker() {
+    const node = picker.node;
+    const anchor = picker.anchor;
+    if (!node) return;
+    if (!anchor || !anchor.isConnected) return closePersonPicker(false);
+    const box = anchor.getBoundingClientRect();
+    const width = Math.min(Math.max(box.width, 260), 320, window.innerWidth - 16);
+    const below = window.innerHeight - box.bottom - 12;
+    const above = box.top - 12;
+    const up = below < 260 && above > below;
+    node.style.width = width + 'px';
+    node.style.left = Math.max(8, Math.min(box.left, window.innerWidth - width - 8)) + 'px';
+    node.style.maxHeight = Math.max(160, Math.min(340, up ? above : below)) + 'px';
+    node.style.top = up ? 'auto' : (box.bottom + 4) + 'px';
+    node.style.bottom = up ? (window.innerHeight - box.top + 4) + 'px' : 'auto';
+  }
+
+  function openPersonPicker(anchor, opts) {
+    // The same field again: close the list (watchers keep their ticks)
+    if (picker.node && picker.anchor === anchor) return closePersonPicker(Boolean(picker.opts.multi));
+    closePersonPicker(false);
+    const host = anchor.closest('dialog') || document.body;
+    const node = document.createElement('div');
+    node.className = 'c-ppick' + (opts.multi ? '' : ' c-ppick-one');
+    node.setAttribute('role', 'dialog');
+    node.setAttribute('aria-label', opts.label || mt(opts.multi ? 'watchers' : 'assignee'));
+    node.innerHTML = `
+      <input type="search" class="c-ppick-search" autocomplete="off" placeholder="${esc(opts.search || mt('searchPeople'))}" aria-label="${esc(opts.search || mt('searchPeople'))}">
+      <div class="c-ppick-list" role="listbox"${opts.multi ? ' aria-multiselectable="true"' : ''}></div>
+      ${opts.note ? `<p class="c-ppick-note">${esc(opts.note)}</p>` : ''}
+      ${opts.multi ? `<div class="c-ppick-foot">
+        <button type="button" data-pick-cancel>${esc(mt('cancel'))}</button>
+        <button type="button" class="primary" data-pick-done>${esc(mt('pickDone'))}</button>
+      </div>` : ''}`;
+    host.appendChild(node);
+    Object.assign(picker, { node, anchor, opts, chosen: opts.rows ? (opts.selected || []).slice() : (opts.selected || []).filter(Boolean).slice() });
+    anchor.setAttribute('aria-expanded', 'true');
+    renderPicker();
+    placePicker();
+
+    const search = node.querySelector('.c-ppick-search');
+    search.addEventListener('input', renderPicker);
+    node.addEventListener('click', onPickerClick);
+    node.addEventListener('keydown', onPickerKey);
+    host.addEventListener('scroll', placePicker, true);
+    window.addEventListener('resize', placePicker);
+    setTimeout(() => document.addEventListener('pointerdown', onPickerOutside, true), 0);
+    search.focus();
+
+    if (!opts.rows && !App.people) {
+      loadPeople().then(() => { if (picker.node === node) renderPicker(); });
+    }
+  }
+
+  // commit: true = keep the ticks (watchers); false = forget them
+  function closePersonPicker(commit) {
+    const { node, anchor, opts, chosen } = picker;
+    if (!node) return;
+    const host = node.parentNode;
+    node.remove();
+    if (host) host.removeEventListener('scroll', placePicker, true);
+    window.removeEventListener('resize', placePicker);
+    document.removeEventListener('pointerdown', onPickerOutside, true);
+    Object.assign(picker, { node: null, anchor: null, opts: null, chosen: [] });
+    if (anchor && anchor.isConnected) {
+      anchor.setAttribute('aria-expanded', 'false');
+      anchor.focus();
+    }
+    if (commit && opts && opts.onDone) opts.onDone(chosen.slice());
+    // The field may have been drawn again: put the focus back on it
+    if (anchor && !anchor.isConnected && anchor.id && el(anchor.id)) el(anchor.id).focus();
+  }
+
+  function onPickerClick(event) {
+    if (event.target.closest('[data-pick-cancel]')) return closePersonPicker(false);
+    if (event.target.closest('[data-pick-done]')) return closePersonPicker(true);
+    const row = event.target.closest('[data-pick]');
+    if (!row) return;
+    const value = row.dataset.pick;
+    if (!picker.opts.multi) {
+      picker.chosen = [value];
+      return closePersonPicker(true);
+    }
+    const at = picker.chosen.findIndex(item => samePerson(item, value));
+    if (at >= 0) picker.chosen.splice(at, 1);
+    else picker.chosen.push(value);
+    row.setAttribute('aria-selected', String(at < 0));
+  }
+
+  function onPickerKey(event) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();   // the dialog stays open
+      return closePersonPicker(false);
+    }
+    const rows = [...picker.node.querySelectorAll('[data-pick]')];
+    if (event.key === 'Enter' && event.target.classList.contains('c-ppick-search')) {
+      event.preventDefault();
+      if (rows[0]) rows[0].click();
+      return;
+    }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const index = rows.indexOf(document.activeElement);
+      const next = event.key === 'ArrowDown' ? Math.min(rows.length - 1, index + 1) : index - 1;
+      if (next < 0) picker.node.querySelector('.c-ppick-search').focus();
+      else if (rows[next]) rows[next].focus();
+    }
+  }
+
+  // A click outside: watchers keep the ticks, the assignee list just closes
+  function onPickerOutside(event) {
+    if (!picker.node || picker.node.contains(event.target)) return;
+    if (picker.anchor && picker.anchor.contains(event.target)) return;   // its click closes it
+    closePersonPicker(Boolean(picker.opts && picker.opts.multi));
+  }
+
+  function handOverNote(currentAssignee) {
+    return App.user && App.user.role === 'Staff' && isMe(currentAssignee) ? mt('handOverNote') : '';
+  }
+
+  function watchersHtml(list, addId, canEdit) {
+    return list.map(person =>
+      `<span class="c-watcher" title="${esc(personName(person))}">${avatarHtml(person, 30)}</span>`
+    ).join('') + (canEdit
+      ? `<button type="button" class="c-add-person" id="${addId}" aria-haspopup="listbox" title="${esc(mt('addWatchers'))}" aria-label="${esc(mt('addWatchers'))}">+</button>`
+      : '');
+  }
+
+  // ---- create popup ----
+  function renderCreatePeople() {
+    const me = isMe(UI.newAssignee);
+    el('ctAssigneeAvatar').innerHTML = avatarHtml(UI.newAssignee, 24);
+    el('ctAssignee').textContent = (me ? (App.user.name || personName(UI.newAssignee)) + ' ' + mt('meParen') : personName(UI.newAssignee));
+    el('ctWatchers').innerHTML = watchersHtml(UI.newWatchers, 'ctWatchersAdd', true);
+  }
+
+  function pickCreateAssignee() {
+    openPersonPicker(el('ctAssigneeBtn'), {
+      selected: [UI.newAssignee],
+      note: handOverNote(App.user.email),
+      onDone: chosen => {
+        if (!chosen[0]) return;
+        UI.newAssignee = chosen[0];
+        UI.newWatchers = UI.newWatchers.filter(item => !samePerson(item, UI.newAssignee));
+        // Staff who give the task to someone else stay on it (the server does the same)
+        if (App.user.role === 'Staff' && !isMe(UI.newAssignee) && !UI.newWatchers.some(isMe)) {
+          UI.newWatchers.push(App.user.email);
+        }
+        renderCreatePeople();
+      }
+    });
+  }
+
+  function pickCreateWatchers() {
+    openPersonPicker(el('ctWatchersAdd'), {
+      multi: true,
+      selected: UI.newWatchers,
+      exclude: UI.newAssignee,
+      onDone: chosen => {
+        UI.newWatchers = chosen.filter(item => !samePerson(item, UI.newAssignee));
+        renderCreatePeople();
+      }
+    });
+  }
+
+  // ---- details panel ----
+  function pickDetailAssignee() {
+    const task = UI.detail && UI.detail.task;
+    if (!task) return;
+    const current = peopleList(task.Person_In_Charge)[0] || '';
+    openPersonPicker(el('dtAssigneeBtn'), {
+      selected: [current],
+      note: handOverNote(current),
+      onDone: chosen => {
+        if (chosen[0] && !samePerson(chosen[0], current)) saveDetail(null, null, { assignee: chosen[0] });
+      }
+    });
+  }
+
+  function pickDetailWatchers() {
+    const task = UI.detail && UI.detail.task;
+    if (!task) return;
+    const current = peopleList(task.Related_Person_In_Charge);
+    openPersonPicker(el('dtWatchersAdd'), {
+      multi: true,
+      selected: current,
+      exclude: peopleList(task.Person_In_Charge)[0] || '',
+      onDone: chosen => {
+        if (!sameList(chosen, current)) saveDetail(null, null, { watchers: chosen });
+      }
+    });
+  }
+
+  async function submitCreateTask(event) {
+
+    event.preventDefault();
+
+    if (!App.user || UI.busy || App.saving) return;
+
+    const input = {
+
+      taskName:
+        el('ctTaskName').value.trim(),
+
+      taskDetail:
+        el('ctTaskDetail').value.trim(),
+
+      categoryId:
+        el('ctCategory').value,
+
+      priorityId:
+        el('ctPriority').value,
+
+      startDate:
+        el('ctStartDate').value,
+
+      dueDate:
+        el('ctDueDate').value,
+
+      standardMinutes:
+        UI.standardMinutes,
+
+      projectId:
+        UI.parentId ? '' : (UI.newProject || '')
+
+    };
+
+    // Design C: template → its subtasks are created on the server (WF-06)
+    if (!UI.parentId && UI.templateId) {
+      input.templateId = UI.templateId;
+    }
+
+    if (!input.taskName) {
+
+      message(
+        'createTaskMessage',
+        mt('emptyName'),
+        'error'
+      );
+
+      return;
+
+    }
+
+    if (
+      input.startDate &&
+      input.dueDate &&
+      input.dueDate < input.startDate
+    ) {
+
+      message(
+        'createTaskMessage',
+        mt('invalidDate'),
+        'error'
+      );
+
+      return;
+
+    }
+
+    const parentId = UI.parentId;
+
+    const saveTemplate =
+      !parentId && el('ctSaveTemplate').checked;
+
+    // Design C: start status (S01 / S02 / S05) and typed subtasks
+    const startStatus = parentId ? STATUS.NOT_START : (UI.newStatus || STATUS.NOT_START);
+    const typedSubtasks = parentId ? [] : (UI.newSubtasks || []).slice();
+    let waitingReason = '';
+
+    if (startStatus === STATUS.WAITING) {
+      waitingReason = await window.requestWaitingReason('', input.taskName);
+      if (waitingReason === null) return;
+    }
+
+    setBusy(true);
+
+    el('createTaskFields').disabled = true;
+
+    message(
+      'createTaskMessage',
+      mt('saving')
+    );
+
+    let saved = false;
+
+    let result = null;
+
+    try {
+
+      result = parentId
+        ? await callServer(
+            'createMyTaskSubtask',
+            parentId,
+            input
+          )
+        : await callServer(
+            'createMyTask',
+            input
+          );
+
+      requireSuccess(result);
+
+      saved = true;
+
+      // The task exists now; these steps are reported, not undone
+      result.followUpFailed = 0;
+
+      if (startStatus !== STATUS.NOT_START) {
+        try {
+          requireSuccess(await callServer('updateMyTaskStatus', result.taskId, STATUS.ONGOING));
+          if (startStatus === STATUS.WAITING) {
+            requireSuccess(await callServer('updateMyTaskStatus', result.taskId, STATUS.WAITING, waitingReason));
+          }
+        } catch (error) {
+          console.error(error);
+          result.followUpFailed++;
+        }
+      }
+
+      result.typedSubtasks = 0;
+
+      for (const name of typedSubtasks) {
+        try {
+          requireSuccess(await callServer('createMyTaskSubtask', result.taskId, {
+            taskName: name,
+            taskDetail: '',
+            priorityId: 'P02',
+            categoryId: input.categoryId,
+            startDate: input.startDate,
+            dueDate: input.dueDate
+          }));
+          result.typedSubtasks++;
+        } catch (error) {
+          console.error(error);
+          result.followUpFailed++;
+        }
+      }
+
+      // Last: once the task belongs to someone else, a Staff creator can no longer edit it
+      const people = {};
+      if (UI.newAssignee && !isMe(UI.newAssignee)) people.assignee = UI.newAssignee;
+      if (UI.newWatchers && UI.newWatchers.length) people.watchers = UI.newWatchers.slice();
+      if (Object.keys(people).length) {
+        try {
+          requireSuccess(await callServer('updateMyTaskPeople', result.taskId, people));
+          refreshPeopleSoon();
+        } catch (error) {
+          console.error(error);
+          result.followUpFailed++;
+        }
+      }
+
+    } catch (error) {
+
+      if (!saved) safeError(error, 'createTaskMessage');
+
+    } finally {
+
+      setBusy(false);
+
+      el('createTaskFields').disabled = false;
+
+    }
+
+    if (saved) {
+
+      closeCreateTask();
+
+      const fromTemplate = (result && result.templateSubtasks) || null;
+
+      const subtaskCount =
+        ((fromTemplate && fromTemplate.created) || 0) + ((result && result.typedSubtasks) || 0);
+
+      notify(
+        subtaskCount > 0
+          ? mt('createdWithSubtasks').replace('{n}', subtaskCount)
+          : mt('success')
+      );
+
+      if (result && result.followUpFailed) {
+        notify(mt('createFollowUpFailed'), 'warning');
+      }
+
+      // Design C: the task is saved; these are reported separately
+      if (result && result.standardTimeSaved === false) {
+        notify(mt('standardNotSaved'), 'warning');
+      }
+      if (result && result.projectSaved === false) {
+        notify(mt(result.projectError === 'PROJECT_LINK_NOT_INSTALLED' ? 'projectNotInstalled'
+          : result.projectError === 'PROJECT_CLOSED' ? 'projectClosed' : 'projectNotSaved'), 'warning');
+      }
+
+      if (fromTemplate && fromTemplate.failed !== 0) {
+        notify(mt('templateSubtasksFailed'), 'warning');
+      }
+
+      if (saveTemplate && canManageTemplates()) {
+        saveTemplateFrom({
+          taskName: input.taskName,
+          taskDetail: input.taskDetail,
+          categoryId: input.categoryId,
+          priorityId: input.priorityId,
+          standardMinutes: input.standardMinutes,
+          dueInDays: templateDueInDays(input.startDate, input.dueDate)
+        });
+      }
+
+      refreshAll();
+
+      if (
+        parentId &&
+        el('entityDetailDialog').open
+      ) {
+
+        window.openTaskDetail(parentId);
+
+      }
+
+    }
+
+  }
+
+
+  // ==========================================
+  // 6b. CREATE PROJECT (design: สร้างโปรเจกต์ใหม่)
+  // Name, type and person in charge are required. Tasks typed here
+  // belong to the project and make its % (done ÷ main tasks).
+  // No status to pick: a new project starts as "Not started".
+  // ==========================================
+
+  // One colour per project type, in the order the types come
+  const PROJECT_TYPE_COLORS = ['#c8102e', '#e0157a', '#0aa6a0', '#1f9d3a', '#e07b00', '#1a73e8', '#b8a100', '#8a2be2'];
+  const PC = { master: null, typeId: '', priorityId: 'P02', assignee: '', watchers: [], tasks: [], suggestedCode: '' };
+
+  window.openCreateProject = async function() {
+
+    if (!App.user || UI.busy || App.saving) return;
+
+    const dialog = el('createProjectDialog');
+
+    if (dialog.open) return;
+
+    el('createProjectForm').reset();
+    el('pcNameCount').textContent = '0/300';
+    PC.typeId = '';
+    PC.assignee = App.user.email;
+    PC.watchers = [];
+    PC.tasks = [];
+    setChoiceTiles('pcPriorityTiles', 'priorityTile', 'P02');
+    renderPcTypes();
+    renderPcCompanies();
+    renderPcPeople();
+    renderPcTasks();
+    PC.suggestedCode = '';
+    el('pcCode').placeholder = '…';
+
+    translateDialogs();
+    message('createProjectMessage', '');
+    dialog.showModal();
+    el('pcName').focus();
+
+    // Types, companies and the next ID (the ID changes after each new project)
+    try {
+      const result = requireSuccess(await callServer('getMyTaskProjectMasterData'));
+      PC.master = {
+        types: Array.isArray(result.projectTypes) ? result.projectTypes : [],
+        companies: Array.isArray(result.companies) ? result.companies : [],
+        nextProjectId: result.nextProjectId || ''
+      };
+    } catch (error) {
+      console.error(error);
+      if (dialog.open && !PC.master) {
+        message('createProjectMessage',
+          mt(/PROJECT_FORM_NOT_INSTALLED/.test(String(error && error.message)) ? 'pcNotInstalled' : 'pcMasterFailed'), 'error');
+      }
+    }
+
+    if (!dialog.open) return;
+
+    const company = el('pcCompany').value;
+    renderPcTypes();
+    renderPcCompanies();
+    el('pcCompany').value = company;
+    // The next number is filled in; it can be changed (left empty = this number)
+    PC.suggestedCode = (PC.master && PC.master.nextProjectId) || '';
+    el('pcCode').placeholder = PC.suggestedCode || mt('pcIdLater');
+    if (!el('pcCode').value) el('pcCode').value = PC.suggestedCode;
+
+  };
+
+  function closeCreateProject() {
+    if (UI.busy) return;
+    el('createProjectDialog').close();
+  }
+
+  function renderPcTypes() {
+    const box = el('pcTypes');
+    if (!PC.master) {
+      box.innerHTML = `<span class="c-help">${esc(mt('loading'))}</span>`;
+      return;
+    }
+    box.innerHTML = PC.master.types.map((type, index) => {
+      const id = String(type.ID_ProjectType || '');
+      const on = id === PC.typeId;
+      const focusable = on || (!PC.typeId && index === 0);
+      return `<button type="button" role="radio" class="c-pc-type" data-type="${esc(id)}"
+        aria-checked="${on}" tabindex="${focusable ? 0 : -1}"><i style="background:${PROJECT_TYPE_COLORS[index % PROJECT_TYPE_COLORS.length]}"></i>${esc(type.Type_Name || id)}</button>`;
+    }).join('');
+  }
+
+  function renderPcCompanies() {
+    const list = (PC.master && PC.master.companies) || [];
+    el('pcCompany').innerHTML = `<option value="">${esc(mt('pcNoCompany'))}</option>` +
+      list.map(company => `<option value="${esc(company.id)}">${esc(company.name || company.id)}</option>`).join('');
+  }
+
+  function renderPcPeople() {
+    const me = isMe(PC.assignee);
+    el('pcAssigneeAvatar').innerHTML = avatarHtml(PC.assignee, 24);
+    el('pcAssignee').textContent = me
+      ? (App.user.name || personName(PC.assignee)) + ' ' + mt('meParen')
+      : personName(PC.assignee);
+    el('pcWatchers').innerHTML = watchersHtml(PC.watchers, 'pcWatchersAdd', true);
+  }
+
+  // A task with no person of its own follows the project's person in charge
+  function renderPcTasks() {
+    el('pcTaskList').innerHTML = PC.tasks.map((task, index) => {
+      const person = task.person || PC.assignee;
+      const who = mt('pcTaskPerson') + ': ' + personName(person);
+      return `<div class="c-pc-task">
+        <span class="c-pc-num">${index + 1}</span>
+        <span class="c-pc-task-name" title="${esc(task.name)}">${esc(task.name)}</span>
+        <button type="button" class="c-pc-task-person" id="pcTaskPerson${index}" data-task-person="${index}"
+          aria-haspopup="listbox" title="${esc(who)}" aria-label="${esc(who)}">${avatarHtml(person, 26)}</button>
+        <input type="date" class="c-pc-task-due" data-task-due="${index}" value="${esc(task.due)}"
+          title="${esc(mt('pcTaskDue'))}" aria-label="${esc(mt('pcTaskDue'))}">
+        <button type="button" class="c-sub-remove" data-remove-task="${index}"
+          aria-label="${esc(mt('remove'))}">${icon('x', 13)}</button>
+      </div>`;
+    }).join('');
+    const total = PC.tasks.length;
+    el('pcPct').innerHTML = total
+      ? `<div class="c-pc-bar"></div><span><b>0%</b> · ${esc(mt('pcPctLine').replace('{d}', 0).replace('{n}', total))}</span>`
+      : '';
+  }
+
+  function addPcTask(name) {
+    name = String(name || '').trim();
+    if (!name || name.length > 300) return false;
+    if (PC.tasks.length >= 30) {
+      message('createProjectMessage', mt('pcTooManyTasks'), 'error');
+      return false;
+    }
+    PC.tasks.push({ name, person: '', due: '' });
+    renderPcTasks();
+    return true;
+  }
+
+  function pickPcAssignee() {
+    const before = PC.assignee;
+    openPersonPicker(el('pcAssigneeBtn'), {
+      selected: [PC.assignee],
+      onDone: chosen => {
+        if (!chosen[0]) return;
+        PC.assignee = chosen[0];
+        PC.watchers = PC.watchers.filter(item => !samePerson(item, PC.assignee));
+        // Tasks that had the old person (the default) follow the new one
+        PC.tasks.forEach(task => { if (samePerson(task.person, before)) task.person = ''; });
+        renderPcPeople();
+        renderPcTasks();
+      }
+    });
+  }
+
+  function pickPcWatchers() {
+    openPersonPicker(el('pcWatchersAdd'), {
+      multi: true,
+      selected: PC.watchers,
+      exclude: PC.assignee,
+      onDone: chosen => {
+        PC.watchers = chosen.filter(item => !samePerson(item, PC.assignee)).slice(0, 20);
+        renderPcPeople();
+      }
+    });
+  }
+
+  function pickPcTaskPerson(index) {
+    const task = PC.tasks[index];
+    if (!task) return;
+    openPersonPicker(el('pcTaskPerson' + index), {
+      selected: [task.person || PC.assignee],
+      onDone: chosen => {
+        if (!chosen[0] || !PC.tasks[index]) return;
+        PC.tasks[index].person = samePerson(chosen[0], PC.assignee) ? '' : chosen[0];
+        renderPcTasks();
+      }
+    });
+  }
+
+  async function submitCreateProject(event) {
+
+    event.preventDefault();
+
+    if (UI.busy) return;
+
+    // A name typed in the task box but not yet added with Enter is kept
+    const typed = el('pcTaskInput').value.trim();
+    if (typed && addPcTask(typed)) el('pcTaskInput').value = '';
+
+    const input = {
+      projectCode: el('pcCode').value.trim() || PC.suggestedCode,
+      projectName: el('pcName').value.trim(),
+      details: el('pcDetail').value.trim(),
+      projectTypeId: PC.typeId,
+      companyId: el('pcCompany').value,
+      priorityId: PC.priorityId,
+      assigneeStaffId: PC.assignee,
+      watchers: PC.watchers.slice(),
+      startDate: el('pcStartDate').value,
+      dueDate: el('pcDueDate').value,
+      tasks: PC.tasks.map(task => ({
+        taskName: task.name,
+        assignee: task.person || PC.assignee,
+        dueDate: task.due || ''
+      }))
+    };
+
+    if (input.projectCode && !/^[A-Za-z0-9][A-Za-z0-9_-]{0,29}$/.test(input.projectCode)) {
+      message('createProjectMessage', mt('pcIdBad'), 'error');
+      el('pcCode').focus();
+      return;
+    }
+
+    if (!input.projectName) {
+      message('createProjectMessage', mt('pcNeedName'), 'error');
+      el('pcName').focus();
+      return;
+    }
+
+    if (!input.projectTypeId) {
+      message('createProjectMessage', mt('pcNeedType'), 'error');
+      const first = el('pcTypes').querySelector('button');
+      if (first) first.focus();
+      return;
+    }
+
+    if (input.startDate && input.dueDate && input.dueDate < input.startDate) {
+      message('createProjectMessage', mt('invalidDate'), 'error');
+      el('pcDueDate').focus();
+      return;
+    }
+
+    setBusy(true);
+    el('createProjectFields').disabled = true;
+    message('createProjectMessage', mt('saving'));
+
+    let result = null;
+
+    try {
+      result = requireSuccess(await callServer('createMyTaskProject', input));
+    } catch (error) {
+      const code = String(error && error.message);
+      const known = [['PROJECT_FORM_NOT_INSTALLED', 'pcNotInstalled'], ['INVALID_ASSIGNEE', 'pcBadPerson'], ['INVALID_WATCHERS', 'pcBadPerson'],
+        ['INVALID_COMPANY', 'pcBadCompany'], ['INVALID_PROJECT_TYPE', 'pcBadType'], ['INVALID_PROJECT_ID', 'pcIdBad']]
+        .find(item => code.includes(item[0]));
+      if (code.includes('PROJECT_ID_TAKEN')) {
+        message('createProjectMessage', mt('pcIdTaken').replace('{id}', input.projectCode), 'error');
+        setTimeout(() => { el('pcCode').focus(); el('pcCode').select(); }, 0);
+      } else if (known) {
+        console.error(error);
+        message('createProjectMessage', mt(known[1]), 'error');
+      } else {
+        safeError(error, 'createProjectMessage');
+      }
+    } finally {
+      setBusy(false);
+      el('createProjectFields').disabled = false;
+    }
+
+    if (!result) return;
+
+    message('createProjectMessage', '');
+    closeCreateProject();
+
+    const id = result.projectCode || result.projectId || '';
+    notify(input.tasks.length
+      ? mt('pcCreatedTasks').replace('{id}', id).replace('{n}', input.tasks.length)
+      : mt('pcCreated').replace('{id}', id));
+
+    refreshAll();
+
+    // The list is in ID order, so the new project can be on a later page: open it
+    if (result.projectId) window.openProjectDetail(result.projectId);
+
+  }
+
+
+  // ==========================================
+  // 7. WAITING REASON
+  // ==========================================
+
+  // Design C (ST-03): pick a reason tile; "Other" needs text.
+  // Resolves with the reason text, or null when cancelled.
+  const REASON_KEYS = ['reasonCustomer', 'reasonApproval', 'reasonOtherDept', 'reasonSupplier', 'reasonOther'];
+
+  function selectReason(key) {
+    UI.waitingChoice = key;
+    document.querySelectorAll('#waitingReasonDialog [data-reason]').forEach(button => {
+      button.setAttribute('aria-checked', String(button.dataset.reason === key));
+    });
+    el('waitingOtherField').hidden = key !== 'reasonOther';
+    message('waitingReasonMessage', '');
+    if (key === 'reasonOther') el('waitingReasonInput').focus();
+  }
+
+  window.requestWaitingReason = function(
+    initialValue = '',
+    taskName = ''
+  ) {
+
+    if (UI.waitingResolver) {
+
+      return Promise.resolve(null);
+
+    }
+
+    return new Promise(resolve => {
+
+      UI.waitingResolver = resolve;
+
+      UI.waitingChoice = null;
+
+      el('waitingReasonInput').value = '';
+
+      el('waitingTaskName').textContent = textValue(taskName);
+
+      document.querySelectorAll('#waitingReasonDialog [data-reason]').forEach(button => {
+        button.setAttribute('aria-checked', 'false');
+      });
+
+      el('waitingOtherField').hidden = true;
+
+      message('waitingReasonMessage', '');
+
+      translateDialogs();
+
+      // An existing reason: pick its tile, or "Other" with the text
+      const current = textValue(initialValue);
+
+      if (current) {
+        const known = REASON_KEYS.find(key => key !== 'reasonOther' &&
+          ['TH', 'EN', 'JP'].some((lang, index) => labels[key][index] === current));
+        if (known) {
+          selectReason(known);
+        } else {
+          selectReason('reasonOther');
+          el('waitingReasonInput').value = current;
+        }
+      }
+
+      el('waitingReasonDialog').showModal();
+
+    });
+
+  };
+
+
+  // Design C (WF-09 · RULE-06): confirm a later due date
+  function weekdayName(date) {
+    const locale = { TH: 'th-TH', EN: 'en-US', JP: 'ja-JP' }[App.language] || 'th-TH';
+    try {
+      return new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' })
+        .format(new Date(date + 'T00:00:00Z'));
+    } catch (error) {
+      return '';
+    }
+  }
+
+  window.requestPostpone = function(oldDue, newDue, count) {
+    return new Promise(resolve => {
+      UI.postponeResolver = resolve;
+      el('postponeOld').textContent = shortDate(oldDue);
+      el('postponeNew').textContent = shortDate(newDue);
+      el('postponeOldDay').textContent = weekdayName(oldDue);
+      el('postponeNewDay').textContent = weekdayName(newDue);
+      el('postponeNumber').textContent = String(count);
+      el('postponeText').textContent = mt('postponeLogged').replace('{n}', count);
+      translateDialogs();
+      el('postponeDialog').showModal();
+    });
+  };
+
+  function finishPostpone(value) {
+    const resolve = UI.postponeResolver;
+    UI.postponeResolver = null;
+    if (el('postponeDialog').open) el('postponeDialog').close();
+    if (resolve) resolve(value);
+  }
+
+
+  // Design C (ST-07): time tiles.
+  // mode "done": resolves minutes, null (skip / not sure) or false (cancel)
+  // mode "standard": resolves minutes, null (unknown) or false (cancel)
+  function openTimeDialog(mode, taskName, standardMinutes) {
+    return new Promise(resolve => {
+      UI.timeResolver = resolve;
+      UI.timeMode = mode;
+      const std = standardMinutes == null ? null : Number(standardMinutes);
+      UI.timeChoice = mode === 'done' ? std : std;
+      el('timeTitle').textContent = mt(mode === 'done' ? 'taskDoneTitle' : 'standardTime');
+      el('timeHead').classList.toggle('is-green', mode === 'done');
+      el('timeTaskName').textContent = textValue(taskName);
+      el('timeQuestion').textContent = mt(mode === 'done' ? 'howLong' : 'stdQuestion');
+      el('timeSkip').textContent = mt(mode === 'done' ? 'skip' : 'cancel');
+      el('timeSave').textContent = mt(mode === 'done' ? 'saveAndComplete' : 'save');
+      el('timeSave').classList.toggle('c-btn-green', mode === 'done');
+      el('timeTiles').querySelectorAll('[data-time]').forEach(button => {
+        const value = button.dataset.time === '' ? null : Number(button.dataset.time);
+        let tag = button.querySelector('small');
+        if (tag) tag.remove();
+        if (std !== null && value === std) {
+          tag = document.createElement('small');
+          tag.textContent = mt('standardTag');
+          button.appendChild(tag);
+        }
+      });
+      markTimeTiles();
+      translateDialogs();
+      el('timeDialog').showModal();
+    });
+  }
+
+  function markTimeTiles() {
+    el('timeTiles').querySelectorAll('[data-time]').forEach(button => {
+      const value = button.dataset.time === '' ? null : Number(button.dataset.time);
+      button.setAttribute('aria-checked', String(value === UI.timeChoice));
+    });
+  }
+
+  function finishTime(value) {
+    const resolve = UI.timeResolver;
+    UI.timeResolver = null;
+    if (el('timeDialog').open) el('timeDialog').close();
+    if (resolve) resolve(value);
+  }
+
+  // ---- Project box of the create-task popup ----
+  function createProjectLabel(project) {
+    return project.ID_Project + ' · ' + localizedName(project, 'Project_Name');
+  }
+
+  function renderCreateProject() {
+    const project = (UI.projectOptions || []).find(item => item.ID_Project === UI.newProject);
+    if (UI.newProject && UI.projectOptions && !project) UI.newProject = '';
+    el('ctProjectName').textContent = project ? createProjectLabel(project) : mt('noneProject');
+    renderCreateProjectTypes();
+  }
+
+  // Type chips above the project box: one type on = only projects of that type are listed
+  function renderCreateProjectTypes() {
+    el('ctProjectTypeField').hidden = !!UI.parentId || !(UI.projectTypes || []).length;
+    el('ctProjectTypes').innerHTML = (UI.projectTypes || []).map((type, index) => {
+      const id = String(type.ID_ProjectType || '');
+      const on = id === UI.newProjectType;
+      return `<button type="button" class="c-pc-type" data-ct-type="${esc(id)}" aria-pressed="${on}"><i style="background:${PROJECT_TYPE_COLORS[index % PROJECT_TYPE_COLORS.length]}"></i>${esc(type.Type_Name || id)}</button>`;
+    }).join('');
+  }
+
+  function pickCreateProjectType(id) {
+    UI.newProjectType = UI.newProjectType === id ? '' : id;
+    const project = (UI.projectOptions || []).find(item => item.ID_Project === UI.newProject);
+    if (project && UI.newProjectType && String(project.ID_ProjectType || '') !== UI.newProjectType) UI.newProject = '';
+    closePersonPicker(false);
+    renderCreateProject();
+  }
+
+  // Open projects from the database (read again each time the popup opens)
+  async function loadCreateProjects() {
+    UI.projectLoading = true;
+    try {
+      const result = requireSuccess(await callServer('getMyTaskProjectOptions'));
+      UI.projectOptions = Array.isArray(result.projects) ? result.projects : [];
+      UI.projectTypes = Array.isArray(result.types) ? result.types : [];
+    } catch (error) {
+      console.error(error);
+      UI.projectOptions = UI.projectOptions || [];
+    } finally {
+      UI.projectLoading = false;
+      if (el('createTaskDialog').open) renderCreateProject();
+      if (picker.node && picker.anchor === el('ctProjectBtn')) renderPicker();
+    }
+  }
+
+  // Same list box as the people picker: type to search by project name or ID
+  function pickCreateProject() {
+    openPersonPicker(el('ctProjectBtn'), {
+      selected: [UI.newProject || ''],
+      label: mt('project'),
+      search: mt('searchProject'),
+      empty: mt('noProjectFound'),
+      note: UI.newProjectType && !(UI.projectOptions || []).some(project => String(project.ID_ProjectType || '') === UI.newProjectType)
+        ? mt('noProjectOfType') : '',
+      loading: () => UI.projectLoading && !(UI.projectOptions || []).length,
+      rows: query => {
+        const text = query.trim().toLowerCase();
+        const rows = (UI.projectOptions || [])
+          .filter(project => !UI.newProjectType || String(project.ID_ProjectType || '') === UI.newProjectType)
+          .map(project => ({
+          value: project.ID_Project,
+          name: localizedName(project, 'Project_Name') || project.ID_Project,
+          sub: project.ID_Project,
+          words: [project.ID_Project, project.Project_Name, project.Project_Name_TrTH, project.Project_Name_TrEN, project.Project_Name_TrJP]
+        })).filter(row => !text || row.words.some(part => String(part || '').toLowerCase().includes(text)));
+        return text ? rows : [{ value: '', name: mt('noneProject'), sub: '' }].concat(rows);
+      },
+      onDone: chosen => {
+        UI.newProject = chosen[0] || '';
+        renderCreateProject();
+      }
+    });
+  }
+
+  window.requestDoneTime = function(task, extra) {
+    if (UI.timeResolver) return Promise.resolve(false);
+    const info = extra || (typeof taskExtra === 'function' ? taskExtra(task) : {}) || {};
+    return openTimeDialog('done', localizedName(task, 'Task_Name'), info.standardMinutes);
+  };
+
+
+  function finishWaitingReason(value) {
+
+    const resolve = UI.waitingResolver;
+
+    UI.waitingResolver = null;
+
+    el('waitingReasonDialog').close();
+
+    if (resolve) resolve(value);
+
+  }
+
+
+  // ==========================================
+  // 8. OPEN ENTITY DETAIL
+  // ==========================================
+
+  window.openTaskDetail = function(taskId) {
+
+    return openEntity('task', taskId);
+
+  };
+
+
+  window.openProjectDetail = function(projectId) {
+
+    return openEntity('project', projectId);
+
+  };
+
+
+  async function openEntity(type, id) {
+
+    if (!App.user || UI.busy || App.saving || !id) return;
+
+    const requestId = ++UI.requestId;
+
+    UI.entityType = type;
+    UI.entityId = id;
+    UI.detail = null;
+    UI.tab = null;
+    UI.commentPage = 0;
+    UI.activityPage = 0;
+    UI.timelineLoading = false;
+
+    el('entityContent').replaceChildren();
+
+    el('entityComments').hidden = true;
+    el('entityActivity').hidden = true;
+    el('entityTabs').hidden = true;
+
+    el('commentList').replaceChildren();
+    el('activityList').replaceChildren();
+
+    el('commentInput').value = '';
+
+    el('commentMore').hidden = true;
+    el('activityMore').hidden = true;
+
+    el('entityDetailId').textContent = id;
+
+    el('entityDetailTitle').textContent =
+      mt('loading');
+
+    el('entityDetailStatus').replaceChildren();
+
+    // Design C: tasks use one activity list inside the panel
+    el('entityDetailTitle').hidden = false;
+    UI.feed = null;
+    UI.subtaskMinutes = {};
+    UI.saveState = '';
+
+    message('entityMessage', mt('loading'));
+
+    translateDialogs();
+
+    if (!el('entityDetailDialog').open) {
+
+      el('entityDetailDialog').showModal();
+
+    }
+
+    // Speed: comments + activity load at the same time as the detail
+    if (type === 'task') loadFeed(1);
+
+    try {
+
+      const result = requireSuccess(
+        await callServer(
+          type === 'task'
+            ? 'getMyTaskDetail'
+            : 'getMyTaskProjectDetail',
+          id
+        )
+      );
+
+      if (requestId !== UI.requestId) return;
+
+      UI.detail = result;
+
+      message('entityMessage', '');
+
+      if (type === 'task') {
+
+        renderTaskDetail(result);
+
+      } else {
+
+        renderProjectDetail(result);
+
+      }
+
+      el('entityTabs').hidden = type === 'task';
+
+    } catch (error) {
+
+      if (requestId !== UI.requestId) return;
+
+      console.error(error);
+
+      message(
+        'entityMessage',
+        mt('loadError'),
+        'error'
+      );
+
+    }
+
+  }
+
+
+  // ==========================================
+  // 9. TASK DETAIL RENDER
+  // ==========================================
+
+  // Design C (SCR-02): status steps, tiles, subtasks, fields, activity.
+  // Every change saves at once ("auto-saved"); there is no Save button.
+  const STEP_STATUSES = ['S01', 'S02', 'S05', 'S04'];
+
+  function quickDatesHtml(targetId, disabled) {
+    return `
+      <div class="c-quick" data-quick-for="${targetId}">
+        <button type="button" data-quick-days="0" ${disabled}>${esc(mt('today'))}</button>
+        <button type="button" data-quick-days="1" ${disabled}>${esc(mt('tomorrow'))}</button>
+        <button type="button" data-quick-days="7" ${disabled}>${esc(mt('nextWeek'))}</button>
+      </div>
+    `;
+  }
+
+  function saveStateText() {
+    return mt({ saving: 'autoSaving', saved: 'autoSaved', error: 'autoSaveError' }[UI.saveState] || 'autoSave');
+  }
+
+  function setSaveState(state) {
+    UI.saveState = state;
+    const node = el('dtSaveState');
+    if (!node) return;
+    node.textContent = saveStateText();
+    node.classList.toggle('is-error', state === 'error');
+  }
+
+  function renderTaskDetail(result) {
+
+    const task = result.task;
+    const permissions = result.permissions || {};
+    const editable = permissions.canEdit === true;
+    const dis = editable ? '' : 'disabled';
+    const extra = result.extra || {};
+    // Subtasks are a checklist: name and tick only (cancelled ones from older data are left out)
+    const subtasks = (result.subtasks || []).filter(sub => sub.ID_Status !== STATUS.CANCEL);
+    const state = taskState(task);
+    const due = normalizeDate(task.Due_Date);
+    const name = localizedName(task, 'Task_Name');
+
+    // ---- head: pill · id · parent · translations ----
+    const category = task.Type_Task_Category ? t(task.Type_Task_Category) : '';
+    const pill = [category, task.ID_Project].filter(Boolean).join(' · ');
+    el('entityDetailId').innerHTML = `
+      <div class="c-head-row">
+        ${pill ? `<span class="c-pill">${esc(pill)}</span>` : ''}
+        <span class="c-head-meta">${esc(task.ID_Task)}</span>
+        ${result.parent ? `<button type="button" class="c-head-link"
+          data-mt-open-task="${esc(result.parent.ID_Task)}">${esc(mt('parentTask'))}: ${esc(localizedName(result.parent, 'Task_Name'))}</button>` : ''}
+        <span class="c-head-link is-off" title="${esc(mt('notReady'))}">${esc(mt('translations'))}</span>
+      </div>
+    `;
+    el('entityDetailTitle').hidden = true;
+    el('entityDetailStatus').replaceChildren();
+
+    // ---- status steps ----
+    const current = STEP_STATUSES.indexOf(task.ID_Status);
+    const steps = STEP_STATUSES.map((id, index) => `
+      <button type="button" class="c-step ${id === task.ID_Status ? 'is-current' : ''} ${current > index ? 'is-past' : ''}"
+        data-step="${id}" aria-pressed="${id === task.ID_Status}" ${dis}>
+        <span class="c-step-dot"></span>
+        <span class="c-step-label">${esc(t(id))}</span>
+      </button>
+    `).join('');
+
+    const otherStatus = !STEP_STATUSES.includes(task.ID_Status);
+
+    // ---- tiles ----
+    const total = subtasks.length;
+    const done = subtasks.filter(sub => sub.ID_Status === STATUS.COMPLETED).length;
+    const percent = total ? Math.round(done * 100 / total) : 0;
+    const dueNote = state.kind === 'over'
+      ? (state.days === 1 ? t('dayLate') : tf('daysLate', { n: state.days }))
+      : state.kind === 'today' ? t('dueTodayChip')
+      : state.kind === 'late' ? t('lateStart') : '';
+    const dueTone = ['over', 'today', 'late'].includes(state.kind) ? ' c-dtile-' + state.kind : '';
+    const stdText = extra.standardMinutes ? formatMinutes(extra.standardMinutes) : mt('notSet');
+
+    const tiles = `
+      <div class="c-dtiles">
+        <div class="c-dtile${dueTone}">
+          <span>${esc(mt('dueDate'))}</span>
+          <strong>${esc(due ? shortDate(due) : mt('notSet'))}</strong>
+          <small>${esc(dueNote)}</small>
+        </div>
+        <div class="c-dtile c-dtile-blue c-dtile-ring">
+          ${ringSvg(percent, 46, 6, '#4765e8', percent + '%')}
+          <div>
+            <span>${esc(mt('subtasks'))}</span>
+            <strong>${done}/${total}</strong>
+            <small>${esc(total ? mt('subtasksLeft').replace('{n}', total - done) : '')}</small>
+          </div>
+        </div>
+        ${extra.available ? `
+        <button type="button" class="c-dtile c-dtile-btn" id="dtStdTile" ${dis}
+          title="${esc(mt('stdQuestion'))}">
+          <span>${esc(mt('standardTime'))}</span>
+          <strong>${esc(stdText)}</strong>
+          <small>${esc(extra.actualMinutes ? mt('actualShort').replace('{t}', formatMinutes(extra.actualMinutes)) : '')}</small>
+        </button>
+        <div class="c-dtile">
+          <span>${esc(mt('postponed'))}</span>
+          <strong>${esc(mt('timesN').replace('{n}', Number(extra.postponeCount) || 0))}</strong>
+          <small>${esc(mt('postponeHelp'))}</small>
+        </div>
+        ` : `
+        <div class="c-dtile">
+          <span>${esc(t('priority'))}</span>
+          <strong>${esc(task.ID_Priority ? t(task.ID_Priority) : '—')}</strong>
+          <small>${esc(category)}</small>
+        </div>
+        <div class="c-dtile">
+          <span>${esc(mt('status'))}</span>
+          <strong>${esc(task.ID_Status ? t(task.ID_Status) : '—')}</strong>
+          <small></small>
+        </div>
+        `}
+      </div>
+    `;
+
+    // ---- subtasks: a checklist (tick + name), add box ----
+    const subRows = subtasks.map(sub => {
+      const subDone = sub.ID_Status === STATUS.COMPLETED;
+      const canTick = canEditTask(sub) &&
+        [STATUS.NOT_START, STATUS.ONGOING, STATUS.COMPLETED].includes(sub.ID_Status);
+      return `
+        <div class="c-sub-row ${subDone ? 'is-done' : ''}">
+          <input type="checkbox" class="c-tick" data-sub-tick="${esc(sub.ID_Task)}"
+            aria-label="${esc(localizedName(sub, 'Task_Name'))}"
+            ${subDone ? 'checked' : ''} ${canTick ? '' : 'disabled'}>
+          <span class="c-sub-name">${esc(localizedName(sub, 'Task_Name'))}</span>
+        </div>
+      `;
+    }).join('');
+
+    const allDone = total > 0 && done === total &&
+      task.ID_Status !== STATUS.COMPLETED && editable && UI.hideParentPrompt !== task.ID_Task;
+
+    // ---- watchers ----
+    const watchers = textValue(task.Related_Person_In_Charge)
+      .split(',').map(item => item.trim()).filter(Boolean);
+
+    el('entityContent').innerHTML = `
+
+      ${editable ? '' : `<div class="mt-warning">${esc(mt('readOnly'))}</div>`}
+
+      ${editable
+        ? `<input id="dtTaskName" class="c-title-input" value="${esc(task.Task_Name)}" maxlength="300"
+             aria-label="${esc(mt('taskName'))}">`
+        : `<h2 class="c-title-text">${esc(name)}</h2>`}
+
+      ${editable && name !== textValue(task.Task_Name)
+        ? `<p class="c-title-tr">${esc(name)}</p>` : ''}
+
+      <textarea id="dtTaskDetail" class="c-detail-input" maxlength="10000" rows="1"
+        placeholder="${esc(mt('detailPlaceholder'))}" aria-label="${esc(mt('detail'))}"
+        ${dis}>${esc(task.Task_Detail)}</textarea>
+
+      <div class="c-stepper ${otherStatus ? 'is-other' : ''}" role="group" aria-label="${esc(mt('status'))}">
+        ${steps}
+      </div>
+
+      <div class="c-status-extra">
+        ${otherStatus ? `<span class="c-status-now">${esc(mt('statusNow'))}: <b>${esc(t(task.ID_Status))}</b></span>` : ''}
+        ${task.ID_Status === STATUS.COMPLETED && task.Completed_Date
+          ? `<span class="c-status-now">${esc(mt('completedOn').replace('{d}', shortDate(task.Completed_Date)))}</span>` : ''}
+        ${editable ? `
+          <label class="c-mini-select">
+            <select id="dtOtherStatus" aria-label="${esc(mt('otherStatus'))}">
+              <option value="">${esc(mt('otherStatus'))}</option>
+              ${['S03', 'S06', 'S01', 'S02', 'S05', 'S04']
+                .filter(id => id !== task.ID_Status)
+                .map(id => `<option value="${id}">${esc(t(id))}</option>`).join('')}
+            </select>
+          </label>` : ''}
+      </div>
+
+      ${task.ID_Status === STATUS.WAITING ? `
+        <button type="button" class="c-wait-reason" id="dtWaitingEdit" ${dis}>
+          ${icon('clock', 15)}
+          <span><b>${esc(mt('waitingTitle'))}</b> ${esc(task.Waiting_Reason || '—')}</span>
+          ${extra.waitingSince ? `<small>${esc(t('waitingSince').replace('{d}', shortDate(extra.waitingSince)))}</small>` : ''}
+        </button>
+      ` : ''}
+
+      ${tiles}
+
+      <div class="c-ai-box is-off" title="${esc(mt('notReady'))}">
+        <span class="c-ai-dot">${icon('sparkle', 13)}</span>
+        <b>${esc(mt('aiSuggestion'))}</b>
+        <span>${esc(mt('aiNotReadyLong'))}</span>
+      </div>
+
+      ${allDone ? `
+        <div class="c-parent-prompt">
+          ${ringSvg(100, 64, 7, '#1f7a4a', done + '/' + total)}
+          <p>${esc(mt('allSubDone'))}<br><b>${esc(mt('completeParentQ').replace('{name}', name))}</b></p>
+          <div class="c-prompt-actions">
+            <button type="button" id="dtParentLater">${esc(mt('notYet'))}</button>
+            <button type="button" class="primary" id="dtParentDone">${esc(mt('completeParent'))}</button>
+          </div>
+          <small>${esc(mt('parentNeverAuto'))}</small>
+        </div>
+      ` : ''}
+
+      ${!task.Parent_Task_ID ? `
+      <section class="c-subtasks">
+        <h3>${esc(mt('subtasks'))}
+          ${total ? `<small>${done}/${total}${total - done ? ' · ' + esc(mt('subtasksLeft').replace('{n}', total - done)) : ''}</small>` : ''}</h3>
+        <div class="c-sub-list">${subRows || `<p class="mt-muted">${esc(mt('noSubtasks'))}</p>`}</div>
+        ${permissions.canCreateSubtask === true ? `
+          <div class="c-add-inline">
+            <input id="dtSubtaskInput" class="c-dashed-input" maxlength="300" autocomplete="off"
+              placeholder="${esc(mt('addSubtaskType'))}">
+            <button type="button" class="c-add-go" data-add-for="dtSubtaskInput" aria-label="${esc(mt('addIt'))}" title="${esc(mt('addIt'))}"><svg class="c-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+        ` : ''}
+      </section>
+      ` : ''}
+
+      <div class="c-dgrid">
+        <div class="mt-field">
+          <label${editable ? ' for="dtAssigneeBtn"' : ''}>${esc(mt('assignee'))}</label>
+          ${editable ? `<button type="button" class="c-fake-select c-person-btn" id="dtAssigneeBtn" aria-haspopup="listbox">
+            ${avatarHtml(task.Person_In_Charge, 24)}
+            <span class="c-pick-name">${esc(personName(task.Person_In_Charge))}</span>
+            ${CHEVRON}
+          </button>` : `<div class="c-fake-select is-off">
+            ${avatarHtml(task.Person_In_Charge, 24)}
+            <span class="c-pick-name">${esc(personName(task.Person_In_Charge))}</span>
+          </div>`}
+        </div>
+        <div class="mt-field">
+          <label>${esc(mt('watchers'))}</label>
+          <div class="c-watchers">
+            ${watchersHtml(watchers, 'dtWatchersAdd', editable)}
+          </div>
+        </div>
+        <div class="mt-field">
+          <label for="dtStartDate">${esc(mt('startDate'))}</label>
+          <input type="date" id="dtStartDate" value="${esc(normalizeDate(task.Start_Date) || '')}" ${dis}>
+          ${quickDatesHtml('dtStartDate', dis)}
+        </div>
+        <div class="mt-field">
+          <label for="dtDueDate">${esc(mt('dueDate'))}</label>
+          <input type="date" id="dtDueDate" class="${state.kind === 'over' ? 'is-over' : ''}"
+            value="${esc(due || '')}" ${dis}>
+          ${quickDatesHtml('dtDueDate', dis)}
+        </div>
+        <div class="mt-field">
+          <label>${esc(mt('project'))}</label>
+          <div class="c-project-row">
+            <select disabled class="is-off" title="${esc(mt('notReady'))}">
+              <option>${esc(task.ID_Project || mt('noneProject'))}</option>
+            </select>
+            ${task.ID_Project ? `<button type="button" class="c-link-btn c-link-blue"
+              data-mt-open-project="${esc(task.ID_Project)}">${esc(mt('open'))}</button>` : ''}
+          </div>
+        </div>
+        <div class="mt-field">
+          <label for="dtPriority">${esc(mt('priority'))}</label>
+          <select id="dtPriority" ${dis}>${optionsHtml(['P01', 'P02', 'P03'], task.ID_Priority)}</select>
+        </div>
+      </div>
+
+      <section class="c-activity">
+        <h3>${esc(mt('activity'))}</h3>
+        <div id="dtFeed" class="c-feed">${feedHtml()}</div>
+        <button type="button" id="dtFeedMore" class="c-link-btn c-link-blue"
+          ${UI.feed && UI.feed.more ? '' : 'hidden'}>${esc(mt('loadMore'))}</button>
+        <form id="dtCommentForm" class="c-comment-form">
+          <input id="dtCommentInput" maxlength="5000" autocomplete="off"
+            placeholder="${esc(mt('addCommentPlaceholder'))}" aria-label="${esc(mt('addComment'))}">
+        </form>
+      </section>
+
+      <div class="c-detail-foot">
+        <button type="button" id="dtSaveTemplate"
+          ${extra.available && canManageTemplates() ? '' : 'disabled'}
+          title="${esc(canManageTemplates() ? '' : mt('templateLeadersOnly'))}">
+          ${icon('copy', 15)}${esc(mt('saveTemplate'))}
+        </button>
+        <button type="button" class="c-btn-danger" id="dtDeleteTask"
+          ${permissions.canDelete === true ? '' : 'disabled'}
+          title="${esc(permissions.canDelete === true ? mt('deleteTaskHelp') : mt('deleteOwnOnly'))}">
+          ${icon('trash', 15)}<span>${esc(mt('deleteTask'))}</span>
+        </button>
+        <span id="dtSaveState" class="c-save-state ${UI.saveState === 'error' ? 'is-error' : ''}">${esc(saveStateText())}</span>
+      </div>
+    `;
+
+    bindTaskDetail(task, extra, editable);
+
+    // Subtask times come from the extras API (not in the detail payload)
+    loadSubtaskMinutes(subtasks);
+
+  }
+
+
+  function subtaskMinutes(sub) {
+    const info = (UI.subtaskMinutes || {})[sub.ID_Task];
+    // Speed: times that came with the detail answer
+    if (info === undefined && UI.detail && UI.detail.subtaskMinutes) {
+      const value = UI.detail.subtaskMinutes[sub.ID_Task];
+      return value === undefined ? null : value;
+    }
+    return info === undefined ? null : info;
+  }
+
+  async function loadSubtaskMinutes(subtasks) {
+    UI.subtaskMinutes = UI.subtaskMinutes || {};
+    // Speed: the detail answer normally carries them already
+    if (UI.detail && UI.detail.subtaskMinutes && typeof UI.detail.subtaskMinutes === 'object') {
+      subtasks.forEach(sub => {
+        if (!(sub.ID_Task in UI.subtaskMinutes)) {
+          const value = UI.detail.subtaskMinutes[sub.ID_Task];
+          UI.subtaskMinutes[sub.ID_Task] = value === undefined ? null : value;
+        }
+      });
+    }
+    const missing = subtasks.map(sub => sub.ID_Task).filter(id => !(id in UI.subtaskMinutes));
+    if (!missing.length) return;
+    const requestId = UI.requestId;
+    try {
+      const result = await callServer('getMyTaskExtras', missing);
+      if (requestId !== UI.requestId || !result || result.success !== true) return;
+      missing.forEach(id => { UI.subtaskMinutes[id] = null; });
+      (result.extras || []).forEach(row => { UI.subtaskMinutes[row.taskId] = row.standardMinutes; });
+      if (UI.detail && UI.entityType === 'task' && (result.extras || []).some(row => row.standardMinutes)) {
+        keepPlace(() => renderTaskDetail(UI.detail));
+      }
+    } catch (error) {
+      console.warn('Subtask times not loaded', error);
+    }
+  }
+
+  // Re-render without losing the scroll position or the focused field
+  function keepPlace(render) {
+    const dialog = el('entityDetailDialog');
+    const scroll = dialog.scrollTop;
+    const focusId = document.activeElement && document.activeElement.id;
+    render();
+    dialog.scrollTop = scroll;
+    if (focusId && el(focusId) && dialog.contains(el(focusId))) el(focusId).focus();
+  }
+
+  async function reloadDetail() {
+    if (UI.entityType !== 'task' || !UI.entityId) return;
+    const requestId = UI.requestId;
+    const result = requireSuccess(await callServer('getMyTaskDetail', UI.entityId));
+    if (requestId !== UI.requestId) return;
+    UI.detail = result;
+    keepPlace(() => renderTaskDetail(result));
+  }
+
+  // One save at a time, in order
+  function saveDetail(patch, extraPatch, peoplePatch) {
+    if (!UI.detail || UI.entityType !== 'task') return Promise.resolve();
+    const taskId = UI.detail.task.ID_Task;
+    setSaveState('saving');
+    UI.saveChain = (UI.saveChain || Promise.resolve()).then(async () => {
+      try {
+        if (patch && Object.keys(patch).length) {
+          requireSuccess(await callServer('updateMyTask', taskId, patch));
+          if (patch.statusId !== undefined) {
+            syncTaskStatusUI(taskId, patch.statusId, patch.waitingReason || '');
+          }
+        }
+        if (extraPatch) {
+          requireSuccess(await callServer('updateMyTaskExtra', taskId, extraPatch));
+          if (App.taskExtras) {
+            App.taskExtras[taskId] = Object.assign({}, App.taskExtras[taskId], extraPatch);
+          }
+        }
+        if (peoplePatch) {
+          requireSuccess(await callServer('updateMyTaskPeople', taskId, peoplePatch));
+          refreshPeopleSoon();
+        }
+        UI.saveState = 'saved';
+        await reloadDetail();
+        loadFeed(1);
+        refreshAll();
+      } catch (error) {
+        console.error(error);
+        UI.saveState = 'error';
+        notify(mt('saveError'), 'error');
+        try { await reloadDetail(); } catch (ignored) { /* keep the open panel */ }
+      }
+    });
+    return UI.saveChain;
+  }
+
+  async function changeDetailStatus(target) {
+    const task = UI.detail && UI.detail.task;
+    if (!task || !target || target === task.ID_Status) return;
+    const patch = { statusId: target };
+    let actual;
+    if (target === STATUS.WAITING) {
+      const reason = await window.requestWaitingReason('', localizedName(task, 'Task_Name'));
+      if (reason === null) return keepPlace(() => renderTaskDetail(UI.detail));
+      patch.waitingReason = reason;
+    }
+    if (target === STATUS.COMPLETED) {
+      // A main task moves to Done only when every subtask is ticked
+      const left = (UI.detail.subtasks || []).filter(sub => sub.ID_Status !== STATUS.CANCEL && sub.ID_Status !== STATUS.COMPLETED).length;
+      if (!task.Parent_Task_ID && left) {
+        // Shown inside the panel: a toast would sit behind the open panel
+        message('entityMessage', tf('subtasksBlockDone', { n: left }), 'error');
+        return keepPlace(() => renderTaskDetail(UI.detail));
+      }
+      actual = await window.requestDoneTime(task, UI.detail.extra);
+      if (actual === false) return keepPlace(() => renderTaskDetail(UI.detail));
+    }
+    return saveDetail(patch, Number(actual) > 0 ? { actualMinutes: Number(actual) } : null);
+  }
+
+  function bindTaskDetail(task, extra, editable) {
+
+    const content = el('entityContent');
+
+    // auto-grow the details box
+    const detail = el('dtTaskDetail');
+    const grow = () => { detail.style.height = 'auto'; detail.style.height = (detail.scrollHeight + 2) + 'px'; };
+    grow();
+    detail.addEventListener('input', grow);
+
+    if (!editable) return;
+
+    el('dtAssigneeBtn').addEventListener('click', pickDetailAssignee);
+    el('dtWatchersAdd').addEventListener('click', pickDetailWatchers);
+
+    el('dtTaskName').addEventListener('keydown', event => {
+      if (event.key === 'Enter') { event.preventDefault(); event.target.blur(); }
+    });
+
+    el('dtTaskName').addEventListener('change', event => {
+      const value = event.target.value.trim();
+      if (!value) {
+        event.target.value = task.Task_Name;
+        message('entityMessage', mt('emptyName'), 'error');
+        return;
+      }
+      if (value !== textValue(task.Task_Name)) saveDetail({ taskName: value });
+    });
+
+    detail.addEventListener('change', () => {
+      const value = detail.value.trim();
+      if (value !== textValue(task.Task_Detail)) saveDetail({ taskDetail: value });
+    });
+
+    el('dtPriority').addEventListener('change', event => {
+      if (event.target.value !== task.ID_Priority) saveDetail({ priorityId: event.target.value });
+    });
+
+    el('dtStartDate').addEventListener('change', event => {
+      const start = event.target.value;
+      const due = el('dtDueDate').value;
+      if (start && due && due < start) {
+        event.target.value = normalizeDate(task.Start_Date) || '';
+        message('entityMessage', mt('invalidDate'), 'error');
+        return;
+      }
+      if (start !== (normalizeDate(task.Start_Date) || '')) saveDetail({ startDate: start });
+    });
+
+    el('dtDueDate').addEventListener('change', async event => {
+      const next = event.target.value;
+      const before = normalizeDate(task.Due_Date) || '';
+      const start = el('dtStartDate').value;
+      if (next && start && next < start) {
+        event.target.value = before;
+        message('entityMessage', mt('invalidDate'), 'error');
+        return;
+      }
+      if (next === before) return;
+      // WF-09: moving the due date later is a postponement
+      if (before && next && next > before) {
+        const ok = await window.requestPostpone(before, next, (Number(extra.postponeCount) || 0) + 1);
+        if (!ok) { event.target.value = before; return; }
+      }
+      saveDetail({ dueDate: next });
+    });
+
+    content.querySelectorAll('[data-step]').forEach(button => {
+      button.addEventListener('click', () => changeDetailStatus(button.dataset.step));
+    });
+
+    if (el('dtOtherStatus')) {
+      el('dtOtherStatus').addEventListener('change', event => changeDetailStatus(event.target.value));
+    }
+
+    if (el('dtWaitingEdit')) {
+      el('dtWaitingEdit').addEventListener('click', async () => {
+        const reason = await window.requestWaitingReason(task.Waiting_Reason, localizedName(task, 'Task_Name'));
+        if (reason !== null && reason !== textValue(task.Waiting_Reason)) {
+          saveDetail({ statusId: STATUS.WAITING, waitingReason: reason });
+        }
+      });
+    }
+
+    if (el('dtStdTile')) {
+      el('dtStdTile').addEventListener('click', async () => {
+        const value = await openTimeDialog('standard', localizedName(task, 'Task_Name'), extra.standardMinutes);
+        if (value === false) return;
+        const next = value == null ? null : Number(value);
+        if (next !== (extra.standardMinutes == null ? null : Number(extra.standardMinutes))) {
+          saveDetail(null, { standardMinutes: next });
+        }
+      });
+    }
+
+    if (el('dtParentLater')) {
+      el('dtParentLater').addEventListener('click', () => {
+        UI.hideParentPrompt = task.ID_Task;
+        keepPlace(() => renderTaskDetail(UI.detail));
+      });
+      el('dtParentDone').addEventListener('click', () => changeDetailStatus(STATUS.COMPLETED));
+    }
+
+  }
+
+
+  // ---- activity: comments + history in one list (newest first) ----
+  function feedDate(text) {
+    const value = String(text || '').trim().replace(/\//g, '-').replace(' ', 'T');
+    const time = Date.parse(value);
+    return Number.isFinite(time) ? time : 0;
+  }
+
+  function feedWhen(text) {
+    const match = String(text || '').match(/^(\d{4})[-\/](\d{2})[-\/](\d{2})(?:[ T](\d{2}):(\d{2}))?/);
+    return match ? match[2] + '/' + match[3] + (match[4] ? ' ' + match[4] + ':' + match[5] : '') : textValue(text);
+  }
+
+  function activityText(row) {
+    const from = textValue(row.Old_Status);
+    const to = textValue(row.New_Status);
+    if (String(row.Action_Type || '').toUpperCase() === 'CREATE') return mt('actCreated');
+    if (from || to) {
+      return mt('actStatus') + ' ' + (from ? t(from) : '—') + ' → ' + (to ? t(to) : '—');
+    }
+    const text = textValue(row.Log_Text);
+    // SQL 005 writes "Person_In_Charge: a -> b · Related_Person_In_Charge: x,y -> x"
+    if (/^(Related_)?Person_In_Charge: /.test(text)) {
+      const names = list => list === '-' ? '—' : list.split(',').map(item => personName(item.trim())).join(', ');
+      return text.split(' · ').map(part => {
+        const found = part.match(/^(Related_Person_In_Charge|Person_In_Charge): (.*) -> (.*)$/);
+        return found
+          ? mt(found[1] === 'Person_In_Charge' ? 'assignee' : 'watchers') + ' ' + names(found[2]) + ' → ' + names(found[3])
+          : part;
+      }).join(' · ');
+    }
+    return text || textValue(row.Action_Type);
+  }
+
+  function feedHtml() {
+    const feed = UI.feed;
+    if (!feed) return `<p class="mt-muted">${esc(mt('loading'))}</p>`;
+    if (!feed.items.length) return `<p class="mt-muted">${esc(feed.error ? mt('loadError') : mt('noActivity'))}</p>`;
+    return feed.items.map(item => {
+      const who = item.kind === 'comment' ? item.row.InputBy : item.row.ID_Staff;
+      const body = item.kind === 'comment'
+        ? `<b>${esc(personName(who))}</b> “${esc(localizedName(item.row, 'Comment'))}”`
+        : `<b>${esc(personName(who))}</b> ${esc(activityText(item.row))}`;
+      return `
+        <div class="c-feed-row">
+          ${avatarHtml(who, 26)}
+          <div>
+            <p>${body}</p>
+            <small>${esc(feedWhen(item.when))}${item.kind === 'comment' ? ' · ' + esc(mt('commentWord')) : ''}</small>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function loadFeed(page) {
+    if (UI.entityType !== 'task' || !UI.entityId) return;
+    const requestId = UI.requestId;
+    const id = UI.entityId;
+    const ask = name => callServer(name, 'task', id, { page: page, pageSize: 10 })
+      .then(result => requireSuccess(result))
+      .catch(error => ({ error: error }));
+    const [comments, activity] = await Promise.all([ask('getMyTaskComments'), ask('getMyTaskActivity')]);
+    if (requestId !== UI.requestId) return;
+    if (page === 1 || !UI.feed) UI.feed = { page: 0, items: [], more: false, error: false };
+    (comments.comments || []).forEach(row => UI.feed.items.push({ kind: 'comment', row, when: row.InputDate }));
+    (activity.activity || []).forEach(row => UI.feed.items.push({ kind: 'activity', row, when: row.Created_Date }));
+    UI.feed.items.sort((a, b) => feedDate(b.when) - feedDate(a.when));
+    UI.feed.page = page;
+    UI.feed.error = Boolean(comments.error && activity.error);
+    UI.feed.more = page < Math.max(Number(comments.totalPages || 0), Number(activity.totalPages || 0));
+    // The feed may arrive before this task's detail is drawn: then the
+    // detail draws it (renderTaskDetail uses UI.feed)
+    const drawn = UI.detail && UI.detail.task && UI.detail.task.ID_Task === id;
+    if (drawn && el('dtFeed')) {
+      el('dtFeed').innerHTML = feedHtml();
+      el('dtFeedMore').hidden = !UI.feed.more;
+    }
+  }
+
+  async function postDetailComment(event) {
+    event.preventDefault();
+    const input = el('dtCommentInput');
+    const text = input.value.trim();
+    if (!text || text.length > 5000 || UI.busy || !UI.entityId) return;
+    input.disabled = true;
+    try {
+      requireSuccess(await callServer('createMyTaskComment', 'task', UI.entityId, text));
+      input.value = '';
+      await loadFeed(1);
+    } catch (error) {
+      console.error(error);
+      notify(mt('saveError'), 'error');
+    } finally {
+      input.disabled = false;
+      input.focus();
+    }
+  }
+
+  async function toggleSubtask(id, checked) {
+    message('entityMessage', '');
+    setSaveState('saving');
+    try {
+      requireSuccess(await callServer('updateMyTaskStatus', id, checked ? STATUS.COMPLETED : STATUS.ONGOING));
+      UI.saveState = 'saved';
+    } catch (error) {
+      console.error(error);
+      UI.saveState = 'error';
+      notify(mt('saveError'), 'error');
+    }
+    await reloadDetail();
+    refreshAll();
+  }
+
+  async function addSubtaskInline(input) {
+    const name = input.value.trim();
+    if (!name || name.length > 300 || !UI.detail) return;
+    input.disabled = true;
+    setSaveState('saving');
+    try {
+      requireSuccess(await callServer('createMyTaskSubtask', UI.detail.task.ID_Task, {
+        taskName: name, taskDetail: '', priorityId: 'P02',
+        categoryId: UI.detail.task.Type_Task_Category || 'C03', startDate: '', dueDate: ''
+      }));
+      // A subtask is a checklist line: no dates, not ticked
+      UI.saveState = 'saved';
+      await reloadDetail();
+      refreshAll();
+      if (el('dtSubtaskInput')) el('dtSubtaskInput').focus();
+    } catch (error) {
+      console.error(error);
+      setSaveState('error');
+      input.disabled = false;
+    }
+  }
+
+
+  function taskRow(task) {
+
+    return `
+
+      <div class="mt-row">
+
+        <div class="mt-row-main">
+
+          <div class="mt-row-title">
+            ${esc(localizedName(task,'Task_Name'))}
+          </div>
+
+          <div class="mt-row-meta">
+            ${esc(displayDate(task.Due_Date))}
+            ·
+            ${esc(task.Person_In_Charge || '—')}
+          </div>
+
+        </div>
+
+        ${statusBadge(task.ID_Status)}
+
+        <button type="button"
+          data-mt-open-task="${esc(task.ID_Task)}">
+          →
+        </button>
+
+      </div>
+
+    `;
+
+  }
+
+
+  // ==========================================
+  // 10. UPDATE TASK
+  // ==========================================
+
+  // ==========================================
+  // 11. PROJECT DETAIL
+  // ==========================================
+
+  function renderProjectDetail(result) {
+
+    const project = result.project;
+
+    const summary =
+      result.taskSummary || {};
+
+    const progress = Math.max(
+      0,
+      Math.min(
+        100,
+        Number(summary.progress) || 0
+      )
+    );
+
+    el('entityDetailTitle').textContent =
+      localizedName(project,'Project_Name');
+
+    el('entityDetailStatus').innerHTML =
+      statusBadge(project.ID_Status);
+
+    el('entityContent').innerHTML = `
+
+      <div class="mt-grid">
+
+        <div class="mt-field">
+
+          <label>${esc(mt('assignee'))}</label>
+
+          <div class="mt-value">
+            ${esc(project.Person_In_Charge || '—')}
+          </div>
+
+        </div>
+
+        <div class="mt-field">
+
+          <label>${esc(mt('priority'))}</label>
+
+          <div class="mt-value">
+            ${priorityBadge(project.ID_Priority)}
+          </div>
+
+        </div>
+
+        <div class="mt-field">
+
+          <label>${esc(mt('startDate'))}</label>
+
+          <div class="mt-value">
+            ${esc(displayDate(project.Start_Date))}
+          </div>
+
+        </div>
+
+        <div class="mt-field">
+
+          <label>${esc(mt('dueDate'))}</label>
+
+          <div class="mt-value">
+            ${esc(displayDate(project.Due_Date))}
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="mt-section">
+
+        <h3>${esc(mt('progress'))}</h3>
+
+        <div class="mt-progress">
+
+          <div class="mt-progress-bar"
+            style="width:${progress}%"></div>
+
+        </div>
+
+        <div class="mt-muted">
+
+          ${progress}%
+
+          ·
+
+          ${Number(summary.completed || 0)}
+          /
+          ${Number(summary.total || 0)}
+
+        </div>
+
+      </div>
+
+      <div class="mt-section">
+
+        <h3>${esc(mt('tasks'))}</h3>
+
+        ${(result.tasks || []).filter(task => !task.Parent_Task_ID).length
+          ? result.tasks.filter(task => !task.Parent_Task_ID).map(taskRow).join('')
+          : esc(mt('empty'))}
+
+      </div>
+
+    `;
+
+  }
+
+
+  // ==========================================
+  // 12. COMMENTS / ACTIVITY TABS
+  // ==========================================
+
+  function openTab(tab) {
+
+    if (!UI.detail || UI.busy) return;
+
+    UI.tab = tab;
+
+    el('entityComments').hidden =
+      tab !== 'comments';
+
+    el('entityActivity').hidden =
+      tab !== 'activity';
+
+    document.querySelectorAll(
+      '[data-detail-tab]'
+    ).forEach(button => {
+
+      button.classList.toggle(
+        'active',
+        button.dataset.detailTab === tab
+      );
+
+    });
+
+    if (
+      tab === 'comments' &&
+      UI.commentPage === 0
+    ) {
+
+      loadTimeline('comments', 1);
+
+    }
+
+    if (
+      tab === 'activity' &&
+      UI.activityPage === 0
+    ) {
+
+      loadTimeline('activity', 1);
+
+    }
+
+  }
+
+
+  async function loadTimeline(type, page) {
+
+    if (
+      !UI.entityId ||
+      UI.timelineLoading
+    ) return;
+
+    const requestId = UI.requestId;
+
+    const isComment = type === 'comments';
+
+    const list = el(
+      isComment
+        ? 'commentList'
+        : 'activityList'
+    );
+
+    const more = el(
+      isComment
+        ? 'commentMore'
+        : 'activityMore'
+    );
+
+    UI.timelineLoading = true;
+
+    more.disabled = true;
+
+    if (page === 1) {
+
+      list.textContent = mt('loading');
+
+    }
+
+    try {
+
+      const result = requireSuccess(
+        await callServer(
+          isComment
+            ? 'getMyTaskComments'
+            : 'getMyTaskActivity',
+
+          UI.entityType,
+
+          UI.entityId,
+
+          {
+            page: page,
+            pageSize: 25
+          }
+        )
+      );
+
+      if (requestId !== UI.requestId) return;
+
+      const rows = isComment
+        ? result.comments || []
+        : result.activity || [];
+
+      if (page === 1) {
+
+        list.replaceChildren();
+
+      }
+
+      if (!rows.length && page === 1) {
+
+        list.textContent = mt('empty');
+
+      } else {
+
+        list.insertAdjacentHTML(
+          'beforeend',
+          rows.map(
+            isComment
+              ? commentRow
+              : activityRow
+          ).join('')
+        );
+
+      }
+
+      if (isComment) {
+
+        UI.commentPage = page;
+
+      } else {
+
+        UI.activityPage = page;
+
+      }
+
+      more.hidden =
+        page >= Number(result.totalPages || 0);
+
+    } catch (error) {
+
+      if (requestId !== UI.requestId) return;
+
+      console.error(error);
+
+      if (page === 1) {
+
+        list.textContent = mt('loadError');
+
+      }
+
+      message(
+        'entityMessage',
+        mt('loadError'),
+        'error'
+      );
+
+    } finally {
+
+      if (requestId === UI.requestId) {
+
+        UI.timelineLoading = false;
+
+        more.disabled = false;
+
+      }
+
+    }
+
+  }
+
+
+  function commentRow(row) {
+
+    return `
+
+      <div class="mt-comment">
+
+        <strong>
+          ${esc(row.InputBy || '—')}
+        </strong>
+
+        <div class="mt-muted">
+          ${esc(row.InputDate || '')}
+        </div>
+
+        <div class="mt-comment-text">
+          ${esc(localizedName(row,'Comment'))}
+        </div>
+
+      </div>
+
+    `;
+
+  }
+
+
+  function activityRow(row) {
+
+    const oldStatus = textValue(row.Old_Status);
+
+    const newStatus = textValue(row.New_Status);
+
+    return `
+
+      <div class="mt-comment">
+
+        <strong>
+          ${esc(row.Action_Type || '—')}
+        </strong>
+
+        <div class="mt-muted">
+
+          ${esc(row.ID_Staff || '')}
+
+          ·
+
+          ${esc(row.Created_Date || '')}
+
+        </div>
+
+        ${oldStatus || newStatus ? `
+
+          <div style="margin-top:8px;">
+
+            ${statusBadge(oldStatus)}
+
+            →
+
+            ${statusBadge(newStatus)}
+
+          </div>
+
+        ` : ''}
+
+        <div class="mt-comment-text">
+          ${esc(row.Log_Text || '')}
+        </div>
+
+      </div>
+
+    `;
+
+  }
+
+
+  // ==========================================
+  // 13. CREATE COMMENT
+  // ==========================================
+
+  async function submitComment(event) {
+
+    event.preventDefault();
+
+    if (
+      UI.busy ||
+      App.saving ||
+      UI.timelineLoading ||
+      !UI.entityId
+    ) return;
+
+    const comment =
+      el('commentInput').value.trim();
+
+    if (!comment || comment.length > 5000) {
+
+      return;
+
+    }
+
+    const requestId = UI.requestId;
+
+    setBusy(true);
+
+    el('commentInput').disabled = true;
+
+    let saved = false;
+
+    try {
+
+      requireSuccess(
+        await callServer(
+          'createMyTaskComment',
+          UI.entityType,
+          UI.entityId,
+          comment
+        )
+      );
+
+      saved = true;
+
+    } catch (error) {
+
+      safeError(error, 'entityMessage');
+
+    } finally {
+
+      setBusy(false);
+
+      el('commentInput').disabled = false;
+
+    }
+
+    if (
+      saved &&
+      requestId === UI.requestId
+    ) {
+
+      el('commentInput').value = '';
+
+      UI.commentPage = 0;
+      UI.activityPage = 0;
+
+      message(
+        'entityMessage',
+        mt('success'),
+        'success'
+      );
+
+      await loadTimeline('comments', 1);
+
+    }
+
+  }
+
+
+  // ==========================================
+  // 14. CLOSE DETAIL
+  // ==========================================
+
+  // "Delete" = the task becomes Cancelled (SQL 009). Two clicks, then an Undo on the toast.
+  async function deleteDetailTask(button) {
+    const task = UI.detail && UI.detail.task;
+    if (!task || button.disabled || UI.busy) return;
+    if (button.dataset.confirm !== 'yes') {
+      button.dataset.confirm = 'yes';
+      button.querySelector('span').textContent = mt('confirmDelete');
+      setTimeout(() => {
+        if (button.isConnected && button.dataset.confirm === 'yes') {
+          button.dataset.confirm = '';
+          button.querySelector('span').textContent = mt('deleteTask');
+        }
+      }, 5000);
+      return;
+    }
+    button.disabled = true;
+    const id = task.ID_Task;
+    const name = localizedName(task, 'Task_Name');
+    let result;
+    try {
+      result = await callServer('deleteMyTask', id);
+    } catch (error) {
+      console.error(error);
+      result = null;
+    }
+    if (!result || result.success !== true) {
+      button.disabled = false;
+      button.dataset.confirm = '';
+      button.querySelector('span').textContent = mt('deleteTask');
+      message('entityMessage', mt(result && result.error === 'DELETE_NOT_INSTALLED' ? 'deleteNotInstalled' : 'deleteFailed'), 'error');
+      return;
+    }
+    const before = result.oldStatusId;
+    closeEntity();
+    refreshAll();
+    notify(mt('taskDeleted').replace('{name}', name), 'success', {
+      bottom: true,
+      duration: 6000,
+      undoLabel: mt('restoreTask'),
+      undo: async () => {
+        try {
+          requireSuccess(await callServer('restoreMyTask', id, before));
+          notify(mt('taskRestored').replace('{name}', name));
+        } catch (error) {
+          console.error(error);
+          notify(mt('restoreFailed'), 'error');
+        }
+        refreshAll();
+      }
+    });
+  }
+
+  function closeEntity() {
+
+    if (UI.busy) return;
+
+    ++UI.requestId;
+
+    UI.detail = null;
+    UI.entityId = null;
+    UI.entityType = null;
+    UI.timelineLoading = false;
+
+    el('entityDetailDialog').close();
+
+  }
+
+
+  // ==========================================
+  // 15. EVENT LISTENERS
+  // ==========================================
+
+  document.addEventListener(
+    'DOMContentLoaded',
+    function() {
+
+      translateDialogs();
+
+      const newTaskButton =
+        el('newTaskButton') ||
+        document.querySelector(
+          'button[data-i18n="newTask"]'
+        );
+
+      if (newTaskButton) {
+
+        if (
+          newTaskButton.dataset.action !== 'create-task'
+        ) {
+
+          newTaskButton.addEventListener(
+            'click',
+            () => window.openCreateTask()
+          );
+
+        }
+
+      }
+
+      el('ctCancel').addEventListener(
+        'click',
+        closeCreateTask
+      );
+
+      // Design C: standard time tiles, templates
+      el('ctStandardTiles').addEventListener('click', event => {
+        const button = event.target.closest('[data-minutes]');
+        if (!button || UI.busy) return;
+        setStandardTiles(button.dataset.minutes);
+      });
+
+      el('ctStandardTiles').addEventListener('keydown', event => {
+        const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
+        if (!step || UI.busy) return;
+        const buttons = [...el('ctStandardTiles').querySelectorAll('[data-minutes]')];
+        const index = buttons.indexOf(document.activeElement);
+        if (index < 0) return;
+        event.preventDefault();
+        const next = buttons[(index + step + buttons.length) % buttons.length];
+        setStandardTiles(next.dataset.minutes);
+        next.focus();
+      });
+
+      el('ctUseTemplate').addEventListener('click', () => {
+        if (!UI.busy) showTemplatePicker();
+      });
+
+      el('ctTemplate').addEventListener('change', event => {
+        applyTemplate(event.target.value);
+      });
+
+      el('ctDeleteTemplate').addEventListener('click', deleteSelectedTemplate);
+
+      if (el('useTemplateButton')) {
+        el('useTemplateButton').addEventListener('click', () => {
+          // Design C (SCR-05): the template page
+          navigate('templatePick');
+        });
+      }
+
+      el('entityContent').addEventListener('click', event => {
+        if (event.target.closest('#dtSaveTemplate')) saveTemplateFromTask();
+        if (event.target.closest('#dtDeleteTask')) deleteDetailTask(event.target.closest('#dtDeleteTask'));
+      });
+
+      // Design C popup: close button, name counter, quick date buttons
+      el('ctClose').addEventListener('click', closeCreateTask);
+
+      // Assignee / watchers lists (SQL 005)
+      el('ctAssigneeBtn').addEventListener('click', () => { if (!UI.busy) pickCreateAssignee(); });
+      el('ctProjectBtn').addEventListener('click', () => { if (!UI.busy) pickCreateProject(); });
+      el('ctProjectTypes').addEventListener('click', event => {
+        const chip = event.target.closest('[data-ct-type]');
+        if (chip && !chip.disabled && !UI.busy) pickCreateProjectType(chip.dataset.ctType);
+      });
+      el('ctWatchers').addEventListener('click', event => {
+        if (event.target.closest('#ctWatchersAdd') && !UI.busy) pickCreateWatchers();
+      });
+      ['createTaskDialog', 'entityDetailDialog', 'createProjectDialog'].forEach(id => {
+        el(id).addEventListener('close', () => closePersonPicker(false));
+      });
+
+      // Create project popup
+      if (el('newProjectButton')) {
+        el('newProjectButton').addEventListener('click', () => window.openCreateProject());
+      }
+      el('createProjectForm').addEventListener('submit', submitCreateProject);
+      el('pcCancel').addEventListener('click', closeCreateProject);
+      el('pcClose').addEventListener('click', closeCreateProject);
+      el('createProjectDialog').addEventListener('cancel', event => {
+        event.preventDefault();
+        closeCreateProject();
+      });
+      el('pcName').addEventListener('input', () => {
+        el('pcNameCount').textContent = el('pcName').value.length + '/300';
+      });
+      bindChoiceTiles('pcTypes', 'type');
+      bindChoiceTiles('pcPriorityTiles', 'priorityTile');
+      el('pcAssigneeBtn').addEventListener('click', () => { if (!UI.busy) pickPcAssignee(); });
+      el('pcWatchers').addEventListener('click', event => {
+        if (event.target.closest('#pcWatchersAdd') && !UI.busy) pickPcWatchers();
+      });
+      el('pcTaskInput').addEventListener('keydown', event => {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        if (addPcTask(event.target.value)) event.target.value = '';
+      });
+      el('pcTaskList').addEventListener('click', event => {
+        if (UI.busy) return;
+        const remove = event.target.closest('[data-remove-task]');
+        if (remove) {
+          PC.tasks.splice(Number(remove.dataset.removeTask), 1);
+          renderPcTasks();
+          el('pcTaskInput').focus();
+          return;
+        }
+        const person = event.target.closest('[data-task-person]');
+        if (person) pickPcTaskPerson(Number(person.dataset.taskPerson));
+      });
+      el('pcTaskList').addEventListener('change', event => {
+        const due = event.target.closest('[data-task-due]');
+        if (due && PC.tasks[Number(due.dataset.taskDue)]) PC.tasks[Number(due.dataset.taskDue)].due = due.value;
+      });
+
+      el('ctTaskName').addEventListener('input', () => {
+        el('ctNameCount').textContent = el('ctTaskName').value.length + '/300';
+      });
+
+      document.querySelectorAll('#createTaskDialog [data-quick-for], #createProjectDialog [data-quick-for]').forEach(group => {
+        group.addEventListener('click', event => {
+          const button = event.target.closest('[data-quick-days]');
+          if (!button || UI.busy) return;
+          const date = new Date(todayDate() + 'T00:00:00Z');
+          date.setUTCDate(date.getUTCDate() + Number(button.dataset.quickDays));
+          el(group.dataset.quickFor).value = date.toISOString().slice(0, 10);
+        });
+      });
+
+      el('createTaskForm').addEventListener(
+        'submit',
+        submitCreateTask
+      );
+
+      el('waitingCancel').addEventListener(
+        'click',
+        () => finishWaitingReason(null)
+      );
+
+      el('waitingReasonForm').addEventListener(
+        'submit',
+        event => {
+
+          event.preventDefault();
+
+          const key = UI.waitingChoice;
+          const other = el('waitingReasonInput').value.trim();
+
+          if (!key || (key === 'reasonOther' && !other)) {
+            message('waitingReasonMessage', mt('waitingRequired'), 'error');
+            return;
+          }
+
+          if (other.length > 1000) {
+            message('waitingReasonMessage', mt('waitingRequired'), 'error');
+            return;
+          }
+
+          finishWaitingReason(key === 'reasonOther' ? other : mt(key));
+
+        }
+      );
+
+      el('waitingReasonDialog').querySelector('.c-reasons').addEventListener('click', event => {
+        const button = event.target.closest('[data-reason]');
+        if (button) selectReason(button.dataset.reason);
+      });
+
+      // Design C: postpone + time sheets
+      el('postponeCancel').addEventListener('click', () => finishPostpone(false));
+      el('postponeConfirm').addEventListener('click', () => finishPostpone(true));
+      el('postponeDialog').addEventListener('cancel', event => {
+        event.preventDefault();
+        finishPostpone(false);
+      });
+
+      el('timeTiles').addEventListener('click', event => {
+        const button = event.target.closest('[data-time]');
+        if (!button) return;
+        UI.timeChoice = button.dataset.time === '' ? null : Number(button.dataset.time);
+        markTimeTiles();
+      });
+      el('timeSave').addEventListener('click', () => finishTime(UI.timeChoice));
+      el('timeSkip').addEventListener('click', () => finishTime(UI.timeMode === 'done' ? null : false));
+      el('timeDialog').addEventListener('cancel', event => {
+        event.preventDefault();
+        finishTime(false);
+      });
+
+      // Design C popup: status / priority tiles, typed subtasks
+      bindChoiceTiles('ctStatusTiles', 'statusTile');
+      bindChoiceTiles('ctPriorityTiles', 'priorityTile');
+
+      el('ctSubtaskInput').addEventListener('keydown', event => {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        const name = event.target.value.trim();
+        if (!name || name.length > 300 || (UI.newSubtasks || []).length >= 30) return;
+        UI.newSubtasks = (UI.newSubtasks || []).concat(name);
+        event.target.value = '';
+        renderNewSubtasks();
+      });
+
+      el('ctSubtaskList').addEventListener('click', event => {
+        const button = event.target.closest('[data-remove-sub]');
+        if (!button) return;
+        UI.newSubtasks.splice(Number(button.dataset.removeSub), 1);
+        renderNewSubtasks();
+      });
+
+      // Design C panel: subtask ticks, inline add, quick dates, comments, more
+      el('entityContent').addEventListener('change', event => {
+        const tick = event.target.closest('[data-sub-tick]');
+        if (tick) toggleSubtask(tick.dataset.subTick, tick.checked);
+      });
+
+      el('entityContent').addEventListener('keydown', event => {
+        if (event.target.id === 'dtSubtaskInput' && event.key === 'Enter') {
+          event.preventDefault();
+          addSubtaskInline(event.target);
+        }
+      });
+
+      el('entityContent').addEventListener('submit', event => {
+        if (event.target.id === 'dtCommentForm') postDetailComment(event);
+      });
+
+      el('entityContent').addEventListener('click', event => {
+        const quick = event.target.closest('[data-quick-days]');
+        const group = quick && quick.closest('[data-quick-for]');
+        if (quick && group && !quick.disabled) {
+          const date = new Date(todayDate() + 'T00:00:00Z');
+          date.setUTCDate(date.getUTCDate() + Number(quick.dataset.quickDays));
+          const field = el(group.dataset.quickFor);
+          field.value = date.toISOString().slice(0, 10);
+          field.dispatchEvent(new Event('change', { bubbles: true }));
+          return;
+        }
+        if (event.target.closest('#dtFeedMore')) {
+          loadFeed(((UI.feed && UI.feed.page) || 0) + 1);
+        }
+      });
+
+      el('waitingReasonDialog').addEventListener(
+        'cancel',
+        event => {
+
+          event.preventDefault();
+
+          finishWaitingReason(null);
+
+        }
+      );
+
+      el('entityClose').addEventListener(
+        'click',
+        closeEntity
+      );
+
+      el('entityDetailDialog').addEventListener(
+        'cancel',
+        event => {
+
+          event.preventDefault();
+
+          closeEntity();
+
+        }
+      );
+
+      el('createTaskDialog').addEventListener(
+        'cancel',
+        event => {
+
+          event.preventDefault();
+
+          closeCreateTask();
+
+        }
+      );
+
+      el('entityContent').addEventListener(
+        'click',
+        event => {
+
+          const task = event.target.closest(
+            '[data-mt-open-task]'
+          );
+
+          if (task) {
+
+            window.openTaskDetail(
+              task.dataset.mtOpenTask
+            );
+
+            return;
+
+          }
+
+          const project = event.target.closest(
+            '[data-mt-open-project]'
+          );
+
+          if (project) {
+
+            window.openProjectDetail(
+              project.dataset.mtOpenProject
+            );
+
+          }
+
+        }
+      );
+
+      document.querySelectorAll(
+        '[data-detail-tab]'
+      ).forEach(button => {
+
+        button.addEventListener(
+          'click',
+          () => openTab(button.dataset.detailTab)
+        );
+
+      });
+
+      el('commentForm').addEventListener(
+        'submit',
+        submitComment
+      );
+
+      el('commentMore').addEventListener(
+        'click',
+        () => loadTimeline(
+          'comments',
+          UI.commentPage + 1
+        )
+      );
+
+      el('activityMore').addEventListener(
+        'click',
+        () => loadTimeline(
+          'activity',
+          UI.activityPage + 1
+        )
+      );
+
+      document.addEventListener(
+        'mytask:languagechange',
+        translateDialogs
+      );
+
+    }
+  );
+
+})();
+</script>
+
+<script>
+// Field help icons: hover or keyboard focus shows the text (CSS); a tap or click toggles it
+document.addEventListener('click', function(event) {
+  const tip = event.target.closest ? event.target.closest('.c-tip') : null;
+  document.querySelectorAll('.c-tip.is-open').forEach(function(node) {
+    if (node !== tip) node.classList.remove('is-open');
+  });
+  if (!tip) return;
+  event.preventDefault();
+  tip.classList.toggle('is-open');
+});
+</script>
+
+<script>
+// The small add button beside a "type then Enter" box does the same as pressing Enter in it
+document.addEventListener('click', function(event) {
+  const button = event.target.closest ? event.target.closest('[data-add-for]') : null;
+  if (!button) return;
+  const input = document.getElementById(button.dataset.addFor);
+  if (!input || input.disabled) return;
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  if (document.getElementById(button.dataset.addFor)) document.getElementById(button.dataset.addFor).focus();
+});
+</script>

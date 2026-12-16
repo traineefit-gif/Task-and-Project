@@ -1,0 +1,416 @@
+
+<script>
+
+/**
+ * MyTask V2
+ * Frontend Cache Manager
+ * Version: 1.0.0
+ *
+ * In-memory only
+ * User-scoped cache
+ */
+
+const MyTaskFrontendCache = (() => {
+
+  const store = new Map();
+
+  let userScope = null;
+  let generation = 0;
+
+  const MAX_ENTRIES = 100;
+
+  const TTL = Object.freeze({
+    // Speed: every visit still asks the server; this only decides how long
+    // the last data is shown at once while the new data is on its way.
+    dashboard: 600000,
+    today: 600000,
+    kanban: 600000,
+    tasks: 30000,
+    projects: 60000,
+    taskDetail: 30000,
+    projectDetail: 30000,
+    masterData: 600000
+  });
+
+
+  // 1. Clone data
+
+  function clone(value) {
+
+    return JSON.parse(
+      JSON.stringify(value)
+    );
+
+  }
+
+
+  // 2. Normalize cache parameters
+
+  function normalize(value) {
+
+    if (Array.isArray(value)) {
+      return value.map(normalize);
+    }
+
+    if (value !== null &&
+        typeof value === 'object') {
+
+      const result = Object.create(null);
+
+      Object.keys(value)
+        .sort()
+        .forEach(key => {
+          result[key] = normalize(value[key]);
+        });
+
+      return result;
+
+    }
+
+    return value;
+
+  }
+
+
+  // 3. Clear all cache
+
+  function clear() {
+
+    store.clear();
+    generation++;
+
+  }
+
+
+  // 4. Set current user
+
+  function setUser(user) {
+
+    clear();
+    userScope = null;
+
+    if (!user) {
+      return false;
+    }
+
+    const staffId = String(
+      user.staffId || ''
+    ).trim();
+
+    const email = String(
+      user.email || ''
+    ).trim().toLowerCase();
+
+    const role = String(
+      user.role || ''
+    ).trim();
+
+    if (
+      !staffId ||
+      !email ||
+      !['Staff', 'Admin', 'Owner'].includes(role)
+    ) {
+      return false;
+    }
+
+    userScope = JSON.stringify([
+      staffId,
+      email,
+      role
+    ]);
+
+    return true;
+
+  }
+
+
+  // 5. Generate cache key
+
+  function makeKey(type, params = {}) {
+
+    if (!userScope) {
+      return null;
+    }
+
+    if (
+      !Object.prototype.hasOwnProperty.call(
+        TTL, type
+      )
+    ) {
+      return null;
+    }
+
+    return JSON.stringify([
+      userScope,
+      type,
+      normalize(params)
+    ]);
+
+  }
+
+
+  // 6. Remove expired entries
+
+  function cleanup() {
+
+    const now = Date.now();
+
+    for (const [key, entry] of store) {
+
+      if (entry.expiresAt <= now) {
+        store.delete(key);
+      }
+
+    }
+
+  }
+
+
+  // 7. Read cache
+
+  function get(type, params = {}) {
+
+    const key = makeKey(type, params);
+
+    if (!key) {
+      return null;
+    }
+
+    const entry = store.get(key);
+
+    if (!entry) {
+      return null;
+    }
+
+    if (entry.expiresAt <= Date.now()) {
+
+      store.delete(key);
+      return null;
+
+    }
+
+    // Refresh LRU order
+
+    store.delete(key);
+    store.set(key, entry);
+
+    return clone(entry.data);
+
+  }
+
+
+  // 8. Save cache
+
+  function set(
+    type,
+    params,
+    data,
+    requestGeneration
+  ) {
+
+    const key = makeKey(type, params);
+
+    if (!key) {
+      return false;
+    }
+
+    if (requestGeneration !== generation) {
+      return false;
+    }
+
+    if (
+      data === undefined ||
+      data === null ||
+      data.success === false
+    ) {
+      return false;
+    }
+
+    let copiedData;
+
+    try {
+
+      copiedData = clone(data);
+
+    } catch (error) {
+
+      return false;
+
+    }
+
+    cleanup();
+
+    store.delete(key);
+
+    store.set(key, {
+
+      type: type,
+
+      data: copiedData,
+
+      createdAt: Date.now(),
+
+      expiresAt: Date.now() + TTL[type]
+
+    });
+
+    while (store.size > MAX_ENTRIES) {
+
+      const oldest = store.keys().next().value;
+
+      store.delete(oldest);
+
+    }
+
+    return true;
+
+  }
+
+
+  // 9. Invalidate selected cache types
+
+  function invalidate(types) {
+
+    if (!Array.isArray(types)) {
+      types = [types];
+    }
+
+    generation++;
+
+    for (const [key, entry] of store) {
+
+      if (types.includes(entry.type)) {
+        store.delete(key);
+      }
+
+    }
+
+  }
+
+
+  // 10. Invalidate task-related data
+
+  function invalidateTaskData() {
+
+    invalidate([
+      'dashboard',
+      'today',
+      'kanban',
+      'tasks',
+      'projects',
+      'taskDetail',
+      'projectDetail'
+    ]);
+
+  }
+
+
+  // 11. Invalidate project-related data
+
+  function invalidateProjectData() {
+
+    invalidate([
+      'dashboard',
+      'today',
+      'kanban',
+      'tasks',
+      'projects',
+      'taskDetail',
+      'projectDetail'
+    ]);
+
+  }
+
+
+  // 12. Request generation
+
+  function getGeneration() {
+
+    return generation;
+
+  }
+
+
+  // 13. Check current request generation
+
+  function isCurrent(requestGeneration) {
+
+    return Boolean(userScope) &&
+      requestGeneration === generation;
+
+  }
+
+
+  // 14. Reset user session
+
+  function reset() {
+
+    clear();
+    userScope = null;
+
+  }
+
+
+  // 15. Cache statistics
+
+  function stats() {
+
+    cleanup();
+
+    const byType = {};
+
+    for (const entry of store.values()) {
+
+      byType[entry.type] =
+        (byType[entry.type] || 0) + 1;
+
+    }
+
+    return {
+
+      entries: store.size,
+
+      maxEntries: MAX_ENTRIES,
+
+      generation: generation,
+
+      hasUser: Boolean(userScope),
+
+      byType: byType
+
+    };
+
+  }
+
+
+  return Object.freeze({
+
+    TTL,
+
+    setUser,
+
+    get,
+
+    set,
+
+    clear,
+
+    reset,
+
+    invalidate,
+
+    invalidateTaskData,
+
+    invalidateProjectData,
+
+    getGeneration,
+
+    isCurrent,
+
+    stats
+
+  });
+
+})();
+
+</script>

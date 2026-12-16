@@ -1,0 +1,455 @@
+
+<script>
+
+/**
+ * MyTask V2
+ * Frontend Cache Manager Test
+ * Version: 1.0.0
+ *
+ * DEV ONLY
+ * No database changes
+ */
+
+async function testFrontendCacheManager() {
+
+  const C = MyTaskFrontendCache;
+
+  let passed = 0;
+  let failed = 0;
+
+  function check(name, condition) {
+
+    if (condition) {
+
+      passed++;
+      console.log("PASS | " + name);
+
+    } else {
+
+      failed++;
+      console.error("FAIL | " + name);
+
+    }
+
+  }
+
+  console.log("================================");
+  console.log("MYTASK V2 FRONTEND CACHE TEST");
+  console.log("VERSION: 1.0.0");
+  console.log("MODE: MOCK DATA ONLY");
+  console.log("================================");
+
+  try {
+
+    C.reset();
+
+    const userA = {
+      staffId: "TEST-A",
+      email: "test-a@example.com",
+      role: "Staff"
+    };
+
+    const userB = {
+      staffId: "TEST-B",
+      email: "test-b@example.com",
+      role: "Staff"
+    };
+
+
+    // TEST 01
+
+    check(
+      "01. Cache without user",
+      C.get("dashboard") === null
+    );
+
+
+    // TEST 02
+
+    check(
+      "02. Reject invalid user",
+      C.setUser({}) === false
+    );
+
+
+    // TEST 03
+
+    check(
+      "03. Set valid user",
+      C.setUser(userA) === true
+    );
+
+
+    // TEST 04
+
+    check(
+      "04. Cache miss",
+      C.get("dashboard") === null
+    );
+
+
+    const generation = C.getGeneration();
+
+
+    // TEST 05
+
+    check(
+      "05. Save dashboard cache",
+      C.set(
+        "dashboard",
+        {},
+        {
+          success: true,
+          total: 168
+        },
+        generation
+      ) === true
+    );
+
+
+    // TEST 06
+
+    check(
+      "06. Read dashboard cache",
+      C.get("dashboard")?.total === 168
+    );
+
+
+    // TEST 07
+
+    C.set(
+      "kanban",
+      { scope: "my" },
+      { total: 168 },
+      generation
+    );
+
+    check(
+      "07. Filter isolation",
+      C.get(
+        "kanban",
+        { scope: "accessible" }
+      ) === null
+    );
+
+
+    // TEST 08
+
+    C.set(
+      "tasks",
+      {
+        page: 1,
+        scope: "my"
+      },
+      { total: 25 },
+      generation
+    );
+
+    check(
+      "08. Pagination isolation",
+      C.get(
+        "tasks",
+        {
+          page: 2,
+          scope: "my"
+        }
+      ) === null
+    );
+
+
+    // TEST 09
+
+    check(
+      "09. Parameter normalization",
+      C.get(
+        "tasks",
+        {
+          scope: "my",
+          page: 1
+        }
+      )?.total === 25
+    );
+
+
+    // TEST 10
+
+    const copied = C.get("dashboard");
+
+    copied.total = 999;
+
+    check(
+      "10. Data clone protection",
+      C.get("dashboard")?.total === 168
+    );
+
+
+    // TEST 11
+
+    check(
+      "11. Reject failed response",
+      C.set(
+        "dashboard",
+        {},
+        { success: false },
+        generation
+      ) === false
+    );
+
+
+    // TEST 12
+
+    check(
+      "12. Reject invalid cache type",
+      C.set(
+        "unknown",
+        {},
+        {},
+        generation
+      ) === false
+    );
+
+
+    // TEST 13
+
+    C.invalidate("dashboard");
+
+    check(
+      "13. Selective invalidation",
+      C.get("dashboard") === null
+    );
+
+
+    // TEST 14
+
+    check(
+      "14. Preserve unrelated cache",
+      C.get(
+        "kanban",
+        { scope: "my" }
+      ) !== null
+    );
+
+
+    // TEST 15
+
+    check(
+      "15. Reject old request",
+      C.set(
+        "dashboard",
+        {},
+        { total: 999 },
+        generation
+      ) === false
+    );
+
+
+    // TEST 16
+
+    check(
+      "16. Old generation invalid",
+      C.isCurrent(generation) === false
+    );
+
+
+    // TEST 17
+
+    C.invalidateTaskData();
+
+    check(
+      "17. Task data invalidation",
+      C.get(
+        "kanban",
+        { scope: "my" }
+      ) === null
+    );
+
+
+    // TEST 18
+
+    C.set(
+      "projects",
+      {},
+      { total: 112 },
+      C.getGeneration()
+    );
+
+    C.invalidateProjectData();
+
+    check(
+      "18. Project data invalidation",
+      C.get("projects") === null
+    );
+
+
+    // TEST 19
+
+    C.set(
+      "dashboard",
+      {},
+      { total: 168 },
+      C.getGeneration()
+    );
+
+    C.setUser(userB);
+
+    check(
+      "19. User isolation",
+      C.get("dashboard") === null
+    );
+
+
+    // TEST 20
+
+    C.setUser(userA);
+
+    check(
+      "20. Previous user cache cleared",
+      C.get("dashboard") === null
+    );
+
+
+    // TEST 21
+
+    for (let i = 0; i < 105; i++) {
+
+      C.set(
+        "tasks",
+        { page: i },
+        { page: i },
+        C.getGeneration()
+      );
+
+    }
+
+    check(
+      "21. Maximum cache entries",
+      C.stats().entries === 100
+    );
+
+
+    // TEST 22
+
+    check(
+      "22. LRU eviction",
+      C.get(
+        "tasks",
+        { page: 0 }
+      ) === null
+    );
+
+
+    // TEST 23
+
+    check(
+      "23. Latest cache preserved",
+      C.get(
+        "tasks",
+        { page: 104 }
+      ) !== null
+    );
+
+
+    // TEST 24
+
+    C.clear();
+
+    check(
+      "24. Clear all cache",
+      C.stats().entries === 0
+    );
+
+
+    // PERFORMANCE TEST
+
+    C.set(
+      "dashboard",
+      {},
+      { total: 168 },
+      C.getGeneration()
+    );
+
+    const times = [];
+
+    console.log("--------------------------------");
+    console.log("CACHE PERFORMANCE TEST");
+    console.log("--------------------------------");
+
+    for (let i = 0; i < 5; i++) {
+
+      const start = performance.now();
+
+      C.get("dashboard");
+
+      const elapsed =
+        performance.now() - start;
+
+      times.push(elapsed);
+
+      console.log(
+        "CACHE READ " + (i + 1) +
+        " | " +
+        elapsed.toFixed(3) +
+        " ms"
+      );
+
+    }
+
+    const average =
+      times.reduce(
+        (sum, value) => sum + value,
+        0
+      ) / times.length;
+
+    console.log(
+      "Average Cache Read: " +
+      average.toFixed(3) +
+      " ms"
+    );
+
+
+    // TEST 25
+
+    C.reset();
+
+    check(
+      "25. Reset user session",
+      C.stats().hasUser === false &&
+      C.stats().entries === 0
+    );
+
+
+  } catch (error) {
+
+    failed++;
+
+    console.error(
+      "TEST ERROR:",
+      error
+    );
+
+  } finally {
+
+    C.reset();
+
+    console.log("================================");
+    console.log("FRONTEND CACHE TEST COMPLETED");
+    console.log("PASSED: " + passed);
+    console.log("FAILED: " + failed);
+
+    console.log(
+
+      failed === 0 && passed === 25
+
+        ? "ALL FRONTEND CACHE TESTS PASSED"
+
+        : "FRONTEND CACHE TEST FAILED"
+
+    );
+
+    console.log("================================");
+
+  }
+
+}
+
+</script>

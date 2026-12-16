@@ -1,0 +1,629 @@
+<!--
+  MyTask V2 · pages for leaders
+  Team overview (Owner and Admin): read only, from getMyTaskTeamOverview (TeamOverviewService.js)
+  Uses the globals of JavaScript.html (App, t, callServer, icon, avatarHtml, personName …)
+  and registers its pages on window.MyTaskPages (PagesUI.html).
+-->
+<style>
+/* ---------- Team overview ---------- */
+#viewTeamOverview { padding-top: 12px; }
+.c-ov-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.c-ov-head h1 { margin: 0; font-size: 26px; }
+.c-ov-head .sub { margin: 2px 0 0; color: #636366; font-size: 12.5px; }
+.c-ov-head .c-viewswitch { margin-left: 0; }
+.c-ov-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.25fr); gap: 12px; margin-bottom: 14px; }
+.c-ov-kpi { padding: 14px 16px; background: var(--gb); border-radius: 16px; }
+.c-ov-kpi strong { display: block; color: var(--g); font-size: 28px; line-height: 1.1; }
+.c-ov-kpi span { color: var(--g); font-size: 12.5px; font-weight: 700; }
+.c-ov-kpi.is-time { background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 6px 18px rgba(0,0,0,.04); }
+.c-ov-kpi.is-time strong { color: #1c1c1e; font-size: 24px; }
+.c-ov-kpi.is-time span { display: block; color: #636366; font-size: 11.5px; font-weight: 600; }
+.c-ov-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.c-ov-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.c-ov-card { padding: 16px 18px; background: #ffffff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 6px 18px rgba(0,0,0,.04); }
+.c-ov-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.c-ov-card-head h3 { margin: 0; font-size: 15px; }
+.c-ov-card-head small { display: block; margin-top: 2px; color: #636366; font-size: 11.5px; }
+.c-ov-link { padding: 0; color: #007aff; background: none; border: 0; font: inherit; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.c-ov-link:hover { text-decoration: underline; }
+.c-ov-btn { min-height: 34px; padding: 0 14px; color: #007aff; background: rgba(0,122,255,.1); border: 0; border-radius: 10px; font: inherit; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.c-ov-btn:disabled { opacity: .45; cursor: not-allowed; }
+.c-ov-empty { margin: 8px 0 2px; color: #8e8e93; font-size: 12.5px; }
+.c-ov-scroll { max-height: 312px; overflow-y: auto; padding-right: 3px; }
+.c-ov-muted { color: #8e8e93; }
+/* finished tasks */
+.c-ov-done { display: grid; grid-template-columns: 82px 18px minmax(0, 1.5fr) minmax(0, 1fr) 78px minmax(0, 1.3fr); align-items: center; gap: 10px; width: 100%; padding: 9px 0; color: #1c1c1e; background: none; border: 0; border-top: 1px solid #ebebf0; font: inherit; text-align: left; cursor: pointer; }
+.c-ov-done:first-child { border-top: 0; }
+.c-ov-done .c-ov-time { color: #636366; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.c-ov-done .c-ov-ok { display: grid; place-items: center; width: 18px; height: 18px; color: #ffffff; background: #1f7a4a; border-radius: 50%; }
+.c-ov-done b { overflow: hidden; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.c-ov-who { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 12px; }
+.c-ov-who span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-ov-done .c-ov-took { font-size: 12px; font-weight: 700; white-space: nowrap; }
+.c-ov-std { font-size: 11.5px; color: #1f7a4a; }
+.c-ov-std.is-over { color: #d64545; }
+.c-ov-std.is-none { color: #8e8e93; }
+/* late and waiting */
+.c-ov-late { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; padding: 8px 0; color: #1c1c1e; background: none; border: 0; border-top: 1px solid #ebebf0; font: inherit; text-align: left; cursor: pointer; }
+.c-ov-late:first-child { border-top: 0; }
+.c-ov-late b { overflow: hidden; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.c-ov-late small { color: #636366; font-size: 11.5px; white-space: nowrap; }
+.c-ov-tag { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.c-ov-tag.is-over { color: #d64545; background: #fdeceb; }
+.c-ov-tag.is-wait { color: #b45309; background: #fff1de; }
+/* workload */
+.c-ov-load { display: grid; grid-template-columns: minmax(0, 1.2fr) 56px minmax(0, 1.4fr) minmax(0, 1.2fr); align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #ebebf0; }
+.c-ov-load:first-child { border-top: 0; }
+.c-ov-person { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 0; color: #1c1c1e; background: none; border: 0; font: inherit; text-align: left; cursor: pointer; }
+.c-ov-person b { display: block; overflow: hidden; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.c-ov-person small { display: block; overflow: hidden; color: #636366; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.c-ov-count { font-size: 12.5px; font-weight: 700; text-align: right; white-space: nowrap; }
+.c-ov-bar { display: flex; height: 8px; overflow: hidden; background: #ebebf0; border-radius: 999px; }
+.c-ov-bar span { min-width: 3px; }
+.c-ov-doing { overflow: hidden; color: #636366; font-size: 11.5px; text-overflow: ellipsis; white-space: nowrap; }
+.c-ov-doing b { color: #1c1c1e; }
+/* weekly results */
+.c-ov-total { text-align: right; }
+.c-ov-total strong { display: block; font-size: 22px; line-height: 1.1; }
+.c-ov-total small { color: #636366; font-size: 11.5px; }
+.c-ov-chart { display: flex; align-items: flex-end; gap: 10px; height: 150px; margin: 14px 0 8px; }
+.c-ov-chart div { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; min-width: 0; }
+.c-ov-chart b { font-size: 12px; }
+.c-ov-chart i { display: block; width: 100%; max-width: 96px; min-height: 3px; background: #b5d7c3; border-radius: 6px 6px 3px 3px; }
+.c-ov-chart div.is-now i { background: #1f7a4a; }
+.c-ov-chart small { color: #636366; font-size: 11px; white-space: nowrap; }
+.c-ov-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.c-ov-chips span { padding: 3px 9px; color: #1f7a4a; background: #e7f4ec; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+.c-ov-chips span.is-warn { color: #b45309; background: #fff1de; }
+.c-ov-chips span.is-plain { color: #3a3a3c; background: #f2f2f7; }
+/* projects */
+.c-ov-proj { display: block; width: 100%; padding: 9px 0; color: #1c1c1e; background: none; border: 0; border-top: 1px solid #ebebf0; font: inherit; text-align: left; cursor: pointer; }
+.c-ov-proj:first-child { border-top: 0; }
+.c-ov-proj-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.c-ov-proj-line b { overflow: hidden; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.c-ov-proj-line span { color: #636366; font-size: 11.5px; white-space: nowrap; }
+.c-ov-proj-line span strong { color: #1c1c1e; font-size: 12.5px; }
+.c-ov-proj-line em { color: #d64545; font-style: normal; font-weight: 700; }
+/* worth a look */
+.c-ov-look { background: #eef6f1; box-shadow: none; border: 1px solid #d3eadb; }
+.c-ov-look ul { margin: 6px 0 10px; padding-left: 18px; }
+.c-ov-look li { margin: 4px 0; font-size: 12.5px; line-height: 1.5; }
+.c-ov-look p { margin: 0; color: #636366; font-size: 11px; }
+
+@media (max-width: 1100px) {
+  .c-ov-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .c-ov-kpi.is-time { grid-column: 1 / -1; }
+  .c-ov-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .c-ov-head { flex-direction: column; align-items: stretch; }
+  .c-ov-head .c-viewswitch { width: 100%; }
+  .c-ov-head .c-viewswitch button { flex: 1; justify-content: center; }
+  .c-ov-done { grid-template-columns: auto 18px minmax(0, 1fr) auto; }
+  .c-ov-done .c-ov-who, .c-ov-done .c-ov-std { display: none; }
+  .c-ov-load { grid-template-columns: minmax(0, 1fr) 52px minmax(0, 1fr); }
+  .c-ov-load .c-ov-doing { grid-column: 1 / -1; }
+}
+</style>
+
+<script>
+(function () {
+
+  if (!window.MyTaskPages) return;
+
+  // ==========================================
+  // 1. TEXTS (Thai, English, Japanese)
+  // ==========================================
+
+  const L = {
+    ovTitle: ['ภาพรวมทีม', 'Team Overview', 'チーム概要'],
+    ovSub: ['สำหรับหัวหน้า · {date} · ทีม {n} คน', 'For Leaders · {date} · Team Of {n}', 'リーダー向け・{date}・{n}人'],
+    pToday: ['วันนี้', 'Today', '今日'],
+    pWeek: ['สัปดาห์นี้', 'This Week', '今週'],
+    pMonth: ['เดือนนี้', 'This Month', '今月'],
+    doneToday: ['เสร็จวันนี้', 'Done Today', '今日完了'],
+    doneWeek: ['เสร็จสัปดาห์นี้', 'Done This Week', '今週完了'],
+    doneMonth: ['เสร็จเดือนนี้', 'Done This Month', '今月完了'],
+    kDoing: ['กำลังทำ', 'In Progress', '進行中'],
+    kLate: ['เลยกำหนด', 'Late', '期限切れ'],
+    kWait: ['รอ', 'Waiting', '待ち'],
+    actualToday: ['เวลาจริงวันนี้ · มาตรฐาน {s}', 'Actual Today · Standard {s}', '今日の実績・標準 {s}'],
+    actualWeek: ['เวลาจริงสัปดาห์นี้ · มาตรฐาน {s}', 'Actual This Week · Standard {s}', '今週の実績・標準 {s}'],
+    actualMonth: ['เวลาจริงเดือนนี้ · มาตรฐาน {s}', 'Actual This Month · Standard {s}', '今月の実績・標準 {s}'],
+    sumToday: ['สรุปวันนี้ · งานที่เสร็จ', 'Today’s Summary · Finished Tasks', '今日のまとめ・完了タスク'],
+    sumWeek: ['สรุปสัปดาห์นี้ · งานที่เสร็จ', 'This Week · Finished Tasks', '今週のまとめ・完了タスク'],
+    sumMonth: ['สรุปเดือนนี้ · งานที่เสร็จ', 'This Month · Finished Tasks', '今月のまとめ・完了タスク'],
+    sumSub: ['เรียงตามเวลาปิดงาน · เวลาจริงเทียบเวลามาตรฐาน', 'By closing time · actual time against standard time', '完了時刻順・実績と標準時間'],
+    exportSum: ['ส่งออกสรุป', 'Export Summary', 'まとめを出力'],
+    noDone: ['ยังไม่มีงานที่เสร็จในช่วงนี้', 'No tasks finished in this period yet', 'この期間の完了タスクはまだありません'],
+    std: ['มาตรฐาน {t}', 'Standard {t}', '標準 {t}'],
+    stdOver: ['มาตรฐาน {t} · เกิน {d}', 'Standard {t} · {d} over', '標準 {t}・{d}超過'],
+    stdFast: ['มาตรฐาน {t} · เร็วกว่า {d}', 'Standard {t} · {d} faster', '標準 {t}・{d}短縮'],
+    noStd: ['ไม่มีเวลามาตรฐาน', 'No standard time', '標準時間なし'],
+    lateTitle: ['งานล่าช้าและรอ', 'Late And Waiting Tasks', '遅延・待ちのタスク'],
+    lateSub: ['ทั้งทีม · นานที่สุดก่อน', 'Whole team · longest first', 'チーム全体・長い順'],
+    seeAll: ['ดูทั้งหมด', 'See All', 'すべて見る'],
+    daysLateN: ['เลย {n} วัน', '{n} Days Late', '{n}日遅れ'],
+    dayLate1: ['เลย 1 วัน', '1 Day Late', '1日遅れ'],
+    waitDaysN: ['รอ {n} วัน', 'Waiting {n} Days', '待ち{n}日'],
+    waitDay1: ['รอ 1 วัน', 'Waiting 1 Day', '待ち1日'],
+    waitNow: ['รอ', 'Waiting', '待ち'],
+    noLate: ['ไม่มีงานล่าช้าหรือรอ', 'Nothing late or waiting', '遅延・待ちのタスクはありません'],
+    loadTitle: ['ภาระงานรายคน', 'Workload Per Person', '担当者別の負荷'],
+    loadSub: ['งานที่เปิดอยู่ · ฟ้า = กำลังทำ · แดง = เลยกำหนด · ส้ม = รอ · เทา = ยังไม่เริ่ม', 'Open tasks · blue = in progress · red = late · orange = waiting · grey = not started', '未完了・青=進行中・赤=遅延・橙=待ち・灰=未着手'],
+    tasksN: ['{n} งาน', '{n} Tasks', '{n}件'],
+    doingLabel: ['กำลังทำ:', 'Doing:', '進行中:'],
+    nothingDoing: ['ยังไม่มีงานที่กำลังทำ', 'Nothing in progress', '進行中なし'],
+    noLoad: ['ไม่มีงานที่เปิดอยู่', 'No open tasks', '未完了タスクなし'],
+    weekTitle: ['ผลงานสัปดาห์นี้', 'Weekly Results', '今週の実績'],
+    monthTitle: ['ผลงานเดือนนี้', 'Monthly Results', '今月の実績'],
+    perDay: ['{range} · งานที่เสร็จต่อวัน', '{range} · tasks finished per day', '{range}・1日の完了数'],
+    perWeek: ['{range} · งานที่เสร็จต่อสัปดาห์', '{range} · tasks finished per week', '{range}・週ごとの完了数'],
+    lastWeek: ['สัปดาห์ก่อน {n} · {d}', 'Last Week {n} · {d}', '先週 {n}・{d}'],
+    lastMonth: ['เดือนก่อน {n} · {d}', 'Last Month {n} · {d}', '先月 {n}・{d}'],
+    upN: ['เพิ่ม {n}', 'up {n}', '+{n}'],
+    downN: ['ลด {n}', 'down {n}', '−{n}'],
+    same: ['เท่าเดิม', 'same', '同じ'],
+    weekN: ['สัปดาห์ {n}', 'Week {n}', '第{n}週'],
+    onTime: ['ตรงเวลา {n}%', 'On Time {n}%', '期限内 {n}%'],
+    moved: ['เลื่อนกำหนดส่ง {n} ครั้ง', 'Due Date Moved {n} Times', '期限変更 {n}回'],
+    actualStd: ['เวลาจริง {a} / มาตรฐาน {s}', 'Actual {a} / Standard {s}', '実績 {a} / 標準 {s}'],
+    projTitle: ['ความคืบหน้าโปรเจกต์', 'Project Progress', 'プロジェクト進捗'],
+    projSub: ['เขียว = เสร็จ · ฟ้า = กำลังทำ', 'Green = done · blue = in progress', '緑=完了・青=進行中'],
+    goProjects: ['ไปที่โปรเจกต์', 'Go To Projects', 'プロジェクトへ'],
+    doneOf: ['เสร็จ {d}/{t}', 'Done {d}/{t}', '完了 {d}/{t}'],
+    lateN: ['ล่าช้า {n}', '{n} Late', '遅延{n}'],
+    noProj: ['ไม่มีโปรเจกต์ที่เปิดอยู่', 'No open projects', '進行中のプロジェクトはありません'],
+    noProgress: ['ยังดู % ไม่ได้ ต้องรัน SQL 006 ก่อน', 'Progress needs SQL 006', '進捗には SQL 006 が必要です'],
+    lookTitle: ['น่าดูวันนี้', 'Worth A Look Today', '今日の注目'],
+    lookNote: ['สรุปจากข้อมูลงาน ไม่ได้ใช้ AI', 'Summarized from task data, no AI', 'タスクデータから集計（AI不使用）'],
+    lookNone: ['วันนี้ยังไม่มีเรื่องที่ต้องห่วง', 'Nothing needs attention today', '今日は特に注意点はありません'],
+    lookLate: ['{p} มีงานเลยกำหนด {n} งาน', '{p} has {n} late tasks', '{p} の期限切れ {n} 件'],
+    lookLateWait: ['{p} มีงานเลยกำหนด {n} งาน และมีงานรอมา {d} วัน', '{p} has {n} late tasks and one waiting for {d} days', '{p} の期限切れ {n} 件、{d}日待ちのタスクあり'],
+    lookProj: ['“{x}” เสร็จ {p}% เหลืออีก {d} วัน', '“{x}” is at {p}% with {d} days left', '「{x}」は {p}%、残り{d}日'],
+    lookProjLate: ['“{x}” เลยกำหนดโปรเจกต์มา {d} วัน (เสร็จ {p}%)', '“{x}” is {d} days past its due date ({p}% done)', '「{x}」は期限を{d}日過ぎています（{p}%）'],
+    lookMost: ['{p} ถืองานมากที่สุด ({n} งาน)', '{p} holds the most tasks ({n})', '{p} の担当が最多（{n}件）'],
+    lookWait: ['“{x}” รอมา {d} วันแล้ว', '“{x}” has been waiting {d} days', '「{x}」は{d}日待ち'],
+    loading: ['กำลังโหลด…', 'Loading…', '読み込み中…'],
+    loadError: ['โหลดข้อมูลไม่สำเร็จ ลองกดรีเฟรชอีกครั้ง', 'Could not load. Please refresh.', '読み込めませんでした。再読み込みしてください'],
+    noAccess: ['หน้านี้สำหรับหัวหน้าและผู้ดูแลระบบ', 'This page is for leaders and admins', 'リーダーと管理者専用のページです'],
+    csvHead: ['วันที่,เวลา,งาน,ผู้รับผิดชอบ,เวลาจริง (นาที),เวลามาตรฐาน (นาที)', 'Date,Time,Task,Person In Charge,Actual (min),Standard (min)', '日付,時刻,タスク,担当者,実績(分),標準(分)'],
+    exported: ['ส่งออกไฟล์แล้ว', 'File Exported', '出力しました']
+  };
+
+  const li = () => ({ TH: 0, EN: 1, JP: 2 }[App.language] ?? 0);
+  const lt = key => (L[key] ? L[key][li()] : t(key));
+  const ltf = (key, values) => Object.keys(values || {}).reduce((text, name) => text.split('{' + name + '}').join(values[name]), lt(key));
+  const esc = escapeHtml;
+  const $l = id => document.getElementById(id);
+
+
+  // ==========================================
+  // 2. TEAM OVERVIEW
+  // ==========================================
+
+  const O = { period: 'today', data: {}, loading: 0 };
+
+  try {
+    const saved = localStorage.getItem('mytask.overviewPeriod');
+    if (['today', 'week', 'month'].includes(saved)) O.period = saved;
+  } catch (error) { /* this browser keeps nothing */ }
+
+  async function loadOverview() {
+    if (!isPrivileged()) { showOverview(`<p class="message error">${esc(lt('noAccess'))}</p>`); return; }
+    const period = O.period;
+    const ticket = ++O.loading;
+    if (O.data[period]) renderOverview();
+    else showOverview(head() + `<p class="muted">${esc(lt('loading'))}</p>`);
+    try {
+      const result = requireSuccess(await callServer('getMyTaskTeamOverview', { period }));
+      O.data[period] = result;
+      if (ticket === O.loading && App.view === 'teamOverview' && O.period === period) renderOverview();
+    } catch (error) {
+      console.error(error);
+      if (ticket === O.loading && App.view === 'teamOverview' && !O.data[period]) {
+        showOverview(head() + `<p class="message error">${esc(lt('loadError'))}</p>`);
+      }
+    }
+  }
+
+  function showOverview(html) {
+    const node = $l('viewTeamOverview');
+    if (node) node.innerHTML = html;
+  }
+
+  const PERIOD_KEY = { today: 'Today', week: 'Week', month: 'Month' };
+  const pk = (prefix) => prefix + PERIOD_KEY[O.period];
+
+  function teamSize(data) {
+    const people = App.people && App.people.list ? App.people.list.filter(person => person.available) : [];
+    if (people.length) return people.length;
+    const seen = new Set();
+    (data ? data.open.concat(data.done) : []).forEach(task => seen.add(personLabel(task.Person_In_Charge)));
+    return seen.size;
+  }
+
+  function head(data) {
+    const switcher = ['today', 'week', 'month'].map(period =>
+      `<button type="button" data-ov-period="${period}" class="${O.period === period ? 'active' : ''}" aria-pressed="${O.period === period}">${esc(lt('p' + PERIOD_KEY[period]))}</button>`).join('');
+    return `
+      <section class="c-ov-head">
+        <div><h1>${esc(lt('ovTitle'))}</h1>
+          <p class="sub">${esc(ltf('ovSub', { date: localeDateLine(), n: teamSize(data) }))}</p></div>
+        <div class="c-viewswitch" role="group">${switcher}</div>
+      </section>`;
+  }
+
+  // 270 → "4 ชม. 30 นาที"
+  function hoursText(minutes) {
+    const n = Math.round(Number(minutes) || 0);
+    const h = Math.floor(n / 60);
+    const m = n % 60;
+    const lang = li();
+    if (lang === 1) return (h ? h + ' h' : '') + (h && m ? ' ' : '') + (m || !h ? m + ' min' : '');
+    if (lang === 2) return (h ? h + '時間' : '') + (m || !h ? m + '分' : '');
+    return (h ? h + ' ชม.' : '') + (h && m ? ' ' : '') + (m || !h ? m + ' นาที' : '');
+  }
+
+  // Each open task once: late beats in progress beats waiting beats not started
+  function kindOf(task, today) {
+    const due = normalizeDate(task.Due_Date);
+    if (due && due < today) return 'over';
+    if (task.ID_Status === STATUS.ONGOING) return 'doing';
+    if (task.ID_Status === STATUS.WAITING || task.ID_Status === STATUS.PENDING) return 'wait';
+    return 'start';
+  }
+
+  const KIND_COLOR = { doing: '#4765e8', over: '#d64545', wait: '#d97706', start: '#a1a1aa' };
+
+  function waitDays(task, today) {
+    const since = normalizeDate(String(task.Waiting_Since || '').slice(0, 10));
+    return since ? Math.max(0, daysBetween(since, today)) : null;
+  }
+
+  function inRange(date, from, to) {
+    return date && date >= from && date <= to;
+  }
+
+  function dayLabel(date) {
+    const locale = { TH: 'th-TH-u-ca-gregory', EN: 'en-US', JP: 'ja-JP' }[App.language] || 'th-TH-u-ca-gregory';
+    try {
+      return new Intl.DateTimeFormat(locale, { timeZone: 'UTC', weekday: 'short' }).format(new Date(date + 'T00:00:00Z'));
+    } catch (error) {
+      return date.slice(5);
+    }
+  }
+
+  function rangeLabel(from, to) {
+    const locale = { TH: 'th-TH-u-ca-gregory', EN: 'en-US', JP: 'ja-JP' }[App.language] || 'th-TH-u-ca-gregory';
+    try {
+      const format = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', day: 'numeric', month: 'short' });
+      return format.format(new Date(from + 'T00:00:00Z')) + ' – ' + format.format(new Date(to + 'T00:00:00Z'));
+    } catch (error) {
+      return from + ' – ' + to;
+    }
+  }
+
+  function renderOverview() {
+    const data = O.data[O.period];
+    if (!data) return;
+    const range = data.range;
+    const today = range.today;
+    const open = data.open || [];
+    const done = data.done || [];
+    const periodDone = done.filter(task => inRange(task.closedDate, range.start, range.end))
+      .sort((a, b) => (a.closedDate + (a.closedTime || '99:99')).localeCompare(b.closedDate + (b.closedTime || '99:99')));
+
+    // ---- KPIs
+    const counts = { doing: 0, over: 0, wait: 0 };
+    open.forEach(task => {
+      if (task.ID_Status === STATUS.ONGOING) counts.doing++;
+      if (task.ID_Status === STATUS.WAITING) counts.wait++;
+      const due = normalizeDate(task.Due_Date);
+      if (due && due < today) counts.over++;
+    });
+    const actual = periodDone.reduce((sum, task) => sum + (Number(task.Actual_Minutes) || 0), 0);
+    const standard = periodDone.reduce((sum, task) => sum + (Number(task.Std_Minutes) || 0), 0);
+    const kpi = (label, value, color, bg) =>
+      `<div class="c-ov-kpi" style="--g:${color};--gb:${bg}"><strong>${value}</strong><span>${esc(label)}</span></div>`;
+    const kpis = `
+      <section class="c-ov-kpis">
+        ${kpi(lt(pk('done')), periodDone.length, '#1f7a4a', '#e7f4ec')}
+        ${kpi(lt('kDoing'), counts.doing, '#4765e8', '#edf1ff')}
+        ${kpi(lt('kLate'), counts.over, '#d64545', '#fdeceb')}
+        ${kpi(lt('kWait'), counts.wait, '#b45309', '#fff1de')}
+        <div class="c-ov-kpi is-time"><strong>${esc(hoursText(actual))}</strong>
+          <span>${esc(ltf(pk('actual'), { s: hoursText(standard) }))}</span></div>
+      </section>`;
+
+    // ---- finished tasks
+    const doneRows = periodDone.map(task => {
+      const took = Number(task.Actual_Minutes) || 0;
+      const std = Number(task.Std_Minutes) || 0;
+      let stdLine = `<span class="c-ov-std is-none">${esc(lt('noStd'))}</span>`;
+      if (std) {
+        const diff = took - std;
+        if (took && diff > 0) stdLine = `<span class="c-ov-std is-over">${esc(ltf('stdOver', { t: minutesText(std), d: hoursText(diff) }))}</span>`;
+        else if (took && diff < 0) stdLine = `<span class="c-ov-std">${esc(ltf('stdFast', { t: minutesText(std), d: hoursText(-diff) }))}</span>`;
+        else stdLine = `<span class="c-ov-std">${esc(ltf('std', { t: minutesText(std) }))}</span>`;
+      }
+      const when = O.period === 'today'
+        ? (task.closedTime || '—')
+        : shortDate(task.closedDate) + (task.closedTime ? ' ' + task.closedTime : '');
+      return `
+        <button type="button" class="c-ov-done" data-open-task="${esc(task.ID_Task)}">
+          <span class="c-ov-time">${esc(when)}</span>
+          <span class="c-ov-ok">${icon('check', 11)}</span>
+          <b title="${esc(localizedName(task, 'Task_Name'))}">${esc(localizedName(task, 'Task_Name'))}</b>
+          <span class="c-ov-who">${avatarHtml(task.Person_In_Charge, 24)}<span>${esc(personName(task.Person_In_Charge))}</span></span>
+          <span class="c-ov-took">${esc(took ? hoursText(took) : '—')}</span>
+          ${stdLine}
+        </button>`;
+    }).join('');
+    const doneCard = `
+      <section class="c-ov-card">
+        <div class="c-ov-card-head">
+          <div><h3>${esc(lt(pk('sum')))}</h3><small>${esc(lt('sumSub'))}</small></div>
+          <button type="button" class="c-ov-btn" data-ov-export ${periodDone.length ? '' : 'disabled'}>${esc(lt('exportSum'))}</button>
+        </div>
+        ${doneRows ? `<div class="c-ov-scroll">${doneRows}</div>` : `<p class="c-ov-empty">${esc(lt('noDone'))}</p>`}
+      </section>`;
+
+    // ---- late and waiting (whole team, longest first)
+    const lateList = [];
+    open.forEach(task => {
+      const due = normalizeDate(task.Due_Date);
+      if (due && due < today) lateList.push({ task, kind: 'over', days: daysBetween(due, today) });
+      else if (task.ID_Status === STATUS.WAITING) lateList.push({ task, kind: 'wait', days: waitDays(task, today) });
+    });
+    lateList.sort((a, b) => (b.days || 0) - (a.days || 0) || (a.kind === 'over' ? -1 : 1));
+    const lateRows = lateList.slice(0, 6).map(row => {
+      const tag = row.kind === 'over'
+        ? (row.days === 1 ? lt('dayLate1') : ltf('daysLateN', { n: row.days }))
+        : (row.days == null ? lt('waitNow') : row.days === 1 ? lt('waitDay1') : ltf('waitDaysN', { n: row.days }));
+      const reason = row.kind === 'wait' && textValue(row.task.Waiting_Reason) ? ' · ' + textValue(row.task.Waiting_Reason) : '';
+      return `
+        <button type="button" class="c-ov-late" data-open-task="${esc(row.task.ID_Task)}">
+          <span class="c-ov-tag ${row.kind === 'over' ? 'is-over' : 'is-wait'}">${esc(tag)}</span>
+          <b>${esc(localizedName(row.task, 'Task_Name') + reason)}</b>
+          <small>${esc(personName(row.task.Person_In_Charge))}</small>
+        </button>`;
+    }).join('');
+    const lateCard = `
+      <section class="c-ov-card">
+        <div class="c-ov-card-head">
+          <div><h3>${esc(lt('lateTitle'))}</h3><small>${esc(lt('lateSub'))}</small></div>
+          <button type="button" class="c-ov-link" data-ov-go="late">${esc(lt('seeAll'))}</button>
+        </div>
+        ${lateRows || `<p class="c-ov-empty">${esc(lt('noLate'))}</p>`}
+      </section>`;
+
+    // ---- workload per person
+    const people = {};
+    open.forEach(task => {
+      const value = textValue(task.Person_In_Charge).split(',')[0].trim();
+      if (!value) return;
+      const key = personLabel(value);
+      if (!people[key]) people[key] = { value, n: 0, kinds: { doing: 0, over: 0, wait: 0, start: 0 }, doing: null };
+      const person = people[key];
+      person.n++;
+      person.kinds[kindOf(task, today)]++;
+      if (!person.doing && task.ID_Status === STATUS.ONGOING) person.doing = task;
+    });
+    const loads = Object.values(people).sort((a, b) => b.n - a.n || personName(a.value).localeCompare(personName(b.value)));
+    const most = loads.length ? loads[0].n : 0;
+    const loadRows = loads.map(person => {
+      const info = personInfo(person.value);
+      const bar = ['doing', 'over', 'wait', 'start'].map(kind => person.kinds[kind]
+        ? `<span style="flex:${person.kinds[kind]};background:${KIND_COLOR[kind]}"></span>` : '').join('');
+      return `
+        <div class="c-ov-load">
+          <button type="button" class="c-ov-person" data-ov-person="${esc(person.value)}">
+            ${avatarHtml(person.value, 30)}
+            <span style="min-width:0"><b>${esc(personName(person.value))}</b>${info && info.position ? `<small>${esc(info.position)}</small>` : ''}</span>
+          </button>
+          <span class="c-ov-count">${esc(ltf('tasksN', { n: person.n }))}</span>
+          <div><div class="c-ov-bar" style="width:${Math.max(8, person.n * 100 / most)}%">${bar}</div></div>
+          <span class="c-ov-doing">${person.doing
+            ? `${esc(lt('doingLabel'))} <b>${esc(localizedName(person.doing, 'Task_Name'))}</b>`
+            : esc(lt('nothingDoing'))}</span>
+        </div>`;
+    }).join('');
+    const loadCard = `
+      <section class="c-ov-card">
+        <div class="c-ov-card-head"><div><h3>${esc(lt('loadTitle'))}</h3><small>${esc(lt('loadSub'))}</small></div></div>
+        ${loadRows ? `<div class="c-ov-scroll">${loadRows}</div>` : `<p class="c-ov-empty">${esc(lt('noLoad'))}</p>`}
+      </section>`;
+
+    // ---- results chart (this week per day, or this month per week)
+    const chartDone = done.filter(task => inRange(task.closedDate, range.chartStart, range.chartEnd));
+    const prevDone = done.filter(task => inRange(task.closedDate, range.prevStart, range.prevEnd)).length;
+    let bars = [];
+    if (range.chart === 'week') {
+      for (let i = 0; i < 7; i++) {
+        const date = addDays(range.chartStart, i);
+        const n = chartDone.filter(task => task.closedDate === date).length;
+        if (i >= 5 && !n) continue; // Saturday / Sunday only when something was finished
+        bars.push({ label: dayLabel(date), n, now: date === today });
+      }
+    } else {
+      for (let week = 0; week < 5; week++) {
+        const from = addDays(range.chartStart, week * 7);
+        if (from > range.chartEnd) break;
+        const to = addDays(from, 6) > range.chartEnd ? range.chartEnd : addDays(from, 6);
+        const n = chartDone.filter(task => inRange(task.closedDate, from, to)).length;
+        bars.push({ label: ltf('weekN', { n: week + 1 }), n, now: today >= from && today <= to });
+      }
+    }
+    const top = Math.max(1, ...bars.map(bar => bar.n));
+    const diff = chartDone.length - prevDone;
+    const diffText = diff > 0 ? ltf('upN', { n: diff }) : diff < 0 ? ltf('downN', { n: -diff }) : lt('same');
+    const withDue = chartDone.filter(task => normalizeDate(task.Due_Date));
+    const onTime = withDue.length
+      ? Math.round(withDue.filter(task => task.closedDate <= normalizeDate(task.Due_Date)).length * 100 / withDue.length)
+      : null;
+    const timed = chartDone.filter(task => Number(task.Actual_Minutes) && Number(task.Std_Minutes));
+    const chartActual = timed.reduce((sum, task) => sum + Number(task.Actual_Minutes), 0);
+    const chartStd = timed.reduce((sum, task) => sum + Number(task.Std_Minutes), 0);
+    const chips = [
+      onTime === null ? '' : `<span class="${onTime < 70 ? 'is-warn' : ''}">${esc(ltf('onTime', { n: onTime }))}</span>`,
+      data.dueMoved == null ? '' : `<span class="${data.dueMoved ? 'is-warn' : 'is-plain'}">${esc(ltf('moved', { n: data.dueMoved }))}</span>`,
+      timed.length ? `<span class="is-plain">${esc(ltf('actualStd', { a: hoursText(chartActual), s: hoursText(chartStd) }))}</span>` : ''
+    ].join('');
+    const chartCard = `
+      <section class="c-ov-card">
+        <div class="c-ov-card-head">
+          <div><h3>${esc(lt(range.chart === 'week' ? 'weekTitle' : 'monthTitle'))}</h3>
+            <small>${esc(ltf(range.chart === 'week' ? 'perDay' : 'perWeek', { range: rangeLabel(range.chartStart, range.chartEnd) }))}</small></div>
+          <div class="c-ov-total"><strong>${esc(ltf('tasksN', { n: chartDone.length }))}</strong>
+            <small>${esc(ltf(range.chart === 'week' ? 'lastWeek' : 'lastMonth', { n: prevDone, d: diffText }))}</small></div>
+        </div>
+        <div class="c-ov-chart">${bars.map(bar => `
+          <div class="${bar.now ? 'is-now' : ''}"><b>${bar.n}</b><i style="height:${bar.n * 100 / top}%"></i><small>${esc(bar.label)}</small></div>`).join('')}
+        </div>
+        <div class="c-ov-chips">${chips}</div>
+      </section>`;
+
+    // ---- project progress
+    const projects = (data.projects || []).map(project => {
+      const p = project.progress || { total: 0, done: 0, doing: 0, late: 0 };
+      return { project, p, pct: p.total ? Math.round(p.done * 100 / p.total) : 0, due: normalizeDate(project.Due_Date) };
+    }).filter(row => !data.progressAvailable || row.p.total)
+      .sort((a, b) => (b.p.late || 0) - (a.p.late || 0) || (a.due || '9999').localeCompare(b.due || '9999') || a.pct - b.pct);
+    const projRows = projects.slice(0, 5).map(row => `
+      <button type="button" class="c-ov-proj" data-open-project="${esc(row.project.ID_Project)}">
+        <div class="c-ov-proj-line"><b>${esc(localizedName(row.project, 'Project_Name'))}</b>
+          ${data.progressAvailable ? `<span><strong>${row.pct}%</strong> ${esc(ltf('doneOf', { d: row.p.done, t: row.p.total }))}${row.p.late ? ` <em>${esc(ltf('lateN', { n: row.p.late }))}</em>` : ''}</span>` : ''}</div>
+        <div class="c-ov-bar">${data.progressAvailable && row.p.total
+          ? [[row.p.done, '#1f7a4a'], [row.p.doing, '#4765e8'], [Math.max(0, row.p.total - row.p.done - row.p.doing), 'transparent']]
+              .map(part => part[0] ? `<span style="flex:${part[0]};background:${part[1]}"></span>` : '').join('')
+          : ''}</div>
+      </button>`).join('');
+    const projCard = `
+      <section class="c-ov-card">
+        <div class="c-ov-card-head">
+          <div><h3>${esc(lt('projTitle'))}</h3><small>${esc(lt(data.progressAvailable ? 'projSub' : 'noProgress'))}</small></div>
+          <button type="button" class="c-ov-link" data-ov-go="projects">${esc(lt('goProjects'))}</button>
+        </div>
+        ${projRows || `<p class="c-ov-empty">${esc(lt('noProj'))}</p>`}
+      </section>`;
+
+    // ---- worth a look (rules on the data, no AI)
+    const look = [];
+    const byLate = Object.values(people).filter(person => person.kinds.over >= 2).sort((a, b) => b.kinds.over - a.kinds.over)[0];
+    if (byLate) {
+      const longWait = lateList.filter(row => row.kind === 'wait' && (row.days || 0) >= 3 &&
+        personLabel(textValue(row.task.Person_In_Charge).split(',')[0]) === personLabel(byLate.value))[0];
+      look.push(longWait
+        ? ltf('lookLateWait', { p: personName(byLate.value), n: byLate.kinds.over, d: longWait.days })
+        : ltf('lookLate', { p: personName(byLate.value), n: byLate.kinds.over }));
+    }
+    if (data.progressAvailable) {
+      const pastDue = projects.filter(row => row.due && row.due < today).sort((a, b) => a.due.localeCompare(b.due))[0];
+      if (pastDue) look.push(ltf('lookProjLate', { x: localizedName(pastDue.project, 'Project_Name'), d: daysBetween(pastDue.due, today), p: pastDue.pct }));
+      const soon = projects.filter(row => row.due && row.due >= today && daysBetween(today, row.due) <= 30 && row.pct < 50)
+        .sort((a, b) => a.due.localeCompare(b.due))[0];
+      if (soon) look.push(ltf('lookProj', { x: localizedName(soon.project, 'Project_Name'), p: soon.pct, d: daysBetween(today, soon.due) }));
+    }
+    const longest = lateList.filter(row => row.kind === 'wait' && (row.days || 0) >= 5).sort((a, b) => b.days - a.days)[0];
+    if (longest && !(byLate && look[0] && look[0].includes(String(longest.days)))) {
+      look.push(ltf('lookWait', { x: localizedName(longest.task, 'Task_Name'), d: longest.days }));
+    }
+    if (loads.length > 1 && loads[0].n > loads[1].n) look.push(ltf('lookMost', { p: personName(loads[0].value), n: loads[0].n }));
+    const lookCard = `
+      <section class="c-ov-card c-ov-look">
+        <div class="c-ov-card-head"><div><h3>${esc(lt('lookTitle'))}</h3></div></div>
+        ${look.length ? `<ul>${look.slice(0, 4).map(line => `<li>${esc(line)}</li>`).join('')}</ul>` : `<p class="c-ov-empty" style="margin-bottom:10px">${esc(lt('lookNone'))}</p>`}
+        <p>${esc(lt('lookNote'))}</p>
+      </section>`;
+
+    showOverview(`
+      ${head(data)}
+      ${kpis}
+      <div class="c-ov-grid">
+        <div class="c-ov-col">${doneCard}${loadCard}${chartCard}</div>
+        <div class="c-ov-col">${lateCard}${projCard}${lookCard}</div>
+      </div>`);
+  }
+
+  function addDays(date, days) {
+    const value = new Date(date + 'T00:00:00Z');
+    value.setUTCDate(value.getUTCDate() + days);
+    return value.toISOString().slice(0, 10);
+  }
+
+  // Finished tasks of the period as a CSV file (opens in Excel, Thai included)
+  function exportSummary() {
+    const data = O.data[O.period];
+    if (!data) return;
+    const range = data.range;
+    const rows = (data.done || []).filter(task => inRange(task.closedDate, range.start, range.end))
+      .sort((a, b) => (a.closedDate + a.closedTime).localeCompare(b.closedDate + b.closedTime));
+    const cell = value => {
+      const text = String(value == null ? '' : value);
+      return /[",\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+    };
+    const lines = [lt('csvHead')].concat(rows.map(task => [
+      task.closedDate, task.closedTime || '', localizedName(task, 'Task_Name'), personName(task.Person_In_Charge),
+      task.Actual_Minutes || '', task.Std_Minutes || ''
+    ].map(cell).join(',')));
+    const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'team-summary-' + (range.start === range.end ? range.start : range.start + '_' + range.end) + '.csv';
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(() => { URL.revokeObjectURL(link.href); link.remove(); }, 1000);
+    notify(lt('exported'));
+  }
+
+  document.addEventListener('click', event => {
+    const target = event.target;
+    if (!target.closest('#viewTeamOverview')) return;
+    const period = target.closest('[data-ov-period]');
+    if (period) {
+      O.period = period.dataset.ovPeriod;
+      try { localStorage.setItem('mytask.overviewPeriod', O.period); } catch (error) { /* ignore */ }
+      loadOverview();
+      return;
+    }
+    if (target.closest('[data-ov-export]')) { exportSummary(); return; }
+    const go = target.closest('[data-ov-go]');
+    if (go) { navigate(go.dataset.ovGo); return; }
+    const person = target.closest('[data-ov-person]');
+    if (person) {
+      // That person's tasks on the kanban (same as the Team page)
+      App.kanbanPerson = textValue(person.dataset.ovPerson).split(',')[0].trim();
+      if ($l('kanbanScope')) $l('kanbanScope').value = scopeChipValue('team');
+      navigate('dashboard');
+    }
+  });
+
+
+  // ==========================================
+  // 3. HOOKS INTO THE APP
+  // ==========================================
+
+  MyTaskPages.teamOverview = loadOverview;
+
+  // Another sign-in: nothing of the last user stays
+  const afterLogin = MyTaskPages.afterLogin;
+  MyTaskPages.afterLogin = function () {
+    O.data = {};
+    if (afterLogin) return afterLogin.apply(this, arguments);
+  };
+
+  const onLanguage = MyTaskPages.onLanguage;
+  MyTaskPages.onLanguage = function () {
+    if (onLanguage) onLanguage.apply(this, arguments);
+    if (App.view === 'teamOverview' && O.data[O.period]) renderOverview();
+  };
+
+  const onPeople = MyTaskPages.onPeople;
+  MyTaskPages.onPeople = function () {
+    if (onPeople) onPeople.apply(this, arguments);
+    if (App.view === 'teamOverview' && O.data[O.period]) renderOverview();
+  };
+
+})();
+</script>
