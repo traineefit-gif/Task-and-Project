@@ -382,6 +382,11 @@ function createMyTaskProject(input) {
 
   const user = requireMyTaskUser_();
 
+  // Setting "Who can create projects" (Administration page)
+  if (!myTaskCanCreateProject_(user)) {
+    return { success: false, error: 'PROJECT_CREATE_LEADERS_ONLY' };
+  }
+
   // SQL 007: the form with an editable ID, company, watchers and tasks
   return myTaskExecuteProjectCreateV3_(
 

@@ -4,7 +4,8 @@ function normalizeMyTaskEmail_(value) {
   return String(value || '').trim().toLowerCase();
 }
 
-function resolveMyTaskUser_(email, rows) {
+// defaultLanguage (optional): for a person whose MD_Staff.Language is empty (setting, SQL 010)
+function resolveMyTaskUser_(email, rows, defaultLanguage) {
   const loginEmail = normalizeMyTaskEmail_(email);
 
   if (!loginEmail) {
@@ -51,7 +52,7 @@ function resolveMyTaskUser_(email, rows) {
   }
 
   const languageValue = String(staff.Language || '').trim().toLowerCase();
-  let language = 'TH';
+  let language = !languageValue && ['TH', 'EN', 'JP'].includes(defaultLanguage) ? defaultLanguage : 'TH';
 
   if (['ja', 'jp', 'japanese', '日本語'].includes(languageValue)) {
     language = 'JP';
@@ -103,7 +104,7 @@ function getMyTaskCurrentUser() {
     Email: 'ilike.' + email
   }, true);
 
-  const result = resolveMyTaskUser_(email, rows);
+  const result = resolveMyTaskUser_(email, rows, myTaskAppSetting_('defaultLanguage'));
 
   // Only successful checks are remembered
   if (ttl > 0 && result.authenticated === true) {

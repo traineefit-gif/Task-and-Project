@@ -793,7 +793,7 @@
         </div>
 
         <div class="mt-field" id="ctStatusField">
-          <label id="ctStatusLabel"><span data-mt="status">สถานะ</span><button type="button" class="c-tip" data-tip aria-label="ค่าเริ่มต้น: ยังไม่เริ่ม · “รอ” ต้องระบุเหตุผล" data-mt-aria="helpStatus"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpStatus">ค่าเริ่มต้น: ยังไม่เริ่ม · “รอ” ต้องระบุเหตุผล</span></button></label>
+          <label id="ctStatusLabel"><span data-mt="status">สถานะ</span><button type="button" class="c-tip" data-tip aria-label="ค่าเริ่มต้น: กำลังทำ · “รอ” ต้องระบุเหตุผล" data-mt-aria="helpStatus"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpStatus">ค่าเริ่มต้น: กำลังทำ · “รอ” ต้องระบุเหตุผล</span></button></label>
           <div class="c-seg" id="ctStatusTiles" role="radiogroup" aria-labelledby="ctStatusLabel">
             <button type="button" role="radio" data-status-tile="S01" data-mt="S01">ยังไม่เริ่ม</button>
             <button type="button" role="radio" data-status-tile="S02" data-mt="S02">กำลังทำ</button>
@@ -843,7 +843,7 @@
 
         <!-- Design C: standard time (TD_Task.Std_Minutes) -->
         <div class="mt-field" id="ctStandardField">
-          <label id="ctStandardLabel"><span data-mt="standardTime">เวลามาตรฐาน</span><button type="button" class="c-tip" data-tip aria-label="มาจากเทมเพลตได้ · ใช้เทียบกับเวลาที่ใช้จริง (1 วัน = 8 ชั่วโมง)" data-mt-aria="helpStandard"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpStandard">มาจากเทมเพลตได้ · ใช้เทียบกับเวลาที่ใช้จริง (1 วัน = 8 ชั่วโมง)</span></button></label>
+          <label id="ctStandardLabel"><span data-mt="standardTime">ใช้เวลาประมาณ</span><button type="button" class="c-tip" data-tip aria-label="มาจากเทมเพลตได้ · ใช้เทียบกับเวลาที่ใช้จริง (1 วัน = 8 ชั่วโมง)" data-mt-aria="helpStandard"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpStandard">มาจากเทมเพลตได้ · ใช้เทียบกับเวลาที่ใช้จริง (1 วัน = 8 ชั่วโมง)</span></button></label>
           <div class="c-time-tiles" id="ctStandardTiles"
             role="radiogroup" aria-labelledby="ctStandardLabel">
             <button type="button" role="radio" data-minutes="15" data-mt="min15">15 นาที</button>
@@ -1524,7 +1524,7 @@
     helpName: ['พิมพ์ได้ทุกภาษา ระบบแปลชื่องานให้อัตโนมัติ', 'Any language; the name is translated automatically', 'どの言語でも入力可。タスク名は自動で翻訳されます'],
     helpOptional: ['ไม่บังคับ', 'Optional', '任意'],
     helpAssignee: ['ค่าเริ่มต้น: คุณ · เลือกได้ 1 คน', 'Default: you · pick 1 person', '初期値：自分・1人選択'],
-    helpStatus: ['ค่าเริ่มต้น: ยังไม่เริ่ม · “รอ” ต้องระบุเหตุผล', 'Default: Not started · “Waiting” needs a reason', '初期値：未着手・「待ち」は理由が必要'],
+    helpStatus: ['ค่าเริ่มต้น: กำลังทำ · “รอ” ต้องระบุเหตุผล', 'Default: In progress · “Waiting” needs a reason', '初期値：進行中・「待ち」は理由が必要'],
     helpStart: ['ค่าเริ่มต้น: วันนี้ · ลบออกให้ว่างได้', 'Default: today · you can clear it', '初期値：今日・空欄にもできます'],
     helpDue: ['ต้องไม่ก่อนวันที่เริ่ม · เลื่อนออกไปนับเป็นการเลื่อน', 'Can’t be before the start date · moving it later counts as a postponement', '開始日より前は不可・後ろへの変更は延期として数えます'],
     today: ['วันนี้', 'Today', '今日'],
@@ -1536,7 +1536,7 @@
     noDueDate: ['ยังไม่กำหนด', 'Not Set', '未設定'],
 
     // Design C: standard time, postpone, templates
-    standardTime: ['เวลามาตรฐาน', 'Standard Time', '標準時間'],
+    standardTime: ['ใช้เวลาประมาณ', 'Estimated Time', '目安時間'],
     min15: ['15 นาที', '15 min', '15分'],
     min30: ['30 นาที', '30 min', '30分'],
     hour1: ['1 ชั่วโมง', '1 hour', '1時間'],
@@ -1573,7 +1573,7 @@
     projectNotSaved: ['สร้างงานแล้ว แต่ใส่เข้าโปรเจกต์ไม่สำเร็จ', 'Task created, but it could not be put into the project', 'タスクは作成されましたが、プロジェクトに入れられませんでした'],
     projectNotInstalled: ['สร้างงานแล้ว แต่ยังใส่เข้าโปรเจกต์ไม่ได้ เพราะยังไม่ได้ติดตั้ง SQL 008', 'Task created, but SQL 008 is not installed yet, so it is not in the project', 'タスクは作成されましたが、SQL 008 が未導入のためプロジェクトに入っていません'],
     projectClosed: ['สร้างงานแล้ว แต่โปรเจกต์นี้ปิดไปแล้ว จึงไม่ได้ใส่เข้าโปรเจกต์', 'Task created, but that project is already closed', 'タスクは作成されましたが、そのプロジェクトは終了しています'],
-    standardNotSaved: ['สร้างงานแล้ว แต่บันทึกเวลามาตรฐานไม่สำเร็จ', 'Task created, but the standard time wasn’t saved', 'タスクは作成しましたが、標準時間は保存できませんでした'],
+    standardNotSaved: ['สร้างงานแล้ว แต่บันทึกเวลาที่ใช้ประมาณไม่สำเร็จ', 'Task created, but the estimated time wasn’t saved', 'タスクは作成しましたが、目安時間は保存できませんでした'],
     // Design C (exact): popup, panel, sheets
     meParen: ['(ฉัน)', '(me)', '（自分）'],
     watchers: ['ผู้เกี่ยวข้อง', 'Watchers', '関係者'],
@@ -1606,6 +1606,7 @@
     pcIdAuto: ['ระบบรันเลขให้ ต่อจากเลขเดิม · แก้ได้ แต่ห้ามซ้ำกับโปรเจกต์อื่น', 'Numbered for you after the last one · you can change it, but it must be unique', '既存の番号に続けて自動採番・変更可（重複は不可）'],
     pcIdBad: ['รหัสใช้ได้แค่ A-Z, 0-9, - และ _ (ไม่เกิน 30 ตัว)', 'The ID can use A-Z, 0-9, - and _ only (up to 30)', 'IDは A-Z・0-9・- ・_ のみ（30文字まで）'],
     pcIdTaken: ['รหัส {id} มีอยู่แล้ว ใช้เลขอื่น', 'ID {id} is already used. Pick another', 'ID {id} は使用済みです。別のIDにしてください'],
+    pcLeadersOnly: ['ตอนนี้ให้เฉพาะหัวหน้าและแอดมินสร้างโปรเจกต์', 'Only leaders and admins can create projects now', '現在プロジェクトを作成できるのはリーダーと管理者のみです'],
     pcIdLater: ['ได้หลังกดสร้าง', 'Given When Created', '作成時に決定'],
     pcName: ['ชื่อโปรเจกต์', 'Project Name', 'プロジェクト名'],
     pcHelpName: ['พิมพ์ได้ทุกภาษา ระบบแปลชื่อให้อัตโนมัติ', 'Type in any language; the name is translated automatically', 'どの言語でも入力可・名前は自動翻訳'],
@@ -1688,10 +1689,10 @@
     postponeLogged: ['บันทึกในประวัติเป็นการเลื่อนครั้งที่ {n}', 'Logged in history as postponement #{n}', '延期{n}回目として履歴に記録'],
     taskDoneTitle: ['งานเสร็จ', 'Task Done', 'タスク完了'],
     howLong: ['ใช้เวลาจริงเท่าไร? (ไม่บังคับ) · วันที่เสร็จ = วันนี้', 'How long did it take? (optional) · done date = today', '実際の所要時間は？（任意）・完了日＝今日'],
-    stdQuestion: ['ตั้งเวลามาตรฐานของงานนี้', 'Set the standard time for this task', 'このタスクの標準時間'],
+    stdQuestion: ['งานนี้ใช้เวลาประมาณเท่าไร', 'About how long does this task take?', 'このタスクの目安時間'],
     skip: ['ข้าม', 'Skip', 'スキップ'],
     saveAndComplete: ['บันทึกและปิดงาน', 'Save & Complete', '保存して完了'],
-    standardTag: ['มาตรฐาน', 'Standard', '標準']
+    standardTag: ['ประมาณ', 'Estimated', '目安']
   };
 
 
@@ -2133,7 +2134,9 @@
     renderCreatePeople();
 
     // Design C: status / priority tiles, typed subtasks
-    setChoiceTiles('ctStatusTiles', 'statusTile', 'S01');
+    // A new task starts as In progress, so it is on the Task Today page at once
+    // (a subtask always starts as Not started: the field is hidden for it)
+    setChoiceTiles('ctStatusTiles', 'statusTile', 'S02');
     setChoiceTiles('ctPriorityTiles', 'priorityTile', 'P02');
     UI.newSubtasks = [];
     renderNewSubtasks();
@@ -2616,6 +2619,9 @@
 
     if (saved) {
 
+      // The "saving" box in the middle of the screen goes away now (it stayed up to 30 s)
+      message('createTaskMessage', '');
+
       closeCreateTask();
 
       const fromTemplate = (result && result.templateSubtasks) || null;
@@ -2914,7 +2920,8 @@
     } catch (error) {
       const code = String(error && error.message);
       const known = [['PROJECT_FORM_NOT_INSTALLED', 'pcNotInstalled'], ['INVALID_ASSIGNEE', 'pcBadPerson'], ['INVALID_WATCHERS', 'pcBadPerson'],
-        ['INVALID_COMPANY', 'pcBadCompany'], ['INVALID_PROJECT_TYPE', 'pcBadType'], ['INVALID_PROJECT_ID', 'pcIdBad']]
+        ['INVALID_COMPANY', 'pcBadCompany'], ['INVALID_PROJECT_TYPE', 'pcBadType'], ['INVALID_PROJECT_ID', 'pcIdBad'],
+        ['PROJECT_CREATE_LEADERS_ONLY', 'pcLeadersOnly']]
         .find(item => code.includes(item[0]));
       if (code.includes('PROJECT_ID_TAKEN')) {
         message('createProjectMessage', mt('pcIdTaken').replace('{id}', input.projectCode), 'error');

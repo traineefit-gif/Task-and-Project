@@ -1,6 +1,7 @@
 <!--
   MyTask V2 · pages for leaders
   Team overview (Owner and Admin): read only, from getMyTaskTeamOverview (TeamOverviewService.js)
+  Administration (Admin only): staff and roles, master data, activity log, settings (AdminService.js, SQL 010)
   Uses the globals of JavaScript.html (App, t, callServer, icon, avatarHtml, personName …)
   and registers its pages on window.MyTaskPages (PagesUI.html).
 -->
@@ -90,6 +91,103 @@
 .c-ov-look li { margin: 4px 0; font-size: 12.5px; line-height: 1.5; }
 .c-ov-look p { margin: 0; color: #636366; font-size: 11px; }
 
+/* ---------- Administration (admins) ---------- */
+#viewAdmin { padding-top: 12px; }
+.c-ad-banner { margin: 0 0 14px; padding: 10px 14px; color: #8a4b00; background: #fff4e0; border-radius: 12px; font-size: 12.5px; font-weight: 600; }
+.c-ad-card { padding: 16px 18px; margin-bottom: 14px; background: #ffffff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 6px 18px rgba(0,0,0,.04); scroll-margin-top: 12px; }
+.c-ad-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.c-ad-search { width: 230px; height: 36px; padding: 0 12px; border: 1px solid #d1d1d6; border-radius: 10px; font: inherit; font-size: 12.5px; background: #ffffff; }
+.c-ad-primary { min-height: 36px; padding: 0 14px; color: #ffffff; background: #007aff; border: 0; border-radius: 10px; font: inherit; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.c-ad-primary:disabled, .c-ad-card button:disabled, .c-ad-card select:disabled { opacity: .45; cursor: not-allowed; }
+.c-ad-tablewrap { overflow-x: auto; border: 1px solid #ebebf0; border-radius: 12px; }
+.c-ad-table { width: 100%; min-width: 0 !important; border-collapse: collapse; font-size: 12.5px; }
+.c-ad-table th { padding: 9px 12px; color: #636366; background: #f9f9fb; border-bottom: 1px solid #ebebf0; font-size: 11.5px; font-weight: 700; text-align: left; white-space: nowrap; }
+.c-ad-table td { padding: 9px 12px; border-bottom: 1px solid #f2f2f7; vertical-align: middle; }
+.c-ad-table tr:last-child td { border-bottom: 0; }
+.c-ad-table tr.is-off td { color: #8e8e93; }
+.c-ad-table tr.is-off .c-avatar { opacity: .45; }
+.c-ad-who { display: flex; align-items: center; gap: 10px; min-width: 190px; }
+.c-ad-who b { display: block; font-size: 12.5px; }
+.c-ad-who small { display: block; color: #8e8e93; font-size: 11px; }
+.c-ad-role { height: 30px; padding: 0 26px 0 10px; border: 0; border-radius: 999px; font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+.c-ad-role[data-role="Owner"] { color: #a15c00; background: #fff1de; }
+.c-ad-role[data-role="Admin"] { color: #2d4fd6; background: #e9eeff; }
+.c-ad-role[data-role="Staff"] { color: #3a3a3c; background: #f2f2f7; }
+.c-ad-role[data-role=""] { color: #b42318; background: #fdeceb; }
+.c-ad-toggle { position: relative; display: inline-block; width: 44px; height: 26px; cursor: pointer; }
+.c-ad-toggle input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: inherit; }
+.c-ad-toggle i { position: absolute; inset: 0; background: #d1d1d6; border-radius: 999px; transition: background .2s; pointer-events: none; }
+.c-ad-toggle i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; background: #ffffff; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: left .2s; }
+.c-ad-toggle input:checked + i { background: #34c759; }
+.c-ad-toggle input:checked + i::after { left: 21px; }
+.c-ad-toggle input:disabled + i { opacity: .45; }
+.c-ad-toggle input:focus-visible + i { outline: 2px solid #007aff; outline-offset: 2px; }
+.c-ad-edit { padding: 0; color: #007aff; background: none; border: 0; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.c-ad-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; color: #636366; font-size: 11.5px; }
+.c-ad-legend b { margin-right: 4px; padding: 1px 8px; border-radius: 999px; font-size: 11px; }
+.c-ad-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.c-ad-grid .c-ad-card { margin-bottom: 0; }
+.c-ad-block { padding: 10px 0; border-top: 1px solid #ebebf0; }
+.c-ad-block:first-of-type { border-top: 0; }
+.c-ad-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.c-ad-line b { font-size: 12.5px; }
+.c-ad-line small, .c-ad-block > small { display: block; color: #636366; font-size: 11.5px; }
+.c-ad-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.c-ad-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 11px; color: #1c1c1e; background: #ffffff; border: 1px solid #d1d1d6; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.c-ad-chip i { width: 8px; height: 8px; background: var(--c, #8e8e93); border-radius: 50%; }
+.c-ad-chip:hover { border-color: #007aff; }
+.c-ad-chip.is-add { color: #007aff; border-style: dashed; border-color: #007aff; }
+.c-ad-chip.is-static { cursor: default; }
+.c-ad-chip.is-static:hover { border-color: #d1d1d6; }
+.c-ad-soon { padding: 2px 8px; color: #636366; background: #f2f2f7; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.c-ad-domain { padding: 3px 10px; color: #1c1c1e; background: #f2f2f7; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+.c-ad-log-tools select, .c-ad-log-tools input { height: 34px; padding: 0 10px; border: 1px solid #d1d1d6; border-radius: 10px; font: inherit; font-size: 12px; background: #ffffff; }
+.c-ad-log { max-height: 440px; overflow-y: auto; padding-right: 3px; }
+.c-ad-logrow { display: grid; grid-template-columns: 48px minmax(0, 150px) auto minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; padding: 9px 0; color: #1c1c1e; background: none; border: 0; border-top: 1px solid #ebebf0; font: inherit; text-align: left; }
+.c-ad-logrow:first-child { border-top: 0; }
+.c-ad-logrow[data-open-task], .c-ad-logrow[data-open-project] { cursor: pointer; }
+.c-ad-logrow .c-ov-time { color: #636366; font-size: 12px; font-variant-numeric: tabular-nums; }
+.c-ad-logrow .c-ov-who { font-weight: 700; }
+.c-ad-tag { padding: 3px 9px; color: #1f7a4a; background: #e7f4ec; border-radius: 8px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.c-ad-tag.is-admin { color: #2d4fd6; background: #e9eeff; }
+.c-ad-tag.is-warn { color: #b42318; background: #fdeceb; }
+.c-ad-logrow > span:last-child { overflow: hidden; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.c-ad-dialog .c-ad-form { display: grid; gap: 12px; }
+.c-ad-form label > span { display: block; margin-bottom: 5px; font-size: 11.5px; font-weight: 700; }
+.c-ad-form label.c-ad-line { display: flex; flex-wrap: nowrap; }
+.c-ad-form label > span.c-ad-toggle { display: inline-block; flex: none; margin: 0; }
+.c-ad-form input[type="text"], .c-ad-form input[type="email"] { width: 100%; height: 40px; padding: 0 12px; border: 1px solid #d1d1d6; border-radius: 10px; font: inherit; font-size: 13px; }
+.c-ad-form .c-viewswitch { display: flex; margin-left: 0; }
+.c-ad-form .c-viewswitch button { flex: 1; justify-content: center; }
+.c-ad-form .c-ad-id { color: #636366; font-size: 11.5px; }
+.c-ad-form .c-ad-warn { margin: 4px 0 0; color: #b45309; font-size: 11.5px; }
+.c-ad-msg { min-height: 0; margin: 8px 0 0; font-size: 12px; }
+.c-ad-msg.is-error { color: #b42318; }
+@media (max-width: 1100px) {
+  .c-ad-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  #viewAdmin .c-ov-head .c-viewswitch { display: grid; grid-template-columns: 1fr 1fr; }
+  #viewAdmin .c-ov-head .c-viewswitch button { white-space: nowrap; }
+  .c-ad-card .c-ov-card-head { flex-direction: column; align-items: stretch; }
+  .c-ad-search { width: 100%; }
+  .c-ad-tools { width: 100%; }
+  .c-ad-tools > * { flex: 1 1 auto; }
+  .c-ad-tablewrap { border: 0; border-radius: 0; }
+  .c-ad-table thead { display: none; }
+  .c-ad-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 10px; padding: 10px 0; border-top: 1px solid #ebebf0; }
+  .c-ad-table tr:first-child { border-top: 0; }
+  .c-ad-table td { display: block; padding: 0; border: 0; }
+  .c-ad-table td:first-child { grid-column: 1 / -1; }
+  .c-ad-table td:nth-child(2) { display: none; }
+  .c-ad-who { min-width: 0; }
+  .c-ad-line { flex-wrap: wrap; }
+  .c-ad-line > .c-viewswitch { width: 100%; }
+  .c-ad-line > .c-viewswitch button { flex: 1; justify-content: center; }
+  .c-ad-logrow { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .c-ad-logrow > span:last-child { grid-column: 1 / -1; white-space: normal; }
+}
+
 @media (max-width: 1100px) {
   .c-ov-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .c-ov-kpi.is-time { grid-column: 1 / -1; }
@@ -127,19 +225,19 @@
     kDoing: ['กำลังทำ', 'In Progress', '進行中'],
     kLate: ['เลยกำหนด', 'Late', '期限切れ'],
     kWait: ['รอ', 'Waiting', '待ち'],
-    actualToday: ['เวลาจริงวันนี้ · มาตรฐาน {s}', 'Actual Today · Standard {s}', '今日の実績・標準 {s}'],
-    actualWeek: ['เวลาจริงสัปดาห์นี้ · มาตรฐาน {s}', 'Actual This Week · Standard {s}', '今週の実績・標準 {s}'],
-    actualMonth: ['เวลาจริงเดือนนี้ · มาตรฐาน {s}', 'Actual This Month · Standard {s}', '今月の実績・標準 {s}'],
+    actualToday: ['เวลาจริงวันนี้ · ประมาณไว้ {s}', 'Actual Today · Estimated {s}', '今日の実績・目安 {s}'],
+    actualWeek: ['เวลาจริงสัปดาห์นี้ · ประมาณไว้ {s}', 'Actual This Week · Estimated {s}', '今週の実績・目安 {s}'],
+    actualMonth: ['เวลาจริงเดือนนี้ · ประมาณไว้ {s}', 'Actual This Month · Estimated {s}', '今月の実績・目安 {s}'],
     sumToday: ['สรุปวันนี้ · งานที่เสร็จ', 'Today’s Summary · Finished Tasks', '今日のまとめ・完了タスク'],
     sumWeek: ['สรุปสัปดาห์นี้ · งานที่เสร็จ', 'This Week · Finished Tasks', '今週のまとめ・完了タスク'],
     sumMonth: ['สรุปเดือนนี้ · งานที่เสร็จ', 'This Month · Finished Tasks', '今月のまとめ・完了タスク'],
-    sumSub: ['เรียงตามเวลาปิดงาน · เวลาจริงเทียบเวลามาตรฐาน', 'By closing time · actual time against standard time', '完了時刻順・実績と標準時間'],
+    sumSub: ['เรียงตามเวลาปิดงาน · เวลาจริงเทียบกับเวลาที่ประมาณไว้', 'By closing time · actual time against the estimate', '完了時刻順・実績と標準時間'],
     exportSum: ['ส่งออกสรุป', 'Export Summary', 'まとめを出力'],
     noDone: ['ยังไม่มีงานที่เสร็จในช่วงนี้', 'No tasks finished in this period yet', 'この期間の完了タスクはまだありません'],
-    std: ['มาตรฐาน {t}', 'Standard {t}', '標準 {t}'],
-    stdOver: ['มาตรฐาน {t} · เกิน {d}', 'Standard {t} · {d} over', '標準 {t}・{d}超過'],
-    stdFast: ['มาตรฐาน {t} · เร็วกว่า {d}', 'Standard {t} · {d} faster', '標準 {t}・{d}短縮'],
-    noStd: ['ไม่มีเวลามาตรฐาน', 'No standard time', '標準時間なし'],
+    std: ['ประมาณ {t}', 'Estimated {t}', '目安 {t}'],
+    stdOver: ['ประมาณ {t} · เกิน {d}', 'Estimated {t} · {d} over', '目安 {t}・{d}超過'],
+    stdFast: ['ประมาณ {t} · เร็วกว่า {d}', 'Estimated {t} · {d} faster', '目安 {t}・{d}短縮'],
+    noStd: ['ไม่ได้ประมาณเวลาไว้', 'No estimate', '目安なし'],
     lateTitle: ['งานล่าช้าและรอ', 'Late And Waiting Tasks', '遅延・待ちのタスク'],
     lateSub: ['ทั้งทีม · นานที่สุดก่อน', 'Whole team · longest first', 'チーム全体・長い順'],
     seeAll: ['ดูทั้งหมด', 'See All', 'すべて見る'],
@@ -167,7 +265,7 @@
     weekN: ['สัปดาห์ {n}', 'Week {n}', '第{n}週'],
     onTime: ['ตรงเวลา {n}%', 'On Time {n}%', '期限内 {n}%'],
     moved: ['เลื่อนกำหนดส่ง {n} ครั้ง', 'Due Date Moved {n} Times', '期限変更 {n}回'],
-    actualStd: ['เวลาจริง {a} / มาตรฐาน {s}', 'Actual {a} / Standard {s}', '実績 {a} / 標準 {s}'],
+    actualStd: ['เวลาจริง {a} / ประมาณไว้ {s}', 'Actual {a} / Estimated {s}', '実績 {a} / 目安 {s}'],
     projTitle: ['ความคืบหน้าโปรเจกต์', 'Project Progress', 'プロジェクト進捗'],
     projSub: ['เขียว = เสร็จ · ฟ้า = กำลังทำ', 'Green = done · blue = in progress', '緑=完了・青=進行中'],
     goProjects: ['ไปที่โปรเจกต์', 'Go To Projects', 'プロジェクトへ'],
@@ -187,8 +285,115 @@
     loading: ['กำลังโหลด…', 'Loading…', '読み込み中…'],
     loadError: ['โหลดข้อมูลไม่สำเร็จ ลองกดรีเฟรชอีกครั้ง', 'Could not load. Please refresh.', '読み込めませんでした。再読み込みしてください'],
     noAccess: ['หน้านี้สำหรับหัวหน้าและผู้ดูแลระบบ', 'This page is for leaders and admins', 'リーダーと管理者専用のページです'],
-    csvHead: ['วันที่,เวลา,งาน,ผู้รับผิดชอบ,เวลาจริง (นาที),เวลามาตรฐาน (นาที)', 'Date,Time,Task,Person In Charge,Actual (min),Standard (min)', '日付,時刻,タスク,担当者,実績(分),標準(分)'],
-    exported: ['ส่งออกไฟล์แล้ว', 'File Exported', '出力しました']
+    csvHead: ['วันที่,เวลา,งาน,ผู้รับผิดชอบ,เวลาจริง (นาที),ใช้เวลาประมาณ (นาที)', 'Date,Time,Task,Person In Charge,Actual (min),Estimated (min)', '日付,時刻,タスク,担当者,実績(分),目安(分)'],
+    exported: ['ส่งออกไฟล์แล้ว', 'File Exported', '出力しました'],
+    // Administration
+    adTitle: ['ผู้ดูแลระบบ', 'Administration', '管理'],
+    adSub: ['สำหรับแอดมิน · จัดการพนักงาน ข้อมูลหลัก ประวัติการใช้งาน และตั้งค่าระบบ', 'For admins · manage staff, master data, history and system settings', '管理者向け・スタッフ、マスタ、履歴、システム設定'],
+    tabStaff: ['พนักงานและสิทธิ์', 'Staff And Roles', 'スタッフと権限'],
+    tabMaster: ['ข้อมูลหลัก', 'Master Data', 'マスタデータ'],
+    tabLog: ['ประวัติการใช้งาน', 'Activity Log', '操作履歴'],
+    tabSettings: ['ตั้งค่าระบบ', 'System Settings', 'システム設定'],
+    adNotReady: ['ยังแก้ไขไม่ได้ ต้องรัน SQL 010 ใน Supabase ก่อน (ตอนนี้ดูได้อย่างเดียว)', 'Saving needs SQL 010 in Supabase first (view only for now)', '保存には Supabase で SQL 010 の実行が必要です（現在は閲覧のみ）'],
+    adNoAccess: ['หน้านี้สำหรับแอดมินเท่านั้น', 'This page is for admins only', '管理者専用のページです'],
+    staffCount: ['{n} คน · ใช้งานอยู่ {a} · เฉพาะอีเมลในรายชื่อนี้ที่เข้าระบบได้', '{n} people · {a} active · only emails on this list can sign in', '{n}人・有効 {a}・この一覧のメールのみログイン可'],
+    searchStaff: ['ค้นหาชื่อหรืออีเมล…', 'Search name or email…', '名前・メールで検索…'],
+    addStaff: ['+ เพิ่มพนักงาน', '+ Add Staff', '+ スタッフ追加'],
+    colStaff: ['พนักงาน', 'Staff', 'スタッフ'],
+    colPosition: ['ตำแหน่ง', 'Position', '役職'],
+    colRole: ['สิทธิ์', 'Role', '権限'],
+    colActive: ['ใช้งาน', 'Active', '有効'],
+    edit: ['แก้ไข', 'Edit', '編集'],
+    roleStaff: ['พนักงาน', 'Staff', 'スタッフ'],
+    roleAdmin: ['แอดมิน', 'Admin', '管理者'],
+    roleOwner: ['หัวหน้า (Owner)', 'Leader (Owner)', 'リーダー (Owner)'],
+    roleUnknown: ['ไม่รู้จัก: {v}', 'Unknown: {v}', '不明: {v}'],
+    legendOwner: ['เห็นและแก้ทุกงาน ดูภาพรวมทีม', 'Sees and edits every task, sees the team overview', '全タスクの閲覧・編集、チーム概要'],
+    legendAdmin: ['เหมือนหัวหน้า และใช้หน้านี้ได้', 'Same as a leader, plus this page', 'リーダーと同じ＋このページ'],
+    legendStaff: ['เห็นงานตัวเองและงานที่เกี่ยวข้อง', 'Sees own tasks and tasks they are related to', '自分と関係するタスク'],
+    selfLocked: ['เปลี่ยนสิทธิ์หรือปิดบัญชีของตัวเองไม่ได้', 'You cannot change your own role or switch yourself off', '自分の権限変更・無効化はできません'],
+    noStaffFound: ['ไม่พบพนักงานที่ค้นหา', 'No staff found', '該当するスタッフはいません'],
+    staffDialogNew: ['เพิ่มพนักงาน', 'Add Staff', 'スタッフ追加'],
+    staffDialogEdit: ['แก้ไขพนักงาน', 'Edit Staff', 'スタッフ編集'],
+    fName: ['ชื่อเล่น', 'Nickname', 'ニックネーム'],
+    fEmail: ['อีเมล (ใช้เข้าระบบด้วย Google)', 'Email (Google sign-in)', 'メール（Googleログイン）'],
+    fPosition: ['ตำแหน่ง', 'Position', '役職'],
+    fRole: ['สิทธิ์', 'Role', '権限'],
+    fLanguage: ['ภาษา', 'Language', '言語'],
+    fActive: ['ใช้งานอยู่ (เข้าระบบได้)', 'Active (can sign in)', '有効（ログイン可）'],
+    langNone: ['ไม่ระบุ', 'Not Set', '未設定'],
+    idAuto: ['รหัสพนักงาน: ระบบสร้างให้ต่อจากเลขเดิม', 'Staff ID: next number, given automatically', 'スタッフID：自動採番'],
+    idIs: ['รหัสพนักงาน: {id}', 'Staff ID: {id}', 'スタッフID：{id}'],
+    domainWarn: ['อีเมลโดเมนนี้ยังเข้าระบบไม่ได้ (อนุญาต: {d})', 'This email domain cannot sign in yet (allowed: {d})', 'このドメインはまだログインできません（許可: {d}）'],
+    cancel: ['ยกเลิก', 'Cancel', 'キャンセル'],
+    save: ['บันทึก', 'Save', '保存'],
+    saved: ['บันทึกแล้ว', 'Saved', '保存しました'],
+    saving: ['กำลังบันทึก…', 'Saving…', '保存中…'],
+    errINVALID_NAME: ['ใส่ชื่อ (ไม่เกิน 100 ตัว)', 'Enter a name (up to 100)', '名前を入力してください（100文字まで）'],
+    errINVALID_EMAIL: ['อีเมลไม่ถูกต้อง', 'The email is not valid', 'メールが正しくありません'],
+    errEMAIL_TAKEN: ['อีเมลนี้มีในรายชื่อแล้ว', 'This email is already on the list', 'このメールは登録済みです'],
+    errSELF_LOCKOUT: ['เปลี่ยนสิทธิ์หรือปิดบัญชีของตัวเองไม่ได้', 'You cannot change your own role or switch yourself off', '自分の権限変更・無効化はできません'],
+    errNOT_FOUND: ['ไม่พบรายการนี้แล้ว ลองรีเฟรช', 'Not found any more. Please refresh', '見つかりません。再読み込みしてください'],
+    errNAME_TAKEN: ['ชื่อนี้มีอยู่แล้ว', 'This name already exists', 'この名前は既にあります'],
+    errTABLE_MISSING: ['ไม่พบตารางนี้ในฐานข้อมูล', 'This table is not in the database', 'このテーブルはデータベースにありません'],
+    errADMIN_NOT_INSTALLED: ['ต้องรัน SQL 010 ใน Supabase ก่อน', 'Run SQL 010 in Supabase first', '先に Supabase で SQL 010 を実行してください'],
+    errDefault: ['บันทึกไม่สำเร็จ ลองอีกครั้ง', 'Could not save. Please try again', '保存できませんでした。もう一度お試しください'],
+    masterSub: ['ตัวเลือกที่ใช้ในหน้าสร้างงานและสร้างโปรเจกต์', 'Options used in the create-task and create-project forms', 'タスク・プロジェクト作成フォームの選択肢'],
+    projectTypesN: ['ประเภทโปรเจกต์ · {n}', 'Project Types · {n}', 'プロジェクト種類・{n}'],
+    taskCategoriesN: ['หมวดงาน · {n}', 'Task Categories · {n}', 'タスク区分・{n}'],
+    clickRename: ['กดที่ชื่อเพื่อเปลี่ยนชื่อ', 'Click a name to rename it', '名前をクリックで名称変更'],
+    addItem: ['+ เพิ่ม', '+ Add', '+ 追加'],
+    companiesN: ['บริษัท · {n}', 'Companies · {n}', '会社・{n}'],
+    companiesSub: ['ใช้ในเคสรับซื้อ / ขาย · แก้รายชื่อใน AppSheet', 'For buying / selling cases · edit the list in AppSheet', '買取・販売案件用・一覧は AppSheet で編集'],
+    waitReasons: ['เหตุผลการรอ', 'Waiting Reasons', '待ち理由'],
+    waitReasonsSub: ['ตั้งไว้ในแอป · เลือก “อื่นๆ” แล้วพิมพ์เองได้', 'Built into the app · “Other” lets people type their own', 'アプリ内で固定・「その他」で自由入力'],
+    reasons: ['รอลูกค้าตอบ · รออนุมัติภายใน · รอแผนกอื่น · รอซัพพลายเออร์ · อื่นๆ', 'Customer reply · Internal approval · Another team · Supplier · Other', '顧客の回答・社内承認・他部署・仕入先・その他'],
+    tableNotRead: ['อ่านตารางนี้ไม่ได้', 'Could not read this table', 'このテーブルを読めません'],
+    nameDialogNew: ['เพิ่ม{k}', 'Add {k}', '{k}を追加'],
+    nameDialogEdit: ['เปลี่ยนชื่อ{k}', 'Rename {k}', '{k}の名称変更'],
+    kProjectType: ['ประเภทโปรเจกต์', 'Project Type', 'プロジェクト種類'],
+    kTaskCategory: ['หมวดงาน', 'Task Category', 'タスク区分'],
+    fItemName: ['ชื่อ', 'Name', '名前'],
+    settingsSub: ['ใช้กับทุกคน', 'Applies to everyone', '全員に適用'],
+    whoCreates: ['ใครสร้างโปรเจกต์ได้', 'Who Can Create Projects', 'プロジェクト作成者'],
+    whoAll: ['ทุกคน', 'Everyone', '全員'],
+    whoLeaders: ['หัวหน้า / แอดมิน', 'Leader / Admin', 'リーダー/管理者'],
+    nowIs: ['ตอนนี้: {v}', 'Now: {v}', '現在：{v}'],
+    defaultLang: ['ภาษาเริ่มต้น', 'Default Language', '既定の言語'],
+    defaultLangSub: ['ใช้กับคนที่ยังไม่ได้ตั้งภาษา · แต่ละคนเปลี่ยนเองได้ที่แถบซ้าย', 'For people without their own language · each person can change it in the sidebar', '言語未設定の人に適用・各自サイドバーで変更可'],
+    remindOver: ['แจ้งเตือนงานเกินกำหนด', 'Overdue Reminders', '期限切れの通知'],
+    remindOverSub: ['ถึงผู้รับผิดชอบและหัวหน้า ทุกเช้า 08:30', 'To the person in charge and the leader, every morning 08:30', '担当者とリーダーへ毎朝 08:30'],
+    dailySum: ['สรุปรายวันถึงหัวหน้า', 'Daily Summary To The Leader', 'リーダーへの日次まとめ'],
+    dailySumSub: ['ส่งทุกวัน 17:30 · งานที่เสร็จวันนี้', 'Sent daily at 17:30 · tasks finished today', '毎日 17:30・今日の完了タスク'],
+    soon: ['เร็วๆ นี้', 'Coming Soon', '近日対応'],
+    domains: ['โดเมนอีเมลที่เข้าได้', 'Allowed Domains', '許可ドメイン'],
+    domainsSub: ['เข้าด้วย Google เท่านั้น · ตั้งใน .env.local / Vercel (ALLOWED_EMAIL_DOMAIN)', 'Google sign-in only · set in .env.local / Vercel (ALLOWED_EMAIL_DOMAIN)', 'Googleログインのみ・.env.local / Vercel で設定'],
+    logSub: ['{d} · ใครทำอะไร เมื่อไร', '{d} · who did what, and when', '{d}・誰がいつ何をしたか'],
+    everyone: ['ทุกคน', 'Everyone', '全員'],
+    allActions: ['ทุกการกระทำ', 'All Actions', 'すべての操作'],
+    export: ['ส่งออก', 'Export', '出力'],
+    noLog: ['ไม่มีรายการในวันนี้', 'Nothing on this day', 'この日の記録はありません'],
+    logLoading: ['กำลังโหลดประวัติ…', 'Loading history…', '履歴を読み込み中…'],
+    logCsvHead: ['เวลา,ผู้ทำ,การกระทำ,รายการ,รายละเอียด', 'Time,By,Action,Item,Detail', '時刻,実行者,操作,対象,詳細'],
+    aCreateTask: ['สร้างงาน', 'Create Task', 'タスク作成'],
+    aCloseTask: ['ปิดงาน', 'Close Task', 'タスク完了'],
+    aStatus: ['เปลี่ยนสถานะ', 'Change Status', 'ステータス変更'],
+    aAssign: ['เปลี่ยนผู้รับผิดชอบ', 'Change Person In Charge', '担当者変更'],
+    aDue: ['เปลี่ยนกำหนดส่ง', 'Change Due Date', '期限変更'],
+    aDelete: ['ลบงาน', 'Delete Task', 'タスク削除'],
+    aRestore: ['กู้คืนงาน', 'Restore Task', 'タスク復元'],
+    aEditTask: ['แก้ไขงาน', 'Edit Task', 'タスク編集'],
+    aComment: ['ความคิดเห็น', 'Comment', 'コメント'],
+    aCreateProject: ['สร้างโปรเจกต์', 'Create Project', 'プロジェクト作成'],
+    aEditProject: ['แก้ไขโปรเจกต์', 'Edit Project', 'プロジェクト編集'],
+    aStaffAdd: ['เพิ่มพนักงาน', 'Add Staff', 'スタッフ追加'],
+    aRole: ['เปลี่ยนสิทธิ์', 'Change Role', '権限変更'],
+    aActive: ['เปิด/ปิดบัญชี', 'Activate / Deactivate', '有効/無効'],
+    aStaffEdit: ['แก้ข้อมูลพนักงาน', 'Edit Staff', 'スタッフ編集'],
+    aMaster: ['ข้อมูลหลัก', 'Master Data', 'マスタデータ'],
+    aSetting: ['ตั้งค่าระบบ', 'System Setting', 'システム設定'],
+    sProjectCreators: ['ใครสร้างโปรเจกต์ได้', 'who can create projects', 'プロジェクト作成者'],
+    sDefaultLanguage: ['ภาษาเริ่มต้น', 'default language', '既定の言語']
   };
 
   const li = () => ({ TH: 0, EN: 1, JP: 2 }[App.language] ?? 0);
@@ -600,16 +805,562 @@
   });
 
 
+
   // ==========================================
-  // 3. HOOKS INTO THE APP
+  // 3. ADMINISTRATION (admins only)
+  // ==========================================
+
+  const A = { data: null, log: null, logDate: '', search: '', person: '', action: '', saving: false, loading: 0 };
+
+  const isAdmin = () => !!App.user && App.user.role === 'Admin';
+
+  function showAdmin(html) {
+    const node = $l('viewAdmin');
+    if (node) node.innerHTML = html;
+  }
+
+  function adminHead() {
+    const tabs = [['adStaff', 'tabStaff'], ['adMaster', 'tabMaster'], ['adLog', 'tabLog'], ['adSettings', 'tabSettings']]
+      .map(([id, key], index) => `<button type="button" data-ad-tab="${id}" class="${index ? '' : 'active'}">${esc(lt(key))}</button>`).join('');
+    return `
+      <section class="c-ov-head">
+        <div><h1>${esc(lt('adTitle'))}</h1><p class="sub">${esc(lt('adSub'))}</p></div>
+        <div class="c-viewswitch" role="group">${tabs}</div>
+      </section>`;
+  }
+
+  async function loadAdmin() {
+    if (!isAdmin()) { showAdmin(`<p class="message error">${esc(lt('adNoAccess'))}</p>`); return; }
+    const ticket = ++A.loading;
+    if (A.data) renderAdmin();
+    else showAdmin(adminHead() + `<p class="muted">${esc(lt('loading'))}</p>`);
+    loadAdminLog();
+    try {
+      const data = requireSuccess(await callServer('getMyTaskAdminData'));
+      if (ticket !== A.loading) return;
+      A.data = data;
+      if (App.view === 'admin') renderAdmin();
+    } catch (error) {
+      console.error(error);
+      if (ticket === A.loading && App.view === 'admin' && !A.data) showAdmin(adminHead() + `<p class="message error">${esc(lt('loadError'))}</p>`);
+    }
+  }
+
+  async function loadAdminLog() {
+    const date = A.logDate || '';
+    A.logLoading = true;
+    renderAdminLog();
+    try {
+      const result = requireSuccess(await callServer('getMyTaskAdminLog', { date }));
+      if ((A.logDate || '') !== date) return;
+      A.log = result;
+      A.logDate = result.date;
+    } catch (error) {
+      console.error(error);
+      A.log = { rows: [], date: date || todayDate(), error: true };
+    }
+    A.logLoading = false;
+    if (App.view === 'admin') renderAdminLog();
+  }
+
+  const roleLabel = role => lt({ Owner: 'roleOwner', Admin: 'roleAdmin', Staff: 'roleStaff' }[role] || 'roleStaff');
+
+  function staffById(id) {
+    return A.data && (A.data.staff || []).find(person => person.staffId === id) || null;
+  }
+
+  function renderAdmin() {
+    const data = A.data;
+    if (!data) return;
+    const ready = data.ready === true;
+    const lock = ready ? '' : 'disabled';
+    const staff = data.staff || [];
+    const active = staff.filter(person => person.active).length;
+    const words = A.search.trim().toLowerCase();
+    const shown = staff.filter(person => !words || (person.name + ' ' + person.email + ' ' + person.position).toLowerCase().includes(words))
+      .sort((a, b) => (b.active - a.active) || a.name.localeCompare(b.name));
+
+    const roleOptions = person => ['Staff', 'Admin', 'Owner'].map(role =>
+      `<option value="${role}" ${person.role === role ? 'selected' : ''}>${esc(roleLabel(role))}</option>`).join('') +
+      (person.role ? '' : `<option value="" selected>${esc(ltf('roleUnknown', { v: person.authority || '—' }))}</option>`);
+    const self = person => App.user && person.staffId === App.user.staffId;
+    const rows = shown.map(person => `
+      <tr class="${person.active ? '' : 'is-off'}">
+        <td><div class="c-ad-who">${avatarHtml(person.email || person.staffId, 30)}<span><b>${esc(person.name || '—')}</b><small>${esc(person.email || person.staffId)}</small></span></div></td>
+        <td>${esc(person.position || '—')}</td>
+        <td><select class="c-ad-role" data-role="${esc(person.role)}" data-ad-role="${esc(person.staffId)}" aria-label="${esc(lt('colRole'))}"
+              ${lock} ${self(person) ? `disabled title="${esc(lt('selfLocked'))}"` : ''}>${roleOptions(person)}</select></td>
+        <td><label class="c-ad-toggle" ${self(person) ? `title="${esc(lt('selfLocked'))}"` : ''}><input type="checkbox" data-ad-active="${esc(person.staffId)}" ${person.active ? 'checked' : ''}
+              ${lock} ${self(person) ? 'disabled' : ''} aria-label="${esc(lt('colActive'))}"><i></i></label></td>
+        <td style="text-align:right"><button type="button" class="c-ad-edit" data-ad-edit="${esc(person.staffId)}" ${lock}>${esc(lt('edit'))}</button></td>
+      </tr>`).join('');
+
+    const staffCard = `
+      <section class="c-ad-card" id="adStaff">
+        <div class="c-ov-card-head">
+          <div><h3>${esc(lt('tabStaff'))}</h3><small>${esc(ltf('staffCount', { n: staff.length, a: active }))}</small></div>
+          <div class="c-ad-tools">
+            <input type="search" class="c-ad-search" id="adSearch" placeholder="${esc(lt('searchStaff'))}" value="${esc(A.search)}">
+            <button type="button" class="c-ad-primary" data-ad-add-staff ${lock}>${esc(lt('addStaff'))}</button>
+          </div>
+        </div>
+        <div class="c-ad-tablewrap">
+          <table class="c-ad-table">
+            <thead><tr><th>${esc(lt('colStaff'))}</th><th>${esc(lt('colPosition'))}</th><th>${esc(lt('colRole'))}</th><th>${esc(lt('colActive'))}</th><th></th></tr></thead>
+            <tbody>${rows || `<tr><td colspan="5" class="c-ov-muted">${esc(lt('noStaffFound'))}</td></tr>`}</tbody>
+          </table>
+        </div>
+        <div class="c-ad-legend">
+          <span><b class="c-ad-role" data-role="Owner">${esc(lt('roleOwner'))}</b>${esc(lt('legendOwner'))}</span>
+          <span><b class="c-ad-role" data-role="Admin">${esc(lt('roleAdmin'))}</b>${esc(lt('legendAdmin'))}</span>
+          <span><b class="c-ad-role" data-role="Staff">${esc(lt('roleStaff'))}</b>${esc(lt('legendStaff'))}</span>
+        </div>
+      </section>`;
+
+    const COLORS = ['#e5484d', '#d6409f', '#12a594', '#30a46c', '#f76b15', '#3e63dd', '#ad8f00', '#8e4ec6'];
+    const chipList = (kind, list) => list === null
+      ? `<p class="c-ov-empty">${esc(lt('tableNotRead'))}</p>`
+      : `<div class="c-ad-chips">${list.map((item, index) =>
+          `<button type="button" class="c-ad-chip" style="--c:${COLORS[index % COLORS.length]}" data-ad-rename="${kind}" data-ad-id="${esc(item.id)}" data-ad-name="${esc(item.name)}" ${lock}><i></i>${esc(item.name || item.id)}</button>`).join('')}
+          <button type="button" class="c-ad-chip is-add" data-ad-new="${kind}" ${lock}>${esc(lt('addItem'))}</button></div>`;
+    const masterCard = `
+      <section class="c-ad-card" id="adMaster">
+        <div class="c-ov-card-head"><div><h3>${esc(lt('tabMaster'))}</h3><small>${esc(lt('masterSub'))}</small></div></div>
+        <div class="c-ad-block">
+          <div class="c-ad-line"><b>${esc(ltf('projectTypesN', { n: data.projectTypes ? data.projectTypes.length : '–' }))}</b><small>${esc(lt('clickRename'))}</small></div>
+          ${chipList('projectType', data.projectTypes)}
+        </div>
+        <div class="c-ad-block">
+          <div class="c-ad-line"><b>${esc(ltf('taskCategoriesN', { n: data.taskCategories ? data.taskCategories.length : '–' }))}</b></div>
+          ${chipList('taskCategory', data.taskCategories)}
+        </div>
+        <div class="c-ad-block">
+          <b>${esc(ltf('companiesN', { n: data.companyCount == null ? '–' : data.companyCount.toLocaleString() }))}</b>
+          <small>${esc(lt('companiesSub'))}</small>
+        </div>
+        <div class="c-ad-block">
+          <b>${esc(lt('waitReasons'))}</b>
+          <small>${esc(lt('reasons'))}</small>
+          <small>${esc(lt('waitReasonsSub'))}</small>
+        </div>
+      </section>`;
+
+    const settings = data.settings || {};
+    const seg = (key, options) => `<div class="c-viewswitch" role="group">${options.map(([value, label]) =>
+      `<button type="button" data-ad-setting="${key}" data-ad-value="${value}" class="${settings[key] === value ? 'active' : ''}" aria-pressed="${settings[key] === value}" ${lock}>${esc(label)}</button>`).join('')}</div>`;
+    const settingsCard = `
+      <section class="c-ad-card" id="adSettings">
+        <div class="c-ov-card-head"><div><h3>${esc(lt('tabSettings'))}</h3><small>${esc(lt('settingsSub'))}</small></div></div>
+        <div class="c-ad-block c-ad-line">
+          <span><b>${esc(lt('whoCreates'))}</b><small>${esc(ltf('nowIs', { v: lt(settings.projectCreators === 'leaders' ? 'whoLeaders' : 'whoAll') }))}</small></span>
+          ${seg('projectCreators', [['all', lt('whoAll')], ['leaders', lt('whoLeaders')]])}
+        </div>
+        <div class="c-ad-block c-ad-line">
+          <span><b>${esc(lt('defaultLang'))}</b><small>${esc(lt('defaultLangSub'))}</small></span>
+          ${seg('defaultLanguage', [['TH', 'ไทย'], ['EN', 'EN'], ['JP', '日本語']])}
+        </div>
+        <div class="c-ad-block c-ad-line">
+          <span><b>${esc(lt('remindOver'))}</b><small>${esc(lt('remindOverSub'))}</small></span>
+          <span class="c-ad-soon">${esc(lt('soon'))}</span>
+        </div>
+        <div class="c-ad-block c-ad-line">
+          <span><b>${esc(lt('dailySum'))}</b><small>${esc(lt('dailySumSub'))}</small></span>
+          <span class="c-ad-soon">${esc(lt('soon'))}</span>
+        </div>
+        <div class="c-ad-block c-ad-line">
+          <span><b>${esc(lt('domains'))}</b><small>${esc(lt('domainsSub'))}</small></span>
+          <span class="c-ad-chips" style="margin:0;justify-content:flex-end">${(data.allowedDomains || []).map(domain => `<span class="c-ad-domain">${esc(domain)}</span>`).join('')}</span>
+        </div>
+      </section>`;
+
+    showAdmin(`
+      ${adminHead()}
+      ${ready ? '' : `<p class="c-ad-banner">${esc(lt('adNotReady'))}</p>`}
+      ${staffCard}
+      <div class="c-ad-grid">${masterCard}${settingsCard}</div>
+      <section class="c-ad-card" id="adLog" style="margin-top:14px"></section>`);
+    renderAdminLog();
+  }
+
+  // ---- activity log
+  function classify(row) {
+    const text = String(row.text || '');
+    if (row.source === 'admin') {
+      if (row.action === 'STAFF_ADD') return 'aStaffAdd';
+      if (row.action === 'STAFF_EDIT') return /Authority:/.test(text) ? 'aRole' : /Status:/.test(text) ? 'aActive' : 'aStaffEdit';
+      if (/^MASTER/.test(row.action)) return 'aMaster';
+      if (row.action === 'SETTING') return 'aSetting';
+      return 'aStaffEdit';
+    }
+    if (row.source === 'project') return /CREATE/i.test(row.action) ? 'aCreateProject' : 'aEditProject';
+    if (/COMMENT/i.test(row.action)) return 'aComment';
+    if (/CREATE/i.test(row.action)) return 'aCreateTask';
+    if (/\(deleted\)/.test(text) || row.newStatus === 'S06') return 'aDelete';
+    if (/\(restored\)/.test(text)) return 'aRestore';
+    if (row.newStatus === 'S04' || /ID_Status:.*->\s*S04/.test(text)) return 'aCloseTask';
+    if (/Person_In_Charge/.test(text)) return 'aAssign';
+    if (/Due_Date/.test(text)) return 'aDue';
+    if (row.newStatus || /ID_Status/.test(text)) return 'aStatus';
+    return 'aEditTask';
+  }
+
+  function staffName(staffId) {
+    const person = staffById(staffId);
+    if (person) return person.name || person.email;
+    const info = App.people && App.people.byStaffId[staffId];
+    return info ? info.name : (staffId || '—');
+  }
+
+  function logDetail(row) {
+    let text = String(row.text || '')
+      .replace(/\s*\((deleted|restored)\)/g, '')
+      .replace(row.source === 'admin' ? /$^/ : /\b(ID_Status|Due_Date|Start_Date|Person_In_Charge|Related_Person_In_Charge)\s*:\s*/g, '')
+      .replace(row.source === 'admin' ? /$^/ : /[^\s,;<>]+@[^\s,;<>]+\.[^\s,;<>]+/g, email => personName(email))
+      .replace(/\bS0[1-6]\b/g, code => t(code))
+      .replace(/\s*->\s*/g, ' → ');
+    if (row.source === 'admin') {
+      if (row.action === 'SETTING') text = lt(row.target === 'defaultLanguage' ? 'sDefaultLanguage' : 'sProjectCreators') + ': ' + text;
+      if (/^STAFF/.test(row.action)) text = staffName(row.target) + ' · ' + text;
+      return text;
+    }
+    const name = row.targetRow ? localizedName(row.targetRow, row.source === 'project' ? 'Project_Name' : 'Task_Name') : row.target;
+    return name + (text ? ' · ' + text : '');
+  }
+
+  function renderAdminLog() {
+    const node = $l('adLog');
+    if (!node) return;
+    const log = A.log;
+    const rows = (log && log.rows) || [];
+    const kinds = Array.from(new Set(rows.map(classify)));
+    const people = Array.from(new Set(rows.map(row => row.staffId).filter(Boolean)));
+    const shown = rows.filter(row => (!A.person || row.staffId === A.person) && (!A.action || classify(row) === A.action));
+    const date = A.logDate || (log && log.date) || todayDate();
+    const list = shown.map(row => {
+      const kind = classify(row);
+      const person = staffById(row.staffId);
+      const open = row.source === 'task' && row.target ? `data-open-task="${esc(row.target)}"`
+        : row.source === 'project' && row.target ? `data-open-project="${esc(row.target)}"` : '';
+      return `
+        <div class="c-ad-logrow" ${open}>
+          <span class="c-ov-time">${esc(row.time || '—')}</span>
+          <span class="c-ov-who">${avatarHtml(person ? person.email : row.staffId, 26)}<span>${esc(staffName(row.staffId))}</span></span>
+          <span class="c-ad-tag ${row.source === 'admin' ? 'is-admin' : kind === 'aDelete' ? 'is-warn' : ''}">${esc(lt(kind))}</span>
+          <span title="${esc(logDetail(row))}">${esc(logDetail(row))}</span>
+        </div>`;
+    }).join('');
+    node.innerHTML = `
+      <div class="c-ov-card-head">
+        <div><h3>${esc(lt('tabLog'))}</h3><small>${esc(ltf('logSub', { d: date === todayDate() ? lt('pToday') : rangeLabel(date, date).split(' – ')[0] }))}</small></div>
+        <div class="c-ad-tools c-ad-log-tools">
+          <input type="date" id="adLogDate" value="${esc(date)}" max="${esc(todayDate())}" aria-label="${esc(lt('pToday'))}">
+          <select id="adLogPerson"><option value="">${esc(lt('everyone'))}</option>${people.map(id =>
+            `<option value="${esc(id)}" ${A.person === id ? 'selected' : ''}>${esc(staffName(id))}</option>`).join('')}</select>
+          <select id="adLogAction"><option value="">${esc(lt('allActions'))}</option>${kinds.map(kind =>
+            `<option value="${kind}" ${A.action === kind ? 'selected' : ''}>${esc(lt(kind))}</option>`).join('')}</select>
+          <button type="button" class="c-ov-btn" data-ad-export ${shown.length ? '' : 'disabled'}>${esc(lt('export'))}</button>
+        </div>
+      </div>
+      ${A.logLoading && !rows.length ? `<p class="c-ov-empty">${esc(lt('logLoading'))}</p>`
+        : list ? `<div class="c-ad-log">${list}</div>` : `<p class="c-ov-empty">${esc(lt(log && log.error ? 'loadError' : 'noLog'))}</p>`}`;
+  }
+
+  function exportLog() {
+    const rows = ((A.log && A.log.rows) || []).filter(row => (!A.person || row.staffId === A.person) && (!A.action || classify(row) === A.action));
+    const cell = value => {
+      const text = String(value == null ? '' : value);
+      return /[",\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+    };
+    const lines = [lt('logCsvHead')].concat(rows.map(row => [
+      (A.log.date || '') + ' ' + (row.time || ''), staffName(row.staffId), lt(classify(row)),
+      row.targetRow ? localizedName(row.targetRow, row.source === 'project' ? 'Project_Name' : 'Task_Name') : row.target, row.text
+    ].map(cell).join(',')));
+    const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'activity-log-' + (A.log.date || todayDate()) + '.csv';
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(() => { URL.revokeObjectURL(link.href); link.remove(); }, 1000);
+    notify(lt('exported'));
+  }
+
+  // ---- saving
+  function errorText(result, error) {
+    const code = (result && result.error) || String((error && error.message) || '');
+    const key = Object.keys(L).find(name => name.startsWith('err') && name !== 'errDefault' && code.includes(name.slice(3)));
+    return lt(key || 'errDefault');
+  }
+
+  async function saveStaff(input) {
+    const result = await callServer('saveMyTaskStaff', input);
+    if (!result || result.success !== true) throw Object.assign(new Error((result && result.error) || 'SAVE_FAILED'), { result });
+    const person = Object.assign(staffById(result.staffId) || { staffId: result.staffId, photoUrl: '', photoKey: '' }, {
+      name: result.staff.name, email: result.staff.email, position: result.staff.position || '',
+      authority: result.staff.authority, role: input.role, status: result.staff.status,
+      active: String(result.staff.status || '').toLowerCase() === 'available', language: input.language || ''
+    });
+    if (!staffById(result.staffId)) A.data.staff.push(person);
+    return result;
+  }
+
+  async function quickStaffChange(staffId, change, control) {
+    const person = staffById(staffId);
+    if (!person || A.saving) return;
+    A.saving = true;
+    control.disabled = true;
+    try {
+      await saveStaff(Object.assign({ staffId, name: person.name, email: person.email, position: person.position,
+        role: person.role || 'Staff', language: person.language, active: person.active }, change));
+      notify(lt('saved'));
+      loadAdminLog();
+    } catch (error) {
+      if (!error.result) console.error(error);
+      notify(errorText(error.result, error), 'error');
+    }
+    A.saving = false;
+    renderAdmin();
+  }
+
+  // ---- dialogs (made once, on first use)
+  function dialog(id, html) {
+    let node = $l(id);
+    if (!node) {
+      node = document.createElement('dialog');
+      node.id = id;
+      node.className = 'mt-dialog small c-sheet c-ad-dialog';
+      document.body.appendChild(node);
+    }
+    node.innerHTML = html;
+    return node;
+  }
+
+  function staffDialog(person) {
+    const isNew = !person;
+    const value = person || { staffId: '', name: '', email: '', position: '', role: 'Staff', language: '', active: true };
+    const self = !isNew && App.user && value.staffId === App.user.staffId;
+    const roleSeg = ['Staff', 'Admin', 'Owner'].map(role =>
+      `<button type="button" data-ad-pick="role" data-ad-value="${role}" class="${(value.role || 'Staff') === role ? 'active' : ''}" ${self ? 'disabled' : ''}>${esc(roleLabel(role))}</button>`).join('');
+    const langSeg = [['', lt('langNone')], ['TH', 'ไทย'], ['EN', 'EN'], ['JP', '日本語']].map(([code, label]) =>
+      `<button type="button" data-ad-pick="language" data-ad-value="${code}" class="${(value.language || '') === code ? 'active' : ''}">${esc(label)}</button>`).join('');
+    const node = dialog('adStaffDialog', `
+      <div class="c-sheet-head"><h2>${esc(lt(isNew ? 'staffDialogNew' : 'staffDialogEdit'))}</h2></div>
+      <form class="c-sheet-body c-ad-form" id="adStaffForm" novalidate>
+        <p class="c-ad-id">${esc(isNew ? lt('idAuto') : ltf('idIs', { id: value.staffId }))}</p>
+        <label><span>${esc(lt('fName'))}</span><input type="text" id="adfName" maxlength="100" value="${esc(value.name)}" required></label>
+        <label><span>${esc(lt('fEmail'))}</span><input type="email" id="adfEmail" maxlength="200" value="${esc(value.email)}" required>
+          <p class="c-ad-warn" id="adfDomain" hidden></p></label>
+        <label><span>${esc(lt('fPosition'))}</span><input type="text" id="adfPosition" maxlength="100" value="${esc(value.position)}"></label>
+        <div><span style="display:block;margin-bottom:5px;font-size:11.5px;font-weight:700">${esc(lt('fRole'))}</span>
+          <div class="c-viewswitch" id="adfRole" data-value="${esc(value.role || 'Staff')}">${roleSeg}</div></div>
+        <div><span style="display:block;margin-bottom:5px;font-size:11.5px;font-weight:700">${esc(lt('fLanguage'))}</span>
+          <div class="c-viewswitch" id="adfLanguage" data-value="${esc(value.language || '')}">${langSeg}</div></div>
+        <label class="c-ad-line"><b>${esc(lt('fActive'))}</b>
+          <span class="c-ad-toggle"><input type="checkbox" id="adfActive" ${value.active ? 'checked' : ''} ${self ? 'disabled' : ''}><i></i></span></label>
+        ${self ? `<p class="c-ad-id">${esc(lt('selfLocked'))}</p>` : ''}
+        <p class="c-ad-msg" id="adfMessage" role="status"></p>
+        <div class="c-sheet-foot">
+          <button type="button" data-ad-close>${esc(lt('cancel'))}</button>
+          <button type="submit" class="primary" id="adfSave">${esc(lt('save'))}</button>
+        </div>
+      </form>`);
+    node.dataset.staffId = value.staffId;
+    checkDomain();
+    node.showModal();
+    setTimeout(() => $l(isNew ? 'adfName' : 'adfPosition').focus(), 0);
+  }
+
+  function checkDomain() {
+    const input = $l('adfEmail');
+    const warn = $l('adfDomain');
+    if (!input || !warn || !A.data) return;
+    const domain = input.value.trim().toLowerCase().split('@')[1] || '';
+    const allowed = A.data.allowedDomains || [];
+    const bad = domain && domain.includes('.') && allowed.length && !allowed.some(item => domain === item || domain.endsWith('.' + item));
+    warn.hidden = !bad;
+    warn.textContent = bad ? ltf('domainWarn', { d: allowed.join(', ') }) : '';
+  }
+
+  async function submitStaffDialog() {
+    const node = $l('adStaffDialog');
+    if (!node || A.saving) return;
+    const input = {
+      staffId: node.dataset.staffId || '',
+      name: $l('adfName').value.trim(),
+      email: $l('adfEmail').value.trim().toLowerCase(),
+      position: $l('adfPosition').value.trim(),
+      role: $l('adfRole').dataset.value || 'Staff',
+      language: $l('adfLanguage').dataset.value || '',
+      active: $l('adfActive').checked
+    };
+    const msg = $l('adfMessage');
+    if (!input.name) { msg.className = 'c-ad-msg is-error'; msg.textContent = lt('errINVALID_NAME'); $l('adfName').focus(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(input.email)) { msg.className = 'c-ad-msg is-error'; msg.textContent = lt('errINVALID_EMAIL'); $l('adfEmail').focus(); return; }
+    A.saving = true;
+    $l('adfSave').disabled = true;
+    msg.className = 'c-ad-msg';
+    msg.textContent = lt('saving');
+    try {
+      await saveStaff(input);
+      node.close();
+      notify(lt('saved'));
+      renderAdmin();
+      loadAdminLog();
+    } catch (error) {
+      if (!error.result) console.error(error);
+      msg.className = 'c-ad-msg is-error';
+      msg.textContent = errorText(error.result, error);
+      if ($l('adfSave')) $l('adfSave').disabled = false;
+    }
+    A.saving = false;
+  }
+
+  function nameDialog(kind, id, name) {
+    const what = lt(kind === 'projectType' ? 'kProjectType' : 'kTaskCategory');
+    const node = dialog('adNameDialog', `
+      <div class="c-sheet-head"><h2>${esc(ltf(id ? 'nameDialogEdit' : 'nameDialogNew', { k: what }))}</h2></div>
+      <form class="c-sheet-body c-ad-form" id="adNameForm" novalidate>
+        ${id ? `<p class="c-ad-id">${esc(id)}</p>` : ''}
+        <label><span>${esc(lt('fItemName'))}</span><input type="text" id="adnName" maxlength="100" value="${esc(name || '')}" required></label>
+        <p class="c-ad-msg" id="adnMessage" role="status"></p>
+        <div class="c-sheet-foot">
+          <button type="button" data-ad-close>${esc(lt('cancel'))}</button>
+          <button type="submit" class="primary" id="adnSave">${esc(lt('save'))}</button>
+        </div>
+      </form>`);
+    node.dataset.kind = kind;
+    node.dataset.id = id || '';
+    node.showModal();
+    setTimeout(() => { $l('adnName').focus(); $l('adnName').select(); }, 0);
+  }
+
+  async function submitNameDialog() {
+    const node = $l('adNameDialog');
+    if (!node || A.saving) return;
+    const kind = node.dataset.kind;
+    const name = $l('adnName').value.trim();
+    const msg = $l('adnMessage');
+    if (!name) { msg.className = 'c-ad-msg is-error'; msg.textContent = lt('errINVALID_NAME'); return; }
+    A.saving = true;
+    $l('adnSave').disabled = true;
+    msg.className = 'c-ad-msg';
+    msg.textContent = lt('saving');
+    try {
+      const result = await callServer('saveMyTaskMasterItem', kind, { id: node.dataset.id, name });
+      if (!result || result.success !== true) throw Object.assign(new Error((result && result.error) || 'SAVE_FAILED'), { result });
+      const list = A.data[kind === 'projectType' ? 'projectTypes' : 'taskCategories'] || [];
+      const item = list.find(row => row.id === result.id);
+      if (item) item.name = result.name; else list.push({ id: result.id, name: result.name });
+      node.close();
+      notify(lt('saved'));
+      renderAdmin();
+      loadAdminLog();
+    } catch (error) {
+      if (!error.result) console.error(error);
+      msg.className = 'c-ad-msg is-error';
+      msg.textContent = errorText(error.result, error);
+      if ($l('adnSave')) $l('adnSave').disabled = false;
+    }
+    A.saving = false;
+  }
+
+  async function saveSetting(key, value) {
+    if (A.saving || !A.data || A.data.settings[key] === value) return;
+    A.saving = true;
+    const old = A.data.settings[key];
+    A.data.settings[key] = value;
+    renderAdmin();
+    try {
+      const result = await callServer('saveMyTaskSetting', key, value);
+      if (!result || result.success !== true) throw Object.assign(new Error((result && result.error) || 'SAVE_FAILED'), { result });
+      notify(lt('saved'));
+      loadAdminLog();
+    } catch (error) {
+      if (!error.result) console.error(error);
+      A.data.settings[key] = old;
+      notify(errorText(error.result, error), 'error');
+    }
+    A.saving = false;
+    renderAdmin();
+  }
+
+  document.addEventListener('click', event => {
+    const target = event.target;
+    const inDialog = target.closest('#adStaffDialog, #adNameDialog');
+    if (inDialog) {
+      if (target.closest('[data-ad-close]')) { inDialog.close(); return; }
+      const pick = target.closest('[data-ad-pick]');
+      if (pick && !pick.disabled) {
+        const group = pick.parentElement;
+        group.dataset.value = pick.dataset.adValue;
+        group.querySelectorAll('button').forEach(button => button.classList.toggle('active', button === pick));
+      }
+      return;
+    }
+    if (!target.closest('#viewAdmin')) return;
+    const tab = target.closest('[data-ad-tab]');
+    if (tab) {
+      tab.parentElement.querySelectorAll('button').forEach(button => button.classList.toggle('active', button === tab));
+      const section = $l(tab.dataset.adTab);
+      if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (target.closest('[data-ad-add-staff]')) { staffDialog(null); return; }
+    const edit = target.closest('[data-ad-edit]');
+    if (edit) { staffDialog(staffById(edit.dataset.adEdit)); return; }
+    const rename = target.closest('[data-ad-rename]');
+    if (rename) { nameDialog(rename.dataset.adRename, rename.dataset.adId, rename.dataset.adName); return; }
+    const add = target.closest('[data-ad-new]');
+    if (add) { nameDialog(add.dataset.adNew, '', ''); return; }
+    const setting = target.closest('[data-ad-setting]');
+    if (setting) { saveSetting(setting.dataset.adSetting, setting.dataset.adValue); return; }
+    if (target.closest('[data-ad-export]')) { exportLog(); return; }
+  });
+
+  document.addEventListener('change', event => {
+    const target = event.target;
+    if (target.matches('[data-ad-role]')) { quickStaffChange(target.dataset.adRole, { role: target.value }, target); return; }
+    if (target.matches('[data-ad-active]')) { quickStaffChange(target.dataset.adActive, { active: target.checked }, target); return; }
+    if (target.id === 'adLogDate') { A.logDate = target.value || todayDate(); A.person = ''; A.action = ''; loadAdminLog(); return; }
+    if (target.id === 'adLogPerson') { A.person = target.value; renderAdminLog(); return; }
+    if (target.id === 'adLogAction') { A.action = target.value; renderAdminLog(); return; }
+  });
+
+  document.addEventListener('input', event => {
+    if (event.target.id === 'adSearch') {
+      A.search = event.target.value;
+      const at = event.target.selectionStart;
+      renderAdmin();
+      const box = $l('adSearch');
+      if (box) { box.focus(); box.setSelectionRange(at, at); }
+      return;
+    }
+    if (event.target.id === 'adfEmail') checkDomain();
+    // A new try: the last error goes away
+    const form = event.target.closest && event.target.closest('#adStaffForm, #adNameForm');
+    if (form) {
+      const msg = form.querySelector('.c-ad-msg');
+      if (msg && msg.classList.contains('is-error')) { msg.textContent = ''; msg.className = 'c-ad-msg'; }
+    }
+  });
+
+  document.addEventListener('submit', event => {
+    if (event.target.id === 'adStaffForm') { event.preventDefault(); submitStaffDialog(); }
+    if (event.target.id === 'adNameForm') { event.preventDefault(); submitNameDialog(); }
+  });
+
+  // ==========================================
+  // 4. HOOKS INTO THE APP
   // ==========================================
 
   MyTaskPages.teamOverview = loadOverview;
+  MyTaskPages.admin = loadAdmin;
 
   // Another sign-in: nothing of the last user stays
   const afterLogin = MyTaskPages.afterLogin;
   MyTaskPages.afterLogin = function () {
     O.data = {};
+    Object.assign(A, { data: null, log: null, logDate: '', search: '', person: '', action: '' });
     if (afterLogin) return afterLogin.apply(this, arguments);
   };
 
@@ -617,12 +1368,14 @@
   MyTaskPages.onLanguage = function () {
     if (onLanguage) onLanguage.apply(this, arguments);
     if (App.view === 'teamOverview' && O.data[O.period]) renderOverview();
+    if (App.view === 'admin' && A.data) renderAdmin();
   };
 
   const onPeople = MyTaskPages.onPeople;
   MyTaskPages.onPeople = function () {
     if (onPeople) onPeople.apply(this, arguments);
     if (App.view === 'teamOverview' && O.data[O.period]) renderOverview();
+    if (App.view === 'admin' && A.data) renderAdmin();
   };
 
 })();

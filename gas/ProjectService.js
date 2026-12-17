@@ -449,6 +449,9 @@ function getMyTaskProjectList(options) {
 
     progressAvailable: Boolean(progress),
 
+    // Setting "Who can create projects" (Administration page)
+    canCreateProject: myTaskCanCreateProject_(user),
+
     total: total,
 
     page: config.page,

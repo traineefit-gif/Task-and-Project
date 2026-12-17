@@ -75,6 +75,7 @@ const translations = {
   taskList: ['รายการงาน', 'Task List', 'タスク一覧'],
   teamNav: ['ทีม', 'Team', 'チーム'],
   teamOverviewNav: ['ภาพรวมทีม', 'Team Overview', 'チーム概要'],
+  adminNav: ['ผู้ดูแลระบบ', 'Administration', '管理'],
   projects: ['โปรเจกต์', 'Projects', 'プロジェクト'],
 
   calendar: ['ปฏิทิน', 'Calendar', 'カレンダー'],
@@ -1084,6 +1085,9 @@ function renderUser() {
   // "Team overview": leaders (Owner) and admins
   const overviewNav = document.querySelector('.nav-item[data-view="teamOverview"]');
   if (overviewNav) overviewNav.hidden = !isPrivileged();
+  // "Administration": admins only
+  const adminNav = document.querySelector('.nav-item[data-view="admin"]');
+  if (adminNav) adminNav.hidden = App.user.role !== 'Admin';
 
   setText(
     'userAvatar',
@@ -1147,6 +1151,7 @@ function renderViewTitle() {
     tasks: 'taskList',
     team: 'teamNav',
     teamOverview: 'teamOverviewNav',
+    admin: 'adminNav',
     projects: 'projects'
   };
 
@@ -1169,6 +1174,7 @@ function navigate(view) {
     // Design C: new pages (PagesUI.html)
     'team',
     'teamOverview',
+    'admin',
     'templatePick',
     'late',
     'templates',
@@ -1178,6 +1184,7 @@ function navigate(view) {
   // The "Task list" page is gone: its links open the kanban
   if (view === 'tasks') view = 'dashboard';
   if ((view === 'team' || view === 'teamOverview') && !isPrivileged()) view = 'today';
+  if (view === 'admin' && App.user.role !== 'Admin') view = 'today';
 
   if (!allowed.includes(view)) {
 
@@ -1818,9 +1825,10 @@ async function fetchAllTasks(options, stillCurrent) {
 
 const KANBAN_VIEWS = ['board', 'cards', 'list', 'details'];
 
+// On hold (S03) is the same purple as its kanban column header (CSS .status-S03)
 const STATUS_COLOR = {
   S01: '#64748b', S02: '#4765e8', S05: '#c26a00',
-  S04: '#1f7a4a', S03: '#8a97b4', S06: '#b42318'
+  S04: '#1f7a4a', S03: '#8054bc', S06: '#b42318'
 };
 
 const AVATAR_COLORS = [
@@ -3711,6 +3719,9 @@ async function loadProjects() {
     App.projects = result.projects || [];
 
     App.projectProgressAvailable = result.progressAvailable === true;
+
+    // Setting "Who can create projects" (Administration page)
+    if ($('newProjectButton')) $('newProjectButton').hidden = result.canCreateProject === false;
 
     App.projectTotal = Number(
       result.total || 0

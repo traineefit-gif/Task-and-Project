@@ -56,7 +56,9 @@ function scriptProperties() {
     SUPABASE_URL: env.SUPABASE_URL || '',
     SUPABASE_SERVER_KEY: env.SUPABASE_SECRET_KEY || '',
     // The public key is only used for code tables; the secret key also works here (server only)
-    SUPABASE_KEY: env.SUPABASE_PUBLISHABLE_KEY || env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_SECRET_KEY || ''
+    SUPABASE_KEY: env.SUPABASE_PUBLISHABLE_KEY || env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_SECRET_KEY || '',
+    // Shown on the Administration page (who may sign in); not a secret
+    ALLOWED_EMAIL_DOMAIN: env.ALLOWED_EMAIL_DOMAIN || 'fitthai.net'
   };
   return {
     getProperty: (name) => (values[name] === undefined || values[name] === '' ? null : values[name]),
