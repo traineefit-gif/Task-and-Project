@@ -187,6 +187,11 @@ const translations = {
   allPriorities: ['ทุกความสำคัญ', 'All Priorities', '全優先度'],
   // Kanban of Admin / Owner: how far back the "Done" column goes
   doneRangeLabel: ['งานที่เสร็จย้อนหลัง', 'Done tasks from', '完了タスクの期間'],
+  // Kanban: a column opened large
+  colZoomHint: ['คลิกเพื่อขยายดูงานทั้งหมดในคอลัมน์นี้', 'Click to see every task of this column large', 'クリックでこの列の全タスクを拡大表示'],
+  colZoomFiltered: ['ตามตัวกรองที่เลือกอยู่', 'With the filters you chose', '選択中のフィルターを適用'],
+  colZoomAll: ['ทุกงาน (ไม่ได้กรอง)', 'All tasks (no filter)', 'すべてのタスク（フィルターなし）'],
+  closeWord: ['ปิด', 'Close', '閉じる'],
   doneRange7: ['เสร็จใน 1 สัปดาห์', 'Done in 1 week', '完了：1週間'],
   doneRange30: ['เสร็จใน 1 เดือน', 'Done in 1 month', '完了：1か月'],
   doneRange60: ['เสร็จใน 2 เดือน', 'Done in 2 months', '完了：2か月'],
@@ -935,6 +940,7 @@ function resetFrontendSession() {
     App.errors[key] = '';
   });
   App.dashboard = null;
+  App.people = null; App.photos = Object.create(null); photoQueue.clear(); clearTimeout(photoTimer);
   App.confirmedBoardRefresh = false;
   App.todayRenderedKey = null; App.kanbanRenderedKey = null;
   App.masterData = null;
@@ -1088,10 +1094,7 @@ function renderUser() {
 
   if (!App.user) return;
 
-  const name =
-    App.user.name ||
-    App.user.email ||
-    'User';
+  const name = personName(App.user.email || App.user.staffId);
 
   setText('userName', name);
   setText('userRole', t(App.user.role));
@@ -1106,10 +1109,7 @@ function renderUser() {
   const adminNav = document.querySelector('.nav-item[data-view="admin"]');
   if (adminNav) adminNav.hidden = App.user.role !== 'Admin';
 
-  setText(
-    'userAvatar',
-    Array.from(name)[0].toUpperCase()
-  );
+  if ($('userAvatar')) $('userAvatar').innerHTML = avatarHtml(App.user.email || App.user.staffId, 38);
 
 }
 
@@ -1657,7 +1657,7 @@ function renderTasks() {
 
           <td>${escapeHtml(task.ID_Project || '—')}</td>
 
-          <td>${escapeHtml(task.Person_In_Charge || '—')}</td>
+          <td>${escapeHtml(personNames(task.Person_In_Charge))}</td>
 
           <td class="${isOverdue(task) ? 'date-overdue' : ''}">
             ${escapeHtml(displayDate(task.Due_Date))}
@@ -1902,16 +1902,25 @@ function setProjectView(view) {
 }
 App.kanbanSort = { key: 'due', dir: 1 };
 
-// Short display name for Person_In_Charge (email, staff id or name)
+// Display name only; never use a nickname as an identifier.
 function personLabel(value) {
-  const first = textValue(value).split(',')[0].trim();
-  if (!first) return '—';
-  const name = first.includes('@') ? first.split('@')[0] : first;
-  return name.charAt(0).toUpperCase() + name.slice(1);
+  return personName(value);
 }
 
-function avatarHtml(value, size) {
-  const label = personLabel(value);
+// Stable identity for grouping/filtering: use the staff record, not the display name.
+function personKey(value) {
+  const first = textValue(value).split(',')[0].trim();
+  const info = personInfo(first);
+  return info ? (info.email || info.staffId).toLowerCase() : first.toLowerCase();
+}
+
+function personNames(value) {
+  return textValue(value).split(',').map(item => item.trim()).filter(Boolean)
+    .map(personName).join(', ') || '—';
+}
+
+function avatarHtml(value, size, displayName) {
+  const label = displayName === undefined ? personLabel(value) : displayName;
   let hash = 0;
   Array.from(label).forEach(ch => {
     hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
@@ -1947,29 +1956,30 @@ function personInfo(value) {
   if (!App.people) return null;
   const first = textValue(value).split(',')[0].trim();
   if (!first) return null;
-  return App.people.byEmail[first.toLowerCase()] || App.people.byStaffId[first] || null;
+  return App.people.byEmail[first.toLowerCase()] || App.people.byStaffId[first.toLowerCase()] || null;
 }
 
-// Name from MD_Staff (NickName), else the part of the email before @
+// NickName only. The login response also reads MD_Staff.NickName.
 function personName(value) {
   const info = personInfo(value);
-  return info && info.name ? info.name : personLabel(value);
+  if (info) return textValue(info.nickname).trim() || '—';
+  const first = textValue(value).split(',')[0].trim().toLowerCase();
+  const user = App.user;
+  if (user && first && [user.email, user.staffId].some(id => textValue(id).toLowerCase() === first)) {
+    const name = textValue(user.name).trim();
+    if (name && name.toLowerCase() !== textValue(user.email).toLowerCase()) return name;
+  }
+  return '—';
 }
 
 // ---------- Photos of AppSheet (MD_Staff.Photo → getMyTaskStaffPhotos) ----------
-// key → "data:image/…" ('' = no photo). Also kept in this browser (localStorage).
-App.photos = {};
+// key → data URL ('' = no photo). Session-memory only for private images.
+App.photos = Object.create(null);
 const photoQueue = new Set();
 let photoTimer = null;
 
 function staffPhoto(key) {
   if (!key) return '';
-  if (App.photos[key] === undefined) {
-    try {
-      const saved = localStorage.getItem('mytask.photo.' + key);
-      if (saved) App.photos[key] = saved;
-    } catch (error) { /* storage blocked */ }
-  }
   return App.photos[key] || '';
 }
 
@@ -1980,19 +1990,31 @@ function queuePhoto(key) {
 }
 
 async function loadQueuedPhotos() {
-  const keys = Array.from(photoQueue).filter(key => App.photos[key] === undefined).slice(0, 20);
+  const keys = Array.from(photoQueue).filter(key => App.photos[key] === undefined).slice(0, 5);
   keys.forEach(key => photoQueue.delete(key));
   if (!keys.length || !App.user) return;
+  const user = App.user;
   keys.forEach(key => { App.photos[key] = null; });   // asked for: do not ask twice
   let result;
   try {
     result = await callServer('getMyTaskStaffPhotos', keys);
   } catch (error) {
     console.warn('[Photos] not loaded', error);
-    keys.forEach(key => { delete App.photos[key]; });
+    if (App.user === user) {
+      keys.forEach(key => { App.photos[key] = ''; });
+      if (photoQueue.size) queuePhoto(Array.from(photoQueue)[0]);
+    }
     return;
   }
-  const photos = (result && result.photos) || {};
+  if (App.user !== user) return;
+  if (!result || !result.success) {
+    keys.forEach(key => { App.photos[key] = ''; });
+    console.warn('[Photos] API failed');
+    if (photoQueue.size) queuePhoto(Array.from(photoQueue)[0]);
+    return;
+  }
+  if (result.photoStatus && result.photoStatus !== 'OK') console.warn('[Photos] ' + result.photoStatus);
+  const photos = result.photos || {};
   keys.forEach(key => {
     if ((result.remaining || []).includes(key)) {        // the server ran out of time: ask again
       delete App.photos[key];
@@ -2002,7 +2024,6 @@ async function loadQueuedPhotos() {
     const url = safePhotoUrl(photos[key]);
     App.photos[key] = url;
     if (url) {
-      savePhoto(key, url);
       // Put the photo into the circles already on screen
       document.querySelectorAll('.c-avatar[data-photo-key]').forEach(node => {
         if (node.getAttribute('data-photo-key') !== key || node.querySelector('.c-avatar-img')) return;
@@ -2015,18 +2036,6 @@ async function loadQueuedPhotos() {
     }
   });
   if (photoQueue.size) queuePhoto(Array.from(photoQueue)[0]);
-}
-
-function savePhoto(key, url) {
-  try {
-    localStorage.setItem('mytask.photo.' + key, url);
-  } catch (error) {
-    // Storage full: drop the saved photos and keep them for this visit only
-    try {
-      Object.keys(localStorage).filter(name => name.startsWith('mytask.photo.'))
-        .forEach(name => localStorage.removeItem(name));
-    } catch (ignore) { /* storage blocked */ }
-  }
 }
 
 // Only https photos and images sent by the server (and the demo's sample pictures)
@@ -2050,16 +2059,21 @@ async function loadPeople() {
   try {
     const result = requireSuccess(await callServer('getMyTaskPeople'));
     if (App.user !== user || !Array.isArray(result.people)) return;
-    const byEmail = {};
-    const byStaffId = {};
+    if (result.photosReady === false) console.warn('[Photos] MD_Staff.Photo column could not be loaded');
+    const byEmail = Object.create(null);
+    const byStaffId = Object.create(null);
     result.people.forEach(person => {
-      if (person.email && !byEmail[person.email]) byEmail[person.email] = person;
-      if (person.staffId && !byStaffId[person.staffId]) byStaffId[person.staffId] = person;
+      if (person.email && !byEmail[person.email.toLowerCase()]) byEmail[person.email.toLowerCase()] = person;
+      if (person.staffId && !byStaffId[person.staffId.toLowerCase()]) byStaffId[person.staffId.toLowerCase()] = person;
     });
     App.people = { byEmail, byStaffId, list: result.people };
+    renderUser();
     if (App.view === 'dashboard') renderKanban();
     if (App.view === 'today') renderToday();
+    if (App.view === 'projects') renderProjects();
+    if (App.view === 'tasks') renderTasks();
     if (window.MyTaskPages && MyTaskPages.onPeople) MyTaskPages.onPeople();
+    document.dispatchEvent(new CustomEvent('mytask:peoplechange'));
   } catch (error) {
     console.warn('[People] not loaded', error);
   }
@@ -2775,6 +2789,70 @@ function kanbanAlertOrder(tasks) {
     .map(item => item.task);
 }
 
+// Tasks of one kanban column, in the board's order, with the chosen filters
+function kanbanColumnTasks(statusId, shown) {
+  let tasks = (shown || kanbanFilteredTasks()).filter(task => task.ID_Status === statusId);
+  if (statusId === STATUS.COMPLETED) tasks = kanbanDoneOrder(tasks);
+  if (KANBAN_ALERT_FIRST.includes(statusId)) tasks = kanbanAlertOrder(tasks);
+  return tasks;
+}
+
+// Are any filters on? (the large column says so)
+function kanbanFiltersOn() {
+  return Boolean(App.kanbanProject || App.kanbanPerson || App.kanbanLateOnly ||
+    ($('kanbanPriority') && $('kanbanPriority').value) ||
+    ($('kanbanSearch') && $('kanbanSearch').value.trim()));
+}
+
+// ---------- One column opened large (click its coloured head) ----------
+function kanbanZoomDialog() {
+  let dialog = $('kanbanColumnDialog');
+  if (!dialog) {
+    dialog = document.createElement('dialog');
+    dialog.id = 'kanbanColumnDialog';
+    dialog.className = 'c-col-zoom';
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog || event.target.closest('[data-col-zoom-close]')) dialog.close();
+    });
+    dialog.addEventListener('close', () => { App.kanbanZoom = ''; });
+    document.body.appendChild(dialog);
+  }
+  return dialog;
+}
+
+function renderKanbanColumnZoom() {
+  const dialog = $('kanbanColumnDialog');
+  const statusId = App.kanbanZoom;
+  if (!dialog || !statusId) return;
+  const tasks = kanbanColumnTasks(statusId);
+  const list = dialog.querySelector('.c-col-zoom-body');
+  const keep = list ? list.scrollTop : 0;
+  dialog.innerHTML = `
+    <header class="c-col-zoom-head status-${escapeHtml(statusId)}">
+      <div>
+        <h2>${escapeHtml(t(statusId))} <span class="c-col-zoom-count">${formatNumber(tasks.length)}</span></h2>
+        <small>${escapeHtml(t(kanbanFiltersOn() ? 'colZoomFiltered' : 'colZoomAll'))}</small>
+      </div>
+      <button type="button" class="c-col-zoom-close" data-col-zoom-close aria-label="${escapeHtml(t('closeWord'))}">✕</button>
+    </header>
+    <div class="c-col-zoom-body">
+      ${tasks.length
+        ? `<div class="c-cards-grid">${tasks.map(task => renderKanbanCard(task, false)).join('')}</div>`
+        : emptyState()}
+    </div>`;
+  const body = dialog.querySelector('.c-col-zoom-body');
+  if (body) body.scrollTop = keep;
+}
+
+function openKanbanColumnZoom(statusId) {
+  if (!statusId) return;
+  App.kanbanZoom = statusId;
+  const dialog = kanbanZoomDialog();
+  dialog.innerHTML = '';
+  renderKanbanColumnZoom();
+  if (!dialog.open) dialog.showModal();
+}
+
 function renderKanban() {
 
   renderLoadMessage('kanban', 'kanbanMessage');
@@ -2794,16 +2872,18 @@ function renderKanban() {
 
   STATUS_ORDER.forEach(statusId => {
 
-    let tasks = shown.filter(task => {
-
-      return task.ID_Status === statusId;
-
-    });
-
-    if (statusId === STATUS.COMPLETED) tasks = kanbanDoneOrder(tasks);
-    if (KANBAN_ALERT_FIRST.includes(statusId)) tasks = kanbanAlertOrder(tasks);
+    const tasks = kanbanColumnTasks(statusId, shown);
 
     const container = $('kanbanCards' + statusId);
+
+    // The column head opens the whole column large
+    const head = container && container.closest('.kanban-column') &&
+      container.closest('.kanban-column').querySelector('.kanban-column-header');
+    if (head) {
+      head.title = t('colZoomHint');
+      head.setAttribute('role', 'button');
+      head.tabIndex = 0;
+    }
 
     setText(
       'kanbanCount' + statusId,
@@ -2827,6 +2907,9 @@ function renderKanban() {
     return !isSubtask(task) && statuses.includes(task.ID_Status);
 
   });
+
+  // A column opened large shows the new data too
+  if (App.kanbanZoom) renderKanbanColumnZoom();
 
   setText(
     'kanbanSummary',
@@ -2879,8 +2962,7 @@ function kanbanFilteredTasks() {
     if (isSubtask(task)) return false;
     if (App.kanbanProject && textValue(task.ID_Project) !== App.kanbanProject) return false;
     if (App.kanbanLateOnly && !kanbanIsLate(task)) return false;
-    if (App.kanbanPerson && !textValue(task.Person_In_Charge).toLowerCase()
-      .split(',').map(item => item.trim()).includes(App.kanbanPerson.toLowerCase())) return false;
+    if (App.kanbanPerson && !textValue(task.Person_In_Charge).split(',').map(personKey).includes(personKey(App.kanbanPerson))) return false;
     return true;
   });
 }
@@ -3162,9 +3244,9 @@ function renderKanbanSummary(visible, statuses) {
   ).join('');
 
   // People: the four with the most tasks on the board
-  const people = {};
+  const people = Object.create(null);
   visible.forEach(task => {
-    const key = personLabel(task.Person_In_Charge);
+    const key = personKey(task.Person_In_Charge);
     if (!people[key]) people[key] = { value: task.Person_In_Charge, total: 0, done: 0 };
     people[key].total++;
     if (task.ID_Status === STATUS.COMPLETED) people[key].done++;
@@ -3180,7 +3262,7 @@ function renderKanbanSummary(visible, statuses) {
             ${ringSvg(row.done * 100 / row.total, 56, 5, '#4765e8', '')}
             <span class="c-person-avatar">${avatarHtml(row.value, 38)}</span>
           </span>
-          <strong>${escapeHtml(key)}</strong>
+          <strong>${escapeHtml(personName(row.value))}</strong>
           <small>${escapeHtml(tf('doneOf', { d: row.done, t: row.total }))}</small>
         </div>
       `;
@@ -4202,6 +4284,14 @@ function bindEvents() {
     // A "done" tick inside a card or row: the tick only, the task does not open
     if (target.closest('[data-today-tick], [data-card-sub-tick], .c-card-sub')) return;
 
+    // Kanban: the coloured head of a column opens the whole column large
+    const columnHead = target.closest('#kanbanBoard .kanban-column-header');
+    if (columnHead) {
+      const column = columnHead.closest('[data-status]');
+      if (column) openKanbanColumnZoom(column.dataset.status);
+      return;
+    }
+
     const viewButton = target.closest('[data-kanban-view]');
 
     if (viewButton) {
@@ -4284,6 +4374,14 @@ function bindEvents() {
       event.key !== 'Enter' &&
       event.key !== ' '
     ) return;
+
+    // Keyboard: Enter on a column head opens the column large
+    if (event.target.matches && event.target.matches('#kanbanBoard .kanban-column-header')) {
+      event.preventDefault();
+      const column = event.target.closest('[data-status]');
+      if (column) openKanbanColumnZoom(column.dataset.status);
+      return;
+    }
 
     const card = event.target.closest(
       '.kanban-card, .c-keyopen'

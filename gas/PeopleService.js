@@ -96,12 +96,20 @@ function getMyTaskPeople() {
   if (reads[0].ok) {
     staffRows = reads[0].value;
   } else {
-    photosReady = false;
-    staffRows = myTaskSupabaseGet_(
-      'MD_Staff',
-      { select: 'ID_Staff,NickName,Email,Status', order: 'ID_Staff.asc' },
-      true
-    );
+    // A missing JobTitle must not suppress a valid Photo column.
+    try {
+      staffRows = myTaskSupabaseGet_('MD_Staff',
+        { select: 'ID_Staff,NickName,Email,Status,Photo', order: 'ID_Staff.asc' }, true);
+    } catch (error) {
+      photosReady = false;
+      try {
+        staffRows = myTaskSupabaseGet_('MD_Staff',
+          { select: 'ID_Staff,NickName,Email,Status,JobTitle', order: 'ID_Staff.asc' }, true);
+      } catch (ignore) {
+        staffRows = myTaskSupabaseGet_('MD_Staff',
+          { select: 'ID_Staff,NickName,Email,Status', order: 'ID_Staff.asc' }, true);
+      }
+    }
   }
 
   // Open tasks (more pages only if needed), each task once
@@ -130,8 +138,8 @@ function getMyTaskPeople() {
 
   // People, found by email (any case) or staff id (exact), like the permissions
   const people = [];
-  const byEmail = {};
-  const byStaffId = {};
+  const byEmail = Object.create(null);
+  const byStaffId = Object.create(null);
 
   staffRows.forEach(function(row) {
 
@@ -145,7 +153,8 @@ function getMyTaskPeople() {
     const person = {
       staffId: staffId,
       email: email,
-      name: String(row.NickName || '').trim() || (email ? email.split('@')[0] : staffId),
+      name: String(row.NickName || '').trim(),
+      nickname: String(row.NickName || '').trim(),
       position: String(row.JobTitle || '').trim().slice(0, 100),
       // A full https link is used as it is
       photoUrl: myTaskPhotoUrl_(photo),
@@ -301,7 +310,7 @@ function getMyTaskStaffPhotos(photoKeys) {
       return;
     }
 
-    const cacheKey = 'MYTASK_V2:V1:PHOTO:' + key;
+    const cacheKey = 'MYTASK_V2:V2:PHOTO:' + key;
     const cached = cache.get(cacheKey);
 
     if (cached !== null) {
@@ -314,6 +323,24 @@ function getMyTaskStaffPhotos(photoKeys) {
 
   const started = Date.now();
   const remaining = [];
+
+  // Next.js: DriveApp is unavailable; use the server's restricted Drive integration.
+  // Each photo path has already been checked against the current MD_Staff record.
+  if (typeof MyTaskDrivePhotos !== 'undefined') {
+    const group = pending.slice(0, 5);
+    const paths = group.map(function(item) { return item.file.path; });
+    pending.slice(5).forEach(function(item) { remaining.push(item.key); });
+    if (!group.length) return { success: true, photos: photos, remaining: remaining, photoStatus: 'OK' };
+    const result = MyTaskDrivePhotos.get(paths);
+    group.forEach(function(item) {
+      const dataUrl = result.photos[item.file.path] || null;
+      photos[item.key] = dataUrl;
+      if (dataUrl && dataUrl.length <= 95000) {
+        try { cache.put(item.cacheKey, dataUrl, MYTASK_PHOTO_TTL_); } catch (ignore) {}
+      }
+    });
+    return { success: true, photos: photos, remaining: remaining, photoStatus: result.status || 'OK' };
+  }
 
   // Find the files by name, 10 names per Drive search
   for (let i = 0; i < pending.length; i += 10) {

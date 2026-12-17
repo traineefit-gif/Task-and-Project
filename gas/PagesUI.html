@@ -798,9 +798,9 @@
     }).join('');
 
     // Heatmap: assignee × type
-    const people = {};
+    const people = Object.create(null);
     rows.forEach(row => {
-      const key = personLabel(row.task.Person_In_Charge);
+      const key = personKey(row.task.Person_In_Charge);
       if (!people[key]) people[key] = { value: row.task.Person_In_Charge, counts: {} };
       Object.keys(row.kinds).forEach(type => { people[key].counts[type] = (people[key].counts[type] || 0) + 1; });
     });
@@ -817,12 +817,12 @@
               `<button type="button" data-late-type="${type}">${esc(pt(LATE_LABEL[type]))}</button>`}</th>`).join('')}</tr></thead>
           <tbody>
             ${names.map(name => `<tr>
-              <td class="c-heat-who"><span>${avatarHtml(people[name].value, 24)}${esc(name)}</span></td>
+              <td class="c-heat-who"><span>${avatarHtml(people[name].value, 24)}${esc(personName(people[name].value))}</span></td>
               ${LATE_TYPES.map(type => {
                 const n = type === 'ai' ? 0 : (people[name].counts[type] || 0);
-                const on = S.latePerson === name && S.lateType === type;
+                const on = S.latePerson && personKey(S.latePerson) === name && S.lateType === type;
                 return `<td><button type="button" class="c-heat-cell ${level(n)} ${on ? 'is-on' : ''}"
-                  data-heat-person="${esc(name)}" data-heat-type="${type}" ${n && type !== 'ai' ? '' : 'disabled'}>${type === 'ai' ? '–' : n}</button></td>`;
+                  data-heat-person="${esc(people[name].value)}" data-heat-type="${type}" ${n && type !== 'ai' ? '' : 'disabled'}>${type === 'ai' ? '–' : n}</button></td>`;
               }).join('')}
             </tr>`).join('') || `<tr><td colspan="6" class="muted">${esc(pt('nothingLate'))}</td></tr>`}
           </tbody>
@@ -831,7 +831,7 @@
       </section>`;
 
     const list = rows
-      .filter(row => S.lateType in row.kinds && (!S.latePerson || personLabel(row.task.Person_In_Charge) === S.latePerson))
+      .filter(row => S.lateType in row.kinds && (!S.latePerson || personKey(row.task.Person_In_Charge) === personKey(S.latePerson)))
       .sort((a, b) => b.kinds[S.lateType] - a.kinds[S.lateType]);
     const unit = { over: 'daysLate', late: 'daysLate', stall: 'daysStill', wait: 'daysWaiting' }[S.lateType] || 'daysLate';
     const cards = list.map(row => {
@@ -858,7 +858,7 @@
         ${heat}
         <section class="c-late-list">
           <h3>${esc(pt(LATE_LABEL[S.lateType]))} · ${esc(ptf('nTasks', { n: list.length }))}
-            ${S.latePerson ? `<button type="button" class="c-late-filter" data-late-clear>${esc(S.latePerson)} ✕</button>` : ''}</h3>
+            ${S.latePerson ? `<button type="button" class="c-late-filter" data-late-clear>${esc(personName(S.latePerson))} ✕</button>` : ''}</h3>
           ${cards || `<p class="muted">${esc(pt('nothingLate'))}</p>`}
           <p class="c-note">${esc(pt('clickHint'))}</p>
         </section>
@@ -1094,7 +1094,7 @@
             <h3>${esc(pt('profile'))}</h3>
             <div class="c-profile">
               ${avatarHtml(user.email, 46)}
-              <div><b style="font-size:16px">${esc(user.name || user.email || '—')}</b>
+              <div><b style="font-size:16px">${esc(personName(user.email || user.staffId))}</b>
                 <div class="c-note">${esc(t(user.role || ''))} · ${esc(pt('teamUndefined'))}</div>
                 <div class="c-note">${esc(pt('roleNote'))}</div></div>
             </div>
@@ -1230,13 +1230,10 @@
     const today = todayDate();
     const { extras } = S.team;
     const rows = mainTasks(S.team.rows);
-    const people = {};
+    const people = Object.create(null);
     const order = ['over', 'today', 'doing', 'start', 'wait', 'done'];
     // A task belongs to its first person in charge: the staff record (email) when known
-    const keyOf = value => {
-      const info = personInfo(value);
-      return info ? (info.email || info.staffId) : personLabel(value);
-    };
+    const keyOf = personKey;
     const add = (key, value, info) => {
       if (!people[key]) people[key] = { value, info: info || null, tasks: [], watch: [] };
       return people[key];
@@ -1261,7 +1258,7 @@
         if (people[key] && key !== keyOf(task.Person_In_Charge)) people[key].watch.push({ task, group });
       });
     });
-    const nameOf = key => people[key].info && people[key].info.name ? people[key].info.name : personLabel(people[key].value);
+    const nameOf = key => personName(people[key].value);
     const names = Object.keys(people).sort((a, b) => people[b].tasks.length - people[a].tasks.length || nameOf(a).localeCompare(nameOf(b)));
     const all = names.flatMap(name => people[name].tasks);
     const count = group => all.filter(row => row.group === group).length;
@@ -1290,7 +1287,7 @@
         <section class="c-card-box c-person-card${free ? ' is-free' : ''}" data-team-card="${esc(key)}">
           <div class="c-person-head">
             <span class="c-person-ring c-ring" data-team-person="${esc(person.value)}">${ringSvg(list.length ? mineDone * 100 / list.length : 0, 56, 5, '#1f7a4a', '')}
-              <span class="c-person-avatar">${avatarHtml(person.value, 40)}</span></span>
+              <span class="c-person-avatar">${avatarHtml(person.value, 40, nameOf(key))}</span></span>
             <div><button type="button" class="c-person-name" data-team-person="${esc(person.value)}">${esc(nameOf(key))}</button>
               <small>${esc(sub)}</small></div>
             <div class="c-person-done"><strong>${mineDone}/${list.length}</strong><small>${esc(pt('doneTodayShort'))}</small></div>
@@ -1467,7 +1464,12 @@
     // Team page (Admin and Owner; navigate() sends others to Today)
     team: loadTeamToday,
     // The staff list (names, photos) arrived: the team page shows everyone
-    onPeople() { if (App.view === 'team' && S.team) renderTeamToday(); },
+    onPeople() {
+      if (App.view === 'team' && S.team) renderTeamToday();
+      if (App.view === 'late' && S.late) renderLate();
+      if (App.view === 'settings') renderSettings();
+      if (App.view === 'templatePick' && S.templates) renderPick();
+    },
 
     // After sign-in: enable the new menu items, badge count in the background
     afterLogin() {

@@ -2219,7 +2219,7 @@
       const chosen = picker.chosen.some(item => samePerson(item, value));
       if (!person.available && !chosen) return;
       if (picker.opts.exclude && samePerson(picker.opts.exclude, value)) return;
-      rows.push({ value, name: person.name || personLabel(value), sub: person.position || person.email || '', me: isMe(value) });
+      rows.push({ value, name: personName(value), sub: person.position || person.email || '', me: isMe(value) });
     });
     picker.chosen.forEach(item => {
       if (!rows.some(row => samePerson(row.value, item))) {
@@ -2381,11 +2381,36 @@
       : '');
   }
 
+  // Refresh only people controls, without resetting unsaved detail/form inputs.
+  document.addEventListener('mytask:peoplechange', () => {
+    if (picker.node) renderPicker();
+    if (el('createTaskDialog').open && UI.newAssignee) renderCreatePeople();
+    if (el('createProjectDialog').open && PC.assignee) {
+      renderPcPeople();
+    }
+    if (el('entityDetailDialog').open && UI.detail && UI.entityType === 'task') {
+      const task = UI.detail.task;
+      const name = el('entityContent').querySelector('.c-dgrid .c-person-btn .c-pick-name, .c-dgrid .c-fake-select .c-pick-name');
+      if (name) {
+        name.textContent = personName(task.Person_In_Charge);
+        const old = name.parentNode.querySelector('.c-avatar');
+        if (old) old.outerHTML = avatarHtml(task.Person_In_Charge, 24);
+      }
+      const watchers = el('entityContent').querySelector('.c-dgrid .c-watchers');
+      if (watchers) {
+        const old = Array.from(watchers.querySelectorAll('.c-watcher'));
+        peopleList(task.Related_Person_In_Charge).forEach((person, index) => {
+          if (old[index]) old[index].outerHTML = watchersHtml([person], '', false);
+        });
+      }
+    }
+  });
+
   // ---- create popup ----
   function renderCreatePeople() {
     const me = isMe(UI.newAssignee);
     el('ctAssigneeAvatar').innerHTML = avatarHtml(UI.newAssignee, 24);
-    el('ctAssignee').textContent = (me ? (App.user.name || personName(UI.newAssignee)) + ' ' + mt('meParen') : personName(UI.newAssignee));
+    el('ctAssignee').textContent = (me ? personName(UI.newAssignee) + ' ' + mt('meParen') : personName(UI.newAssignee));
     el('ctWatchers').innerHTML = watchersHtml(UI.newWatchers, 'ctWatchersAdd', true);
   }
 
@@ -2777,7 +2802,7 @@
     const me = isMe(PC.assignee);
     el('pcAssigneeAvatar').innerHTML = avatarHtml(PC.assignee, 24);
     el('pcAssignee').textContent = me
-      ? (App.user.name || personName(PC.assignee)) + ' ' + mt('meParen')
+      ? personName(PC.assignee) + ' ' + mt('meParen')
       : personName(PC.assignee);
     el('pcWatchers').innerHTML = watchersHtml(PC.watchers, 'pcWatchersAdd', true);
   }
@@ -3997,7 +4022,7 @@
           <div class="mt-row-meta">
             ${esc(displayDate(task.Due_Date))}
             ·
-            ${esc(task.Person_In_Charge || '—')}
+            ${esc(personNames(task.Person_In_Charge))}
           </div>
 
         </div>
@@ -4054,7 +4079,7 @@
           <label>${esc(mt('assignee'))}</label>
 
           <div class="mt-value">
-            ${esc(project.Person_In_Charge || '—')}
+            ${esc(personNames(project.Person_In_Charge))}
           </div>
 
         </div>

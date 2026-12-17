@@ -444,7 +444,7 @@
     const people = App.people && App.people.list ? App.people.list.filter(person => person.available) : [];
     if (people.length) return people.length;
     const seen = new Set();
-    (data ? data.open.concat(data.done) : []).forEach(task => seen.add(personLabel(task.Person_In_Charge)));
+    (data ? data.open.concat(data.done) : []).forEach(task => seen.add(personKey(task.Person_In_Charge)));
     return seen.size;
   }
 
@@ -604,11 +604,11 @@
       </section>`;
 
     // ---- workload per person
-    const people = {};
+    const people = Object.create(null);
     open.forEach(task => {
       const value = textValue(task.Person_In_Charge).split(',')[0].trim();
       if (!value) return;
-      const key = personLabel(value);
+      const key = personKey(value);
       if (!people[key]) people[key] = { value, n: 0, kinds: { doing: 0, over: 0, wait: 0, start: 0 }, doing: null };
       const person = people[key];
       person.n++;
@@ -718,7 +718,7 @@
     const byLate = Object.values(people).filter(person => person.kinds.over >= 2).sort((a, b) => b.kinds.over - a.kinds.over)[0];
     if (byLate) {
       const longWait = lateList.filter(row => row.kind === 'wait' && (row.days || 0) >= 3 &&
-        personLabel(textValue(row.task.Person_In_Charge).split(',')[0]) === personLabel(byLate.value))[0];
+        personKey(row.task.Person_In_Charge) === personKey(byLate.value))[0];
       look.push(longWait
         ? ltf('lookLateWait', { p: personName(byLate.value), n: byLate.kinds.over, d: longWait.days })
         : ltf('lookLate', { p: personName(byLate.value), n: byLate.kinds.over }));
@@ -1006,9 +1006,8 @@
 
   function staffName(staffId) {
     const person = staffById(staffId);
-    if (person) return person.name || person.email;
-    const info = App.people && App.people.byStaffId[staffId];
-    return info ? info.name : (staffId || '—');
+    if (person) return person.name || '—';
+    return personName(staffId);
   }
 
   function logDetail(row) {
