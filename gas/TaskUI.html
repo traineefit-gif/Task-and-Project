@@ -832,7 +832,7 @@
         </div>
 
         <div class="mt-field">
-          <label><span data-mt="project">โปรเจกต์</span><button type="button" class="c-tip" data-tip aria-label="ไม่บังคับ · พิมพ์ค้นหาได้ · มีเฉพาะโปรเจกต์ที่คุณเกี่ยวข้องและยังไม่ปิด" data-mt-aria="helpProject"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpProject">ไม่บังคับ · พิมพ์ค้นหาได้ · มีเฉพาะโปรเจกต์ที่คุณเกี่ยวข้องและยังไม่ปิด</span></button></label>
+          <label><span data-mt="project">โปรเจกต์</span><button type="button" class="c-tip" data-tip aria-label="ไม่บังคับ · พิมพ์ค้นหาได้ · โปรเจกต์ที่มีงานมากที่สุดอยู่บนสุด · มีเฉพาะโปรเจกต์ที่คุณเกี่ยวข้องและยังไม่ปิด" data-mt-aria="helpProject"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpProject">ไม่บังคับ · พิมพ์ค้นหาได้ · โปรเจกต์ที่มีงานมากที่สุดอยู่บนสุด · มีเฉพาะโปรเจกต์ที่คุณเกี่ยวข้องและยังไม่ปิด</span></button></label>
           <button type="button" class="c-fake-select c-person-btn" id="ctProjectBtn" aria-haspopup="listbox">
             <span id="ctProjectName" class="c-pick-name">— ไม่มี —</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
@@ -1585,13 +1585,14 @@
     addIt: ['เพิ่ม', 'Add', '追加'],
     subtaskNotStarted: ['เพิ่มงานย่อยแล้ว แต่เปลี่ยนเป็น “กำลังทำ” ไม่สำเร็จ', 'Subtask added, but it could not be set to “In progress”', 'サブタスクは追加されましたが「進行中」にできませんでした'],
     searchProject: ['ค้นหาชื่อหรือรหัสโปรเจกต์', 'Search Project', 'プロジェクトを検索'],
+    openTasksN: ['{n} งานที่ยังไม่เสร็จ', '{n} open tasks', '未完了 {n} 件'],
     noProjectFound: ['ไม่พบโปรเจกต์นี้', 'No Project Found', '見つかりません'],
     searchPeople: ['ค้นหาชื่อ', 'Search A Name', '名前で検索'],
     noPeople: ['ไม่พบชื่อนี้', 'No One Found', '見つかりません'],
     pickDone: ['เสร็จ', 'Done', '完了'],
     handOverNote: ['ถ้าเลือกคนอื่น คุณจะอยู่ในผู้เกี่ยวข้อง และแก้ไขงานนี้ไม่ได้อีก', 'If you pick someone else, you become a watcher and can no longer edit this task', '他の人を選ぶと、あなたは関係者になり、このタスクを編集できなくなります'],
     helpPriority: ['เลือก สูง ปานกลาง หรือ ต่ำ', 'Pick High, Medium or Low', '高・中・低から選択'],
-    helpProject: ['ไม่บังคับ · พิมพ์ค้นหาได้ · มีเฉพาะโปรเจกต์ที่คุณเกี่ยวข้องและยังไม่ปิด', 'Optional · type to search · only open projects you are part of', '任意・参加中で未完了のプロジェクトのみ'],
+    helpProject: ['ไม่บังคับ · พิมพ์ค้นหาได้ · โปรเจกต์ที่มีงานมากที่สุดอยู่บนสุด · มีเฉพาะโปรเจกต์ที่คุณเกี่ยวข้องและยังไม่ปิด', 'Optional · type to search · busiest projects first · only open projects you are part of', '任意・検索可・タスクの多い順・参加中で未完了のプロジェクトのみ'],
     helpSubtasks: ['ไม่บังคับ · ใช้เทมเพลตเพื่อเพิ่มหลายงานพร้อมกัน', 'Optional · use a template to add several at once', '任意・テンプレートでまとめて追加'],
     aiCreateNote: ['หลังสร้าง AI จะแปลชื่องานและเสนอค่าให้ช่องที่ว่าง (RULE-11) — ยังไม่เปิดใช้งาน', 'After you create it, AI translates it and suggests values for blank fields (RULE-11) — not available yet', '作成後、AIが翻訳し空欄の値を提案します（RULE-11）— まだ使えません'],
     voiceInput: ['ป้อนด้วยเสียง', 'Voice Input', '音声入力'],
@@ -1649,7 +1650,7 @@
     completeParentQ: ['ปิดงานหลัก “{name}” เลยไหม?', 'Complete the parent task “{name}”?', '親タスク「{name}」を完了しますか？'],
     notYet: ['ยังก่อน', 'Not Yet', 'まだ'],
     completeParent: ['ปิดงานหลัก', 'Complete Parent', '親タスクを完了'],
-    parentNeverAuto: ['งานหลักที่ “รอ” หรือ “พักไว้” จะไม่ปิดเอง ต้องมีคนยืนยัน', 'A Waiting or Pending parent task does not close by itself (a person confirms)', '「待ち」「保留」の親タスクは自動で閉じません（人が確認）'],
+    parentNeverAuto: ['งานหลักจะไม่ปิดเอง ถึงงานย่อยจะเสร็จครบ ต้องมีคนกดยืนยัน', 'The main task never closes by itself, even when every subtask is done (a person confirms)', 'サブタスクがすべて完了しても親タスクは自動で閉じません（人が確認）'],
     timeBreakdown: ['แบ่งเวลา · รวม {t}', 'Time breakdown · {t} total', '時間内訳・合計 {t}'],
     noSubtasks: ['ยังไม่มีงานย่อย', 'No Subtasks Yet', 'サブタスクはまだありません'],
     open: ['เปิด', 'Open', '開く'],
@@ -3168,7 +3169,9 @@
           .map(project => ({
           value: project.ID_Project,
           name: localizedName(project, 'Project_Name') || project.ID_Project,
-          sub: project.ID_Project,
+          // Busiest first (the server sorts): show how many tasks are still open
+          sub: project.ID_Project + (Number(project.openTasks) > 0
+            ? ' · ' + mt('openTasksN').replace('{n}', Number(project.openTasks)) : ''),
           words: [project.ID_Project, project.Project_Name, project.Project_Name_TrTH, project.Project_Name_TrEN, project.Project_Name_TrJP]
         })).filter(row => !text || row.words.some(part => String(part || '').toLowerCase().includes(text)));
         return text ? rows : [{ value: '', name: mt('noneProject'), sub: '' }].concat(rows);

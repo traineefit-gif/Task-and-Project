@@ -179,9 +179,10 @@
 
         <!-- DESIGN C: page header (title + date + actions) -->
         <section class="hero c-hero">
-          <div>
+          <!-- Title with the date beside it (no second line) -->
+          <div class="c-title-line">
             <h1 data-i18n="teamTasks">งานของทีม</h1>
-            <p class="sub" id="kanbanDateLine">—</p>
+            <span class="c-title-date" id="kanbanDateLine">—</span>
           </div>
           <div class="c-hero-actions">
             <button type="button" id="useTemplateButton" class="secondary" disabled>
@@ -441,7 +442,46 @@
                 data-placeholder="searchTasks"
                 placeholder="ค้นหางาน…"
               >
+              <!-- Cards shown / all (was on its own line under the search box) -->
+              <span id="kanbanSummary" class="c-search-count">—</span>
             </label>
+
+            <!-- Priority, refresh and view switcher: on the same line as the search box -->
+            <label class="c-chip-select c-chip-small">
+              <select id="kanbanPriority" data-i18n-aria="priority" aria-label="ความสำคัญ">
+                <option value="" data-i18n="allPriorities">ทุกความสำคัญ</option>
+                <option value="P01" data-i18n="P01">สูง</option>
+                <option value="P02" data-i18n="P02">ปานกลาง</option>
+                <option value="P03" data-i18n="P03">ต่ำ</option>
+              </select>
+            </label>
+            <!-- Admin / Owner: how far back the "Done" column goes (less to load) -->
+            <label class="c-chip-select c-chip-small" hidden>
+              <select id="kanbanDoneRange" data-i18n-aria="doneRangeLabel" aria-label="งานที่เสร็จย้อนหลัง">
+                <option value="7" data-i18n="doneRange7">เสร็จใน 1 สัปดาห์</option>
+                <option value="30" data-i18n="doneRange30" selected>เสร็จใน 1 เดือน</option>
+                <option value="60" data-i18n="doneRange60">เสร็จใน 2 เดือน</option>
+              </select>
+            </label>
+            <button type="button" id="kanbanRefreshButton" class="c-icon-btn"
+              data-i18n-title="refresh" title="รีเฟรชข้อมูล" data-i18n-aria="refresh" aria-label="รีเฟรชข้อมูล">
+              <svg class="c-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+            </button>
+            <!-- DESIGN C: view switcher (like the view options of a file manager) -->
+            <div class="c-viewswitch" role="group" data-i18n-aria="viewLabel" aria-label="มุมมอง">
+              <button type="button" data-kanban-view="board" data-i18n-title="viewBoard" title="" aria-pressed="true">
+                <span aria-hidden="true">▥</span><span data-i18n="viewBoard">บอร์ด</span>
+              </button>
+              <button type="button" data-kanban-view="cards" data-i18n-title="viewCards" title="" aria-pressed="false">
+                <span aria-hidden="true">▦</span><span data-i18n="viewCards">การ์ดใหญ่</span>
+              </button>
+              <button type="button" data-kanban-view="list" data-i18n-title="viewList" title="" aria-pressed="false">
+                <span aria-hidden="true">☰</span><span data-i18n="viewList">รายการ</span>
+              </button>
+              <button type="button" data-kanban-view="details" data-i18n-title="viewDetails" title="" aria-pressed="false">
+                <span aria-hidden="true">▤</span><span data-i18n="viewDetails">รายละเอียด</span>
+              </button>
+            </div>
 
             <!-- kept for the existing filter code: the chips above set it -->
             <select id="kanbanScope" hidden>
@@ -455,47 +495,19 @@
 
           </form>
 
-          <!-- Kept from the current app: count, priority filter, refresh, view switcher -->
-          <div class="c-filterbar2">
-            <span id="kanbanSummary" class="muted">—</span>
+          <!-- "Show on hold / cancelled" taken off the screen (kept hidden: the board code reads them) -->
+          <div class="c-filterbar2" hidden>
             <!-- Show hidden statuses: on the same row as priority / refresh (under the search box) -->
-            <label class="check-option">
+            <label class="check-option" hidden>
               <input id="kanbanShowPending" type="checkbox">
               <span data-i18n="showPending">แสดงงานพัก</span>
               <span id="kanbanPendingCount" class="c-count">(0)</span>
             </label>
-            <label class="check-option">
+            <label class="check-option" hidden>
               <input id="kanbanShowCancelled" type="checkbox">
               <span data-i18n="showCancelled">แสดงงานยกเลิก</span>
               <span id="kanbanCancelledCount" class="c-count">(0)</span>
             </label>
-            <label class="c-chip-select c-chip-small">
-              <select id="kanbanPriority" data-i18n-aria="priority" aria-label="ความสำคัญ">
-                <option value="" data-i18n="allPriorities">ทุกความสำคัญ</option>
-                <option value="P01" data-i18n="P01">สูง</option>
-                <option value="P02" data-i18n="P02">ปานกลาง</option>
-                <option value="P03" data-i18n="P03">ต่ำ</option>
-              </select>
-            </label>
-            <button type="button" id="kanbanRefreshButton" class="c-icon-btn"
-              data-i18n-title="refresh" title="รีเฟรชข้อมูล" data-i18n-aria="refresh" aria-label="รีเฟรชข้อมูล">
-              <svg class="c-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
-            </button>
-            <!-- DESIGN C: view switcher (like the view options of a file manager) -->
-            <div class="c-viewswitch" role="group" data-i18n-aria="viewLabel" aria-label="มุมมอง">
-              <button type="button" data-kanban-view="board" aria-pressed="true">
-                <span aria-hidden="true">▥</span><span data-i18n="viewBoard">บอร์ด</span>
-              </button>
-              <button type="button" data-kanban-view="cards" aria-pressed="false">
-                <span aria-hidden="true">▦</span><span data-i18n="viewCards">การ์ดใหญ่</span>
-              </button>
-              <button type="button" data-kanban-view="list" aria-pressed="false">
-                <span aria-hidden="true">☰</span><span data-i18n="viewList">รายการ</span>
-              </button>
-              <button type="button" data-kanban-view="details" aria-pressed="false">
-                <span aria-hidden="true">▤</span><span data-i18n="viewDetails">รายละเอียด</span>
-              </button>
-            </div>
           </div>
 
           </div>

@@ -265,7 +265,8 @@ function myTaskProjectPaged_(
 // ==========================================
 
 // Projects the user can read that are still open (not completed, not cancelled),
-// newest ID first. Only what the "Project" box needs.
+// the busiest first: most open tasks (not done / not cancelled), then most tasks,
+// then the newest ID. Only what the "Project" box needs.
 function getMyTaskProjectOptions() {
 
   const user = requireMyTaskUser_();
@@ -275,27 +276,81 @@ function getMyTaskProjectOptions() {
     MYTASK_CONFIG.STATUS.CANCEL
   ];
 
+  const projectQuery = {
+    select: [
+      'ID_Project',
+      'Project_Name',
+      'Project_Name_TrTH',
+      'Project_Name_TrEN',
+      'Project_Name_TrJP',
+      'Person_In_Charge',
+      'Related_Person_In_Charge',
+      'ID_Status',
+      'ID_ProjectType'
+    ].join(','),
+    order: 'ID_Project.desc'
+  };
+
+  // Only two small columns of the tasks that belong to a project (for the counts)
+  const taskQuery = {
+    select: 'ID_Task,ID_Project,ID_Status',
+    ID_Project: 'not.is.null',
+    order: 'ID_Task.asc'
+  };
+
+  // Speed: the first page of projects and of tasks are read at the same time
+  const reads = myTaskSupabaseParallel_([
+    { table: 'TD_Project', query: myTaskProjectFirstPage_(projectQuery) },
+    { table: 'TD_Task', query: myTaskProjectFirstPage_(taskQuery) }
+  ]);
+
   const projects = myTaskProjectPaged_(
     'TD_Project',
-    {
-      select: [
-        'ID_Project',
-        'Project_Name',
-        'Project_Name_TrTH',
-        'Project_Name_TrEN',
-        'Project_Name_TrJP',
-        'Person_In_Charge',
-        'Related_Person_In_Charge',
-        'ID_Status',
-        'ID_ProjectType'
-      ].join(','),
-      order: 'ID_Project.desc'
-    },
+    projectQuery,
     function(project) {
       return !closed.includes(project.ID_Status) &&
         myTaskCanReadProject_(user, project);
-    }
+    },
+    myTaskParallelValue_(reads[0])
   );
+
+  // Task counts per project. Without them the list still works (newest first).
+  const counts = {};
+
+  try {
+
+    myTaskProjectPaged_(
+      'TD_Task',
+      taskQuery,
+      function(task) {
+        const id = String(task.ID_Project || '').trim();
+        if (!id) return false;
+        const count = counts[id] || (counts[id] = { open: 0, total: 0 });
+        count.total++;
+        if (!closed.includes(task.ID_Status)) count.open++;
+        return false; // only counted, not kept
+      },
+      reads[1].ok ? reads[1].value : undefined
+    );
+
+  } catch (error) {
+
+    console.warn('Project task counts not read: ' + error.message);
+
+  }
+
+  const countOf = function(project) {
+    return counts[String(project.ID_Project || '').trim()] || { open: 0, total: 0 };
+  };
+
+  // Busiest first; the original order (newest ID first) breaks ties
+  projects.forEach(function(project, index) { project.__order = index; });
+
+  projects.sort(function(a, b) {
+    const ca = countOf(a);
+    const cb = countOf(b);
+    return (cb.open - ca.open) || (cb.total - ca.total) || (a.__order - b.__order);
+  });
 
   // Project types, to narrow the list by type. Without them the list still works.
   let types = [];
@@ -329,6 +384,7 @@ function getMyTaskProjectOptions() {
       return {
         ID_Project: project.ID_Project,
         ID_ProjectType: project.ID_ProjectType,
+        openTasks: countOf(project).open,
         Project_Name: project.Project_Name,
         Project_Name_TrTH: project.Project_Name_TrTH,
         Project_Name_TrEN: project.Project_Name_TrEN,

@@ -3104,6 +3104,48 @@ dialog[open]::backdrop { animation: c-fade-in .22s ease; }
   .c-today-add .c-btn-voice span { display: none; }
 }
 
+/* ---------- Kanban head: date beside the title; one filter line ---------- */
+.c-title-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; min-width: 0; }
+.c-title-line h1 { margin: 0; }
+.c-title-date { color: #8e8e93; font-size: 14px; font-weight: 600; white-space: nowrap; }
+/* chips · search (with the count inside) · priority · refresh · views, all on one line */
+.c-filterbar { margin-bottom: 12px; }
+.c-filterbar .c-search { flex: 1 1 150px; min-width: 140px; }
+.c-search-count { flex: none; color: #8e8e93; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.c-filterbar .c-viewswitch { margin-left: 0; }
+#kanbanSummary.c-search-count { flex-basis: auto; margin-left: auto; }
+/* Medium screens: the view buttons show their icon only (name on hover), so the
+   whole filter line still fits on one row */
+@media (min-width: 761px) and (max-width: 1499px) {
+  .c-filterbar .c-viewswitch button { padding: 0 10px; }
+  .c-filterbar .c-viewswitch button span[data-i18n] { display: none; }
+}
+@media (max-width: 760px) {
+  .c-title-date { font-size: 12.5px; }
+  #kanbanSummary.c-search-count { flex-basis: auto; margin-left: auto; }
+}
+
+/* ---------- Overview · Kanban fits the screen: no page scroll ----------
+   The page is exactly one screen high; the board takes the space that is left
+   and each column scrolls inside itself. Cards / list / details views scroll
+   inside the same space. Phones and very low windows keep normal scrolling. */
+@media (min-width: 761px) and (min-height: 560px) {
+  .main:has(> #viewDashboard:not([hidden])) { padding-bottom: 0; }
+  #viewDashboard {
+    display: flex; flex-direction: column;
+    height: 100vh; height: 100dvh; padding-bottom: 14px; overflow: hidden;
+  }
+  #viewDashboard > .c-hero,
+  #viewDashboard > .c-summary { flex: none; }
+  #viewDashboard > .kanban-panel {
+    display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; margin-bottom: 0;
+  }
+  #viewDashboard .kanban-sticky-bar { position: static; flex: none; }
+  #viewDashboard #kanbanBoard { flex: 1 1 auto; min-height: 0; align-items: stretch; padding-bottom: 4px; }
+  #viewDashboard .kanban-column { height: auto; min-height: 0; }
+  #viewDashboard #kanbanAltView { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-bottom: 4px; }
+}
+
 /* =========================================
    PROJECTS: % DONE (SQL 006) · TABLE OR CARDS
 ========================================= */

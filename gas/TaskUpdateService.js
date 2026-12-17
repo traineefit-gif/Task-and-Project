@@ -362,9 +362,8 @@ function myTaskOpenSubtaskCount_(taskId) {
 }
 
 
-// Main task follows its subtasks:
-// - every subtask ticked (cancelled ones left out) and the main task is Not started /
-//   In progress -> Done (a Waiting / On hold main task stays as it is)
+// Main task follows its subtasks (one way only):
+// - every subtask ticked does NOT close the main task (a person closes it)
 // - a Done main task goes back to In progress when a subtask is opened again or added
 function myTaskSyncParentStatus_(childId, parentId, user, childStatus) {
 
@@ -410,14 +409,9 @@ function myTaskSyncParentStatus_(childId, parentId, user, childStatus) {
 
   let target = '';
 
+  // Every subtask ticked no longer closes the main task by itself:
+  // the person closes the main task when it is really finished.
   if (
-    allDone &&
-    [STATUS.NOT_START, STATUS.ONGOING].includes(parent.ID_Status)
-  ) {
-
-    target = STATUS.COMPLETED;
-
-  } else if (
     !allDone &&
     parent.ID_Status === STATUS.COMPLETED &&
     // opened again or newly added (cancelling a subtask does not reopen the main task)

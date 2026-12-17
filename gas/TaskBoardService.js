@@ -16,9 +16,13 @@ function getMyTaskBoard(options) {
 
   // Speed: the Team page and the late / waiting list (Admin, Owner) only need the
   // tasks that are still open and the ones finished today, not every task ever made
+  //
+  // Kanban of Admin / Owner: the same, but "Done" holds the tasks finished in the last
+  // 7, 30 or 60 days (doneDays), so the page does not load every task ever finished.
+  // The priority filter is applied here too; a search still reads everything.
   if (options && options.openOnly === true && config.scope === 'all' &&
-      !config.status && !config.priority && !config.search && myTaskCanAccessAll_(user)) {
-    return myTaskOpenBoard_(user, config, options.withExtras === true);
+      !config.status && !config.search && myTaskCanAccessAll_(user)) {
+    return myTaskOpenBoard_(user, config, options.withExtras === true, myTaskDoneDays_(options.doneDays));
   }
 
   // Speed (Design C): standard / actual time, waiting since in the same answer
@@ -57,22 +61,61 @@ const MYTASK_OPEN_BOARD_COLUMNS = [
   'Start_Date', 'Due_Date', 'Completed_Date'
 ].join(',');
 
-function myTaskOpenBoard_(user, config, withExtras) {
+// 7, 30 or 60; anything else = 1 (today only, as the Team page uses it)
+function myTaskDoneDays_(value) {
+  const days = Number(value);
+  return [7, 30, 60].includes(days) ? days : 1;
+}
+
+// PostgREST "or" filter: Completed_Date within the last `days` days (today included).
+// Completed_Date is text: 2026-12-17, 2026/12/17 or 17/12/2026 (a time may follow).
+// The two year-first forms sort like dates, so "from that day on" is one comparison
+// (only rows written in that form); day-first dates are listed day by day.
+function myTaskDoneSinceFilter_(today, days) {
+
+  if (days <= 1) {
+    const parts = today.split('-');
+    return '(' + [
+      'Completed_Date.like.' + today + '*',
+      'Completed_Date.like.' + parts.join('/') + '*',
+      'Completed_Date.like.' + parts[2] + '/' + parts[1] + '/' + parts[0] + '*'
+    ].join(',') + ')';
+  }
+
+  const from = myTaskOverviewAddDays_(today, -(days - 1));
+  const clauses = [
+    'and(Completed_Date.gte.' + from + ',Completed_Date.like.____-__-__*)',
+    'and(Completed_Date.gte.' + from.replace(/-/g, '/') + ',Completed_Date.like.____/__/__*)'
+  ];
+
+  for (let i = 0; i < days; i++) {
+    const parts = myTaskOverviewAddDays_(from, i).split('-');
+    clauses.push('Completed_Date.like.' + parts[2] + '/' + parts[1] + '/' + parts[0] + '*');
+  }
+
+  return '(' + clauses.join(',') + ')';
+
+}
+
+function myTaskOpenBoard_(user, config, withExtras, doneDays) {
 
   const today = myTaskDashboardToday_();                  // yyyy-MM-dd
-  const parts = today.split('-');
-  // Completed_Date is text: 2026-12-17, 2026/12/17 or 17/12/2026 (a time may follow)
-  const doneToday = [
-    'Completed_Date.like.' + today + '*',
-    'Completed_Date.like.' + parts.join('/') + '*',
-    'Completed_Date.like.' + parts[2] + '/' + parts[1] + '/' + parts[0] + '*'
-  ].join(',');
+  const days = myTaskDoneDays_(doneDays);
 
   const openQuery = { select: MYTASK_OPEN_BOARD_COLUMNS, ID_Status: 'in.(S01,S02,S03,S05)', order: 'ID_Task.asc' };
+  const doneQuery = {
+    select: MYTASK_OPEN_BOARD_COLUMNS, ID_Status: 'eq.S04',
+    or: myTaskDoneSinceFilter_(today, days), order: 'ID_Task.asc', limit: 5000
+  };
+
+  if (config.priority) {
+    openQuery.ID_Priority = 'eq.' + config.priority;
+    doneQuery.ID_Priority = 'eq.' + config.priority;
+  }
 
   const reads = myTaskSupabaseParallel_([
     { table: 'TD_Task', query: myTaskProjectFirstPage_(openQuery) },
-    { table: 'TD_Task', query: { select: MYTASK_OPEN_BOARD_COLUMNS, ID_Status: 'eq.S04', or: '(' + doneToday + ')', order: 'ID_Task.asc', limit: 5000 } }
+    { table: 'TD_Task', query: doneQuery }
   ]);
 
   const tasks = myTaskProjectPaged_('TD_Task', openQuery, function() { return true; },
@@ -90,6 +133,7 @@ function myTaskOpenBoard_(user, config, withExtras) {
     role: user.role,
     scope: config.scope,
     openOnly: true,
+    doneDays: days,
     tasks: tasks,
     total: tasks.length
   };

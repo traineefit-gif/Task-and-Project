@@ -208,6 +208,47 @@
 .c-team-list { position: relative; overflow-y: auto; padding-right: 3px; }
 .c-person-card.is-free { opacity: .78; }
 
+/* Every person card is the same height, however many tasks it has;
+   the task list scrolls inside the card. Click the card to open it large. */
+.c-team-grid .c-person-card {
+  display: flex; flex-direction: column; height: 410px; cursor: zoom-in;
+  transition: box-shadow .15s, transform .15s;
+}
+.c-team-grid .c-person-card:hover { box-shadow: 0 4px 18px rgba(0,0,0,.10); }
+.c-team-grid .c-person-card .c-team-list { flex: 1 1 auto; min-height: 0; }
+.c-team-grid .c-person-card .c-team-none { flex: 1 1 auto; display: grid; place-items: center; }
+.c-team-grid .c-person-card .c-pbar { margin-bottom: 4px; }
+
+/* The large card (dialog) */
+.c-team-zoom {
+  width: min(980px, 94vw); height: min(88vh, 940px); max-height: none; padding: 0;
+  border: 0; border-radius: 22px; overflow: hidden;
+}
+.c-team-zoom[open] { display: flex; flex-direction: column; }
+.c-team-zoom .c-zoom-close {
+  position: absolute; top: 14px; right: 14px; z-index: 2; display: grid; place-items: center;
+  width: 32px; height: 32px; padding: 0; color: #636366; background: rgba(118,118,128,.14);
+  border: 0; border-radius: 50%; font-size: 16px; cursor: pointer;
+}
+.c-team-zoom .c-person-card {
+  display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; height: 100%;
+  padding: 22px 24px 16px; border-radius: 0; box-shadow: none; opacity: 1; cursor: default;
+}
+.c-team-zoom .c-person-head { padding-right: 44px; margin-bottom: 14px; }
+.c-team-zoom .c-person-name { font-size: 22px; }
+.c-team-zoom .c-pbar { height: 9px; margin-bottom: 10px; }
+.c-team-zoom .c-team-list {
+  flex: 1 1 auto; min-height: 0; display: grid; align-content: start;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); column-gap: 20px;
+}
+.c-team-zoom .c-watch { grid-column: 1 / -1; }
+.c-team-zoom .c-watch-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); column-gap: 12px; }
+.c-team-zoom .c-team-none { flex: 1 1 auto; display: grid; place-items: center; }
+@media (max-width: 760px) {
+  .c-team-zoom { width: 100vw; height: 100dvh; max-width: 100vw; border-radius: 0; }
+  .c-team-zoom .c-person-card { padding: 16px 14px 12px; }
+}
+
 @media (max-width: 1100px) {
   .c-late-body, .c-edit-body, .c-set-grid { grid-template-columns: minmax(0, 1fr); }
   .c-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -342,7 +383,7 @@
     alsoWatcher: ['เกี่ยวข้องในฐานะผู้ติดตามด้วย', 'Also involved as a watcher', 'ウォッチャーとしても関与'],
     assigneeIs: ['ผู้รับผิดชอบ: {p}', 'Assignee: {p}', '担当：{p}'],
     dayOfWaiting: ['รอวันที่ {n}', 'Day {n} Of Waiting', '待ち{n}日目'],
-    teamHint: ['คลิกชื่อเพื่อดูคัมบังของคนนั้น · คลิกงานเพื่อดูรายละเอียด · หน้านี้ไว้ดูอย่างเดียว ปิดหรือแก้งานในรายละเอียดการ์ด', 'Click a name to see that person’s kanban · click a task for card details · this screen is for viewing; complete or change tasks in card details', '名前でその人のかんばん・タスクで詳細・この画面は閲覧用（完了や変更はカード詳細で）'],
+    teamHint: ['คลิกกรอบของแต่ละคนเพื่อขยายดูงานทั้งหมด · คลิกชื่อเพื่อดูคัมบังของคนนั้น · คลิกงานเพื่อดูรายละเอียด · หน้านี้ไว้ดูอย่างเดียว ปิดหรือแก้งานในรายละเอียดการ์ด', 'Click a person’s card to see all their tasks large · click a name to see that person’s kanban · click a task for card details · this screen is for viewing; complete or change tasks in card details', 'カードをクリックで拡大表示・名前でその人のかんばん・タスクで詳細・この画面は閲覧用（完了や変更はカード詳細で）'],
     nobodyToday: ['วันนี้ยังไม่มีงานของทีม', 'No team tasks for today', '今日のチームタスクはありません'],
     noTasksToday: ['ไม่มีงาน', 'No Tasks', 'タスクなし']
   };
@@ -1021,7 +1062,6 @@
   function renderSettings() {
     const user = App.user || {};
     const startView = readPref('startView', 'dashboard');
-    const scope = readPref('kanbanScope', 'mine');
     const langTile = (code, glyph, label, disabled) => `
       <button type="button" class="c-lang-tile" data-set-lang="${code}" aria-pressed="${App.language === code}" ${disabled ? `disabled title="${esc(pt('notReady'))}"` : ''}>
         <b>${glyph}</b><span>${label}</span>
@@ -1049,13 +1089,7 @@
               <button type="button" class="c-start-tile" data-set-start="dashboard" aria-pressed="${startView === 'dashboard'}"><i>${icon('columns', 15)}</i>${esc(t('dashboard'))}</button>
             </div>
           </section>
-          <section class="c-card-box c-set-card">
-            <h3>${esc(pt('kanbanDefault'))}</h3>
-            <div class="c-chips">
-              <button type="button" class="c-chip-btn" data-set-scope="mine" aria-pressed="${scope === 'mine'}">${esc(pt('mine'))}</button>
-              <button type="button" class="c-chip-btn" data-set-scope="team" aria-pressed="${scope === 'team'}">${esc(pt('team'))}</button>
-            </div>
-          </section>
+          <!-- "Default kanban filter" removed: Admin / Owner always start on Team, Staff on Mine -->
           <section class="c-card-box c-set-card">
             <h3>${esc(pt('profile'))}</h3>
             <div class="c-profile">
@@ -1151,27 +1185,45 @@
       </button>`;
   }
 
-  // One person's card shows 5 tasks; the rest scroll inside that card only (like a kanban column)
-  const TEAM_CARD_ROWS = 5;
+  // Every person card has the same fixed height (CSS: .c-team-grid .c-person-card);
+  // the task list scrolls inside the card. Clicking a card opens it large (below).
 
-  function fitTeamLists() {
-    document.querySelectorAll('#todayTeam .c-team-list').forEach(list => {
-      const rows = list.querySelectorAll('.c-team-row');
-      list.style.maxHeight = '';
-      if (rows.length <= TEAM_CARD_ROWS) return;
-      const last = rows[TEAM_CARD_ROWS - 1];
-      if (!last.offsetHeight) return;
-      list.style.maxHeight = (last.offsetTop + last.offsetHeight) + 'px';
-    });
+  // ---------- the large card ----------
+  function zoomDialog() {
+    let dialog = $p('teamZoomDialog');
+    if (!dialog) {
+      dialog = document.createElement('dialog');
+      dialog.id = 'teamZoomDialog';
+      dialog.className = 'c-team-zoom';
+      // A click on the dark area around the card closes it
+      dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+      dialog.addEventListener('close', () => { S.zoomKey = null; });
+      document.body.appendChild(dialog);
+    }
+    return dialog;
   }
 
-  let teamFitFrame = 0;
-  window.addEventListener('resize', () => {
-    cancelAnimationFrame(teamFitFrame);
-    teamFitFrame = requestAnimationFrame(() => {
-      if (App.view === 'team') fitTeamLists();
-    });
-  });
+  function fillZoom() {
+    const dialog = $p('teamZoomDialog');
+    const html = S.zoomKey && S.teamCards && S.teamCards[S.zoomKey];
+    if (!dialog || !html) return false;
+    dialog.innerHTML = `<button type="button" class="c-zoom-close" data-zoom-close aria-label="${esc(pt('cancel'))}">✕</button>` + html;
+    return true;
+  }
+
+  function openZoom(key) {
+    S.zoomKey = key;
+    const dialog = zoomDialog();
+    if (!fillZoom()) { S.zoomKey = null; return; }
+    if (!dialog.open) dialog.showModal();
+    const list = dialog.querySelector('.c-team-list');
+    if (list) list.scrollTop = 0;
+  }
+
+  function closeZoom() {
+    const dialog = $p('teamZoomDialog');
+    if (dialog && dialog.open) dialog.close();
+  }
 
   function renderTeamToday() {
     if (!S.team) return;
@@ -1221,6 +1273,8 @@
       return `<div class="c-tile" style="--g:${look.color};--gb:${bg}"><span>${esc(t(look.label))}</span><strong>${count(group)}</strong></div>`;
     }).join('');
 
+    // One card per person (same html in the grid and in the large card)
+    S.teamCards = {};
     const cards = names.map(key => {
       const person = people[key];
       const list = person.tasks.slice().sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
@@ -1229,14 +1283,11 @@
         const n = list.filter(row => row.group === group).length;
         return n ? `<span style="flex:${n};background:${GROUP_LOOK[group].color}"></span>` : '';
       }).join('');
-      const legend = order.map(group => {
-        const n = list.filter(row => row.group === group).length;
-        return n ? `<span><i style="background:${GROUP_LOOK[group].color}"></i>${esc(t(GROUP_LOOK[group].label))} ${n}</span>` : '';
-      }).join('');
       const sub = person.info && person.info.position ? person.info.position : textValue(person.value).split(',')[0];
       const free = !list.length && !person.watch.length;
-      return `
-        <section class="c-card-box c-person-card${free ? ' is-free' : ''}">
+      // The colour legend is not repeated on each card: the tiles at the top explain the colours
+      const html = `
+        <section class="c-card-box c-person-card${free ? ' is-free' : ''}" data-team-card="${esc(key)}">
           <div class="c-person-head">
             <span class="c-person-ring c-ring" data-team-person="${esc(person.value)}">${ringSvg(list.length ? mineDone * 100 / list.length : 0, 56, 5, '#1f7a4a', '')}
               <span class="c-person-avatar">${avatarHtml(person.value, 40)}</span></span>
@@ -1245,14 +1296,15 @@
             <div class="c-person-done"><strong>${mineDone}/${list.length}</strong><small>${esc(pt('doneTodayShort'))}</small></div>
           </div>
           ${free ? `<p class="c-team-none">${esc(pt('noTasksToday'))}</p>` : `
-          ${list.length ? `<div class="c-pbar">${bar}</div>
-          <div class="c-plegend">${legend}</div>` : ''}
+          ${list.length ? `<div class="c-pbar">${bar}</div>` : ''}
           <div class="c-team-list">
           ${list.map(row => teamRow(row.task, row.group, extras, false)).join('')}
           ${person.watch.length ? `<div class="c-watch"><h4>${esc(pt('alsoWatcher'))}</h4>
-            ${person.watch.map(row => teamRow(row.task, row.group, extras, true)).join('')}</div>` : ''}
+            <div class="c-watch-rows">${person.watch.map(row => teamRow(row.task, row.group, extras, true)).join('')}</div></div>` : ''}
           </div>`}
         </section>`;
+      S.teamCards[key] = html;
+      return html;
     }).join('');
 
     show('todayTeam', `
@@ -1265,8 +1317,8 @@
       </section>
       ${cards ? `<div class="c-team-grid">${cards}</div>` : `<p class="muted">${esc(pt('nobodyToday'))}</p>`}
       <p class="c-note" style="margin-top:12px">${esc(pt('teamHint'))}</p>`);
-    fitTeamLists();
-    requestAnimationFrame(fitTeamLists);
+    // New data while a card is open large: show the new data there too
+    if (S.zoomKey && !fillZoom()) closeZoom();
   }
 
 
@@ -1325,11 +1377,22 @@
     if (setScope) { writePref('kanbanScope', setScope.dataset.setScope); renderSettings(); notify(pt('prefSaved')); return; }
 
     // Team page: a name opens that person's kanban
+    // Team page: the large card
+    if (target.closest('[data-zoom-close]')) { closeZoom(); return; }
+
     const person = target.closest('[data-team-person]');
     if (person) {
+      closeZoom();
       App.kanbanPerson = textValue(person.dataset.teamPerson).split(',')[0].trim();
       if ($p('kanbanScope')) $p('kanbanScope').value = scopeChipValue('team');
       navigate('dashboard');
+      return;
+    }
+
+    // Team page: a click on a person card (not on a task, a name or a button) opens it large
+    const card = target.closest('#todayTeam [data-team-card]');
+    if (card && !target.closest('[data-open-task], button, a, input, select')) {
+      openZoom(card.dataset.teamCard);
       return;
     }
   });
