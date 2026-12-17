@@ -435,6 +435,25 @@
     return { scope, status: '', priority: '', search: '' };
   }
 
+  // Speed (Admin, Owner): the Team page and the late / waiting list ask for everyone's
+  // open tasks and the ones finished today only, not every task ever made.
+  // Kept apart from the kanban's full list in the browser cache.
+  function openParams() {
+    return Object.assign(boardParams('all'), { openOnly: true });
+  }
+
+  function cachedOpenRows() {
+    const rows = MyTaskFrontendCache.get('kanban', openParams()) || MyTaskFrontendCache.get('kanban', boardParams('all'));
+    return Array.isArray(rows) ? rows : null;
+  }
+
+  async function freshOpenRows() {
+    const generation = MyTaskFrontendCache.getGeneration();
+    const rows = (await fetchAllTasks(openParams())) || [];
+    if (dashboardWritesPending === 0) MyTaskFrontendCache.set('kanban', openParams(), rows, generation);
+    return rows;
+  }
+
   function cachedRows(scope) {
     const rows = MyTaskFrontendCache.get('kanban', boardParams(scope));
     return Array.isArray(rows) ? rows : null;
@@ -702,7 +721,7 @@
     if (!App.user) return;
     if (!quiet && !S.late) show('viewLate', pageHead(pt('lateTitle'), ptf('asOf', { t: nowLine() })) + `<p class="muted">${esc(pt('loading'))}</p>`);
     try {
-      const rows = await freshRows(lateScope());
+      const rows = isPrivileged() ? await freshOpenRows() : await freshRows(lateScope());
       await extrasFor(rows);
       S.late = lateFrom(rows);
       setBadge();
@@ -1091,11 +1110,11 @@
     // Everyone (with photos) comes from the staff list; it may still be on its way
     if (!App.people && typeof loadPeople === 'function') loadPeople();
     // Speed: show the last team list (or the kanban's "all" list) at once
-    if (!S.team && cachedRows('all')) S.team = { rows: cachedRows('all'), extras: App.taskExtras };
+    if (!S.team && cachedOpenRows()) S.team = { rows: cachedOpenRows(), extras: App.taskExtras };
     if (S.team) renderTeamToday();
     else show('todayTeam', `<p class="muted">${esc(pt('loading'))}</p>`);
     try {
-      const rows = await freshRows('all');
+      const rows = await freshOpenRows();
       const extras = await extrasFor(rows);
       S.team = { rows, extras };
       if (App.view === 'team') renderTeamToday();
@@ -1375,7 +1394,8 @@
     templatePick: loadPick,
     late: () => {
       // Speed: last result, or the kanban's list if it is the same one
-      if (!S.late && cachedRows(lateScope())) S.late = lateFrom(cachedRows(lateScope()));
+      const known = isPrivileged() ? cachedOpenRows() : cachedRows(lateScope());
+      if (!S.late && known) S.late = lateFrom(known);
       if (S.late) renderLate();
       return loadLate(false);
     },
@@ -1393,7 +1413,7 @@
       // Speed: wait until the first screen has loaded; reuse its list if it is the same
       whenIdle(() => {
         if (!App.user) return;
-        const rows = cachedRows(lateScope());
+        const rows = isPrivileged() ? cachedOpenRows() : cachedRows(lateScope());
         if (rows) { S.late = lateFrom(rows); setBadge(); }
         else loadLate(true);
       });

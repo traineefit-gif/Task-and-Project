@@ -14,6 +14,13 @@ function getMyTaskBoard(options) {
     user
   );
 
+  // Speed: the Team page and the late / waiting list (Admin, Owner) only need the
+  // tasks that are still open and the ones finished today, not every task ever made
+  if (options && options.openOnly === true && config.scope === 'all' &&
+      !config.status && !config.priority && !config.search && myTaskCanAccessAll_(user)) {
+    return myTaskOpenBoard_(user, config, options.withExtras === true);
+  }
+
   // Speed (Design C): standard / actual time, waiting since in the same answer
   if (options && options.withExtras === true) {
 
@@ -36,6 +43,63 @@ function getMyTaskBoard(options) {
   }
 
   return myTaskBoardAddSubtasks_(result);
+
+}
+
+
+// Everyone's open tasks (Not started, In progress, On hold, Waiting) and the tasks
+// finished today, read straight from TD_Task. Same answer shape as the board.
+const MYTASK_OPEN_BOARD_COLUMNS = [
+  'ID_Task', 'Parent_Task_ID', 'ID_Project',
+  'Task_Name', 'Task_Name_TrTH', 'Task_Name_TrEN', 'Task_Name_TrJP',
+  'Person_In_Charge', 'Related_Person_In_Charge', 'Type_Task_Category',
+  'ID_Status', 'ID_Priority', 'Waiting_Reason',
+  'Start_Date', 'Due_Date', 'Completed_Date'
+].join(',');
+
+function myTaskOpenBoard_(user, config, withExtras) {
+
+  const today = myTaskDashboardToday_();                  // yyyy-MM-dd
+  const parts = today.split('-');
+  // Completed_Date is text: 2026-12-17, 2026/12/17 or 17/12/2026 (a time may follow)
+  const doneToday = [
+    'Completed_Date.like.' + today + '*',
+    'Completed_Date.like.' + parts.join('/') + '*',
+    'Completed_Date.like.' + parts[2] + '/' + parts[1] + '/' + parts[0] + '*'
+  ].join(',');
+
+  const openQuery = { select: MYTASK_OPEN_BOARD_COLUMNS, ID_Status: 'in.(S01,S02,S03,S05)', order: 'ID_Task.asc' };
+
+  const reads = myTaskSupabaseParallel_([
+    { table: 'TD_Task', query: myTaskProjectFirstPage_(openQuery) },
+    { table: 'TD_Task', query: { select: MYTASK_OPEN_BOARD_COLUMNS, ID_Status: 'eq.S04', or: '(' + doneToday + ')', order: 'ID_Task.asc', limit: 5000 } }
+  ]);
+
+  const tasks = myTaskProjectPaged_('TD_Task', openQuery, function() { return true; },
+    reads[0].ok ? reads[0].value : undefined);
+
+  const have = {};
+  tasks.forEach(function(task) { have[task.ID_Task] = true; });
+
+  myTaskParallelValue_(reads[1]).forEach(function(task) {
+    if (!have[task.ID_Task]) { have[task.ID_Task] = true; tasks.push(task); }
+  });
+
+  const result = {
+    success: true,
+    role: user.role,
+    scope: config.scope,
+    openOnly: true,
+    tasks: tasks,
+    total: tasks.length
+  };
+
+  // Finished subtasks of the open main tasks ("2/5" on a card)
+  myTaskBoardAddSubtasks_(result);
+
+  if (withExtras) result.extras = myTaskBoardExtras_(user, result.tasks);
+
+  return result;
 
 }
 
