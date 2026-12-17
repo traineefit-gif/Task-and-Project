@@ -71,26 +71,38 @@ function myTaskBoardAddSubtasks_(result) {
 
     const added = [];
 
+    // Speed: the lists of 100 main tasks are asked for together (20 requests at a time),
+    // not one after the other. With every task of the company on the board that was
+    // one wait per 100 tasks.
+    const queries = [];
+
     for (let i = 0; i < mains.length; i += 100) {
 
       const list = mains.slice(i, i + 100).map(function(id) {
         return '"' + id.replace(/["\\]/g, '\\$&') + '"';
       }).join(',');
 
-      myTaskSupabaseGet_(
-        'TD_Task',
-        {
+      queries.push({
+        table: 'TD_Task',
+        query: {
           select: MYTASK_BOARD_SUBTASK_COLUMNS,
           Parent_Task_ID: 'in.(' + list + ')',
           order: 'ID_Task.asc',
           limit: 5000
-        },
-        true
-      ).forEach(function(row) {
-        const id = String((row && row.ID_Task) || '').trim();
-        if (!id || have[id]) return;
-        have[id] = true;
-        added.push(row);
+        }
+      });
+
+    }
+
+    for (let i = 0; i < queries.length; i += 20) {
+
+      myTaskSupabaseParallel_(queries.slice(i, i + 20)).forEach(function(entry) {
+        myTaskParallelValue_(entry).forEach(function(row) {
+          const id = String((row && row.ID_Task) || '').trim();
+          if (!id || have[id]) return;
+          have[id] = true;
+          added.push(row);
+        });
       });
 
     }
