@@ -23,6 +23,10 @@ port.on('message', async ({ id, requests }) => {
       });
       const headers = {};
       response.headers.forEach((value, name) => { headers[name] = value; });
+      // Pictures (staff photos) come back as bytes, everything else as text
+      if (String(headers['content-type'] || '').toLowerCase().startsWith('image/')) {
+        return { status: response.status, text: '', bytes: new Uint8Array(await response.arrayBuffer()), headers };
+      }
       return { status: response.status, text: await response.text(), headers };
     }));
   } catch (error) {

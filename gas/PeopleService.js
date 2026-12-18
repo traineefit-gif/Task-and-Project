@@ -310,7 +310,7 @@ function getMyTaskStaffPhotos(photoKeys) {
       return;
     }
 
-    const cacheKey = 'MYTASK_V2:V2:PHOTO:' + key;
+    const cacheKey = 'MYTASK_V2:V3:PHOTO:' + key;
     const cached = cache.get(cacheKey);
 
     if (cached !== null) {
@@ -323,6 +323,12 @@ function getMyTaskStaffPhotos(photoKeys) {
 
   const started = Date.now();
   const remaining = [];
+
+  // Supabase Storage first (works on Next.js / Vercel and in Apps Script).
+  // What is not in the bucket goes on to the ways below.
+  const notInStorage = myTaskStoragePhotos_(pending, photos);
+  pending.length = 0;
+  Array.prototype.push.apply(pending, notInStorage);
 
   // Next.js: DriveApp is unavailable; use the server's restricted Drive integration.
   // Each photo path has already been checked against the current MD_Staff record.
@@ -407,6 +413,79 @@ function getMyTaskStaffPhotos(photoKeys) {
   }
 
   return { success: true, photos: photos, remaining: remaining };
+
+}
+
+// Staff photos in Supabase Storage: bucket "staff-photos", each file at the same path
+// as its MD_Staff.Photo value (e.g. MD_Staff_Images/L000039.Photo.123.jpg).
+// Supabase makes them small (96 px) on the way out, so a phone photo of a few MB
+// comes back as a few KB. All the photos are asked for at the same time.
+var MYTASK_PHOTO_BUCKET_ = 'staff-photos';
+var MYTASK_PHOTO_PX_ = 96;
+
+// Sets photos[key] (and the cache) for the files found there.
+// Returns the items that are not in the bucket, or all of them if it could not be asked.
+function myTaskStoragePhotos_(items, photos) {
+
+  if (!items.length) return items;
+
+  const config = myTaskSupabaseConfig_();
+  const serverKey = config.SUPABASE_SERVER_KEY;
+  if (!config.SUPABASE_URL || !serverKey) return items;
+
+  const headers = { apikey: serverKey };
+  // An older (JWT) service key must also be sent as the bearer token
+  if (/^eyJ/.test(serverKey)) headers.Authorization = 'Bearer ' + serverKey;
+
+  const requests = items.map(function(item) {
+    const path = item.file.path.replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/');
+    return {
+      url: config.SUPABASE_URL + '/storage/v1/render/image/authenticated/' + MYTASK_PHOTO_BUCKET_ + '/' + path +
+        '?width=' + MYTASK_PHOTO_PX_ + '&height=' + MYTASK_PHOTO_PX_ + '&resize=cover&quality=80',
+      method: 'get',
+      headers: headers,
+      muteHttpExceptions: true
+    };
+  });
+
+  let responses;
+
+  try {
+    responses = UrlFetchApp.fetchAll(requests);
+  } catch (error) {
+    console.warn('Staff photos not read from Storage: ' + error.message);
+    return items;
+  }
+
+  const cache = CacheService.getScriptCache();
+  const left = [];
+
+  items.forEach(function(item, index) {
+
+    const response = responses[index];
+    const responseHeaders = response.getHeaders() || {};
+    const type = String(responseHeaders['Content-Type'] || responseHeaders['content-type'] || '')
+      .split(';')[0].trim().toLowerCase();
+
+    // 400 / 404: not in the bucket
+    if (response.getResponseCode() !== 200 || !/^image\/(png|jpe?g|gif|webp)$/.test(type)) {
+      left.push(item);
+      return;
+    }
+
+    const dataUrl = 'data:' + type + ';base64,' + Utilities.base64Encode(response.getContent());
+
+    photos[item.key] = dataUrl;
+
+    try {
+      if (dataUrl.length <= 95000) cache.put(item.cacheKey, dataUrl, MYTASK_PHOTO_TTL_);
+    } catch (error) {
+      console.warn('Photo not cached: ' + error.message);
+    }
+
+  });
+
+  return left;
 
 }
 

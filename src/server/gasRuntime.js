@@ -8,7 +8,7 @@
 //   Session           the signed-in user's email (given by the caller)
 //   Utilities         getUuid, formatDate, computeDigest, base64Encode, newBlob, sleep
 //   Logger / console  this terminal (Logger only with MYTASK_LOG=1)
-//   DriveApp          not available here (photos then show the first letter)
+//   DriveApp          not available here (staff photos come from Supabase Storage)
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -92,9 +92,13 @@ const scriptCache = {
 };
 
 function httpResponse(answer) {
+  const bytes = () => (answer.bytes ? Buffer.from(answer.bytes) : Buffer.from(String(answer.text || ''), 'utf8'));
   return {
     getResponseCode: () => answer.status,
-    getContentText: () => answer.text,
+    getContentText: () => (answer.bytes ? bytes().toString('utf8') : answer.text),
+    // A picture as bytes, like Apps Script's HTTPResponse.getContent()
+    getContent: () => signedBytes(bytes()),
+    getBlob: () => Utilities.newBlob(signedBytes(bytes()), answer.headers['content-type'] || null),
     getHeaders: () => Object.assign({}, answer.headers),
     getAllHeaders: () => Object.assign({}, answer.headers)
   };
