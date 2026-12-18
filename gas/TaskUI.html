@@ -640,6 +640,11 @@
 .c-big-tiles small { color: #1c1c1e; font-size: 10.5px; }
 .mt-dialog .c-big-tiles button[aria-checked="true"] { color: #1c1c1e; background: #f2f2f7; border: 2px solid #007aff; }
 .mt-dialog .c-btn-green { color: #ffffff; background: #1f7a4a; border-color: #1f7a4a; }
+.c-big-tiles [data-time="custom"] b { font-size: 15px; }
+.c-time-entry { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 10px; padding: 10px 12px; background: #f2f7ff; border: 2px solid #007aff; border-radius: 12px; }
+.c-time-entry[hidden] { display: none; }
+.c-time-entry label { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; }
+.mt-dialog .c-time-entry input { width: 76px; min-height: 42px; padding: 0 10px; font-size: 18px; font-weight: 700; text-align: center; }
 
 @media (max-width: 760px) {
   .c-dgrid { grid-template-columns: minmax(0, 1fr); }
@@ -977,10 +982,15 @@
       <button type="button" role="radio" data-time="60"><b data-mt="hour1">1 ชั่วโมง</b></button>
       <button type="button" role="radio" data-time="240"><b data-mt="halfDay">ครึ่งวัน</b></button>
       <button type="button" role="radio" data-time="480"><b data-mt="day1">1 วัน</b></button>
-      <button type="button" role="radio" data-time=""><b data-mt="unknownTime">ไม่ทราบ</b></button>
+      <button type="button" role="radio" data-time="custom"><b data-mt="customTime">กรอกเวลาเอง</b></button>
+    </div>
+    <!-- "Type the time": hours and minutes, shown when that tile is chosen -->
+    <div class="c-time-entry" id="timeEntry" hidden>
+      <label><input type="number" id="timeCustomH" min="0" max="168" step="1" inputmode="numeric" placeholder="0"> <span data-mt="hoursUnit">ชั่วโมง</span></label>
+      <label><input type="number" id="timeCustomM" min="0" max="59" step="1" inputmode="numeric" placeholder="0"> <span data-mt="minutesUnit">นาที</span></label>
     </div>
     <div class="c-sheet-foot">
-      <button type="button" id="timeSkip">ข้าม</button>
+      <button type="button" id="timeSkip">ยกเลิก</button>
       <button type="button" class="primary c-btn-green" id="timeSave">บันทึกและปิดงาน</button>
     </div>
   </div>
@@ -1553,6 +1563,9 @@
     halfDay: ['ครึ่งวัน', 'Half Day', '半日'],
     day1: ['1 วัน', '1 day', '1日'],
     unknownTime: ['ไม่ทราบ', 'Not Sure', '不明'],
+    customTime: ['กรอกเวลาเอง', 'Type the Time', '時間を入力'],
+    hoursUnit: ['ชั่วโมง', 'hours', '時間'],
+    minutesUnit: ['นาที', 'minutes', '分'],
     minutesN: ['{n} นาที', '{n} min', '{n}分'],
     hoursN: ['{n} ชั่วโมง', '{n} Hours', '{n}時間'],
     notSet: ['ยังไม่กำหนด', 'Not Set', '未設定'],
@@ -3107,11 +3120,16 @@
       el('timeHead').classList.toggle('is-green', mode === 'done');
       el('timeTaskName').textContent = textValue(taskName);
       el('timeQuestion').textContent = mt(mode === 'done' ? 'howLong' : 'stdQuestion');
-      el('timeSkip').textContent = mt(mode === 'done' ? 'skip' : 'cancel');
+      el('timeSkip').textContent = mt('cancel');
       el('timeSave').textContent = mt(mode === 'done' ? 'saveAndComplete' : 'save');
       el('timeSave').classList.toggle('c-btn-green', mode === 'done');
+      // A time that is not one of the tiles: "type the time", filled in
+      const tileTimes = [...el('timeTiles').querySelectorAll('[data-time]')].map(button => Number(button.dataset.time));
+      UI.timeCustom = std !== null && std > 0 && !tileTimes.includes(std);
+      el('timeCustomH').value = UI.timeCustom ? String(Math.floor(std / 60)) : '';
+      el('timeCustomM').value = UI.timeCustom ? String(std % 60) : '';
       el('timeTiles').querySelectorAll('[data-time]').forEach(button => {
-        const value = button.dataset.time === '' ? null : Number(button.dataset.time);
+        const value = button.dataset.time === 'custom' ? NaN : Number(button.dataset.time);
         let tag = button.querySelector('small');
         if (tag) tag.remove();
         if (std !== null && value === std) {
@@ -3128,9 +3146,18 @@
 
   function markTimeTiles() {
     el('timeTiles').querySelectorAll('[data-time]').forEach(button => {
-      const value = button.dataset.time === '' ? null : Number(button.dataset.time);
-      button.setAttribute('aria-checked', String(value === UI.timeChoice));
+      const custom = button.dataset.time === 'custom';
+      button.setAttribute('aria-checked', String(custom ? UI.timeCustom === true : !UI.timeCustom && Number(button.dataset.time) === UI.timeChoice));
     });
+    el('timeEntry').hidden = UI.timeCustom !== true;
+  }
+
+  // Minutes typed in "type the time" (null when nothing or 0; at most 7 days)
+  function customMinutes() {
+    const hours = Math.max(0, Math.floor(Number(el('timeCustomH').value) || 0));
+    const minutes = Math.max(0, Math.floor(Number(el('timeCustomM').value) || 0));
+    const total = Math.min(hours * 60 + minutes, 10080);
+    return total > 0 ? total : null;
   }
 
   function finishTime(value) {
@@ -3488,7 +3515,7 @@
     // ---- subtasks: a checklist (tick + name), add box ----
     const subRows = subtasks.map(sub => {
       const subDone = sub.ID_Status === STATUS.COMPLETED;
-      const canTick = canEditTask(sub) && !closed && !doneClosedFor(sub) &&
+      const canTick = canTickSubtask(sub, task) && !closed && !doneClosedFor(sub) &&
         [STATUS.NOT_START, STATUS.ONGOING, STATUS.COMPLETED].includes(sub.ID_Status);
       return `
         <div class="c-sub-row ${subDone ? 'is-done' : ''}">
@@ -4776,11 +4803,24 @@
       el('timeTiles').addEventListener('click', event => {
         const button = event.target.closest('[data-time]');
         if (!button) return;
-        UI.timeChoice = button.dataset.time === '' ? null : Number(button.dataset.time);
+        if (button.dataset.time === 'custom') {
+          UI.timeCustom = true;
+          markTimeTiles();
+          el('timeCustomH').focus();
+          return;
+        }
+        const value = Number(button.dataset.time);
+        // The chosen tile again: no time chosen (the task can still be saved without one)
+        UI.timeChoice = !UI.timeCustom && UI.timeChoice === value ? null : value;
+        UI.timeCustom = false;
         markTimeTiles();
       });
-      el('timeSave').addEventListener('click', () => finishTime(UI.timeChoice));
-      el('timeSkip').addEventListener('click', () => finishTime(UI.timeMode === 'done' ? null : false));
+      ['timeCustomH', 'timeCustomM'].forEach(id => el(id).addEventListener('keydown', event => {
+        if (event.key === 'Enter') { event.preventDefault(); el('timeSave').click(); }
+      }));
+      el('timeSave').addEventListener('click', () => finishTime(UI.timeCustom ? customMinutes() : UI.timeChoice));
+      // Cancel: nothing is saved (a task being ticked Done stays as it was)
+      el('timeSkip').addEventListener('click', () => finishTime(false));
       el('timeDialog').addEventListener('cancel', event => {
         event.preventDefault();
         finishTime(false);

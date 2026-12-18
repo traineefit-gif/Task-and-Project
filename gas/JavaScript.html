@@ -543,6 +543,12 @@ function tickBlockedTitle(task) {
   return t(doneClosedFor(task) ? 'doneClosedShort' : OPEN_STATUS.includes(task.ID_Status) ? 'cannotTick' : 'permissionDenied');
 }
 
+// A subtask can be ticked by its own person in charge, and by the person in charge
+// of its main task (SQL 012), e.g. subtasks an admin added to Beam's task
+function canTickSubtask(sub, main) {
+  return canEditTask(sub) || Boolean(main) && !isPrivileged() && matchesCurrentUser(main.Person_In_Charge);
+}
+
 function canEditTask(task) {
 
   if (!App.user || !task) return false;
@@ -3269,7 +3275,7 @@ function cardSubtasksHtml(task, pool, variant) {
   if (!subs.length) return '';
   const rows = subs.slice(0, CARD_SUBTASKS_MAX).map(sub => {
     const done = sub.ID_Status === STATUS.COMPLETED;
-    const canTick = canEditTask(sub) && !isLockedTask(sub) && !doneClosedFor(sub) &&
+    const canTick = canTickSubtask(sub, task) && !isLockedTask(sub) && !doneClosedFor(sub) &&
       [STATUS.NOT_START, STATUS.ONGOING, STATUS.COMPLETED].includes(sub.ID_Status);
     const name = localizedName(sub, 'Task_Name');
     return `
