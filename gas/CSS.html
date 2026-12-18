@@ -3261,6 +3261,22 @@ dialog[open]::backdrop { animation: c-fade-in .22s ease; }
 .c-proj-legend i { width: 10px; height: 10px; border-radius: 3px; }
 .c-proj-legend i.is-empty { background: #e5e5ea; }
 .c-proj-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+/* Project cards: 5 in a row, left to right (fewer on a narrow screen) */
+@media (min-width: 1051px) {
+  .c-proj-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  /* A narrower card: ring and status on top, the name under them across the card */
+  .c-proj-cards .c-proj-card { gap: 12px; padding: 14px; }
+  .c-proj-cards .c-proj-top { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "ring badge" "title title"; align-items: start; gap: 10px; }
+  .c-proj-cards .c-proj-ring { grid-area: ring; }
+  .c-proj-cards .c-proj-top .badge { grid-area: badge; justify-self: end; }
+  .c-proj-cards .c-proj-title { grid-area: title; }
+  .c-proj-cards .c-proj-title b { overflow-wrap: break-word; }
+  /* Person on its own line; due date and priority under it */
+  .c-proj-cards .c-proj-foot { flex-wrap: wrap; row-gap: 8px; }
+  .c-proj-cards .c-proj-foot > :first-child { flex-basis: 100%; min-width: 0; }
+  .c-proj-cards .c-proj-due { margin-left: 0; }
+  .c-proj-cards .c-proj-foot .badge { margin-left: auto; }
+}
 .c-proj-cards[hidden] { display: none; }
 .c-proj-card {
   display: flex; flex-direction: column; gap: 14px; width: 100%; padding: 18px; color: #1c1c1e; text-align: left;
