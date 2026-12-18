@@ -663,6 +663,13 @@
 #entityDetailDialog .c-title-input:focus { background: #ffffff; border-color: #007aff; outline: 0; box-shadow: 0 0 0 3px #e5e5ea; }
 .c-title-tr { margin: 0 6px 2px; color: #636366; font-size: 12px; }
 #entityDetailDialog .c-detail-input { min-height: 30px; padding: 4px 6px; border: 1px solid transparent; background: transparent; }
+/* Task details: a visible box (people could not find the old borderless one) */
+#entityDetailDialog .c-detail-label { display: flex; align-items: center; gap: 5px; margin: 10px 0 4px; color: #636366; font-size: 12px; font-weight: 700; }
+#entityDetailDialog .c-detail-input.c-detail-box { min-height: 58px; padding: 9px 12px; color: #1c1c1e; background: #f7f7fa; border: 1px solid #d1d1d6; border-radius: 12px; line-height: 1.5; }
+#entityDetailDialog .c-detail-input.c-detail-box:hover:not(:disabled) { border-color: #aeaeb2; background: #ffffff; }
+#entityDetailDialog .c-detail-input.c-detail-box:focus { background: #ffffff; border-color: #007aff; box-shadow: 0 0 0 3px rgba(0, 122, 255, .15); }
+#entityDetailDialog .c-detail-input.c-detail-box:disabled { background: #fafafa; border-color: #ececf0; }
+#entityDetailDialog .c-detail-input.c-detail-box::placeholder { color: #8e8e93; }
 #entityDetailDialog .c-detail-input:hover:not(:disabled) { border-color: #e5e5ea; }
 #entityDetailDialog .c-detail-input:focus { background: #ffffff; border-color: #007aff; outline: 0; }
 #entityMessage.error:not(:empty) { margin: 14px 28px 0; padding: 10px 14px; color: #b42318; background: #fdeceb; border-radius: 12px; font-size: 13px; font-weight: 600; }
@@ -1664,6 +1671,7 @@
     createFollowUpFailed: ['สร้างงานแล้ว แต่ตั้งสถานะหรืองานย่อยบางส่วนไม่สำเร็จ', 'Task created, but the status or some subtasks weren’t set', 'タスクは作成しましたが、状態や一部のサブタスクを設定できませんでした'],
     translations: ['คำแปล', 'Translations', '翻訳'],
     detailPlaceholder: ['รายละเอียด…', 'Details…', '詳細…'],
+    detailPlaceholderEdit: ['เพิ่มรายละเอียดงานที่นี่ (กดเพื่อพิมพ์)', 'Add the task details here (click to type)', 'ここにタスクの詳細を入力（クリックして入力）'],
     statusNow: ['สถานะตอนนี้', 'Current Status', '現在の状態'],
     completedOn: ['เสร็จเมื่อ {d}', 'Done On {d}', '{d} 完了'],
     otherStatus: ['สถานะอื่น…', 'Other status…', 'その他の状態…'],
@@ -3556,8 +3564,10 @@
       ${editable && name !== textValue(task.Task_Name)
         ? `<p class="c-title-tr">${esc(name)}</p>` : ''}
 
-      <textarea id="dtTaskDetail" class="c-detail-input" maxlength="10000" rows="1"
-        placeholder="${esc(mt('detailPlaceholder'))}" aria-label="${esc(mt('detail'))}"
+      <!-- Details: a box that is easy to see, with its name above it -->
+      <label class="c-detail-label" for="dtTaskDetail">${icon('edit', 13)}<span>${esc(mt('detail'))}</span></label>
+      <textarea id="dtTaskDetail" class="c-detail-input c-detail-box" maxlength="10000" rows="2"
+        placeholder="${esc(mt(editable ? 'detailPlaceholderEdit' : 'detailPlaceholder'))}" aria-label="${esc(mt('detail'))}"
         ${dis}>${esc(task.Task_Detail)}</textarea>
 
       <div class="c-stepper ${otherStatus ? 'is-other' : ''}" role="group" aria-label="${esc(mt('status'))}">
@@ -3568,15 +3578,6 @@
         ${otherStatus ? `<span class="c-status-now">${esc(mt('statusNow'))}: <b>${esc(t(task.ID_Status))}</b></span>` : ''}
         ${task.ID_Status === STATUS.COMPLETED && task.Completed_Date
           ? `<span class="c-status-now">${esc(mt('completedOn').replace('{d}', shortDate(task.Completed_Date)))}</span>` : ''}
-        ${editable && !closed ? `
-          <label class="c-mini-select">
-            <select id="dtOtherStatus" aria-label="${esc(mt('otherStatus'))}">
-              <option value="">${esc(mt('otherStatus'))}</option>
-              ${['S03', 'S06', 'S01', 'S02', 'S05', 'S04']
-                .filter(id => id !== task.ID_Status)
-                .map(id => `<option value="${id}">${esc(t(id))}</option>`).join('')}
-            </select>
-          </label>` : ''}
       </div>
 
       ${task.ID_Status === STATUS.WAITING ? `
@@ -3889,10 +3890,6 @@
     content.querySelectorAll('[data-step]').forEach(button => {
       button.addEventListener('click', () => changeDetailStatus(button.dataset.step));
     });
-
-    if (el('dtOtherStatus')) {
-      el('dtOtherStatus').addEventListener('change', event => changeDetailStatus(event.target.value));
-    }
 
     if (el('dtWaitingEdit')) {
       el('dtWaitingEdit').addEventListener('click', async () => {
