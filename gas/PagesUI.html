@@ -207,6 +207,11 @@
 .c-team-none { margin: 0; padding: 12px 0 2px; color: #8e8e93; border-top: 1px solid #ebebf0; font-size: 12.5px; text-align: center; }
 .c-team-list { position: relative; overflow-y: auto; padding-right: 3px; }
 .c-person-card.is-free { opacity: .78; }
+.c-team-setbar { display: flex; margin: 0 0 12px; }
+.c-team-setbar .c-viewswitch { margin-left: 0; }
+.c-team-setbar .c-group-count { min-width: 0; margin-left: 4px; padding: 1px 7px; color: #636366; background: rgba(0,0,0,.08); font-size: 11.5px; }
+.c-team-setbar button.active .c-group-count { color: #ffffff; background: #636366; }
+.c-former { margin-top: 4px; color: #8e8e93; background: #f2f2f7; }
 
 /* Every person card is the same height, however many tasks it has;
    the task list scrolls inside the card. Click the card to open it large. */
@@ -385,7 +390,11 @@
     dayOfWaiting: ['รอวันที่ {n}', 'Day {n} Of Waiting', '待ち{n}日目'],
     teamHint: ['คลิกกรอบของแต่ละคนเพื่อขยายดูงานทั้งหมด · คลิกชื่อเพื่อดูคัมบังของคนนั้น · คลิกงานเพื่อดูรายละเอียด · หน้านี้ไว้ดูอย่างเดียว ปิดหรือแก้งานในรายละเอียดการ์ด', 'Click a person’s card to see all their tasks large · click a name to see that person’s kanban · click a task for card details · this screen is for viewing; complete or change tasks in card details', 'カードをクリックで拡大表示・名前でその人のかんばん・タスクで詳細・この画面は閲覧用（完了や変更はカード詳細で）'],
     nobodyToday: ['วันนี้ยังไม่มีงานของทีม', 'No team tasks for today', '今日のチームタスクはありません'],
-    noTasksToday: ['ไม่มีงาน', 'No Tasks', 'タスクなし']
+    noTasksToday: ['ไม่มีงาน', 'No Tasks', 'タスクなし'],
+    teamNow: ['พนักงานปัจจุบัน', 'Current Staff', '在籍スタッフ'],
+    teamOld: ['พนักงานเก่าที่ยังมีงาน', 'Former Staff With Tasks', 'タスクが残る退職者'],
+    formerBadge: ['ไม่ได้ใช้งานแล้ว', 'Inactive', '無効'],
+    teamOldHint: ['คนที่ไม่ได้ใช้งานแล้วใน MD_Staff (หรือไม่มีในรายชื่อ) แต่ยังมีงานค้างอยู่ · คลิกงานเพื่อเปิดแล้วเปลี่ยนผู้รับผิดชอบได้', 'People who are inactive in MD_Staff (or not in the staff list) but still have open tasks · click a task to open it and change the assignee', 'MD_Staffで無効（または名簿にない）だがタスクが残っている人・タスクを開いて担当者を変更できます']
   };
 
   const lang = () => ({ TH: 0, EN: 1, JP: 2 }[App.language] ?? 0);
@@ -1258,8 +1267,17 @@
         if (people[key] && key !== keyOf(task.Person_In_Charge)) people[key].watch.push({ task, group });
       });
     });
-    const nameOf = key => personName(people[key].value);
-    const names = Object.keys(people).sort((a, b) => people[b].tasks.length - people[a].tasks.length || nameOf(a).localeCompare(nameOf(b)));
+    // Someone not in MD_Staff has no nickname: show the email instead of "—"
+    const nameOf = key => {
+      const name = personName(people[key].value);
+      return name !== '—' ? name : textValue(people[key].value).split(',')[0].trim() || '—';
+    };
+    // Former staff (inactive in MD_Staff, or not in it) who still have tasks: their own switch
+    const former = key => Boolean(App.people) && (!people[key].info || people[key].info.available === false);
+    const formerCount = Object.keys(people).filter(key => former(key) && people[key].tasks.length).length;
+    if (!formerCount) S.teamSet = 'now';
+    const old = S.teamSet === 'old';
+    const names = Object.keys(people).filter(key => old ? former(key) && people[key].tasks.length : !former(key)).sort((a, b) => people[b].tasks.length - people[a].tasks.length || nameOf(a).localeCompare(nameOf(b)));
     const all = names.flatMap(name => people[name].tasks);
     const count = group => all.filter(row => row.group === group).length;
     const done = count('done');
@@ -1281,6 +1299,7 @@
         return n ? `<span style="flex:${n};background:${GROUP_LOOK[group].color}"></span>` : '';
       }).join('');
       const sub = person.info && person.info.position ? person.info.position : textValue(person.value).split(',')[0];
+      const badge = old ? `<span class="c-chip c-former">${esc(pt('formerBadge'))}</span>` : '';
       const free = !list.length && !person.watch.length;
       // The colour legend is not repeated on each card: the tiles at the top explain the colours
       const html = `
@@ -1289,7 +1308,7 @@
             <span class="c-person-ring c-ring" data-team-person="${esc(person.value)}">${ringSvg(list.length ? mineDone * 100 / list.length : 0, 56, 5, '#1f7a4a', '')}
               <span class="c-person-avatar">${avatarHtml(person.value, 40, nameOf(key))}</span></span>
             <div><button type="button" class="c-person-name" data-team-person="${esc(person.value)}">${esc(nameOf(key))}</button>
-              <small>${esc(sub)}</small></div>
+              <small>${esc(sub)}</small>${badge}</div>
             <div class="c-person-done"><strong>${mineDone}/${list.length}</strong><small>${esc(pt('doneTodayShort'))}</small></div>
           </div>
           ${free ? `<p class="c-team-none">${esc(pt('noTasksToday'))}</p>` : `
@@ -1312,6 +1331,11 @@
           <p class="sub">${esc(ptf('teamSub', { date: localeDateLine(), n: names.length }))}</p>
           <div class="c-tiles">${tiles}</div></div>
       </section>
+      ${formerCount ? `<div class="c-team-setbar"><div class="c-viewswitch" role="group">
+        <button type="button" data-team-set="now" class="${old ? '' : 'active'}" aria-pressed="${!old}">${esc(pt('teamNow'))}</button>
+        <button type="button" data-team-set="old" class="${old ? 'active' : ''}" aria-pressed="${old}">${esc(pt('teamOld'))} <span class="c-group-count">${formerCount}</span></button>
+      </div></div>` : ''}
+      ${old ? `<p class="c-note" style="margin:0 0 10px">${esc(pt('teamOldHint'))}</p>` : ''}
       ${cards ? `<div class="c-team-grid">${cards}</div>` : `<p class="muted">${esc(pt('nobodyToday'))}</p>`}
       <p class="c-note" style="margin-top:12px">${esc(pt('teamHint'))}</p>`);
     // New data while a card is open large: show the new data there too
@@ -1387,6 +1411,9 @@
     }
 
     // Team page: a click on a person card (not on a task, a name or a button) opens it large
+    // Team: current staff / former staff who still have tasks
+    const teamSet = target.closest('[data-team-set]');
+    if (teamSet) { S.teamSet = teamSet.dataset.teamSet; closeZoom(); renderTeamToday(); return; }
     const card = target.closest('#todayTeam [data-team-card]');
     if (card && !target.closest('[data-open-task], button, a, input, select')) {
       openZoom(card.dataset.teamCard);

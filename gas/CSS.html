@@ -2726,9 +2726,62 @@ dialog::backdrop {
 }
 .c-today-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
 .c-today-lite .c-today-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* Date boxes show year-month-day: the box's own text is hidden, the date is written over it */
+.c-ymd { position: relative; display: inline-block; vertical-align: middle; max-width: 100%; }
+.mt-dialog .c-ymd, .mt-field .c-ymd { display: block; width: 100%; }
+.mt-dialog .c-ymd:has(> .c-pc-task-due) { flex: none; width: 142px; }
+.mt-dialog .c-ymd > .c-pc-task-due { width: 100%; }
+@media (max-width: 760px) { .mt-dialog .c-ymd:has(> .c-pc-task-due) { flex: 1; width: auto; min-width: 0; } }
+.c-ymd > input[type="date"] { color: transparent; }
+.c-ymd > input[type="date"]::-webkit-datetime-edit { color: transparent; }
+.c-ymd > input[type="date"]::-webkit-datetime-edit-year-field:focus,
+.c-ymd > input[type="date"]::-webkit-datetime-edit-month-field:focus,
+.c-ymd > input[type="date"]::-webkit-datetime-edit-day-field:focus { color: transparent; background: transparent; }
+.c-ymd-text { position: absolute; top: 50%; left: 12px; transform: translateY(-50%); color: #1c1c1e; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+.c-ymd-text.is-empty, .c-ymd-text.is-off { color: #8e8e93; }
+/* Task Today of Admin / Owner (everyone's tasks): a mark on their own ones */
+.c-own { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; color: #ffffff; background: #007aff; border-radius: 50%; flex: none; }
+.c-today-who-set { margin-left: 0; }
+.c-today-who-set[hidden] { display: none; }
+.c-today-who-set .c-group-count { min-width: 0; margin-left: 4px; padding: 1px 7px; color: #636366; background: rgba(0,0,0,.08); font-size: 11.5px; }
+.c-today-who-set button.active .c-group-count { color: #ffffff; background: #636366; }
+.c-today-who { display: inline-flex; align-items: center; gap: 5px; color: #636366; font-size: 11.5px; white-space: nowrap; }
 /* Staff page: view switcher; the other three views are one column wide */
 .c-today-viewbar { display: flex; justify-content: flex-end; margin: 0 0 12px; }
 .c-today-viewbar .c-viewswitch { margin-left: 0; }
+/* The view switcher sits on the add row, after Voice (no row of its own) */
+.c-today-add .c-today-viewbar { flex: none; align-items: center; margin: 0; }
+/* Board view: columns as long as the longest one (5 tasks each); a click on the
+   column head opens all of its tasks in a popup */
+.c-today-groups:not(.is-alt) { align-items: stretch; }
+.c-today-groups:not(.is-alt) .c-today-group { display: flex; flex-direction: column; }
+#viewToday .is-more { cursor: pointer; }
+#viewToday .is-more:hover { filter: brightness(.96); }
+#viewToday .is-more:focus-visible { outline: 2px solid var(--g); outline-offset: -2px; }
+/* The popup of one column (same size and close button as a person's card on the Team page) */
+.c-today-zoom {
+  width: min(980px, 94vw); height: min(88vh, 940px); max-height: none; padding: 0;
+  border: 0; border-radius: 22px; overflow: hidden; background: #ffffff;
+}
+.c-today-zoom[open] { display: flex; flex-direction: column; }
+.c-today-zoom .c-zoom-close {
+  position: absolute; top: 14px; right: 14px; z-index: 2; display: grid; place-items: center;
+  width: 32px; height: 32px; padding: 0; color: #636366; background: rgba(255,255,255,.75);
+  border: 0; border-radius: 50%; font-size: 16px; cursor: pointer;
+}
+.c-today-zoom .c-today-group { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; border-radius: 0; box-shadow: none; }
+.c-today-zoom .c-today-group-head { padding: 16px 62px 16px 22px; }
+.c-today-zoom .c-today-group-head h2 { font-size: 18px; }
+.c-today-zoom-rows {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 22px 16px;
+  display: grid; align-content: start; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); column-gap: 24px;
+}
+.c-today-zoom-item { border-top: 1px solid #f2f2f7; }
+.c-today-zoom-item .c-today-row { border-top: 0; }
+@media (max-width: 760px) {
+  .c-today-zoom { width: 100vw; height: 100dvh; max-width: 100vw; border-radius: 0; }
+  .c-today-zoom-rows { padding: 4px 14px 12px; grid-template-columns: minmax(0, 1fr); }
+}
 .c-today-groups.is-alt, .c-today-lite .c-today-groups.is-alt { display: block; }
 /* Subtasks on the main task's card */
 .c-card-subs { display: grid; gap: 2px; margin: 8px 0 4px; padding: 6px 8px; background: #f7f7fa; border-radius: 10px; }
@@ -2756,8 +2809,16 @@ dialog::backdrop {
   #viewToday.c-today-lite > .c-today-hero .c-today-head h1 { margin: 0; font-size: 18px; }
   #viewToday.c-today-lite > .c-today-hero .c-today-head .sub { grid-column: 1; margin: 0; font-size: 12px; }
   #viewToday.c-today-lite > .c-today-hero .c-tiles { grid-column: 2; grid-row: 1 / span 2; justify-content: flex-end; margin-top: 0; }
+  /* Current / former staff switch: under the date line; on a wide screen between the title and the counts */
+  #viewToday.c-today-lite > .c-today-hero .c-today-who-set:not([hidden]) { grid-column: 1; grid-row: 3; justify-self: start; margin-top: 6px; }
+  #viewToday.c-today-lite > .c-today-hero .c-tiles { grid-row: 1 / span 3; }
   #viewToday.c-today-lite > .c-today-hero .c-tile { display: flex; align-items: baseline; gap: 8px; flex: 0 1 auto; padding: 6px 14px; }
   #viewToday.c-today-lite > .c-today-hero .c-tile strong { font-size: 20px; }
+}
+@media (min-width: 1280px) {
+  #viewToday.c-today-lite > .c-today-hero .c-today-head:has(> .c-today-who-set:not([hidden])) { grid-template-columns: auto auto minmax(0, 1fr); }
+  #viewToday.c-today-lite > .c-today-hero .c-today-who-set:not([hidden]) { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin-top: 0; }
+  #viewToday.c-today-lite > .c-today-hero .c-today-head:has(> .c-today-who-set:not([hidden])) .c-tiles { grid-column: 3; grid-row: 1 / span 2; }
 }
 #todayDone { margin-top: 14px; }
 .c-today-group { background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 6px 18px rgba(0,0,0,.04); }
@@ -3102,12 +3163,17 @@ dialog[open]::backdrop { animation: c-fade-in .22s ease; }
   .c-today-add input { flex-basis: auto; }
   .c-today-add .c-btn-more { display: none; }
   .c-today-add .c-btn-voice span { display: none; }
+  /* Phone: the view switcher gets its own line under the add box */
+  .c-today-add { flex-wrap: wrap; }
+  .c-today-add input { flex: 1 1 0; }
+  .c-today-add .c-today-viewbar { flex-basis: 100%; }
 }
 
 /* ---------- Kanban head: date beside the title; one filter line ---------- */
 .c-title-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; min-width: 0; }
 .c-title-line h1 { margin: 0; }
 .c-title-date { color: #8e8e93; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.c-title-line .c-today-who-set { align-self: center; }
 /* chips · search (with the count inside) · priority · refresh · views, all on one line */
 .c-filterbar { margin-bottom: 12px; }
 .c-filterbar .c-search { flex: 1 1 150px; min-width: 140px; }

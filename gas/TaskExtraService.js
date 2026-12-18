@@ -328,6 +328,13 @@ function updateMyTaskExtra(taskId, input) {
     throw new Error('ACCESS_DENIED');
   }
 
+  // Staff: the estimated time of a Done task stays; the time it took
+  // (asked right after ticking it Done) can still be saved
+  if (patch.standardMinutes !== undefined) {
+    const locked = myTaskDoneLockCheck_(task.ID_Task, user, { standardMinutes: true }, null);
+    if (locked) return locked;
+  }
+
   return myTaskExecuteTaskExtra_(
     task.ID_Task,
     patch,

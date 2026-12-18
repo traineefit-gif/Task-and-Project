@@ -212,6 +212,111 @@ function saveMyTaskStaff(staff) {
 
 }
 
+// ==========================================
+// 3b. STAFF PHOTO (SQL 011)
+//
+// input: { dataUrl: "data:image/jpeg;base64,…" } (made 400×400 by the page)
+//        or { remove: true }
+// The picture goes to the Storage bucket of the staff photos
+// (staff-photos / MD_Staff_Images / <email>.Photo.<time>.jpg, the same
+// pattern as the AppSheet files); MD_Staff.Photo then points to it.
+// Old picture files are kept.
+// ==========================================
+
+const MYTASK_PHOTO_UPLOAD_MAX_ = 700 * 1024;
+
+function myTaskPhotoBytesType_(bytes) {
+  const b = function(index) { return bytes[index] & 0xff; };
+  if (bytes.length > 3 && b(0) === 0xff && b(1) === 0xd8 && b(2) === 0xff) return 'jpg';
+  if (bytes.length > 8 && b(0) === 0x89 && b(1) === 0x50 && b(2) === 0x4e && b(3) === 0x47) return 'png';
+  if (bytes.length > 12 && b(0) === 0x52 && b(1) === 0x49 && b(2) === 0x46 && b(3) === 0x46 &&
+      b(8) === 0x57 && b(9) === 0x45 && b(10) === 0x42 && b(11) === 0x50) return 'webp';
+  return '';
+}
+
+function saveMyTaskStaffPhoto(staffId, input) {
+
+  const user = myTaskRequireAdmin_();
+
+  staffId = String(staffId || '').trim();
+  if (!staffId || staffId.length > 50) return { success: false, error: 'NOT_FOUND' };
+  if (!input || typeof input !== 'object') return { success: false, error: 'INVALID_PHOTO' };
+
+  const rows = myTaskSupabaseGet_('MD_Staff',
+    { select: 'ID_Staff,Email', ID_Staff: 'eq.' + staffId, limit: 2 }, true);
+  if (rows.length !== 1) return { success: false, error: 'NOT_FOUND' };
+
+  let path = '';
+
+  if (input.remove !== true) {
+
+    const match = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+\/=]+)$/.exec(String(input.dataUrl || ''));
+    if (!match || match[2].length > MYTASK_PHOTO_UPLOAD_MAX_ * 4 / 3 + 4) return { success: false, error: 'INVALID_PHOTO' };
+
+    const bytes = Utilities.base64Decode(match[2]);
+    const type = myTaskPhotoBytesType_(bytes);
+    if (!type || bytes.length > MYTASK_PHOTO_UPLOAD_MAX_) return { success: false, error: 'INVALID_PHOTO' };
+
+    // <email>.Photo.<yyMMddHHmmss>.jpg (letters, digits and @ . _ + - only)
+    const owner = (normalizeMyTaskEmail_(rows[0].Email) || staffId).replace(/[^A-Za-z0-9@._+-]/g, '_').slice(0, 200);
+    path = 'MD_Staff_Images/' + owner + '.Photo.' +
+      Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyMMddHHmmss') + '.' + type;
+
+    // Check first (Admin, the person, SQL 011 installed), so no file is uploaded for nothing
+    const check = myTaskAdminRpc_('mytask_admin_save_staff_photo_v1', {
+      p_staff_id: staffId,
+      p_photo: path,
+      p_actor: myTaskAdminActor_(user),
+      p_log_id: Utilities.getUuid(),
+      p_dry_run: true
+    });
+    if (!check || check.success !== true) return check;
+
+    const config = myTaskSupabaseConfig_();
+    const serverKey = config.SUPABASE_SERVER_KEY;
+    if (!config.SUPABASE_URL || !serverKey) return { success: false, error: 'PHOTO_UPLOAD_FAILED' };
+
+    const headers = { apikey: serverKey, 'x-upsert': 'true', 'cache-control': '3600' };
+    // An older (JWT) service key must also be sent as the bearer token
+    if (/^eyJ/.test(serverKey)) headers.Authorization = 'Bearer ' + serverKey;
+
+    const response = UrlFetchApp.fetch(
+      config.SUPABASE_URL + '/storage/v1/object/' + MYTASK_PHOTO_BUCKET_ + '/' +
+        path.split('/').map(encodeURIComponent).join('/'),
+      {
+        method: 'post',
+        contentType: type === 'jpg' ? 'image/jpeg' : 'image/' + type,
+        payload: bytes,
+        headers: headers,
+        muteHttpExceptions: true
+      }
+    );
+
+    const code = response.getResponseCode();
+    if (code < 200 || code >= 300) {
+      console.warn('Staff photo upload: ' + code + ' ' + String(response.getContentText()).slice(0, 200));
+      return { success: false, error: 'PHOTO_UPLOAD_FAILED' };
+    }
+
+  }
+
+  const result = myTaskAdminRpc_('mytask_admin_save_staff_photo_v1', {
+    p_staff_id: staffId,
+    p_photo: path,
+    p_actor: myTaskAdminActor_(user),
+    p_log_id: Utilities.getUuid(),
+    p_dry_run: false
+  });
+
+  // The page shows the new picture at once (without asking for it again)
+  if (result && result.success === true) {
+    result.photoKey = path ? myTaskPhotoKey_(staffId, path) : '';
+  }
+
+  return result;
+
+}
+
 function saveMyTaskMasterItem(kind, item) {
 
   const user = myTaskRequireAdmin_();

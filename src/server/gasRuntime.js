@@ -113,6 +113,12 @@ function httpRequest(url, params) {
     if (typeof options.payload === 'string') {
       body = options.payload;
       if (!options.contentType) headers['Content-Type'] = headers['Content-Type'] || 'application/x-www-form-urlencoded';
+    } else if (Array.isArray(options.payload) || ArrayBuffer.isView(options.payload) ||
+        typeof options.payload.getBytes === 'function') {
+      // Bytes (a byte array or a blob), e.g. a staff photo uploaded to Storage
+      const data = typeof options.payload.getBytes === 'function' ? options.payload.getBytes() : options.payload;
+      body = Uint8Array.from(data, (byte) => byte & 0xff);
+      if (!options.contentType) headers['Content-Type'] = headers['Content-Type'] || 'application/octet-stream';
     } else {
       body = new URLSearchParams(options.payload).toString();
       headers['Content-Type'] = 'application/x-www-form-urlencoded';

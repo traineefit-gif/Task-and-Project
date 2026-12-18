@@ -465,6 +465,21 @@ function getMyTaskActivity(
 
   const user = requireMyTaskUser_();
 
+  // The work history is for Admin / Owner only; everyone else gets an empty list
+  if (!myTaskCanAccessAll_(user)) {
+    return {
+      success: true,
+      entityType: String(entityType || ''),
+      entityId: String(entityId || ''),
+      activity: [],
+      total: 0,
+      page: 1,
+      pageSize: 0,
+      totalPages: 0,
+      hidden: true
+    };
+  }
+
   // Speed: the access check is read together with the first page (below)
   const entity = myTaskTimelineEntitySpec_(
 

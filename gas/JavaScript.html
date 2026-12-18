@@ -69,7 +69,7 @@ const translations = {
   workspace: ['พื้นที่ทำงาน', 'Workspace', 'ワークスペース'],
   management: ['การจัดการ', 'Management', '管理'],
 
-  dashboard: ['ภาพรวม・คัมบัง', 'Overview · Kanban', '概要・かんばん'],
+  dashboard: ['ภาพรวม', 'Overview', '概要'],
   todayTasks: ['งานวันนี้', 'Task Today', '今日のタスク'],
   kanban: ['โปรเจกต์ทั้งหมด', 'All Projects', '全プロジェクト'],
   taskList: ['รายการงาน', 'Task List', 'タスク一覧'],
@@ -311,9 +311,16 @@ const translations = {
   startsToday: ['เริ่มวันนี้', 'Starts Today', '今日開始'],
   waitingPaused: ['รอ・พักไว้', 'Waiting · On Hold', '待ち・保留'],
   todaySub: ['{date} · งานของฉัน · เรียงตามความสำคัญ', '{date} · My tasks · most urgent first', '{date} · 自分のタスク · 優先順'],
+  todaySubEveryone: ['{date} · งานของทุกคน · เรียงตามความสำคัญ', '{date} · Everyone’s tasks · most urgent first', '{date} · 全員のタスク · 優先順'],
+  whoNow: ['พนักงานปัจจุบัน', 'Current Staff', '在籍スタッフ'],
+  whoOld: ['พนักงานเก่า', 'Former Staff', '退職者'],
+  whoOldTitle: ['งานของคนที่ไม่ได้ใช้งานแล้วใน MD_Staff (หรือไม่มีในรายชื่อ)', 'Tasks of people inactive in MD_Staff (or not in the staff list)', 'MD_Staffで無効（または名簿にない）人のタスク'],
+  myTask: ['งานของฉัน', 'My Task', '自分のタスク'],
   markDone: ['ปิดงาน: {name}', 'Mark done: {name}', '完了にする: {name}'],
   reopenTask: ['เปิดงานอีกครั้ง: {name}', 'Reopen: {name}', '再開: {name}'],
   cannotTick: ['งานที่รอหรือพักไว้ ต้องเปลี่ยนเป็น “กำลังทำ” ก่อน', 'Move a waiting or on-hold task back to In progress first', '待ち・保留のタスクは先に進行中へ戻してください'],
+  ymdEmpty: ['ปปปป-ดด-วว', 'YYYY-MM-DD', 'YYYY-MM-DD'],
+  doneClosedShort: ['งานเสร็จแล้ว เปลี่ยนสถานะได้เฉพาะแอดมินและหัวหน้า', 'This task is done: only Admin and Owner can change its status', '完了済みのタスク：状態の変更は管理者・オーナーのみ'],
   sortBy: ['เรียงตาม {col}', 'Sort By {col}', '{col}で並べ替え'],
   kanbanWord: ['คัมบัง', 'Kanban', 'かんばん'],
   C01: ['งานประจำ', 'Routine', '定常業務'],
@@ -524,6 +531,17 @@ function matchesCurrentUser(value) {
 
 }
 
+
+// Everyone except Admin / Owner: a Done task (main task or subtask) keeps its status
+// (its name and details stay open; the server checks this too)
+function doneClosedFor(task) {
+  return Boolean(task) && !isPrivileged() && task.ID_Status === STATUS.COMPLETED;
+}
+
+// Title of a tick that cannot be used
+function tickBlockedTitle(task) {
+  return t(doneClosedFor(task) ? 'doneClosedShort' : OPEN_STATUS.includes(task.ID_Status) ? 'cannotTick' : 'permissionDenied');
+}
 
 function canEditTask(task) {
 
@@ -867,6 +885,9 @@ function setLanguage(language) {
   setTimeout(() => {
     if (window.MyTaskPages) MyTaskPages.onLanguage();
   }, 0);
+
+  // Empty date boxes: the YYYY-MM-DD hint in the new language
+  document.querySelectorAll('.c-ymd > input[type="date"]').forEach(syncYmdText);
 
   document.documentElement.lang = {
     TH: 'th',
@@ -2281,6 +2302,7 @@ const ICONS = {
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
   check: '<path d="m5 12 5 5 9-10"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
   play: '<path d="M8 5v14l11-7z"/>',
@@ -2374,8 +2396,32 @@ function visibleKanbanStatuses() {
 // 14. TODAY'S TASKS  (design C)
 // ==========================================
 
+// Admin and Owner see everyone's tasks here (their own ones carry a "mine" mark)
+function todayEveryone() {
+  return isPrivileged();
+}
+
 async function loadToday() {
-  return loadCachedBoard('today', { scope: 'my', status: '', priority: '', search: '' });
+  // Everyone's open tasks and the ones done today (not every task ever made)
+  return loadCachedBoard('today', todayEveryone()
+    ? { scope: 'all', status: '', priority: '', search: '', openOnly: true }
+    : { scope: 'my', status: '', priority: '', search: '' });
+}
+
+// The first person in charge is the signed-in user ("nok@…" and "ST002" are the same person)
+function isMyTask(task) {
+  const me = App.user;
+  const first = textValue(task && task.Person_In_Charge).split(',')[0].trim();
+  if (!me || !first) return false;
+  if (first.toLowerCase() === String(me.email || '').toLowerCase() || first === me.staffId) return true;
+  const info = personInfo(first);
+  return Boolean(info) && (info.email === String(me.email || '').toLowerCase() || info.staffId === me.staffId);
+}
+
+// Task Today of Admin / Owner: a small mark on their own tasks
+function ownMarkHtml(task) {
+  if (!todayEveryone() || !isMyTask(task)) return '';
+  return `<span class="c-own" title="${escapeHtml(t('myTask'))}" aria-label="${escapeHtml(t('myTask'))}">${icon('user', 11)}</span>`;
 }
 
 // Everyone (Staff, Admin, Owner) gets the short Today page: overdue, due today, in progress,
@@ -2391,12 +2437,30 @@ function todayGroupList() {
 // Own tasks that are not done and whose start or due date has arrived
 // (in-progress tasks always show), plus the tasks finished today.
 // Short page: "Starts today" and "Waiting · on hold" are not listed (they are on the kanban).
-function todayBuckets() {
+// Task of a former staff member: the first person in charge is inactive in MD_Staff, or not in it
+function isFormerStaffTask(task) {
+  if (!App.people) return false;
+  const first = textValue(task && task.Person_In_Charge).split(',')[0].trim();
+  if (!first) return false;
+  const info = personInfo(first);
+  return !info || info.available === false;
+}
+
+// Admin / Owner: 'now' = tasks of current staff, 'old' = tasks of former staff
+function todaySet() {
+  return todayEveryone() && App.todaySet === 'old' ? 'old' : 'now';
+}
+
+function todayBuckets(set) {
   const today = todayDate();
   const lite = todayLite();
   const groups = { over: [], today: [], doing: [], start: [], wait: [] };
   const done = [];
-  mainTasks(App.todayTasks).forEach(task => {
+  const which = set || todaySet();
+  const rows = todayEveryone()
+    ? mainTasks(App.todayTasks).filter(task => isFormerStaffTask(task) === (which === 'old'))
+    : mainTasks(App.todayTasks);
+  rows.forEach(task => {
     if (task.ID_Status === STATUS.COMPLETED) {
       if (normalizeDate(task.Completed_Date) === today) done.push(task);
       return;
@@ -2433,7 +2497,7 @@ let cardTick = false;
 
 function todayTickHtml(task) {
   const done = task.ID_Status === STATUS.COMPLETED;
-  const canTick = canEditTask(task) && !isLockedTask(task) &&
+  const canTick = canEditTask(task) && !isLockedTask(task) && !doneClosedFor(task) &&
     [STATUS.NOT_START, STATUS.ONGOING, STATUS.COMPLETED].includes(task.ID_Status);
   const label = tf(done ? 'reopenTask' : 'markDone', { name: localizedName(task, 'Task_Name') });
   return `<input type="checkbox" class="c-tick"
@@ -2441,14 +2505,20 @@ function todayTickHtml(task) {
         aria-label="${escapeHtml(label)}"
         ${done ? 'checked' : ''}
         ${canTick ? '' : 'disabled'}
-        ${canTick ? '' : 'title="' + escapeHtml(t(OPEN_STATUS.includes(task.ID_Status) ? 'cannotTick' : 'permissionDenied')) + '"'}>`;
+        ${canTick ? '' : 'title="' + escapeHtml(tickBlockedTitle(task)) + '"'}>`;
+}
+
+// Name beside someone else's task; a person not in MD_Staff shows the email instead of "—"
+function todayWhoName(value) {
+  const name = personName(value);
+  return name !== '—' ? name : textValue(value).split(',')[0].trim() || '—';
 }
 
 function todayRow(task, group) {
   const id = escapeHtml(task.ID_Task);
   const name = localizedName(task, 'Task_Name');
   const done = task.ID_Status === STATUS.COMPLETED;
-  const canTick = canEditTask(task) && !isLockedTask(task) &&
+  const canTick = canEditTask(task) && !isLockedTask(task) && !doneClosedFor(task) &&
     [STATUS.NOT_START, STATUS.ONGOING, STATUS.COMPLETED].includes(task.ID_Status);
   const state = taskState(task);
   const kids = childStats(task, App.todayTasks);
@@ -2476,10 +2546,10 @@ function todayRow(task, group) {
         aria-label="${escapeHtml(tickLabel)}"
         ${done ? 'checked' : ''}
         ${canTick ? '' : 'disabled'}
-        ${canTick ? '' : 'title="' + escapeHtml(t(OPEN_STATUS.includes(task.ID_Status) ? 'cannotTick' : 'permissionDenied')) + '"'}>
+        ${canTick ? '' : 'title="' + escapeHtml(tickBlockedTitle(task)) + '"'}>
       <button type="button" class="c-today-name" data-open-task="${id}">
-        ${escapeHtml(name)}
-      </button>
+        ${ownMarkHtml(task)}${escapeHtml(name)}
+      </button>${todayEveryone() && !isMyTask(task) ? `<span class="c-today-who">${avatarHtml(task.Person_In_Charge, 18)}${escapeHtml(todayWhoName(task.Person_In_Charge))}</span>` : ''}
       ${chips.join('')}
       ${due ? `<span class="c-chip c-date-${group}">${escapeHtml(shortDate(due))}</span>` : ''}
       ${isLockedTask(task) ? '<span class="c-lock" title="Locked">🔒</span>' : ''}
@@ -2488,24 +2558,88 @@ function todayRow(task, group) {
   `;
 }
 
-function todayGroupHtml(group, tasks) {
+// Board view: each column shows 5 tasks. In every view, a click on a group head
+// opens all of its tasks in a popup (like a person's card on the Team page)
+const TODAY_COLUMN_ROWS = 5;
+
+// The attributes that make a group head open its popup
+function todayHeadAttrs(key) {
+  return `role="button" tabindex="0" data-today-more="${escapeHtml(key)}" aria-haspopup="dialog" title="${escapeHtml(t('colZoomHint'))}"`;
+}
+
+function todayGroupHtml(group, tasks, board) {
+  const shown = board === true ? tasks.slice(0, TODAY_COLUMN_ROWS) : tasks;
+  const head = board === true ? ` is-more" ${todayHeadAttrs(group.key)}` : '"';
   return `
+    <section class="c-today-group" style="--g:${group.color};--gb:${group.bg}">
+      <header class="c-today-group-head${head}>
+        <span class="c-today-icon" aria-hidden="true">${icon(group.icon, 15)}</span>
+        <h2>${escapeHtml(t(group.label))}</h2>
+        <strong>${tasks.length}</strong>
+      </header>
+      <div class="c-today-rows">
+        ${tasks.length ? shown.map(task => todayRow(task, group.key)).join('') : emptyState()}
+      </div>
+    </section>
+  `;
+}
+
+// ---------- One Task Today column opened large (popup) ----------
+function todayZoomDialog() {
+  let dialog = $('todayGroupDialog');
+  if (!dialog) {
+    dialog = document.createElement('dialog');
+    dialog.id = 'todayGroupDialog';
+    dialog.className = 'c-today-zoom';
+    dialog.addEventListener('click', event => {
+      if (event.target.closest('[data-today-zoom-close]')) dialog.close();
+    });
+    dialog.addEventListener('close', () => { App.todayZoom = ''; });
+    document.body.appendChild(dialog);
+  }
+  return dialog;
+}
+
+function renderTodayZoom(data) {
+  const dialog = $('todayGroupDialog');
+  const group = todayGroupList().find(item => item.key === App.todayZoom);
+  if (!dialog || !group) return;
+  const tasks = (data || todayBuckets()).groups[group.key] || [];
+  const list = dialog.querySelector('.c-today-zoom-rows');
+  const keep = list ? list.scrollTop : 0;
+  dialog.innerHTML = `
+    <button type="button" class="c-zoom-close" data-today-zoom-close aria-label="${escapeHtml(t('closeWord'))}">✕</button>
     <section class="c-today-group" style="--g:${group.color};--gb:${group.bg}">
       <header class="c-today-group-head">
         <span class="c-today-icon" aria-hidden="true">${icon(group.icon, 15)}</span>
         <h2>${escapeHtml(t(group.label))}</h2>
         <strong>${tasks.length}</strong>
       </header>
-      <div class="c-today-rows">
-        ${tasks.length ? tasks.map(task => todayRow(task, group.key)).join('') : emptyState()}
+      <div class="c-today-rows c-today-zoom-rows">
+        ${tasks.length
+          ? tasks.map(task => `<div class="c-today-zoom-item">${todayRow(task, group.key)}</div>`).join('')
+          : emptyState()}
       </div>
-    </section>
-  `;
+    </section>`;
+  const body = dialog.querySelector('.c-today-zoom-rows');
+  if (body) body.scrollTop = keep;
+}
+
+function openTodayZoom(key) {
+  if (!key) return;
+  App.todayZoom = key;
+  const dialog = todayZoomDialog();
+  renderTodayZoom();
+  if (!dialog.open) dialog.showModal();
+  const body = dialog.querySelector('.c-today-zoom-rows');
+  if (body) body.scrollTop = 0;
 }
 
 function renderToday() {
 
-  renderLoadMessage('today', 'todayMessage');
+  // A refresh in the background keeps the tasks on screen: no "Loading…" line that pushes the board down
+  if (App.loading.today && App.todayTasks.length) showMessage('todayMessage', '');
+  else renderLoadMessage('today', 'todayMessage');
 
   if (!$('todayGroups')) return;
 
@@ -2513,12 +2647,14 @@ function renderToday() {
   $('viewToday').classList.toggle('c-today-lite', lite);
   $('todayTaskName').placeholder = t(lite ? 'todayAddPlaceholderLite' : 'todayAddPlaceholder');
 
+  // Former staff have no open task left here: back to current staff
+  if (App.todaySet === 'old' && !Object.values(todayBuckets('old').groups).some(list => list.length)) App.todaySet = 'now';
   const data = todayBuckets();
   const lateCount = data.groups.start.filter(task => taskState(task).kind === 'late').length;
   const open = Object.values(data.groups).reduce((sum, list) => sum + list.length, 0);
   const total = open + data.done.length;
 
-  setText('todayDateLine', tf('todaySub', { date: localeDateLine() }));
+  setText('todayDateLine', tf(todayEveryone() ? 'todaySubEveryone' : 'todaySub', { date: localeDateLine() }));
 
   // Phone: short line + small chips (design SCR-03 mobile)
   $('todayMobile').innerHTML =
@@ -2532,6 +2668,20 @@ function renderToday() {
     ringSvg(total ? data.done.length * 100 / total : 0, lite ? 72 : 118, lite ? 8 : 12, '#1f7a4a', '') +
     `<div class="c-today-ring-text"><strong>${data.done.length}/${total}</strong>` +
     `<span>${escapeHtml(t('doneToday'))}</span></div>`;
+
+  // Admin / Owner: switch between current and former staff (shown only when former staff have tasks here)
+  const formerOpen = todayEveryone()
+    ? Object.values(todayBuckets('old').groups).reduce((sum, list) => sum + list.length, 0) : 0;
+  const nowOpen = todayEveryone()
+    ? Object.values(todayBuckets('now').groups).reduce((sum, list) => sum + list.length, 0) : 0;
+  const whoSet = $('todayWhoSet');
+  if (whoSet) {
+    whoSet.hidden = !formerOpen;
+    const old = todaySet() === 'old';
+    whoSet.innerHTML = formerOpen ? `
+      <button type="button" data-today-set="now" class="${old ? '' : 'active'}" aria-pressed="${!old}">${escapeHtml(t('whoNow'))} <span class="c-group-count">${nowOpen}</span></button>
+      <button type="button" data-today-set="old" class="${old ? 'active' : ''}" aria-pressed="${old}" title="${escapeHtml(t('whoOldTitle'))}">${escapeHtml(t('whoOld'))} <span class="c-group-count">${formerOpen}</span></button>` : '';
+  }
 
   $('todayTiles').innerHTML = todayGroupList()
     .filter(group => group.key !== 'wait' || data.groups.wait.length)
@@ -2553,10 +2703,10 @@ function renderToday() {
   $('todayGroups').classList.toggle('is-alt', view !== 'board');
 
   if (view === 'board') {
-    $('todayGroups').innerHTML = todayGroupList()
-      .filter(group => group.key !== 'wait' || data.groups.wait.length)
-      .map(group => todayGroupHtml(group, data.groups[group.key]))
-      .join('');
+    const groups = todayGroupList().filter(group => group.key !== 'wait' || data.groups.wait.length);
+    $('todayGroups').innerHTML = groups.map(group => todayGroupHtml(group, data.groups[group.key], true)).join('');
+    // The popup of one column, if open, shows the new data too
+    if (App.todayZoom) renderTodayZoom(data);
   } else {
     cardPool = App.todayTasks;
     cardTick = true;
@@ -2572,7 +2722,7 @@ function renderToday() {
               : `<div class="c-list">${tasks.map(renderKanbanListRow).join('')}</div>`;
           return `
             <section class="c-group" style="--g:${group.color}">
-              <h3 class="c-group-head">
+              <h3 class="c-group-head is-more" ${todayHeadAttrs(group.key)}>
                 <span class="c-dot"></span>${escapeHtml(t(group.label))}
                 <span class="c-group-count">${tasks.length}</span>
               </h3>
@@ -2611,18 +2761,40 @@ async function toggleTodayTask(checkbox) {
     return;
   }
   checkbox.disabled = true;
+  const row = checkbox.closest('.c-today-row');
   await moveKanbanTask(taskId, target, {
-    undoToast: todayLite() && target === STATUS.COMPLETED
+    undoToast: todayLite() && target === STATUS.COMPLETED,
+    // Short page: a done task leaves the page, smoothly (the other tasks do not move or blink)
+    onStart: () => todayLite() && target === STATUS.COMPLETED ? leaveTodayRow(row) : null
   });
   renderToday();
 }
 
+// Fade the row (and its subtasks) out and fold it to no height; resolves when finished
+function leaveTodayRow(row) {
+  if (!row || !row.animate) return null;
+  const parts = [row];
+  const subs = row.nextElementSibling;
+  if (subs && subs.classList.contains('c-card-subs')) parts.push(subs);
+  const runs = parts.map(part => {
+    const style = getComputedStyle(part);
+    part.style.overflow = 'hidden';
+    return part.animate([
+      { opacity: 1, height: part.offsetHeight + 'px', paddingTop: style.paddingTop, paddingBottom: style.paddingBottom, marginTop: style.marginTop, marginBottom: style.marginBottom },
+      { opacity: 0, offset: 0.45 },
+      { opacity: 0, height: '0px', paddingTop: '0px', paddingBottom: '0px', marginTop: '0px', marginBottom: '0px', borderTopWidth: '0px' }
+    ], { duration: 380, easing: 'ease', fill: 'forwards' }).finished.catch(() => {});
+  });
+  return Promise.all(runs);
+}
+
 // "Undo" on the done toast: back to In progress (ST-08), same as unticking
-async function undoTodayDone(taskId) {
+async function undoTodayDone(taskId, undoToken) {
   for (let i = 0; i < 50 && App.saving; i += 1) {
     await new Promise(resolve => setTimeout(resolve, 100));
   }
-  await moveKanbanTask(taskId, STATUS.ONGOING);
+  // Staff: the server allows this one step back with the token of the Done tick
+  await moveKanbanTask(taskId, STATUS.ONGOING, { undoToken: undoToken || '' });
   renderToday();
 }
 
@@ -2904,7 +3076,7 @@ function renderKanban() {
 
   const visible = App.kanbanTasks.filter(task => {
 
-    return !isSubtask(task) && statuses.includes(task.ID_Status);
+    return !isSubtask(task) && statuses.includes(task.ID_Status) && inKanbanSet(task);
 
   });
 
@@ -2957,9 +3129,20 @@ function kanbanIsLate(task) {
   return kind === 'over' || kind === 'late';
 }
 
+// Admin / Owner: 'now' = tasks of current staff, 'old' = tasks of former staff
+function kanbanSet() {
+  return isPrivileged() && App.kanbanSet === 'old' ? 'old' : 'now';
+}
+
+// The task belongs to the chosen side (current / former staff); always true for Staff
+function inKanbanSet(task) {
+  return !isPrivileged() || isFormerStaffTask(task) === (kanbanSet() === 'old');
+}
+
 function kanbanFilteredTasks() {
   return App.kanbanTasks.filter(task => {
     if (isSubtask(task)) return false;
+    if (!inKanbanSet(task)) return false;
     if (App.kanbanProject && textValue(task.ID_Project) !== App.kanbanProject) return false;
     if (App.kanbanLateOnly && !kanbanIsLate(task)) return false;
     if (App.kanbanPerson && !textValue(task.Person_In_Charge).split(',').map(personKey).includes(personKey(App.kanbanPerson))) return false;
@@ -2967,7 +3150,25 @@ function kanbanFilteredTasks() {
   });
 }
 
+// Switch current staff / former staff (Admin / Owner, only when former staff have open tasks here)
+function renderKanbanWhoSet() {
+  const box = $('kanbanWhoSet');
+  const main = isPrivileged() ? mainTasks(App.kanbanTasks) : [];
+  const former = main.filter(isFormerStaffTask);
+  if (!former.length) App.kanbanSet = 'now';
+  const open = list => list.filter(task => OPEN_STATUS.includes(task.ID_Status)).length;
+  const formerOpen = open(former);
+  const show = formerOpen > 0 || (kanbanSet() === 'old' && former.length > 0);
+  if (!box) return;
+  box.hidden = !show;
+  const old = kanbanSet() === 'old';
+  box.innerHTML = show ? `
+    <button type="button" data-kanban-set="now" class="${old ? '' : 'active'}" aria-pressed="${!old}">${escapeHtml(t('whoNow'))} <span class="c-group-count">${open(main) - formerOpen}</span></button>
+    <button type="button" data-kanban-set="old" class="${old ? 'active' : ''}" aria-pressed="${old}" title="${escapeHtml(t('whoOldTitle'))}">${escapeHtml(t('whoOld'))} <span class="c-group-count">${formerOpen}</span></button>` : '';
+}
+
 function renderKanbanChips() {
+  renderKanbanWhoSet();
   const scope = $('kanbanScope').value;
   document.querySelectorAll('[data-scope-chip]').forEach(button => {
     const on = scopeChipValue(button.dataset.scopeChip) === scope ||
@@ -2975,7 +3176,7 @@ function renderKanbanChips() {
     button.setAttribute('aria-pressed', String(on));
   });
 
-  setText('kanbanLateCount', mainTasks(App.kanbanTasks).filter(kanbanIsLate).length);
+  setText('kanbanLateCount', mainTasks(App.kanbanTasks).filter(task => inKanbanSet(task) && kanbanIsLate(task)).length);
 
   const personChip = $('kanbanPersonChip');
   personChip.hidden = !App.kanbanPerson;
@@ -3068,7 +3269,7 @@ function cardSubtasksHtml(task, pool, variant) {
   if (!subs.length) return '';
   const rows = subs.slice(0, CARD_SUBTASKS_MAX).map(sub => {
     const done = sub.ID_Status === STATUS.COMPLETED;
-    const canTick = canEditTask(sub) && !isLockedTask(sub) &&
+    const canTick = canEditTask(sub) && !isLockedTask(sub) && !doneClosedFor(sub) &&
       [STATUS.NOT_START, STATUS.ONGOING, STATUS.COMPLETED].includes(sub.ID_Status);
     const name = localizedName(sub, 'Task_Name');
     return `
@@ -3085,12 +3286,16 @@ function cardSubtasksHtml(task, pool, variant) {
     ? `<span class="c-card-sub-more">${escapeHtml(tf('moreSubtasks', { n: more }))}</span>` : ''}</div>`;
 }
 
-// Tick a subtask on a card: shown at once, saved, then the board is read again
+// Tick a subtask on a card: shown at once, saved in the background, then one quiet re-read
+// Subtasks being saved (each one on its own: ticking several in a row does not wait)
+const subtaskSaving = new Set();
+
 async function toggleCardSubtask(input) {
   const id = input.dataset.cardSubTick;
   const sub = App.kanbanTasks.find(row => row.ID_Task === id) || App.todayTasks.find(row => row.ID_Task === id);
-  if (!sub || App.saving) {
-    renderKanban();
+  if (!sub || subtaskSaving.has(id) || doneClosedFor(sub)) {
+    input.checked = !input.checked;
+    if (doneClosedFor(sub)) notify(t('doneClosedShort'), 'warning');
     return;
   }
   const before = sub.ID_Status;
@@ -3098,7 +3303,7 @@ async function toggleCardSubtask(input) {
   [App.kanbanTasks, App.todayTasks].forEach(rows => rows.forEach(row => {
     if (row.ID_Task === id) row.ID_Status = target;
   }));
-  App.saving = true;
+  subtaskSaving.add(id);
   renderKanban();
   if (App.view === 'today') renderToday();
   let parentChange = null;
@@ -3116,17 +3321,25 @@ async function toggleCardSubtask(input) {
       if (row.ID_Task === id) row.ID_Status = before;
     }));
     notify(t('saveError'), 'error');
+    renderKanban();
+    if (App.view === 'today') renderToday();
   } finally {
-    App.saving = false;
+    subtaskSaving.delete(id);
   }
-  renderKanban();
-  if (App.view === 'today') renderToday();
+  // Main task changed by the server: redraw; otherwise the screen is already right
+  if (parentChange && parentChange.taskId) {
+    renderKanban();
+    if (App.view === 'today') renderToday();
+  }
   // Every subtask ticked but the main task is Waiting / On hold (it does not close by itself)
   const parentId = textValue(sub.Parent_Task_ID);
   const parent = App.kanbanTasks.find(row => row.ID_Task === parentId) || App.todayTasks.find(row => row.ID_Task === parentId);
   if (!parentChange && target === STATUS.COMPLETED && parent && parent.ID_Status !== STATUS.COMPLETED && subtasksLeft(parent) === 0) {
     notify(tf('allSubtasksDone', { name: localizedName(parent, 'Task_Name') }));
   }
+  // One quiet refresh after the last tick, keeping the tasks on screen meanwhile
+  if (subtaskSaving.size) return;
+  App.confirmedBoardRefresh = true;
   await refreshAll();
 }
 
@@ -3164,7 +3377,7 @@ function renderKanbanCard(task, inBoard) {
       class="kanban-card c-card c-state-${state.kind}
         ${state.kind === 'over' ? 'overdue' : ''}
         ${editable ? '' : 'readonly'}"
-      draggable="${editable && !locked && inBoard === true}"
+      draggable="${editable && !locked && !doneClosedFor(task) && inBoard === true}"
       data-task-id="${escapeHtml(task.ID_Task)}"
       data-open-task="${escapeHtml(task.ID_Task)}"
       tabindex="0"
@@ -3183,7 +3396,7 @@ function renderKanbanCard(task, inBoard) {
       </div>
 
       <div class="kanban-card-title${cardTick ? ' c-title-tick' : ''}">
-        ${cardTick ? todayTickHtml(task) : ''}${escapeHtml(localizedName(task, 'Task_Name'))}
+        ${cardTick ? todayTickHtml(task) + ownMarkHtml(task) : ''}${escapeHtml(localizedName(task, 'Task_Name'))}
       </div>
 
       ${cardSubtasksHtml(task, cardPool || App.kanbanTasks)}
@@ -3383,7 +3596,7 @@ function renderKanbanListRow(task) {
       tabindex="0" role="button">
       ${cardTick ? todayTickHtml(task) : `<span class="c-dot" style="background:${STATUS_COLOR[task.ID_Status] || '#8a97b4'}"></span>`}
       <span class="c-list-name">
-        ${escapeHtml(localizedName(task, 'Task_Name'))}
+        ${cardTick ? ownMarkHtml(task) : ''}${escapeHtml(localizedName(task, 'Task_Name'))}
         ${tag ? `<small>${escapeHtml(tag)}</small>` : ''}
       </span>
       <span class="c-list-who">
@@ -3463,7 +3676,7 @@ function renderKanbanDetails(visible) {
     return `
       <tr class="c-keyopen c-state-${taskState(task).kind}"
         data-open-task="${escapeHtml(task.ID_Task)}" tabindex="0">
-        <td class="c-td-name">${cardTick ? todayTickHtml(task) : ''}${escapeHtml(localizedName(task, 'Task_Name'))}
+        <td class="c-td-name">${cardTick ? todayTickHtml(task) + ownMarkHtml(task) : ''}${escapeHtml(localizedName(task, 'Task_Name'))}
           ${isLockedTask(task) ? '<span class="c-lock" title="Locked">🔒</span>' : ''}</td>
         <td>${escapeHtml(project || '—')}</td>
         <td><span class="c-list-who">${avatarHtml(task.Person_In_Charge, 22)}${escapeHtml(personLabel(task.Person_In_Charge))}</span></td>
@@ -3677,6 +3890,14 @@ async function moveKanbanTask(taskId, targetStatus, options) {
     task.ID_Status === targetStatus
   ) return;
 
+  // Staff: a Done task keeps its status (except "Undo" right after ticking it)
+  const undoToken = options && options.undoToken !== undefined ? options.undoToken : null;
+  if (doneClosedFor(task) && undoToken === null) {
+    notify(t('doneClosedShort'), 'warning');
+    renderKanban();
+    return;
+  }
+
   // A main task moves to Done only when every subtask is ticked
   if (targetStatus === STATUS.COMPLETED && blockDoneForSubtasks(task)) {
     renderKanban();
@@ -3737,6 +3958,9 @@ async function moveKanbanTask(taskId, targetStatus, options) {
 
   App.saving = true;
 
+  // Task Today: the ticked row starts leaving now; the page changes once it is gone
+  const leaving = options && typeof options.onStart === 'function' ? options.onStart() : null;
+
   try {
 
     const args = [taskId, targetStatus];
@@ -3745,14 +3969,20 @@ async function moveKanbanTask(taskId, targetStatus, options) {
 
       args.push(reason);
 
+    } else if (undoToken !== null) {
+
+      args.push(null, undoToken);
+
     }
 
-    requireSuccess(
+    const saved = requireSuccess(
       await callServer(
         'updateMyTaskStatus',
         ...args
       )
     );
+
+    if (leaving) await leaving;
 
     syncTaskStatusUI(taskId, targetStatus, reason);
 
@@ -3769,7 +3999,7 @@ async function moveKanbanTask(taskId, targetStatus, options) {
       notify(tf('todayDoneToast', { name: localizedName(task, 'Task_Name') }), 'success', {
         bottom: true,
         duration: 4000,
-        undo: () => undoTodayDone(taskId)
+        undo: () => undoTodayDone(taskId, saved.undoToken)
       });
     } else {
       notify(t('saveSuccess'));
@@ -3781,9 +4011,13 @@ async function moveKanbanTask(taskId, targetStatus, options) {
 
     console.error(error);
 
-    notify(t('saveErrorMoved'), 'error', {
-      retry: () => moveKanbanTask(taskId, targetStatus)
-    });
+    if (String(error && error.message) === 'DONE_LOCKED') {
+      notify(t('doneClosedShort'), 'warning');
+    } else {
+      notify(t('saveErrorMoved'), 'error', {
+        retry: () => moveKanbanTask(taskId, targetStatus)
+      });
+    }
 
     await refreshAll();
 
@@ -4125,7 +4359,33 @@ function requestCreateTask() {
 // 19. EVENT LISTENERS
 // ==========================================
 
+// Every popup: a click on the dark area outside it closes it, the same as Esc
+// (each popup's own Esc handling runs: e.g. a question popup answers "cancel").
+// Only a click that also started outside counts, so selecting text that ends outside does not close it.
+function bindDialogOutsideClose() {
+  let downOn = null;
+  const outside = (dialog, event) => {
+    const box = dialog.getBoundingClientRect();
+    return event.clientX < box.left || event.clientX > box.right ||
+      event.clientY < box.top || event.clientY > box.bottom;
+  };
+  document.addEventListener('pointerdown', event => {
+    const dialog = event.target;
+    downOn = dialog instanceof HTMLDialogElement && dialog.open && outside(dialog, event) ? dialog : null;
+  }, true);
+  document.addEventListener('click', event => {
+    const dialog = event.target;
+    const started = downOn;
+    downOn = null;
+    if (!(dialog instanceof HTMLDialogElement) || !dialog.open || dialog !== started || !outside(dialog, event)) return;
+    event.stopPropagation();
+    if (dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close();
+  }, true);
+}
+
 function bindEvents() {
+
+  bindDialogOutsideClose();
 
   document.querySelectorAll('[data-view]')
     .forEach(button => {
@@ -4299,6 +4559,32 @@ function bindEvents() {
       return;
     }
 
+    // Overview (Admin / Owner): current staff / former staff
+    const kanbanSetButton = target.closest('[data-kanban-set]');
+
+    if (kanbanSetButton) {
+      App.kanbanSet = kanbanSetButton.dataset.kanbanSet === 'old' ? 'old' : 'now';
+      renderKanban();
+      return;
+    }
+
+    // Task Today (Admin / Owner): current staff / former staff
+    const todaySetButton = target.closest('[data-today-set]');
+
+    if (todaySetButton) {
+      App.todaySet = todaySetButton.dataset.todaySet === 'old' ? 'old' : 'now';
+      renderToday();
+      return;
+    }
+
+    // Task Today board: column head = all tasks of that column, in a popup
+    const todayMore = target.closest('[data-today-more]');
+
+    if (todayMore) {
+      openTodayZoom(todayMore.dataset.todayMore);
+      return;
+    }
+
     const todayViewButton = target.closest('[data-today-view]');
 
     if (todayViewButton) {
@@ -4375,6 +4661,13 @@ function bindEvents() {
       event.key !== ' '
     ) return;
 
+    // Keyboard: Enter on a Task Today column head opens all its tasks (popup)
+    if (event.target.matches && event.target.matches('[data-today-more]')) {
+      event.preventDefault();
+      event.target.click();
+      return;
+    }
+
     // Keyboard: Enter on a column head opens the column large
     if (event.target.matches && event.target.matches('#kanbanBoard .kanban-column-header')) {
       event.preventDefault();
@@ -4401,6 +4694,76 @@ function bindEvents() {
 
 
 // ==========================================
+// 19b. DATES SHOWN AS YEAR-MONTH-DAY
+//
+// A date box shows its date the way the browser's language does
+// (12/18/2026 in many browsers). Every date box of the app shows
+// 2026-12-18 instead: the box's own text is hidden and the date is
+// written over it. The box itself, its calendar and its value
+// (always YYYY-MM-DD) do not change, so no other code needs to know.
+// ==========================================
+
+const YMD_VALUE = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+
+function syncYmdText(input) {
+  const text = input.__ymdText;
+  if (!text) return;
+  const value = YMD_VALUE.get.call(input);
+  text.textContent = value || t('ymdEmpty');
+  text.classList.toggle('is-empty', !value);
+  text.classList.toggle('is-off', input.disabled);
+  const style = getComputedStyle(input);
+  text.style.left = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.borderLeftWidth) || 0) + 'px';
+  text.style.fontSize = style.fontSize;
+}
+
+function makeYmdInput(input) {
+  if (input.__ymdText || !input.parentNode) return;
+  const box = document.createElement('span');
+  box.className = 'c-ymd';
+  const text = document.createElement('span');
+  text.className = 'c-ymd-text';
+  text.setAttribute('aria-hidden', 'true');
+  input.parentNode.insertBefore(box, input);
+  box.appendChild(input);
+  box.appendChild(text);
+  input.__ymdText = text;
+  // A value set by code (quick date buttons, a form reset…) shows at once too
+  Object.defineProperty(input, 'value', {
+    configurable: true,
+    get() { return YMD_VALUE.get.call(this); },
+    set(value) { YMD_VALUE.set.call(this, value); syncYmdText(this); }
+  });
+  ['input', 'change', 'blur'].forEach(name => input.addEventListener(name, () => syncYmdText(input)));
+  // A click anywhere on the box opens the calendar
+  input.addEventListener('click', () => {
+    if (input.disabled || input.readOnly || typeof input.showPicker !== 'function') return;
+    try { input.showPicker(); } catch (ignored) { /* not allowed here: the box works as before */ }
+  });
+  syncYmdText(input);
+}
+
+function makeYmdInputs(root) {
+  if (!root || !root.querySelectorAll) return;
+  if (root.matches && root.matches('input[type="date"]')) makeYmdInput(root);
+  root.querySelectorAll('input[type="date"]').forEach(makeYmdInput);
+}
+
+function watchYmdInputs() {
+  makeYmdInputs(document.body);
+  // form.reset() clears the boxes without telling them
+  document.addEventListener('reset', event => setTimeout(() => {
+    if (event.target && event.target.querySelectorAll) event.target.querySelectorAll('.c-ymd > input[type="date"]').forEach(syncYmdText);
+  }, 0), true);
+  new MutationObserver(records => records.forEach(record => {
+    record.addedNodes.forEach(node => { if (node.nodeType === 1) makeYmdInputs(node); });
+    // enabled / disabled changed by code
+    if (record.type === 'attributes' && record.target.__ymdText) syncYmdText(record.target);
+  })).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
+}
+
+
+// ==========================================
 // 20. INITIALIZATION
 // ==========================================
 
@@ -4409,6 +4772,8 @@ document.addEventListener(
   function() {
 
     bindEvents();
+
+    watchYmdInputs();
 
     initializeApp();
 

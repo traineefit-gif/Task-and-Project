@@ -158,6 +158,10 @@ function updateMyTaskPeople(taskId, input) {
     throw new Error('ACCESS_DENIED');
   }
 
+  // Staff: the people of a Done task stay as they are
+  const locked = myTaskDoneLockCheck_(task.ID_Task, user, { people: true }, null);
+  if (locked) return locked;
+
   return myTaskExecutePeople_(
     task.ID_Task,
     patch,

@@ -614,6 +614,10 @@
 }
 .mt-dialog .c-reason[aria-checked="true"] { color: #1c1c1e; background: #f2f2f7; border: 2px solid #007aff; }
 .c-sheet-foot { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-top: 14px; }
+/* A tall sheet (e.g. edit staff with its photo) on a short screen: the sheet scrolls and the
+   Cancel / Save row stays at the bottom, always in sight */
+.mt-dialog.c-sheet { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+.mt-dialog.c-sheet .c-sheet-foot { position: sticky; bottom: 0; z-index: 2; margin-bottom: -18px; padding: 12px 0 18px; background: #ffffff; box-shadow: 0 -1px 0 #f2f2f7; }
 .c-sheet-foot button { min-height: 42px; border-radius: 10px; font-weight: 700; }
 .c-due-pair { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
 .c-due-box { display: grid; justify-items: center; gap: 2px; padding: 14px 8px; border-radius: 14px; }
@@ -1458,6 +1462,12 @@
       'คุณมีสิทธิ์ดูข้อมูลเท่านั้น',
       'Read-only Access',
       '閲覧のみ'
+    ],
+
+    doneClosed: [
+      'งานนี้เสร็จแล้ว แก้ได้เฉพาะชื่องานและรายละเอียด (เปลี่ยนสถานะได้เฉพาะแอดมินและหัวหน้า)',
+      'This task is done: only its name and details can be changed (Admin and Owner can change its status)',
+      'このタスクは完了済みです：名前と詳細のみ変更できます（状態の変更は管理者・オーナーのみ）'
     ],
 
     empty: [
@@ -3328,6 +3338,9 @@
       }
 
       el('entityTabs').hidden = type === 'task';
+      // The work history tab: Admin / Owner only
+      const historyTab = document.querySelector('[data-detail-tab="activity"]');
+      if (historyTab) historyTab.hidden = !isPrivileged();
 
     } catch (error) {
 
@@ -3382,6 +3395,9 @@
     const permissions = result.permissions || {};
     const editable = permissions.canEdit === true;
     const dis = editable ? '' : 'disabled';
+    // Staff: a Done task is closed; only its name and details stay open
+    const closed = editable && !isPrivileged() && task.ID_Status === STATUS.COMPLETED;
+    const lockDis = editable && !closed ? '' : 'disabled';
     const extra = result.extra || {};
     // Subtasks are a checklist: name and tick only (cancelled ones from older data are left out)
     const subtasks = (result.subtasks || []).filter(sub => sub.ID_Status !== STATUS.CANCEL);
@@ -3408,7 +3424,7 @@
     const current = STEP_STATUSES.indexOf(task.ID_Status);
     const steps = STEP_STATUSES.map((id, index) => `
       <button type="button" class="c-step ${id === task.ID_Status ? 'is-current' : ''} ${current > index ? 'is-past' : ''}"
-        data-step="${id}" aria-pressed="${id === task.ID_Status}" ${dis}>
+        data-step="${id}" aria-pressed="${id === task.ID_Status}" ${lockDis}>
         <span class="c-step-dot"></span>
         <span class="c-step-label">${esc(t(id))}</span>
       </button>
@@ -3443,7 +3459,7 @@
           </div>
         </div>
         ${extra.available ? `
-        <button type="button" class="c-dtile c-dtile-btn" id="dtStdTile" ${dis}
+        <button type="button" class="c-dtile c-dtile-btn" id="dtStdTile" ${lockDis}
           title="${esc(mt('stdQuestion'))}">
           <span>${esc(mt('standardTime'))}</span>
           <strong>${esc(stdText)}</strong>
@@ -3472,7 +3488,7 @@
     // ---- subtasks: a checklist (tick + name), add box ----
     const subRows = subtasks.map(sub => {
       const subDone = sub.ID_Status === STATUS.COMPLETED;
-      const canTick = canEditTask(sub) &&
+      const canTick = canEditTask(sub) && !closed && !doneClosedFor(sub) &&
         [STATUS.NOT_START, STATUS.ONGOING, STATUS.COMPLETED].includes(sub.ID_Status);
       return `
         <div class="c-sub-row ${subDone ? 'is-done' : ''}">
@@ -3494,6 +3510,7 @@
     el('entityContent').innerHTML = `
 
       ${editable ? '' : `<div class="mt-warning">${esc(mt('readOnly'))}</div>`}
+      ${closed ? `<div class="mt-warning">${esc(mt('doneClosed'))}</div>` : ''}
 
       ${editable
         ? `<input id="dtTaskName" class="c-title-input" value="${esc(task.Task_Name)}" maxlength="300"
@@ -3515,7 +3532,7 @@
         ${otherStatus ? `<span class="c-status-now">${esc(mt('statusNow'))}: <b>${esc(t(task.ID_Status))}</b></span>` : ''}
         ${task.ID_Status === STATUS.COMPLETED && task.Completed_Date
           ? `<span class="c-status-now">${esc(mt('completedOn').replace('{d}', shortDate(task.Completed_Date)))}</span>` : ''}
-        ${editable ? `
+        ${editable && !closed ? `
           <label class="c-mini-select">
             <select id="dtOtherStatus" aria-label="${esc(mt('otherStatus'))}">
               <option value="">${esc(mt('otherStatus'))}</option>
@@ -3559,7 +3576,7 @@
         <h3>${esc(mt('subtasks'))}
           ${total ? `<small>${done}/${total}${total - done ? ' · ' + esc(mt('subtasksLeft').replace('{n}', total - done)) : ''}</small>` : ''}</h3>
         <div class="c-sub-list">${subRows || `<p class="mt-muted">${esc(mt('noSubtasks'))}</p>`}</div>
-        ${permissions.canCreateSubtask === true ? `
+        ${permissions.canCreateSubtask === true && !closed ? `
           <div class="c-add-inline">
             <input id="dtSubtaskInput" class="c-dashed-input" maxlength="300" autocomplete="off"
               placeholder="${esc(mt('addSubtaskType'))}">
@@ -3572,7 +3589,7 @@
       <div class="c-dgrid">
         <div class="mt-field">
           <label${editable ? ' for="dtAssigneeBtn"' : ''}>${esc(mt('assignee'))}</label>
-          ${editable ? `<button type="button" class="c-fake-select c-person-btn" id="dtAssigneeBtn" aria-haspopup="listbox">
+          ${editable && !closed ? `<button type="button" class="c-fake-select c-person-btn" id="dtAssigneeBtn" aria-haspopup="listbox">
             ${avatarHtml(task.Person_In_Charge, 24)}
             <span class="c-pick-name">${esc(personName(task.Person_In_Charge))}</span>
             ${CHEVRON}
@@ -3584,19 +3601,19 @@
         <div class="mt-field">
           <label>${esc(mt('watchers'))}</label>
           <div class="c-watchers">
-            ${watchersHtml(watchers, 'dtWatchersAdd', editable)}
+            ${watchersHtml(watchers, 'dtWatchersAdd', editable && !closed)}
           </div>
         </div>
         <div class="mt-field">
           <label for="dtStartDate">${esc(mt('startDate'))}</label>
-          <input type="date" id="dtStartDate" value="${esc(normalizeDate(task.Start_Date) || '')}" ${dis}>
-          ${quickDatesHtml('dtStartDate', dis)}
+          <input type="date" id="dtStartDate" value="${esc(normalizeDate(task.Start_Date) || '')}" ${lockDis}>
+          ${quickDatesHtml('dtStartDate', lockDis)}
         </div>
         <div class="mt-field">
           <label for="dtDueDate">${esc(mt('dueDate'))}</label>
           <input type="date" id="dtDueDate" class="${state.kind === 'over' ? 'is-over' : ''}"
-            value="${esc(due || '')}" ${dis}>
-          ${quickDatesHtml('dtDueDate', dis)}
+            value="${esc(due || '')}" ${lockDis}>
+          ${quickDatesHtml('dtDueDate', lockDis)}
         </div>
         <div class="mt-field">
           <label>${esc(mt('project'))}</label>
@@ -3610,12 +3627,12 @@
         </div>
         <div class="mt-field">
           <label for="dtPriority">${esc(mt('priority'))}</label>
-          <select id="dtPriority" ${dis}>${optionsHtml(['P01', 'P02', 'P03'], task.ID_Priority)}</select>
+          <select id="dtPriority" ${lockDis}>${optionsHtml(['P01', 'P02', 'P03'], task.ID_Priority)}</select>
         </div>
       </div>
 
       <section class="c-activity">
-        <h3>${esc(mt('activity'))}</h3>
+        <h3>${esc(mt(isPrivileged() ? 'activity' : 'comments'))}</h3>
         <div id="dtFeed" class="c-feed">${feedHtml()}</div>
         <button type="button" id="dtFeedMore" class="c-link-btn c-link-blue"
           ${UI.feed && UI.feed.more ? '' : 'hidden'}>${esc(mt('loadMore'))}</button>
@@ -3632,8 +3649,8 @@
           ${icon('copy', 15)}${esc(mt('saveTemplate'))}
         </button>
         <button type="button" class="c-btn-danger" id="dtDeleteTask"
-          ${permissions.canDelete === true ? '' : 'disabled'}
-          title="${esc(permissions.canDelete === true ? mt('deleteTaskHelp') : mt('deleteOwnOnly'))}">
+          ${permissions.canDelete === true && !closed ? '' : 'disabled'}
+          title="${esc(closed ? mt('doneClosed') : permissions.canDelete === true ? mt('deleteTaskHelp') : mt('deleteOwnOnly'))}">
           ${icon('trash', 15)}<span>${esc(mt('deleteTask'))}</span>
         </button>
         <span id="dtSaveState" class="c-save-state ${UI.saveState === 'error' ? 'is-error' : ''}">${esc(saveStateText())}</span>
@@ -3777,8 +3794,9 @@
 
     if (!editable) return;
 
-    el('dtAssigneeBtn').addEventListener('click', pickDetailAssignee);
-    el('dtWatchersAdd').addEventListener('click', pickDetailWatchers);
+    // (Staff, Done task: no person buttons)
+    if (el('dtAssigneeBtn')) el('dtAssigneeBtn').addEventListener('click', pickDetailAssignee);
+    if (el('dtWatchersAdd')) el('dtWatchersAdd').addEventListener('click', pickDetailWatchers);
 
     el('dtTaskName').addEventListener('keydown', event => {
       if (event.key === 'Enter') { event.preventDefault(); event.target.blur(); }
@@ -3932,7 +3950,8 @@
     const ask = name => callServer(name, 'task', id, { page: page, pageSize: 10 })
       .then(result => requireSuccess(result))
       .catch(error => ({ error: error }));
-    const [comments, activity] = await Promise.all([ask('getMyTaskComments'), ask('getMyTaskActivity')]);
+    // Work history: Admin / Owner only (the server sends Staff an empty list anyway)
+    const [comments, activity] = await Promise.all([ask('getMyTaskComments'), isPrivileged() ? ask('getMyTaskActivity') : Promise.resolve({ activity: [] })]);
     if (requestId !== UI.requestId) return;
     if (page === 1 || !UI.feed) UI.feed = { page: 0, items: [], more: false, error: false };
     (comments.comments || []).forEach(row => UI.feed.items.push({ kind: 'comment', row, when: row.InputDate }));

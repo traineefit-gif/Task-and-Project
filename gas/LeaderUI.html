@@ -125,6 +125,7 @@
 .c-ad-edit { padding: 0; color: #007aff; background: none; border: 0; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .c-ad-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; color: #636366; font-size: 11.5px; }
 .c-ad-legend b { margin-right: 4px; padding: 1px 8px; border-radius: 999px; font-size: 11px; }
+.c-ad-set { margin-left: auto; }
 .c-ad-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
 .c-ad-grid .c-ad-card { margin-bottom: 0; }
 .c-ad-block { padding: 10px 0; border-top: 1px solid #ebebf0; }
@@ -153,6 +154,21 @@
 .c-ad-tag.is-warn { color: #b42318; background: #fdeceb; }
 .c-ad-logrow > span:last-child { overflow: hidden; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
 .c-ad-dialog .c-ad-form { display: grid; gap: 12px; }
+/* Staff photo in the add / edit dialog */
+.c-ad-photo { display: flex; align-items: center; gap: 14px; padding: 10px 12px; background: #f7f7fa; border-radius: 14px; }
+.c-ad-photo-pic { flex: none; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; overflow: hidden; background: #e5e5ea; }
+.c-ad-photo-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.c-ad-photo-empty { display: grid; place-items: center; width: 100%; height: 100%; color: #8e8e93; }
+.c-ad-photo-side { display: grid; gap: 6px; min-width: 0; }
+.c-ad-photo-label { font-size: 11.5px; font-weight: 700; }
+.c-ad-photo-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.c-ad-photo-btn { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; color: #007aff; background: #ffffff; border: 1px solid #d1d1d6; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.c-ad-photo-btn:hover { background: #f2f7ff; }
+.c-ad-photo .c-ad-photo-link { height: auto; min-height: 0; padding: 0; box-shadow: none; color: #d64545; background: none; border: 0; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.c-ad-photo .c-ad-photo-link.is-undo { color: #007aff; }
+.c-ad-photo small { color: #8e8e93; font-size: 11px; }
+.c-ad-photo small.is-new { color: #1f7a4a; font-weight: 600; }
+.c-ad-photo small.is-gone { color: #d64545; font-weight: 600; }
 .c-ad-form label > span { display: block; margin-bottom: 5px; font-size: 11.5px; font-weight: 700; }
 .c-ad-form label.c-ad-line { display: flex; flex-wrap: nowrap; }
 .c-ad-form label > span.c-ad-toggle { display: inline-block; flex: none; margin: 0; }
@@ -297,6 +313,10 @@
     adNotReady: ['ยังแก้ไขไม่ได้ ต้องรัน SQL 010 ใน Supabase ก่อน (ตอนนี้ดูได้อย่างเดียว)', 'Saving needs SQL 010 in Supabase first (view only for now)', '保存には Supabase で SQL 010 の実行が必要です（現在は閲覧のみ）'],
     adNoAccess: ['หน้านี้สำหรับแอดมินเท่านั้น', 'This page is for admins only', '管理者専用のページです'],
     staffCount: ['{n} คน · ใช้งานอยู่ {a} · เฉพาะอีเมลในรายชื่อนี้ที่เข้าระบบได้', '{n} people · {a} active · only emails on this list can sign in', '{n}人・有効 {a}・この一覧のメールのみログイン可'],
+    setActive: ['ใช้งานอยู่ ({n})', 'Active ({n})', '有効（{n}）'],
+    setOff: ['ไม่ได้ใช้งาน ({n})', 'Inactive ({n})', '無効（{n}）'],
+    noActive: ['ยังไม่มีผู้ใช้งาน', 'No active staff', '有効なスタッフはいません'],
+    noOff: ['ไม่มีบัญชีที่ปิดอยู่', 'No inactive staff', '無効なスタッフはいません'],
     searchStaff: ['ค้นหาชื่อหรืออีเมล…', 'Search name or email…', '名前・メールで検索…'],
     addStaff: ['+ เพิ่มพนักงาน', '+ Add Staff', '+ スタッフ追加'],
     colStaff: ['พนักงาน', 'Staff', 'スタッフ'],
@@ -315,9 +335,18 @@
     noStaffFound: ['ไม่พบพนักงานที่ค้นหา', 'No staff found', '該当するスタッフはいません'],
     staffDialogNew: ['เพิ่มพนักงาน', 'Add Staff', 'スタッフ追加'],
     staffDialogEdit: ['แก้ไขพนักงาน', 'Edit Staff', 'スタッフ編集'],
+    errINVALID_IMAGE: ['เปิดรูปนี้ไม่ได้ ลองเลือกไฟล์ JPG หรือ PNG', 'This picture cannot be opened: choose a JPG or PNG file', 'この画像は開けません：JPGまたはPNGを選んでください'],
     fName: ['ชื่อเล่น', 'Nickname', 'ニックネーム'],
     fEmail: ['อีเมล (ใช้เข้าระบบด้วย Google)', 'Email (Google sign-in)', 'メール（Googleログイン）'],
     fPosition: ['ตำแหน่ง', 'Position', '役職'],
+    fPhoto: ['รูปพนักงาน', 'Staff Photo', 'スタッフ写真'],
+    photoPick: ['เลือกรูป…', 'Choose Photo…', '写真を選択…'],
+    photoChange: ['เปลี่ยนรูป…', 'Change Photo…', '写真を変更…'],
+    photoRemove: ['ลบรูป', 'Remove Photo', '写真を削除'],
+    photoUndo: ['ใช้รูปเดิม', 'Keep Current Photo', '元の写真に戻す'],
+    photoHint: ['JPG หรือ PNG · ย่อเป็น 400×400 อัตโนมัติ', 'JPG or PNG · resized to 400×400 for you', 'JPGまたはPNG・400×400に自動で縮小'],
+    photoNew: ['รูปใหม่ · บันทึกเมื่อกด “บันทึก”', 'New photo · saved when you press “Save”', '新しい写真・「保存」で保存されます'],
+    photoGone: ['จะลบรูปเมื่อกด “บันทึก”', 'Removed when you press “Save”', '「保存」で削除されます'],
     fRole: ['สิทธิ์', 'Role', '権限'],
     fLanguage: ['ภาษา', 'Language', '言語'],
     fActive: ['ใช้งานอยู่ (เข้าระบบได้)', 'Active (can sign in)', '有効（ログイン可）'],
@@ -338,6 +367,12 @@
     errTABLE_MISSING: ['ไม่พบตารางนี้ในฐานข้อมูล', 'This table is not in the database', 'このテーブルはデータベースにありません'],
     errADMIN_NOT_INSTALLED: ['ต้องรัน SQL 010 ใน Supabase ก่อน', 'Run SQL 010 in Supabase first', '先に Supabase で SQL 010 を実行してください'],
     errDefault: ['บันทึกไม่สำเร็จ ลองอีกครั้ง', 'Could not save. Please try again', '保存できませんでした。もう一度お試しください'],
+    errINVALID_PHOTO: ['ใช้รูปนี้ไม่ได้ ลองเลือกไฟล์ JPG หรือ PNG อื่น', 'This picture cannot be used: choose another JPG or PNG', 'この画像は使えません：別のJPGまたはPNGを選んでください'],
+    errPHOTO_UPLOAD_FAILED: ['อัปโหลดรูปไม่สำเร็จ ลองอีกครั้ง (ตรวจว่ามี bucket “staff-photos” ใน Supabase Storage)', 'The photo could not be uploaded. Try again (check the “staff-photos” bucket in Supabase Storage)', '写真をアップロードできませんでした（Supabase Storage の “staff-photos” を確認）'],
+    photoNeedsSql: ['บันทึกข้อมูลพนักงานแล้ว แต่ยังบันทึกรูปไม่ได้: ต้องรัน SQL 011 ใน Supabase ก่อน', 'Staff saved, but not the photo: run SQL 011 in Supabase first', 'スタッフは保存しましたが写真はまだです：先に SQL 011 を実行してください'],
+    photoNotSaved: ['บันทึกข้อมูลพนักงานแล้ว แต่รูปยังไม่ได้บันทึก: {e}', 'Staff saved, but not the photo: {e}', 'スタッフは保存しましたが写真は未保存：{e}'],
+    photoSaving: ['กำลังบันทึกรูป…', 'Saving the photo…', '写真を保存中…'],
+    aPhoto: ['เปลี่ยนรูปพนักงาน', 'Change Staff Photo', 'スタッフ写真変更'],
     masterSub: ['ตัวเลือกที่ใช้ในหน้าสร้างงานและสร้างโปรเจกต์', 'Options used in the create-task and create-project forms', 'タスク・プロジェクト作成フォームの選択肢'],
     projectTypesN: ['ประเภทโปรเจกต์ · {n}', 'Project Types · {n}', 'プロジェクト種類・{n}'],
     taskCategoriesN: ['หมวดงาน · {n}', 'Task Categories · {n}', 'タスク区分・{n}'],
@@ -810,7 +845,8 @@
   // 3. ADMINISTRATION (admins only)
   // ==========================================
 
-  const A = { data: null, log: null, logDate: '', search: '', person: '', action: '', saving: false, loading: 0 };
+  // tab: the page shown (staff / master / log / settings); staffSet: active / off
+  const A = { data: null, log: null, logDate: '', search: '', person: '', action: '', saving: false, loading: 0, tab: 'adStaff', staffSet: 'active' };
 
   const isAdmin = () => !!App.user && App.user.role === 'Admin';
 
@@ -821,7 +857,7 @@
 
   function adminHead() {
     const tabs = [['adStaff', 'tabStaff'], ['adMaster', 'tabMaster'], ['adLog', 'tabLog'], ['adSettings', 'tabSettings']]
-      .map(([id, key], index) => `<button type="button" data-ad-tab="${id}" class="${index ? '' : 'active'}">${esc(lt(key))}</button>`).join('');
+      .map(([id, key]) => `<button type="button" data-ad-tab="${id}" class="${A.tab === id ? 'active' : ''}" aria-pressed="${A.tab === id}">${esc(lt(key))}</button>`).join('');
     return `
       <section class="c-ov-head">
         <div><h1>${esc(lt('adTitle'))}</h1><p class="sub">${esc(lt('adSub'))}</p></div>
@@ -877,8 +913,11 @@
     const staff = data.staff || [];
     const active = staff.filter(person => person.active).length;
     const words = A.search.trim().toLowerCase();
-    const shown = staff.filter(person => !words || (person.name + ' ' + person.email + ' ' + person.position).toLowerCase().includes(words))
-      .sort((a, b) => (b.active - a.active) || a.name.localeCompare(b.name));
+    // Two lists: people who can sign in now, and people switched off
+    const wantActive = A.staffSet !== 'off';
+    const shown = staff.filter(person => person.active === wantActive)
+      .filter(person => !words || (person.name + ' ' + person.email + ' ' + person.position).toLowerCase().includes(words))
+      .sort((a, b) => a.name.localeCompare(b.name));
 
     const roleOptions = person => ['Staff', 'Admin', 'Owner'].map(role =>
       `<option value="${role}" ${person.role === role ? 'selected' : ''}>${esc(roleLabel(role))}</option>`).join('') +
@@ -899,6 +938,10 @@
       <section class="c-ad-card" id="adStaff">
         <div class="c-ov-card-head">
           <div><h3>${esc(lt('tabStaff'))}</h3><small>${esc(ltf('staffCount', { n: staff.length, a: active }))}</small></div>
+          <div class="c-viewswitch c-ad-set" role="group">
+            <button type="button" data-ad-set="active" class="${wantActive ? 'active' : ''}" aria-pressed="${wantActive}">${esc(ltf('setActive', { n: active }))}</button>
+            <button type="button" data-ad-set="off" class="${wantActive ? '' : 'active'}" aria-pressed="${!wantActive}">${esc(ltf('setOff', { n: staff.length - active }))}</button>
+          </div>
           <div class="c-ad-tools">
             <input type="search" class="c-ad-search" id="adSearch" placeholder="${esc(lt('searchStaff'))}" value="${esc(A.search)}">
             <button type="button" class="c-ad-primary" data-ad-add-staff ${lock}>${esc(lt('addStaff'))}</button>
@@ -907,7 +950,7 @@
         <div class="c-ad-tablewrap">
           <table class="c-ad-table">
             <thead><tr><th>${esc(lt('colStaff'))}</th><th>${esc(lt('colPosition'))}</th><th>${esc(lt('colRole'))}</th><th>${esc(lt('colActive'))}</th><th></th></tr></thead>
-            <tbody>${rows || `<tr><td colspan="5" class="c-ov-muted">${esc(lt('noStaffFound'))}</td></tr>`}</tbody>
+            <tbody>${rows || `<tr><td colspan="5" class="c-ov-muted">${esc(lt(words ? 'noStaffFound' : wantActive ? 'noActive' : 'noOff'))}</td></tr>`}</tbody>
           </table>
         </div>
         <div class="c-ad-legend">
@@ -976,9 +1019,10 @@
     showAdmin(`
       ${adminHead()}
       ${ready ? '' : `<p class="c-ad-banner">${esc(lt('adNotReady'))}</p>`}
-      ${staffCard}
-      <div class="c-ad-grid">${masterCard}${settingsCard}</div>
-      <section class="c-ad-card" id="adLog" style="margin-top:14px"></section>`);
+      ${A.tab === 'adStaff' ? staffCard : ''}
+      ${A.tab === 'adMaster' ? masterCard : ''}
+      ${A.tab === 'adSettings' ? settingsCard : ''}
+      ${A.tab === 'adLog' ? '<section class="c-ad-card" id="adLog"></section>' : ''}`);
     renderAdminLog();
   }
 
@@ -987,6 +1031,7 @@
     const text = String(row.text || '');
     if (row.source === 'admin') {
       if (row.action === 'STAFF_ADD') return 'aStaffAdd';
+      if (row.action === 'STAFF_PHOTO') return 'aPhoto';
       if (row.action === 'STAFF_EDIT') return /Authority:/.test(text) ? 'aRole' : /Status:/.test(text) ? 'aActive' : 'aStaffEdit';
       if (/^MASTER/.test(row.action)) return 'aMaster';
       if (row.action === 'SETTING') return 'aSetting';
@@ -1146,6 +1191,17 @@
       <div class="c-sheet-head"><h2>${esc(lt(isNew ? 'staffDialogNew' : 'staffDialogEdit'))}</h2></div>
       <form class="c-sheet-body c-ad-form" id="adStaffForm" novalidate>
         <p class="c-ad-id">${esc(isNew ? lt('idAuto') : ltf('idIs', { id: value.staffId }))}</p>
+        <div class="c-ad-photo">
+          <span class="c-ad-photo-pic" id="adfPhotoPic">${isNew ? '<span class="c-ad-photo-empty">' + icon('user', 30) + '</span>' : avatarHtml(value.email || value.staffId, 76, value.name)}</span>
+          <div class="c-ad-photo-side">
+            <span class="c-ad-photo-label">${esc(lt('fPhoto'))}</span>
+            <div class="c-ad-photo-btns">
+              <label class="c-ad-photo-btn">${esc(lt(isNew ? 'photoPick' : 'photoChange'))}<input type="file" id="adfPhotoFile" accept="image/jpeg,image/png,image/webp" hidden></label>
+              ${isNew ? '' : `<button type="button" class="c-ad-photo-link" id="adfPhotoRemove">${esc(lt('photoRemove'))}</button>`}
+            </div>
+            <small id="adfPhotoNote">${esc(lt('photoHint'))}</small>
+          </div>
+        </div>
         <label><span>${esc(lt('fName'))}</span><input type="text" id="adfName" maxlength="100" value="${esc(value.name)}" required></label>
         <label><span>${esc(lt('fEmail'))}</span><input type="email" id="adfEmail" maxlength="200" value="${esc(value.email)}" required>
           <p class="c-ad-warn" id="adfDomain" hidden></p></label>
@@ -1200,18 +1256,44 @@
     msg.className = 'c-ad-msg';
     msg.textContent = lt('saving');
     try {
-      await saveStaff(input);
+      const result = await saveStaff(input);
+      // A new person: from now on this dialog edits that record (no second copy if saved again)
+      node.dataset.staffId = result.staffId;
+      const photo = node.__photo;
+      if (photo) {
+        msg.textContent = lt('photoSaving');
+        const saved = await callServer('saveMyTaskStaffPhoto', result.staffId, photo.remove ? { remove: true } : { dataUrl: photo.dataUrl });
+        if (!saved || saved.success !== true) throw Object.assign(new Error('PHOTO'), { photoResult: saved || {} });
+        showSavedPhoto(result.staffId, saved.photoKey || '', photo.dataUrl || '');
+        node.__photo = null;
+      }
       node.close();
       notify(lt('saved'));
       renderAdmin();
       loadAdminLog();
     } catch (error) {
-      if (!error.result) console.error(error);
       msg.className = 'c-ad-msg is-error';
-      msg.textContent = errorText(error.result, error);
+      if (error.photoResult) {
+        // The person is saved; only the photo is not
+        msg.textContent = error.photoResult.error === 'ADMIN_NOT_INSTALLED'
+          ? lt('photoNeedsSql') : ltf('photoNotSaved', { e: errorText(error.photoResult, error) });
+        renderAdmin();
+      } else {
+        if (!error.result) console.error(error);
+        msg.textContent = errorText(error.result, error);
+      }
       if ($l('adfSave')) $l('adfSave').disabled = false;
     }
     A.saving = false;
+  }
+
+  // The new photo shows everywhere at once (the people list is read again a moment later)
+  function showSavedPhoto(staffId, photoKey, dataUrl) {
+    const person = staffById(staffId);
+    if (person) { person.photoKey = photoKey; person.photoUrl = ''; }
+    if (photoKey && dataUrl) App.photos[photoKey] = dataUrl;
+    const info = person && (personInfo(person.email) || personInfo(staffId));
+    if (info) { info.photoKey = photoKey; info.photoUrl = ''; }
   }
 
   function nameDialog(kind, id, name) {
@@ -1283,11 +1365,73 @@
     renderAdmin();
   }
 
+  // ---- staff photo: shrink the chosen picture to a 400×400 square (JPEG) in the browser
+  function squarePhoto(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const side = Math.min(img.naturalWidth, img.naturalHeight);
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 400;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, 400, 400);
+        ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 400, 400);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL('image/jpeg', 0.86));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('INVALID_IMAGE')); };
+      img.src = url;
+    });
+  }
+
+  function showPhotoChoice(dataUrl, removed) {
+    const node = $l('adStaffDialog');
+    if (!node) return;
+    node.__photo = dataUrl ? { dataUrl } : removed ? { remove: true } : null;
+    const pic = $l('adfPhotoPic');
+    const note = $l('adfPhotoNote');
+    const remove = $l('adfPhotoRemove');
+    if (dataUrl) pic.innerHTML = `<img src="${dataUrl}" alt="">`;
+    else if (removed) pic.innerHTML = '<span class="c-ad-photo-empty">' + icon('user', 30) + '</span>';
+    note.className = dataUrl ? 'is-new' : removed ? 'is-gone' : '';
+    note.textContent = lt(dataUrl ? 'photoNew' : removed ? 'photoGone' : 'photoHint');
+    if (remove) {
+      remove.textContent = lt(dataUrl || removed ? 'photoUndo' : 'photoRemove');
+      remove.classList.toggle('is-undo', Boolean(dataUrl || removed));
+    }
+  }
+
+  document.addEventListener('change', async event => {
+    if (event.target.id !== 'adfPhotoFile' || !event.target.files || !event.target.files[0]) return;
+    try {
+      showPhotoChoice(await squarePhoto(event.target.files[0]), false);
+    } catch (error) {
+      const note = $l('adfPhotoNote');
+      if (note) { note.className = 'is-gone'; note.textContent = lt('errINVALID_IMAGE'); }
+    }
+    event.target.value = '';
+  });
+
   document.addEventListener('click', event => {
     const target = event.target;
     const inDialog = target.closest('#adStaffDialog, #adNameDialog');
     if (inDialog) {
       if (target.closest('[data-ad-close]')) { inDialog.close(); return; }
+      // Remove the photo / back to the current one
+      if (target.closest('#adfPhotoRemove')) {
+        const node = $l('adStaffDialog');
+        if (node.__photo) {
+          const person = (A.data && A.data.staff || []).find(row => row.staffId === node.dataset.staffId) || {};
+          node.__photo = null;
+          $l('adfPhotoPic').innerHTML = avatarHtml(person.email || person.staffId, 76, person.name);
+          showPhotoChoice(null, false);
+        } else {
+          showPhotoChoice(null, true);
+        }
+        return;
+      }
       const pick = target.closest('[data-ad-pick]');
       if (pick && !pick.disabled) {
         const group = pick.parentElement;
@@ -1299,11 +1443,14 @@
     if (!target.closest('#viewAdmin')) return;
     const tab = target.closest('[data-ad-tab]');
     if (tab) {
-      tab.parentElement.querySelectorAll('button').forEach(button => button.classList.toggle('active', button === tab));
-      const section = $l(tab.dataset.adTab);
-      if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // Each button opens its own page
+      A.tab = tab.dataset.adTab;
+      renderAdmin();
+      window.scrollTo({ top: 0 });
       return;
     }
+    const set = target.closest('[data-ad-set]');
+    if (set) { A.staffSet = set.dataset.adSet; renderAdmin(); return; }
     if (target.closest('[data-ad-add-staff]')) { staffDialog(null); return; }
     const edit = target.closest('[data-ad-edit]');
     if (edit) { staffDialog(staffById(edit.dataset.adEdit)); return; }
@@ -1359,7 +1506,7 @@
   const afterLogin = MyTaskPages.afterLogin;
   MyTaskPages.afterLogin = function () {
     O.data = {};
-    Object.assign(A, { data: null, log: null, logDate: '', search: '', person: '', action: '' });
+    Object.assign(A, { data: null, log: null, logDate: '', search: '', person: '', action: '', tab: 'adStaff', staffSet: 'active' });
     if (afterLogin) return afterLogin.apply(this, arguments);
   };
 

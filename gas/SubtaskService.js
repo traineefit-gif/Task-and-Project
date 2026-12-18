@@ -227,6 +227,10 @@ function createMyTaskSubtask(
 
   );
 
+  // Staff: no new subtask under a Done main task
+  const locked = myTaskDoneLockCheck_(request.p_parent_id, user, { subtask: true }, null);
+  if (locked) return locked;
+
   // Design C: optional standard time (TD_Task.Std_Minutes)
   const standardMinutes = myTaskStandardMinutes_(
     input && input.standardMinutes
