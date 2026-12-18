@@ -917,7 +917,8 @@
     const wantActive = A.staffSet !== 'off';
     const shown = staff.filter(person => person.active === wantActive)
       .filter(person => !words || (person.name + ' ' + person.email + ' ' + person.position).toLowerCase().includes(words))
-      .sort((a, b) => a.name.localeCompare(b.name));
+      // In ID_Staff order (L000009 before L000010)
+      .sort((a, b) => String(a.staffId || '').localeCompare(String(b.staffId || ''), 'en', { numeric: true, sensitivity: 'base' }));
 
     const roleOptions = person => ['Staff', 'Admin', 'Owner'].map(role =>
       `<option value="${role}" ${person.role === role ? 'selected' : ''}>${esc(roleLabel(role))}</option>`).join('') +
