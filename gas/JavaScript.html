@@ -322,6 +322,7 @@ const translations = {
   todayAddNotStarted: ['สร้างงานแล้ว แต่เปลี่ยนเป็น “กำลังทำ” ไม่สำเร็จ งานอยู่ในคัมบัง ช่อง “ยังไม่เริ่ม”', 'Task created, but it could not be set to “In progress”. It is in the kanban’s “Not started” column', 'タスクは作成されましたが「進行中」にできませんでした。カンバンの「未着手」列にあります'],
   moreDetails: ['ใส่รายละเอียด…', 'Add details…', '詳細を入力…'],
   doneToday: ['เสร็จวันนี้', 'Done Today', '今日完了'],
+  openNow: ['งานค้าง', 'Open', '未完了'],
   startsToday: ['เริ่มวันนี้', 'Starts Today', '今日開始'],
   waitingPaused: ['รอ・พักไว้', 'Waiting · On Hold', '待ち・保留'],
   todaySub: ['{date} · งานของฉัน · เรียงตามความสำคัญ', '{date} · My tasks · most urgent first', '{date} · 自分のタスク · 優先順'],
@@ -2306,6 +2307,28 @@ function childStats(task, rows) {
   };
 }
 
+// A ring cut into coloured parts (e.g. overdue / due today / in progress), grey when all are 0
+function segmentRingSvg(parts, size, stroke) {
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const mid = size / 2;
+  const total = parts.reduce((sum, part) => sum + Math.max(0, Number(part.value) || 0), 0);
+  const gap = parts.filter(part => Number(part.value) > 0).length > 1 ? 3 : 0;
+  let start = 0;
+  const arcs = total ? parts.filter(part => Number(part.value) > 0).map(part => {
+    const length = c * part.value / total;
+    const arc = '<circle cx="' + mid + '" cy="' + mid + '" r="' + r.toFixed(2) + '" fill="none" stroke="' + part.color +
+      '" stroke-width="' + stroke + '" stroke-dasharray="' + Math.max(0, length - gap).toFixed(2) + ' ' + (c - Math.max(0, length - gap)).toFixed(2) +
+      '" stroke-dashoffset="' + (-start).toFixed(2) + '" transform="rotate(-90 ' + mid + ' ' + mid + ')"></circle>';
+    start += length;
+    return arc;
+  }).join('') : '';
+  return '<span class="c-ring" style="width:' + size + 'px;height:' + size + 'px">' +
+    '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" aria-hidden="true">' +
+    '<circle cx="' + mid + '" cy="' + mid + '" r="' + r.toFixed(2) + '" fill="none" stroke="#e3e8f2" stroke-width="' + stroke + '"></circle>' +
+    arcs + '</svg></span>';
+}
+
 function ringSvg(percent, size, stroke, color, label) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
@@ -2687,10 +2710,21 @@ function renderToday() {
       ? `<span class="c-mchip c-mchip-doing">${escapeHtml(t('ongoing'))} ${data.groups.doing.length}</span>`
       : `<span class="c-mchip c-mchip-late">${escapeHtml(t('lateStart'))} ${lateCount}</span>`);
 
-  $('todayRing').innerHTML =
-    ringSvg(total ? data.done.length * 100 / total : 0, lite ? 72 : 118, lite ? 8 : 12, '#1f7a4a', '') +
-    `<div class="c-today-ring-text"><strong>${data.done.length}/${total}</strong>` +
-    `<span>${escapeHtml(t('doneToday'))}</span></div>`;
+  // Short page: the ring shows the open work of the boxes on the right
+  // (overdue / due today / in progress, in their colours), the number = their total
+  if (lite) {
+    const parts = todayGroupList().filter(group => ['over', 'today', 'doing'].includes(group.key))
+      .map(group => ({ value: data.groups[group.key].length, color: group.color }));
+    const openNow = parts.reduce((sum, part) => sum + part.value, 0);
+    $('todayRing').innerHTML = segmentRingSvg(parts, 72, 8) +
+      `<div class="c-today-ring-text"><strong>${openNow}</strong>` +
+      `<span>${escapeHtml(t('openNow'))}</span></div>`;
+  } else {
+    $('todayRing').innerHTML =
+      ringSvg(total ? data.done.length * 100 / total : 0, 118, 12, '#1f7a4a', '') +
+      `<div class="c-today-ring-text"><strong>${data.done.length}/${total}</strong>` +
+      `<span>${escapeHtml(t('doneToday'))}</span></div>`;
+  }
 
   // Admin / Owner: switch between current and former staff (shown only when former staff have tasks here)
   const formerOpen = todayEveryone()
