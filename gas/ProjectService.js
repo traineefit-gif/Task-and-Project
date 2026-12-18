@@ -298,6 +298,9 @@ function getMyTaskProjectOptions() {
     order: 'ID_Task.asc'
   };
 
+  // Projects in the trash are not offered (SQL 013)
+  const trash = myTaskProjectTrashSet_();
+
   // Speed: the first page of projects and of tasks are read at the same time
   const reads = myTaskSupabaseParallel_([
     { table: 'TD_Project', query: myTaskProjectFirstPage_(projectQuery) },
@@ -309,6 +312,7 @@ function getMyTaskProjectOptions() {
     projectQuery,
     function(project) {
       return !closed.includes(project.ID_Status) &&
+        !trash[String(project.ID_Project || '').trim()] &&
         myTaskCanReadProject_(user, project);
     },
     myTaskParallelValue_(reads[0])
@@ -455,6 +459,8 @@ function getMyTaskProjectList(options) {
 
   }
 
+  const trash = myTaskProjectTrashSet_();
+
   const projects = myTaskProjectPaged_(
 
     'TD_Project',
@@ -462,6 +468,9 @@ function getMyTaskProjectList(options) {
     query,
 
     function(project) {
+
+      // Projects in the trash are not listed (SQL 013)
+      if (trash[String(project.ID_Project || '').trim()]) return false;
 
       return myTaskProjectVisible_(
         user,
@@ -507,6 +516,9 @@ function getMyTaskProjectList(options) {
 
     // Setting "Who can create projects" (Administration page)
     canCreateProject: myTaskCanCreateProject_(user),
+
+    // Projects in the trash (IDs; tasks of these show a trash mark)
+    projectTrash: Object.keys(trash),
 
     total: total,
 

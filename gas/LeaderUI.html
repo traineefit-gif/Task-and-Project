@@ -373,6 +373,9 @@
     photoNotSaved: ['บันทึกข้อมูลพนักงานแล้ว แต่รูปยังไม่ได้บันทึก: {e}', 'Staff saved, but not the photo: {e}', 'スタッフは保存しましたが写真は未保存：{e}'],
     photoSaving: ['กำลังบันทึกรูป…', 'Saving the photo…', '写真を保存中…'],
     aPhoto: ['เปลี่ยนรูปพนักงาน', 'Change Staff Photo', 'スタッフ写真変更'],
+    aProjTrash: ['ลบโปรเจกต์ (ถังขยะ)', 'Delete Project (Trash)', 'プロジェクト削除（ゴミ箱）'],
+    aProjRestore: ['กู้คืนโปรเจกต์', 'Restore Project', 'プロジェクト復元'],
+    aProjPurge: ['ลบโปรเจกต์ถาวร', 'Delete Project Forever', 'プロジェクト完全削除'],
     masterSub: ['ตัวเลือกที่ใช้ในหน้าสร้างงานและสร้างโปรเจกต์', 'Options used in the create-task and create-project forms', 'タスク・プロジェクト作成フォームの選択肢'],
     projectTypesN: ['ประเภทโปรเจกต์ · {n}', 'Project Types · {n}', 'プロジェクト種類・{n}'],
     taskCategoriesN: ['หมวดงาน · {n}', 'Task Categories · {n}', 'タスク区分・{n}'],
@@ -1033,6 +1036,9 @@
     if (row.source === 'admin') {
       if (row.action === 'STAFF_ADD') return 'aStaffAdd';
       if (row.action === 'STAFF_PHOTO') return 'aPhoto';
+      if (row.action === 'PROJECT_TRASH') return 'aProjTrash';
+      if (row.action === 'PROJECT_RESTORE') return 'aProjRestore';
+      if (row.action === 'PROJECT_PURGE') return 'aProjPurge';
       if (row.action === 'STAFF_EDIT') return /Authority:/.test(text) ? 'aRole' : /Status:/.test(text) ? 'aActive' : 'aStaffEdit';
       if (/^MASTER/.test(row.action)) return 'aMaster';
       if (row.action === 'SETTING') return 'aSetting';

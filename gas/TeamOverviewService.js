@@ -271,7 +271,11 @@ function getMyTaskTeamOverview(options) {
   }
 
   // Open projects and their progress (SQL 006; empty when not installed)
-  const projects = reads[4].ok ? reads[4].value : [];
+  // Projects in the trash are left out (SQL 013)
+  const trash = myTaskProjectTrashSet_();
+  const projects = (reads[4].ok ? reads[4].value : []).filter(function(project) {
+    return !trash[String(project.ID_Project || '').trim()];
+  });
   const progress = projects.length ? myTaskProjectProgress_(projects) : {};
 
   return {

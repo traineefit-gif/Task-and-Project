@@ -395,6 +395,8 @@ function myTaskGetLegacyDashboard_() {
   });
 
 
+  const trash = myTaskProjectTrashSet_();
+
   const projects = myTaskProjectPaged_(
     'TD_Project',
     {
@@ -411,10 +413,12 @@ function myTaskGetLegacyDashboard_() {
 
     function(project) {
 
-      return myTaskCanReadProject_(
-        user,
-        project
-      );
+      // Projects in the trash are not counted (SQL 013)
+      return !trash[String(project.ID_Project || '').trim()] &&
+        myTaskCanReadProject_(
+          user,
+          project
+        );
 
     }
 

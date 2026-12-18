@@ -1077,6 +1077,9 @@
               </button>
             </div>
 
+            <!-- Admin: projects in the trash (kept 30 days, then deleted for good) -->
+            <button type="button" id="projectTrashButton" class="secondary c-trash-btn" hidden></button>
+
             <button
               type="button"
               id="projectRefreshButton"
@@ -1143,6 +1146,8 @@
           <div id="projectMessage"
                class="message"
                role="status"></div>
+
+          <div id="projectTrashList" class="c-trash-list" hidden></div>
 
           <div class="table-wrap" id="projectTableWrap">
 

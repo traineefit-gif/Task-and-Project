@@ -3278,6 +3278,24 @@ dialog[open]::backdrop { animation: c-fade-in .22s ease; }
   .c-proj-cards .c-proj-foot .badge { margin-left: auto; }
 }
 .c-proj-cards[hidden] { display: none; }
+/* Project trash (Admin): button, list, and the mark on tasks of a project in the trash */
+.c-trash-btn { display: inline-flex; align-items: center; gap: 6px; }
+#viewProjects .c-trash-btn.active { margin-left: auto; }
+.c-trash-btn .c-group-count { min-width: 0; padding: 1px 7px; color: #ffffff; background: #8e8e93; font-size: 11.5px; }
+.c-trash-btn.active { color: #007aff; }
+.c-trash-list { display: grid; gap: 8px; }
+.c-trash-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 12px; }
+.c-trash-name { display: grid; flex: 1; gap: 3px; min-width: 0; }
+.c-trash-name b { font-size: 14px; }
+.c-trash-name small { color: #8e8e93; font-size: 12px; }
+.c-trash-left { flex: none; padding: 3px 10px; color: #636366; background: #f2f2f7; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.c-trash-left.is-soon { color: #b42318; background: #fdecea; }
+.c-trash-row button { flex: none; min-height: 34px; }
+.c-btn-danger-soft { color: #b42318; background: #ffffff; border: 1px solid #f0b8b1; }
+.c-btn-danger-soft:hover { background: #fdecea; }
+.c-trash-empty { padding: 18px 4px; }
+.c-trash-mark { display: inline-flex; vertical-align: -2px; color: #b42318; }
+@media (max-width: 760px) { .c-trash-row { flex-wrap: wrap; } .c-trash-name { flex-basis: 100%; } }
 .c-proj-card {
   display: flex; flex-direction: column; gap: 14px; width: 100%; padding: 18px; color: #1c1c1e; text-align: left;
   background: #ffffff; border: 1px solid #e5e5ea; border-radius: 16px;

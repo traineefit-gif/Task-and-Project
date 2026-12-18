@@ -570,6 +570,7 @@
   border-radius: 10px; font-weight: 700;
 }
 .mt-dialog .c-btn-danger { color: #b42318; background: #ffffff; border: 1px solid #f0b8b1; }
+#dtDeleteProject { color: #b42318; background: #ffffff; border: 1px solid #f0b8b1; }
 .c-detail-foot button:disabled { opacity: .5; cursor: not-allowed; }
 .c-save-state { margin-left: auto; color: #636366; font-size: 11.5px; }
 .c-save-state.is-error { color: #b42318; font-weight: 700; }
@@ -1680,6 +1681,12 @@
     addCommentPlaceholder: ['เพิ่มความคิดเห็น… (กด Enter เพื่อส่ง)', 'Add a comment… (Enter to post)', 'コメントを追加…（Enterで投稿）'],
     templateLeadersOnly: ['หัวหน้า ผู้บริหาร และแอดมินเท่านั้น', 'Leaders, owners and admins only', 'リーダー・オーナー・管理者のみ'],
     deleteTask: ['ลบงาน', 'Delete Task', 'タスク削除'],
+    deleteProject: ['ลบโปรเจกต์', 'Delete Project', 'プロジェクト削除'],
+    deleteProjectHelp: ['ย้ายไปถังขยะ 30 วัน (กู้คืนได้) · งานในโปรเจกต์ยังอยู่', 'Moves to the trash for 30 days (can be restored) · its tasks stay', 'ゴミ箱へ30日間（復元可）・タスクは残ります'],
+    projectTrashed: ['ย้าย “{name}” ไปถังขยะแล้ว', '“{name}” moved to the trash', '「{name}」をゴミ箱へ移しました'],
+    projectInTrashNote: ['โปรเจกต์นี้อยู่ในถังขยะ', 'This project is in the trash', 'このプロジェクトはゴミ箱にあります'],
+    deleteProjectFailed: ['ลบโปรเจกต์ไม่สำเร็จ ลองใหม่อีกครั้ง', 'The project could not be deleted. Try again', 'プロジェクトを削除できませんでした。もう一度お試しください'],
+    trashNotInstalled: ['ยังลบไม่ได้ เพราะยังไม่ได้ติดตั้ง SQL 013', 'Cannot delete yet: SQL 013 is not installed', 'SQL 013 が未導入のため削除できません'],
     deleteTaskHelp: ['งานจะย้ายไป “ยกเลิก” ดูได้อีกเมื่อติ๊ก “แสดง ยกเลิก” และกู้คืนได้', 'The task moves to Cancelled: tick “Show cancelled” to see it again and bring it back', 'タスクは「キャンセル」になります。「キャンセルを表示」で再表示・復元できます'],
     deleteOwnOnly: ['ลบได้เฉพาะคนที่สร้างงาน ผู้รับผิดชอบ หัวหน้า และแอดมิน', 'Only the person who created it, the person in charge, leaders and admins can delete it', '作成者・担当者・リーダー・管理者のみ削除できます'],
     deleteNotInstalled: ['ยังลบไม่ได้ เพราะยังไม่ได้ติดตั้ง SQL 009', 'Cannot delete yet: SQL 009 is not installed', 'SQL 009 が未導入のため削除できません'],
@@ -3435,9 +3442,11 @@
     // ---- head: pill · id · parent · translations ----
     const category = task.Type_Task_Category ? t(task.Type_Task_Category) : '';
     const pill = [category, task.ID_Project].filter(Boolean).join(' · ');
+    const pillTrash = isTrashedProject(task.ID_Project)
+      ? ` <span class="c-trash-mark" title="${esc(mt('projectInTrashNote'))}">${icon('trash', 12)}</span>` : '';
     el('entityDetailId').innerHTML = `
       <div class="c-head-row">
-        ${pill ? `<span class="c-pill">${esc(pill)}</span>` : ''}
+        ${pill ? `<span class="c-pill">${esc(pill)}${pillTrash}</span>` : ''}
         <span class="c-head-meta">${esc(task.ID_Task)}</span>
         ${result.parent ? `<button type="button" class="c-head-link"
           data-mt-open-task="${esc(result.parent.ID_Task)}">${esc(mt('parentTask'))}: ${esc(localizedName(result.parent, 'Task_Name'))}</button>` : ''}
@@ -3646,7 +3655,7 @@
           <label>${esc(mt('project'))}</label>
           <div class="c-project-row">
             <select disabled class="is-off" title="${esc(mt('notReady'))}">
-              <option>${esc(task.ID_Project || mt('noneProject'))}</option>
+              <option>${esc(task.ID_Project ? task.ID_Project + (isTrashedProject(task.ID_Project) ? ' 🗑 ' + mt('projectInTrashNote') : '') : mt('noneProject'))}</option>
             </select>
             ${task.ID_Project ? `<button type="button" class="c-link-btn c-link-blue"
               data-mt-open-project="${esc(task.ID_Project)}">${esc(mt('open'))}</button>` : ''}
@@ -4197,8 +4206,69 @@
 
       </div>
 
+      ${App.user && App.user.role === 'Admin' ? `
+      <div class="c-detail-foot">
+        <button type="button" class="c-btn-danger" id="dtDeleteProject" title="${esc(mt('deleteProjectHelp'))}">
+          ${icon('trash', 15)}<span>${esc(mt('deleteProject'))}</span>
+        </button>
+        <span class="c-save-state">${esc(mt('deleteProjectHelp'))}</span>
+      </div>` : ''}
+
     `;
 
+  }
+
+  // Admin: "Delete project" = to the trash for 30 days (click twice)
+  async function deleteDetailProject(button) {
+    const project = UI.detail && UI.detail.project;
+    if (!project || button.disabled || UI.busy) return;
+    if (button.dataset.confirm !== 'yes') {
+      button.dataset.confirm = 'yes';
+      button.querySelector('span').textContent = mt('confirmDelete');
+      setTimeout(() => {
+        if (button.isConnected && button.dataset.confirm === 'yes') {
+          button.dataset.confirm = '';
+          button.querySelector('span').textContent = mt('deleteProject');
+        }
+      }, 5000);
+      return;
+    }
+    button.disabled = true;
+    let result = null;
+    try {
+      result = await callServer('deleteMyTaskProject', project.ID_Project);
+    } catch (error) {
+      console.error(error);
+    }
+    if (!result || result.success !== true) {
+      button.disabled = false;
+      button.dataset.confirm = '';
+      button.querySelector('span').textContent = mt('deleteProject');
+      message('entityMessage', mt(result && result.error === 'TRASH_NOT_INSTALLED' ? 'trashNotInstalled' : 'deleteProjectFailed'), 'error');
+      return;
+    }
+    const id = project.ID_Project;
+    const name = localizedName(project, 'Project_Name');
+    App.projectTrash.add(id);
+    closeEntity();
+    invalidateDashboardCache();
+    const reload = () => (App.view === 'projects' ? loadProjects() : refreshAll());
+    reload();
+    notify(mt('projectTrashed').replace('{name}', name), 'success', {
+      bottom: true,
+      duration: 6000,
+      undoLabel: mt('restoreTask'),
+      undo: async () => {
+        try {
+          requireSuccess(await callServer('restoreMyTaskProject', id));
+          App.projectTrash.delete(id);
+        } catch (error) {
+          console.error(error);
+          notify(mt('restoreFailed'), 'error');
+        }
+        reload();
+      }
+    });
   }
 
 
@@ -4678,6 +4748,7 @@
       el('entityContent').addEventListener('click', event => {
         if (event.target.closest('#dtSaveTemplate')) saveTemplateFromTask();
         if (event.target.closest('#dtDeleteTask')) deleteDetailTask(event.target.closest('#dtDeleteTask'));
+        if (event.target.closest('#dtDeleteProject')) deleteDetailProject(event.target.closest('#dtDeleteProject'));
       });
 
       // Design C popup: close button, name counter, quick date buttons

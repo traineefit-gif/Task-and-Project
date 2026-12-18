@@ -180,6 +180,20 @@ const translations = {
   ],
 
   projectList: ['รายการโปรเจกต์', 'Project List', 'プロジェクト一覧'],
+  projectTrash: ['ถังขยะ', 'Trash', 'ゴミ箱'],
+  projectTrashTitle: ['ถังขยะโปรเจกต์', 'Project Trash', 'プロジェクトのゴミ箱'],
+  projectTrashNote: ['โปรเจกต์ที่ลบจะอยู่ที่นี่ 30 วัน แล้วถูกลบถาวรเอง · งานในโปรเจกต์ยังอยู่ทั้งหมด', 'Deleted projects stay here for 30 days, then are deleted for good · their tasks all stay', '削除したプロジェクトは30日間ここに残り、その後完全に削除されます・タスクはすべて残ります'],
+  projectTrashEmpty: ['ถังขยะว่าง', 'The trash is empty', 'ゴミ箱は空です'],
+  projectInTrash: ['โปรเจกต์นี้อยู่ในถังขยะ', 'This project is in the trash', 'このプロジェクトはゴミ箱にあります'],
+  trashDaysLeft: ['เหลือ {n} วัน', '{n} days left', 'あと{n}日'],
+  trashDeletedBy: ['ลบโดย {who} · {date}', 'Deleted by {who} · {date}', '{who} が削除・{date}'],
+  trashRestore: ['กู้คืน', 'Restore', '復元'],
+  trashPurge: ['ลบถาวร', 'Delete Forever', '完全に削除'],
+  trashPurgeConfirm: ['กดอีกครั้งเพื่อลบถาวร', 'Click again to delete forever', 'もう一度押すと完全に削除'],
+  trashRestored: ['กู้คืน “{name}” แล้ว', '“{name}” restored', '「{name}」を復元しました'],
+  trashPurged: ['ลบ “{name}” ถาวรแล้ว · งานยังอยู่', '“{name}” deleted for good · its tasks stay', '「{name}」を完全に削除しました・タスクは残ります'],
+  backToProjects: ['← กลับไปรายการโปรเจกต์', '← Back to Projects', '← プロジェクト一覧へ'],
+  trashTasksN: ['{n} งาน', '{n} tasks', '{n} 件'],
 
   search: ['ค้นหางาน...', 'Search tasks...', 'タスク検索...'],
   searchProjects: ['ค้นหาโปรเจกต์...', 'Search projects...', 'プロジェクト検索...'],
@@ -1806,6 +1820,9 @@ async function fetchAllTasks(options, stillCurrent) {
     );
 
   }
+
+  // Projects in the trash (their tasks show a trash mark)
+  setProjectTrash(result.projectTrash);
 
 
   // Validate task IDs
@@ -3591,6 +3608,24 @@ function renderKanbanAltView(visible, statuses) {
 
 }
 
+// Projects in the trash (from the server): their tasks keep the project, with a trash mark
+App.projectTrash = App.projectTrash || new Set();
+
+function setProjectTrash(ids) {
+  if (Array.isArray(ids)) App.projectTrash = new Set(ids.map(id => textValue(id)).filter(Boolean));
+}
+
+function isTrashedProject(id) {
+  return Boolean(id) && App.projectTrash.has(textValue(id));
+}
+
+// The project of a task as HTML: its ID, and a trash mark when the project is in the trash
+function projectTagHtml(id) {
+  if (!id) return '';
+  return escapeHtml(id) + (isTrashedProject(id)
+    ? ` <span class="c-trash-mark" title="${escapeHtml(t('projectInTrash'))}" aria-label="${escapeHtml(t('projectInTrash'))}">${icon('trash', 12)}</span>` : '');
+}
+
 function renderKanbanListRow(task) {
 
   const kids = childStats(task, cardPool || App.kanbanTasks);
@@ -3684,7 +3719,7 @@ function renderKanbanDetails(visible) {
         data-open-task="${escapeHtml(task.ID_Task)}" tabindex="0">
         <td class="c-td-name">${cardTick ? todayTickHtml(task) + ownMarkHtml(task) : ''}${escapeHtml(localizedName(task, 'Task_Name'))}
           ${isLockedTask(task) ? '<span class="c-lock" title="Locked">🔒</span>' : ''}</td>
-        <td>${escapeHtml(project || '—')}</td>
+        <td>${task.ID_Project ? projectTagHtml(task.ID_Project) : escapeHtml(project || '—')}</td>
         <td><span class="c-list-who">${avatarHtml(task.Person_In_Charge, 22)}${escapeHtml(personLabel(task.Person_In_Charge))}</span></td>
         <td>${statusBadge(task.ID_Status)}</td>
         <td>${priorityBadge(task.ID_Priority)}</td>
@@ -4070,6 +4105,9 @@ async function loadProjects() {
 
     App.projects = result.projects || [];
 
+    // Projects in the trash (their tasks show a trash mark)
+    setProjectTrash(result.projectTrash);
+
     App.projectProgressAvailable = result.progressAvailable === true;
 
     // Setting "Who can create projects" (Administration page)
@@ -4167,6 +4205,63 @@ function projectCardHtml(project) {
     </button>`;
 }
 
+// ---------- Project trash (Admin) ----------
+function renderProjectTrash() {
+  const box = $('projectTrashList');
+  const rows = App.projectTrashRows;
+  if (!rows) { box.innerHTML = `<p class="muted">${escapeHtml(t('loading'))}</p>`; return; }
+  box.innerHTML = `
+    ${rows.length ? rows.map(row => `
+      <div class="c-trash-row">
+        <div class="c-trash-name">
+          <b>${escapeHtml(localizedName(row, 'Project_Name'))}</b>
+          <small>${escapeHtml(row.ID_Project)} · ${escapeHtml(tf('trashTasksN', { n: Number(row.taskCount) || 0 }))} · ${escapeHtml(tf('trashDeletedBy', { who: personLabel(row.Deleted_By) || '—', date: displayDate(String(row.Deleted_At || '').slice(0, 10)) }))}</small>
+        </div>
+        <span class="c-trash-left ${Number(row.daysLeft) <= 7 ? 'is-soon' : ''}">${escapeHtml(tf('trashDaysLeft', { n: Math.max(0, Number(row.daysLeft) || 0) }))}</span>
+        <button type="button" class="secondary" data-trash-restore="${escapeHtml(row.ID_Project)}">${escapeHtml(t('trashRestore'))}</button>
+        <button type="button" class="c-btn-danger-soft" data-trash-purge="${escapeHtml(row.ID_Project)}">${escapeHtml(t('trashPurge'))}</button>
+      </div>`).join('') : `<p class="muted c-trash-empty">${escapeHtml(t('projectTrashEmpty'))}</p>`}`;
+}
+
+async function loadProjectTrash() {
+  App.projectTrashRows = null;
+  renderProjects();
+  try {
+    const result = requireSuccess(await callServer('getMyTaskProjectTrash'));
+    App.projectTrashRows = result.projects || [];
+    setProjectTrash(App.projectTrashRows.map(row => row.ID_Project));
+  } catch (error) {
+    console.error(error);
+    App.projectTrashRows = [];
+    notify(t('loadError'), 'error');
+  }
+  renderProjects();
+}
+
+async function projectTrashAction(button, action) {
+  const id = button.dataset.trashRestore || button.dataset.trashPurge;
+  const row = (App.projectTrashRows || []).find(item => item.ID_Project === id);
+  if (!row || button.disabled) return;
+  if (action === 'purge' && button.dataset.confirm !== 'yes') {
+    button.dataset.confirm = 'yes';
+    button.textContent = t('trashPurgeConfirm');
+    setTimeout(() => { if (button.isConnected) { button.dataset.confirm = ''; button.textContent = t('trashPurge'); } }, 5000);
+    return;
+  }
+  button.disabled = true;
+  try {
+    requireSuccess(await callServer(action === 'purge' ? 'purgeMyTaskProject' : 'restoreMyTaskProject', id));
+    notify(tf(action === 'purge' ? 'trashPurged' : 'trashRestored', { name: localizedName(row, 'Project_Name') }));
+    invalidateDashboardCache();
+    await loadProjectTrash();
+    if (App.projectTrashRows && !App.projectTrashRows.length) { App.projectTrashMode = false; loadProjects(); }
+  } catch (error) {
+    console.error(error);
+    button.disabled = false;
+    notify(t('saveError'), 'error');
+  }
+}
+
 function projectLegendHtml() {
   if (!App.projectProgressAvailable) return '';
   return ['S04', 'S02'].map(id =>
@@ -4193,6 +4288,31 @@ function renderProjects() {
     button.classList.toggle('active', on);
     button.setAttribute('aria-pressed', String(on));
   });
+
+  // Admin: the trash button; in the trash, the list of deleted projects instead
+  const trashButton = $('projectTrashButton');
+  const admin = Boolean(App.user && App.user.role === 'Admin');
+  if (trashButton) {
+    trashButton.hidden = !admin;
+    trashButton.classList.toggle('active', App.projectTrashMode === true);
+    trashButton.innerHTML = App.projectTrashMode
+      ? escapeHtml(t('backToProjects'))
+      : icon('trash', 14) + '<span>' + escapeHtml(t('projectTrash')) + '</span>' +
+        (App.projectTrash.size ? ` <span class="c-group-count">${App.projectTrash.size}</span>` : '');
+  }
+  const trashMode = admin && App.projectTrashMode === true;
+  $('projectTrashList').hidden = !trashMode;
+  document.querySelectorAll('.c-project-views, #projectFilterForm, #viewProjects .pagination, #projectLegend').forEach(node => { node.hidden = trashMode; });
+  // Panel title: the trash, or the project list
+  const panelTitle = document.querySelector('#viewProjects [data-i18n="projectList"]');
+  if (panelTitle) panelTitle.textContent = t(trashMode ? 'projectTrashTitle' : 'projectList');
+  if (trashMode) {
+    $('projectTableWrap').hidden = true;
+    $('projectCards').hidden = true;
+    setText('projectSummary', t('projectTrashNote'));
+    renderProjectTrash();
+    return;
+  }
 
   $('projectTableWrap').hidden = cards;
   $('projectCards').hidden = !cards;
@@ -4514,8 +4634,20 @@ function bindEvents() {
 
   $('projectRefreshButton').addEventListener(
     'click',
-    loadProjects
+    () => App.projectTrashMode ? loadProjectTrash() : loadProjects()
   );
+
+  // Admin: open / leave the project trash; restore or delete for good
+  $('projectTrashButton').addEventListener('click', () => {
+    App.projectTrashMode = !App.projectTrashMode;
+    if (App.projectTrashMode) loadProjectTrash(); else loadProjects();
+  });
+  $('projectTrashList').addEventListener('click', event => {
+    const restore = event.target.closest('[data-trash-restore]');
+    if (restore) { projectTrashAction(restore, 'restore'); return; }
+    const purge = event.target.closest('[data-trash-purge]');
+    if (purge) projectTrashAction(purge, 'purge');
+  });
 
   $('projectPreviousPage').addEventListener(
     'click',

@@ -12,7 +12,8 @@ const ALLOWED = new Set([
   'getMyTaskCurrentUser', 'getMyTaskDashboard', 'getMyTaskDetail', 'getMyTaskExtras',
   'getMyTaskList', 'getMyTaskPeople', 'getMyTaskProjectDetail', 'getMyTaskProjectList', 'getMyTaskProjectMasterData',
   'getMyTaskStaffPhotos', 'getMyTaskTeamOverview', 'listMyTaskTemplates', 'saveMyTaskTemplate',
-  'getMyTaskAdminData', 'getMyTaskAdminLog', 'saveMyTaskStaff', 'saveMyTaskStaffPhoto', 'saveMyTaskMasterItem', 'saveMyTaskSetting',
+  'getMyTaskAdminData', 'getMyTaskAdminLog', 'saveMyTaskStaff', 'saveMyTaskStaffPhoto',
+  'getMyTaskProjectTrash', 'deleteMyTaskProject', 'restoreMyTaskProject', 'purgeMyTaskProject', 'saveMyTaskMasterItem', 'saveMyTaskSetting',
   'saveMyTaskTemplateFromTask', 'updateMyTask', 'updateMyTaskExtra',
   'updateMyTaskPeople', 'updateMyTaskStatus'
 ]);

@@ -7,6 +7,19 @@
 
 function getMyTaskBoard(options) {
 
+  const result = myTaskBoardCore_(options);
+
+  // Projects in the trash among these tasks (the page marks them, SQL 013)
+  if (result && Array.isArray(result.tasks)) {
+    result.projectTrash = myTaskProjectTrashFor_(result.tasks);
+  }
+
+  return result;
+
+}
+
+function myTaskBoardCore_(options) {
+
   const user = requireMyTaskUser_();
 
   const config = myTaskTaskOptions_(
