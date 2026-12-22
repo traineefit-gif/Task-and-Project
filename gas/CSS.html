@@ -2729,11 +2729,13 @@ dialog::backdrop {
 /* Date boxes show year-month-day: the box's own text is hidden, the date is written over it */
 .c-ymd { position: relative; display: inline-block; vertical-align: middle; max-width: 100%; }
 .mt-dialog .c-ymd, .mt-field .c-ymd { display: block; width: 100%; }
+/* The box is hidden: hide the text written over it too */
+.c-ymd:has(> input[hidden]) { display: none; }
 .mt-dialog .c-ymd:has(> .c-pc-task-due) { flex: none; width: 142px; }
 .mt-dialog .c-ymd > .c-pc-task-due { width: 100%; }
 @media (max-width: 760px) { .mt-dialog .c-ymd:has(> .c-pc-task-due) { flex: 1; width: auto; min-width: 0; } }
 .c-ymd > input[type="date"] { color: transparent; }
-.c-ymd > input[type="date"]::-webkit-datetime-edit { color: transparent; }
+.c-ymd > input[type="date"]::-webkit-datetime-edit { color: transparent; opacity: 0; }
 .c-ymd > input[type="date"]::-webkit-datetime-edit-year-field:focus,
 .c-ymd > input[type="date"]::-webkit-datetime-edit-month-field:focus,
 .c-ymd > input[type="date"]::-webkit-datetime-edit-day-field:focus { color: transparent; background: transparent; }

@@ -54,6 +54,16 @@
 .c-tpl-dialog-head button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; color: #1c1c1e; background: #f2f2f7; border: 0; border-radius: 50%; cursor: pointer; }
 .c-tpl-dialog .c-card-box { margin: 0; padding: 18px 20px 20px; border: 0; border-radius: 0; box-shadow: none; }
 
+.c-tpl-dialog .c-edit { padding-bottom: 0; }
+.c-tpl-dialog .c-edit-foot { position: sticky; bottom: 0; z-index: 1; margin: 14px -20px 0; padding: 12px 20px; background: #ffffff; border-top: 1px solid #ebebf0; }
+.c-tpl-dialog .c-tpl-delete { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; color: #b42318; background: #ffffff; border: 1px solid #f3c6c1; }
+.c-tpl-dialog .c-tpl-use { display: inline-flex; align-items: center; gap: 6px; color: #007aff; background: #f0f7ff; border: 1px solid #b9dbff; }
+.c-tpl-dialog .c-tpl-delete.is-sure { color: #ffffff; background: #d92d20; border-color: #d92d20; }
+/* Phone: two buttons on each line */
+@media (max-width: 640px) {
+  .c-tpl-dialog .c-edit-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .c-tpl-dialog .c-edit-foot button { justify-content: center; width: 100%; margin: 0; padding: 0 8px; white-space: nowrap; }
+}
 .c-tpl-dialog .c-del-step { display: grid; place-items: center; width: 22px; height: 22px; min-height: 0; padding: 0; color: #636366; background: none; border: 0; border-radius: 6px; }
 
 /* ---------- SCR-05 pick panel ---------- */
@@ -144,9 +154,18 @@
 }
 .c-edit input:disabled, .c-edit select:disabled { color: #636366; background: #f9f9fb; }
 .c-edit-row2 { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 12px; margin-top: 12px; }
+.c-edit-row2.has-owner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto minmax(0, .8fr); }
+.c-edit #tplOwner { display: flex; align-items: center; gap: 8px; width: 100%; height: 38px; padding: 0 10px; color: #1c1c1e; background: #ffffff; border: 1px solid #d1d1d6; border-radius: 10px; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
 .c-active { display: inline-flex; align-items: center; gap: 8px; height: 38px; font-size: 13px; font-weight: 700; }
 .c-active input { width: 18px; height: 18px; accent-color: #007aff; }
-.c-edit-body { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 14px; margin-top: 16px; align-items: start; }
+.c-edit-body { margin-top: 18px; }
+.c-edit-detail { margin-top: 12px; }
+.c-edit textarea { width: 100%; min-height: 72px; padding: 9px 10px; border: 1px solid #d1d1d6; border-radius: 10px; font: inherit; resize: vertical; background: #ffffff; }
+.c-edit textarea:disabled { color: #636366; background: #f9f9fb; }
+.c-edit-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.c-edit-due { display: flex; align-items: center; gap: 8px; }
+.c-edit-due input { width: 84px !important; flex: none; }
+.c-edit-due span { color: #636366; font-size: 12.5px; }
 .c-steps-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
 .c-steps-head h3 { margin: 0; font-size: 14px; }
 .c-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -157,22 +176,16 @@
 .c-step-no { display: grid; place-items: center; width: 22px; height: 22px; color: #ffffff; background: #007aff; border-radius: 50%; font-size: 11px; font-weight: 800; }
 .c-step-off { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding: 2px 8px; color: #1c1c1e; background: #f2f2f7; border-radius: 999px; font-size: 11px; font-weight: 700; }
 .c-step-off input { width: 38px !important; height: 20px !important; padding: 0 2px !important; color: #1c1c1e; background: transparent !important; border: 0 !important; text-align: center; font-weight: 800; }
-.c-step-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.c-step-pair select, .c-step-pair input { height: 32px !important; font-size: 12px !important; }
+.c-step-pair { display: grid; }
+.c-step-pair select { height: 32px !important; font-size: 12px !important; }
 .c-step-move { display: flex; gap: 2px; }
 .c-step-move button { width: 22px; height: 22px; padding: 0; color: #636366; background: #f2f2f7; border: 0; border-radius: 6px; cursor: pointer; }
 .c-step-move button:disabled { opacity: .35; cursor: default; }
 .c-add-step { margin-top: 10px; padding: 8px 14px; color: #1c1c1e; background: #ffffff; border: 1px dashed #d1d1d6; border-radius: 10px; font-weight: 700; cursor: pointer; }
-.c-recur { padding: 14px; border: 1px solid #e5e5ea; border-radius: 14px; }
-.c-recur-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-.c-cal { display: grid; width: 52px; overflow: hidden; text-align: center; border: 1px solid #e5e5ea; border-radius: 10px; }
-.c-cal span { color: #ffffff; background: #007aff; font-size: 10px; font-weight: 700; }
-.c-cal b { font-size: 22px; line-height: 1.4; }
 .c-switch { width: 38px; height: 22px; margin-left: auto; background: #d1d1d6; border-radius: 999px; position: relative; }
 .c-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; background: #ffffff; border-radius: 50%; }
 .c-switch.is-on { background: #007aff; }
 .c-switch.is-on::after { left: 19px; }
-.c-recur select { margin-bottom: 8px; }
 .c-edit-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
 .c-edit-foot button { min-height: 40px; padding: 0 18px; border-radius: 10px; font-weight: 700; }
 .c-del-step { width: 22px; height: 22px; padding: 0; color: #8e8e93; background: none; border: 0; cursor: pointer; }
@@ -287,7 +300,7 @@
 }
 @media (max-width: 760px) {
   .c-page-head { flex-direction: column; align-items: stretch; padding-right: 0; }
-  .c-pick-form, .c-edit-names, .c-edit-row2 { grid-template-columns: minmax(0, 1fr); }
+  .c-pick-form, .c-edit-names, .c-edit-row3, .c-edit-row2, .c-edit-row2.has-owner { grid-template-columns: minmax(0, 1fr); }
   .c-tree { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .c-tree-line { display: none; }
   .c-late-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -311,6 +324,19 @@
     createOne: ['สร้างงาน', 'Create Task', 'タスクを作成'],
     quickCreate: ['สร้างเลย', 'Create Now', 'すぐ作成'],
     quickDone: ['สร้าง “{n}” แล้ว', 'Created “{n}”', '「{n}」を作成しました'],
+    tplDetail: ['รายละเอียดงาน', 'Task Detail', 'タスクの詳細'],
+    tplDetailHint: ['เช่น วิธีทำ ลิงก์ สิ่งที่ต้องเช็ก · จะขึ้นในงานทุกครั้งที่ใช้เทมเพลตนี้', 'How to do it, links, things to check · shown in every task made from this template', '手順・リンク・確認事項など・このテンプレートから作るタスクに毎回入ります'],
+    tplPriority: ['ความสำคัญ', 'Priority', '優先度'],
+    tplDue: ['กำหนดส่ง', 'Due', '期限'],
+    tplDueUnit: ['วันหลังวันเริ่ม (0 = วันเดียวกัน)', 'days after the start (0 = same day)', '日後（0＝開始日と同じ）'],
+    stepsNote: ['= งานย่อย ไม่บังคับ', '= subtasks, optional', '＝サブタスク（任意）'],
+    tplDelete: ['ลบเทมเพลต', 'Delete Template', 'テンプレートを削除'],
+    tplDeleteSure: ['กดอีกครั้งเพื่อลบ', 'Click Again To Delete', 'もう一度押すと削除'],
+    tplDeleted: ['ลบเทมเพลตแล้ว', 'Template Deleted', 'テンプレートを削除しました'],
+    tplDeleteFailed: ['ลบไม่สำเร็จ', 'Couldn’t Delete', '削除できませんでした'],
+    tplOwner: ['เจ้าของเทมเพลต', 'Template Owner', 'テンプレートの所有者'],
+    ownerNotSaved: ['บันทึกเทมเพลตแล้ว แต่ยังเปลี่ยนเจ้าของไม่ได้ (ต้องรัน SQL 018)', 'Template saved, but the owner was not changed (run SQL 018)', 'テンプレートは保存しましたが、所有者は変更されていません（SQL 018が必要）'],
+    tplShared: ['ส่วนกลาง', 'Shared', '共有'],
     tplMine: ['ของฉัน', 'Mine', '自分'],
     tplTeam: ['ของทีม', 'Team', 'チーム'],
     tplMineNone: ['ยังไม่มีเทมเพลตของคุณ · กด “+ เทมเพลตใหม่” หรือ “บันทึกเป็นเทมเพลต” ในรายละเอียดงาน', 'You have no templates yet · use “+ New Template”, or “Save as template” in a task', '自分のテンプレートはまだありません・「+ 新しいテンプレート」かタスク詳細の「テンプレートとして保存」で作れます'],
@@ -383,16 +409,10 @@
     dragNote: ['ลากเพื่อเรียงใหม่', 'Drag To Reorder', 'ドラッグで並べ替え'],
     startPlus: ['เริ่ม +', 'Start +', '開始 +'],
     stepName: ['ชื่อขั้นตอน', 'Step Name', 'ステップ名'],
-    role: ['บทบาท', 'Role', '役割'],
     addStep: ['+ เพิ่มขั้นตอน', '+ Add Step', '+ ステップ追加'],
     removeStep: ['ลบขั้นตอน', 'Remove Step', 'ステップ削除'],
     moveLeft: ['เลื่อนไปก่อน', 'Move Earlier', '前へ'],
     moveRight: ['เลื่อนไปหลัง', 'Move Later', '後へ'],
-    recurring: ['งานประจำ', 'Recurring Task', '定期タスク'],
-    monthly: ['รายเดือน', 'Monthly', '毎月'],
-    nextRun: ['ครั้งถัดไป: — · สร้างล่วงหน้า — วัน', 'Next: — · — days ahead', '次回：—・—日前に作成'],
-    targetProject: ['โปรเจกต์ปลายทาง', 'Target Project', '登録先プロジェクト'],
-    recurNote: ['ตรวจทุกวันเวลา 0:30 และสร้างให้อัตโนมัติ ไม่ซ้ำ — ยังไม่เปิดใช้งาน', 'Checked daily at 0:30 and created automatically · no duplicates — not available yet', '毎日0:30に確認し自動作成・重複なし — まだ使えません'],
     saveTemplate: ['บันทึกเทมเพลต', 'Save Template', 'テンプレートを保存'],
     saved: ['บันทึกเทมเพลตแล้ว', 'Template Saved', 'テンプレートを保存しました'],
     std: ['ใช้เวลาประมาณ', 'Estimated Time', '目安時間'],
@@ -670,9 +690,7 @@
 
   // My templates first, then the team's
   function tplGroups(list, attr, dots) {
-    const grid = rows => `<div class="c-tpl-grid">${rows.map(item => attr === 'data-pick-id'
-      ? `<div class="c-tpl-quick">${tplCard(item, false, attr, dots)}<button type="button" data-quick-id="${esc(item.templateId)}" aria-label="${esc(pt('quickCreate') + ' · ' + tplName(item))}">${icon('plus', 13)} ${esc(pt('quickCreate'))}</button></div>`
-      : tplCard(item, false, attr, dots)).join('')}</div>`;
+    const grid = rows => `<div class="c-tpl-grid">${rows.map(item => `<div class="c-tpl-quick">${tplCard(item, false, attr, dots)}<button type="button" data-quick-id="${esc(item.templateId)}" aria-label="${esc(pt('quickCreate') + ' · ' + tplName(item))}">${icon('plus', 13)} ${esc(pt('quickCreate'))}</button></div>`).join('')}</div>`;
     const head = (label, n) => `<h2 class="c-tpl-group">${esc(label)}<small>${n}</small></h2>`;
     const mine = list.filter(tplIsMine);
     const team = list.filter(tpl => !tplIsMine(tpl));
@@ -757,7 +775,7 @@
     const parentDue = tpl.dueInDays == null ? '' : addDaysTo(start, tpl.dueInDays);
     const kids = (tpl.subItems || []).map(item => {
       const due = item.dueInDays == null ? '' : addDaysTo(start, item.dueInDays);
-      const meta = [personLabel(me), item.role || '', item.standardMinutes ? minutesText(item.standardMinutes) : ''].filter(Boolean).join(' · ');
+      const meta = [personLabel(me), item.standardMinutes ? minutesText(item.standardMinutes) : ''].filter(Boolean).join(' · ');
       return `
         <div class="c-tree-kid">
           ${avatarHtml(me, 26)}
@@ -1098,9 +1116,10 @@
     const dis = can ? '' : 'disabled';
     const saved = (S.templates || []).find(item => item.templateId === d.templateId);
     const maker = (saved || {}).createdBy;
+    // Admin / Owner choose whose template it is. '' = an old company template (nobody's)
+    const owner = d.owner || (saved ? (maker && personInfo(maker) ? maker : '') : App.user.email);
     // Switching a template off = deleting it: an old company template only by Admin / Owner
     const canHide = can && (!saved || saved.canDelete === true || S.canManage);
-    const roles = Array.from(new Set((S.templates || []).flatMap(tpl => (tpl.subItems || []).map(item => item.role)).filter(Boolean)));
 
     const langField = (code, label) => `
       <div><label for="tplName${code}">${esc(label)}</label>
@@ -1123,8 +1142,6 @@
           placeholder="${esc(pt('stepName'))}" aria-label="${esc(pt('stepName'))}" ${dis}>
         <div class="c-step-pair">
           <select data-step-field="standardMinutes" data-step-at="${index}" aria-label="${esc(pt('std'))}" ${dis}>${timeOptions(step.standardMinutes)}</select>
-          <input type="text" maxlength="100" list="tplRoles" data-step-field="role" data-step-at="${index}" value="${esc(step.role || '')}"
-            placeholder="${esc(pt('role'))}" aria-label="${esc(pt('role'))}" ${dis}>
         </div>
       </div>`).join('');
 
@@ -1135,35 +1152,37 @@
           ${langField(App.language, pt('tplName') + ' (' + { TH: 'ไทย', EN: 'English', JP: '日本語' }[App.language] + ')')}
           ${['TH', 'EN', 'JP'].filter(code => code !== App.language).map(code => langField(code, { TH: 'ไทย', EN: 'English', JP: '日本語' }[code])).join('')}
         </div>
-        <div class="c-edit-row2">
+        <div class="c-edit-row2${S.canManage ? ' has-owner' : ''}">
           <div><label for="tplCategory">${esc(pt('taskType'))}</label>
             <select id="tplCategory" ${dis}>${['C01', 'C02', 'C03', 'C04', 'C05'].map(c => `<option value="${c}" ${c === d.categoryId ? 'selected' : ''}>${esc(t(c))}</option>`).join('')}</select></div>
+          ${S.canManage ? `<div><label for="tplOwner">${esc(pt('tplOwner'))}</label>
+            <button type="button" class="c-fake-select c-person-btn" id="tplOwner" aria-haspopup="listbox">${owner ? avatarHtml(owner, 22) : ''}<span class="c-pick-name">${esc(owner ? personLabel(owner) : pt('tplShared'))}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>` : ''}
           <label class="c-active"><input type="checkbox" id="tplActive" ${d.active ? 'checked' : ''} ${canHide ? '' : 'disabled'}> ${esc(pt('active'))}</label>
           <p class="c-note">${esc(pt('namesNote'))}</p>
         </div>
+        <div class="c-edit-detail"><label for="tplDetail">${esc(pt('tplDetail'))}</label>
+          <textarea id="tplDetail" rows="3" maxlength="10000" placeholder="${esc(pt('tplDetailHint'))}" ${dis}>${esc(d.taskDetail || '')}</textarea></div>
+        <div class="c-edit-row3">
+          <div><label for="tplPriority">${esc(pt('tplPriority'))}</label>
+            <select id="tplPriority" ${dis}>${['P01', 'P02', 'P03'].map(c => `<option value="${c}" ${c === d.priorityId ? 'selected' : ''}>${esc(t(c))}</option>`).join('')}</select></div>
+          <div><label for="tplDue">${esc(pt('tplDue'))}</label>
+            <div class="c-edit-due"><input type="number" id="tplDue" min="0" max="365" value="${d.dueInDays == null ? '' : esc(d.dueInDays)}" placeholder="—" ${dis}><span>${esc(pt('tplDueUnit'))}</span></div></div>
+          <div><label for="tplTime">${esc(pt('std'))}</label>
+            <select id="tplTime" ${dis}>${timeOptions(d.standardMinutes)}</select></div>
+        </div>
         <div class="c-edit-body">
           <div>
-            <div class="c-steps-head"><h3>${esc(ptf('workflow', { n: d.steps.length }))}</h3>${can ? `<span class="c-note">${esc(pt('dragNote'))}</span>` : ''}</div>
+            <div class="c-steps-head"><h3>${esc(ptf('workflow', { n: d.steps.length }))}</h3><span class="c-note">${esc(pt('stepsNote'))}</span>${can ? `<span class="c-note">${esc(pt('dragNote'))}</span>` : ''}</div>
             <div class="c-steps" id="tplSteps">${steps}</div>
-            <datalist id="tplRoles">${roles.map(role => `<option value="${esc(role)}"></option>`).join('')}</datalist>
             ${can && d.steps.length < 30 ? `<button type="button" class="c-add-step" id="tplAddStep">${esc(pt('addStep'))}</button>` : ''}
           </div>
-          <aside class="c-recur c-off" title="${esc(pt('notReady'))}">
-            <div class="c-recur-top">
-              <span class="c-cal"><span>${esc(pt('monthly'))}</span><b>25</b></span>
-              <div><b>${esc(pt('recurring'))}</b><br><small class="c-note">${esc(pt('nextRun'))}</small></div>
-              <span class="c-switch" aria-hidden="true"></span>
-            </div>
-            <select disabled><option>${esc(pt('assignee'))}</option></select>
-            <label class="c-note">${esc(pt('targetProject'))}</label>
-            <select disabled><option>${esc(pt('none'))}</option></select>
-            <p class="c-note">${esc(pt('recurNote'))}</p>
-          </aside>
         </div>
         <div id="tplMessage" class="message c-page-msg"></div>
-        ${can ? `<div class="c-edit-foot">
-          <button type="button" class="secondary" id="tplCancel">${esc(pt('cancel'))}</button>
-          <button type="button" class="primary" id="tplSave">${esc(pt('saveTemplate'))}</button>
+        ${can || saved ? `<div class="c-edit-foot">
+          ${saved && canHide ? `<button type="button" class="c-tpl-delete" id="tplDelete">${icon('trash', 15)}<span>${esc(pt('tplDelete'))}</span></button>` : ''}
+          ${saved ? `<button type="button" class="c-tpl-use" id="tplUseThis">${icon('copy', 14)}<span>${esc(pt('tplUse'))}</span></button>` : ''}
+          ${can ? `<button type="button" class="secondary" id="tplCancel">${esc(pt('cancel'))}</button>
+          <button type="button" class="primary" id="tplSave">${esc(pt('saveTemplate'))}</button>` : ''}
         </div>` : ''}
       </section>`;
 
@@ -1175,6 +1194,10 @@
     if (!d) return;
     document.querySelectorAll('#tplDialog [data-name-lang]').forEach(input => { d.names[input.dataset.nameLang] = input.value; });
     if ($p('tplCategory')) d.categoryId = $p('tplCategory').value;
+    if ($p('tplDetail')) d.taskDetail = $p('tplDetail').value;
+    if ($p('tplPriority')) d.priorityId = $p('tplPriority').value;
+    if ($p('tplDue')) d.dueInDays = $p('tplDue').value === '' ? null : Math.max(0, Math.min(365, Math.round(Number($p('tplDue').value)) || 0));
+    if ($p('tplTime')) d.standardMinutes = $p('tplTime').value ? Number($p('tplTime').value) : null;
     if ($p('tplActive')) d.active = $p('tplActive').checked;
     document.querySelectorAll('#tplDialog [data-step-field]').forEach(input => {
       const step = d.steps[Number(input.dataset.stepAt)];
@@ -1186,21 +1209,55 @@
     });
   }
 
+  // Two clicks (as deleting a task). Tasks already made from the template stay.
+  async function deleteTemplatePage(button) {
+    const id = S.draft && S.draft.templateId;
+    if (!id || App.saving) return;
+    if (!button.classList.contains('is-sure')) {
+      button.classList.add('is-sure');
+      button.querySelector('span').textContent = pt('tplDeleteSure');
+      return;
+    }
+    App.saving = true;
+    button.disabled = true;
+    try {
+      requireSuccess(await callServer('deleteMyTaskTemplate', id));
+      S.templates = (S.templates || []).filter(item => item.templateId !== id);
+      closeTplDialog();
+      notify(pt('tplDeleted'));
+      if (App.view === 'templates') loadTemplatesPage();
+    } catch (error) {
+      console.error(error);
+      showMessage('tplMessage', pt('tplDeleteFailed'), 'error');
+      button.disabled = false;
+    } finally {
+      App.saving = false;
+    }
+  }
+
   async function saveTemplatePage() {
     readDraftFromForm();
     const d = S.draft;
     const name = String(d.names[App.language] || d.names.TH || d.names.EN || d.names.JP || '').trim();
     if (!name) { showMessage('tplMessage', pt('nameRequired'), 'error'); return; }
-    if (d.steps.some(step => !String(step.taskName || '').trim())) { showMessage('tplMessage', pt('stepRequired'), 'error'); return; }
+    // A step left empty is not saved (a template may be one task without steps)
+    const empty = step => !String(step.taskName || '').trim();
+    d.steps = d.steps.filter(step => !(empty(step) && !step.standardMinutes));
+    if (d.steps.some(empty)) { showMessage('tplMessage', pt('stepRequired'), 'error'); return; }
+    // The task name follows the template name, unless they were different before
+    // (e.g. "Sales 06 - Pack" makes a task called "Pack")
+    const saved = (S.templates || []).find(item => item.templateId === d.templateId);
+    const sameName = !saved || String(saved.taskName || '').trim() === String(saved.templateName || '').trim();
     $p('tplSave').disabled = true;
     showMessage('tplMessage', t('saving'));
     try {
-      requireSuccess(await callServer('saveMyTaskTemplate', {
+      const result = requireSuccess(await callServer('saveMyTaskTemplate', {
+        owner: d.owner || undefined,
         templateId: d.templateId || undefined,
         templateName: name,
         names: { TH: d.names.TH || '', EN: d.names.EN || '', JP: d.names.JP || '' },
         active: d.active,
-        taskName: String(d.taskName || name).trim(),
+        taskName: sameName ? name : String(d.taskName || name).trim(),
         taskDetail: d.taskDetail || '',
         categoryId: d.categoryId,
         priorityId: d.priorityId || 'P02',
@@ -1217,6 +1274,7 @@
         }))
       }));
       notify(pt('saved'));
+      if (result.ownerSaved === false) notify(pt('ownerNotSaved'), 'warning');
       hideBusy('tplMessage');
       closeTplDialog();
       await loadTemplatesPage();
@@ -1562,6 +1620,16 @@
       return;
     }
     if (target.closest('#tplNew')) { S.editId = null; S.draft = newDraft(); renderEditor(); return; }
+    if (target.closest('#tplOwner') && window.MyTaskPickers) {
+      readDraftFromForm();
+      window.MyTaskPickers.person($p('tplOwner'), {
+        selected: [S.draft.owner || (S.draft.templateId
+          ? ((S.templates || []).find(item => item.templateId === S.draft.templateId) || {}).createdBy : App.user.email)],
+        note: '', label: pt('tplOwner'),
+        onDone: chosen => { if (chosen[0]) { S.draft.owner = chosen[0]; renderEditor(); } }
+      });
+      return;
+    }
     if (target.closest('#tplAddStep')) { readDraftFromForm(); S.draft.steps.push({ taskName: '', standardMinutes: null, dueInDays: null, role: '' }); renderEditor(); return; }
     const del = target.closest('[data-step-del]');
     if (del) { readDraftFromForm(); S.draft.steps.splice(Number(del.dataset.stepDel), 1); if (!S.draft.steps.length) S.draft.steps.push({ taskName: '', standardMinutes: null, dueInDays: null, role: '' }); renderEditor(); return; }
@@ -1575,6 +1643,13 @@
       renderEditor();
       return;
     }
+    if (target.closest('#tplUseThis') && S.draft) {
+      S.pickId = S.draft.templateId; S.pickName = ''; S.draft = null; S.editId = null;
+      renderPickPanel();
+      return;
+    }
+    const remove = target.closest('#tplDelete');
+    if (remove) { deleteTemplatePage(remove); return; }
     if (target.closest('#tplSave')) { saveTemplatePage(); return; }
     if (target.closest('#tplCancel')) { closeTplDialog(); return; }
 

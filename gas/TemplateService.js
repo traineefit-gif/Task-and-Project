@@ -1,7 +1,7 @@
 /**
  * MyTask V2
  * Task Template Service
- * Version: 1.3.0
+ * Version: 1.4.0
  * Database: Supabase · MD_TaskTemplate + MD_TaskTemplateItem
  *           (sql/001_design_c_std_time_templates.sql, design doc 3-2)
  * Rule: everyone makes templates and creates tasks from them;
@@ -180,7 +180,19 @@ function myTaskTemplatePayload_(input, user) {
     names[lang] = value;
   });
 
+  // Whose template it is: chosen by Owner / Admin only (sql/018_template_owner.sql)
+  const owner = String(input.owner || '').trim();
+
+  if (owner.length > 200) {
+    throw new Error('INVALID_TEMPLATE_OWNER');
+  }
+
+  if (owner && !myTaskCanManageTemplates_(user)) {
+    throw new Error('TEMPLATE_PERMISSION_DENIED');
+  }
+
   return {
+    owner: owner,
     templateId: templateId || Utilities.getUuid(),
     isNew: !templateId,
     templateName: templateName,
@@ -379,6 +391,11 @@ function myTaskExecuteTemplateSave_(template, user, dryRun) {
     result.dryRun !== (dryRun === true)
   ) {
     throw new Error('TEMPLATE_SAVE_FAILED');
+  }
+
+  // SQL 018 not run yet: the template is saved, but the owner is not set
+  if (template.owner) {
+    result.ownerSaved = Boolean(result.owner);
   }
 
   return result;
