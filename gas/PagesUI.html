@@ -40,6 +40,13 @@
 .c-tpl-none { margin: 10px 0 0; padding: 16px; color: #636366; background: #ffffff; border: 1px dashed #d1d1d6; border-radius: 14px; font-size: 13px; }
 .c-chip-btn i { margin-left: 5px; font-style: normal; opacity: .7; }
 
+/* one click: create the task now */
+.c-tpl-quick { display: flex; flex-direction: column; overflow: hidden; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 14px; }
+.c-tpl-quick .c-tpl-card { flex: 1; border: 0; border-radius: 0; }
+.c-tpl-quick > button[data-quick-id] { display: flex; align-items: center; justify-content: center; gap: 5px; height: 38px; color: #007aff; background: #f0f7ff; border: 0; border-top: 1px solid #e5e5ea; border-radius: 0; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.c-tpl-quick > button[data-quick-id]:hover { color: #ffffff; background: #007aff; }
+.c-tpl-quick > button[data-quick-id]:disabled { opacity: .5; cursor: wait; }
+
 /* ---------- template windows (edit / use) ---------- */
 .c-tpl-dialog { width: min(1080px, 95vw); padding: 0; }
 .c-tpl-dialog-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; background: #ffffff; border-bottom: 1px solid #ebebf0; }
@@ -300,6 +307,10 @@
     pickTitle: ['สร้างงานจากเทมเพลต', 'Create tasks from a template', 'テンプレートからタスク作成'],
     pickSub: ['เลือก → ตรวจ → สร้าง', 'Pick → check → create', '選ぶ → 確認 → 作成'],
     allTypes: ['ทุกประเภท', 'All Types', 'すべての種類'],
+    startNotSaved: ['สร้างงานแล้ว แต่ยังอยู่ที่ “ยังไม่เริ่ม”', 'Task created, but it is still “Not Started”', 'タスクは作成しましたが「未着手」のままです'],
+    createOne: ['สร้างงาน', 'Create Task', 'タスクを作成'],
+    quickCreate: ['สร้างเลย', 'Create Now', 'すぐ作成'],
+    quickDone: ['สร้าง “{n}” แล้ว', 'Created “{n}”', '「{n}」を作成しました'],
     tplMine: ['ของฉัน', 'Mine', '自分'],
     tplTeam: ['ของทีม', 'Team', 'チーム'],
     tplMineNone: ['ยังไม่มีเทมเพลตของคุณ · กด “+ เทมเพลตใหม่” หรือ “บันทึกเป็นเทมเพลต” ในรายละเอียดงาน', 'You have no templates yet · use “+ New Template”, or “Save as template” in a task', '自分のテンプレートはまだありません・「+ 新しいテンプレート」かタスク詳細の「テンプレートとして保存」で作れます'],
@@ -659,7 +670,9 @@
 
   // My templates first, then the team's
   function tplGroups(list, attr, dots) {
-    const grid = rows => `<div class="c-tpl-grid">${rows.map(item => tplCard(item, false, attr, dots)).join('')}</div>`;
+    const grid = rows => `<div class="c-tpl-grid">${rows.map(item => attr === 'data-pick-id'
+      ? `<div class="c-tpl-quick">${tplCard(item, false, attr, dots)}<button type="button" data-quick-id="${esc(item.templateId)}" aria-label="${esc(pt('quickCreate') + ' · ' + tplName(item))}">${icon('plus', 13)} ${esc(pt('quickCreate'))}</button></div>`
+      : tplCard(item, false, attr, dots)).join('')}</div>`;
     const head = (label, n) => `<h2 class="c-tpl-group">${esc(label)}<small>${n}</small></h2>`;
     const mine = list.filter(tplIsMine);
     const team = list.filter(tpl => !tplIsMine(tpl));
@@ -678,7 +691,7 @@
       box = document.createElement('dialog');
       box.id = 'tplDialog';
       box.className = 'mt-dialog c-tpl-dialog';
-      box.addEventListener('close', () => { S.draft = null; S.editId = null; S.pickId = null; box.innerHTML = ''; });
+      box.addEventListener('close', () => { S.draft = null; S.editId = null; S.pickId = null; S.pickName = ''; S.pickStart = ''; S.pickAssignee = ''; S.pickProject = ''; box.innerHTML = ''; });
       document.body.appendChild(box);
     }
     box.dataset.kind = kind;
@@ -778,10 +791,55 @@
         <div id="pickMessage" class="message c-page-msg"></div>
         <div class="c-pick-actions">
           <button type="button" class="secondary" id="pickCancel">${esc(pt('cancel'))}</button>
-          <button type="button" class="primary" id="pickCreate">${esc(ptf('createN', { n }))}</button>
+          <button type="button" class="primary" id="pickCreate">${esc(n ? ptf('createN', { n }) : pt('createOne'))}</button>
         </div>
       </section>
     `;
+  }
+
+  // My own task that starts today (or earlier) goes straight to "In progress", as on the
+  // Today page. A later start, or a task for someone else, stays "Not started".
+  async function startIfMine(taskId, start, assignee) {
+    if (assignee || start > todayDate()) return;
+    try {
+      requireSuccess(await callServer('updateMyTaskStatus', taskId, STATUS.ONGOING));
+    } catch (error) {
+      console.error(error);
+      notify(pt('startNotSaved'), 'warning');
+    }
+  }
+
+  // "Create now" on a card: my task, starting today, nothing to fill in. The page stays
+  // open, so several can be created one after the other.
+  async function quickCreate(button) {
+    const tpl = (S.templates || []).find(item => item.templateId === button.dataset.quickId);
+    if (!tpl || App.saving) return;
+    const start = todayDate();
+    const name = tpl.taskName || tplName(tpl);
+    App.saving = true;
+    button.disabled = true;
+    try {
+      const result = requireSuccess(await callServer('createMyTask', {
+        taskName: name,
+        taskDetail: tpl.taskDetail || '',
+        categoryId: tpl.categoryId || 'C03',
+        priorityId: tpl.priorityId || 'P02',
+        startDate: start,
+        dueDate: tpl.dueInDays == null ? '' : addDaysTo(start, tpl.dueInDays),
+        standardMinutes: tpl.standardMinutes || null,
+        templateId: tpl.templateId
+      }));
+      await startIfMine(result.taskId, start, '');
+      notify(ptf('quickDone', { n: name }));
+      if (result.templateSubtasks && result.templateSubtasks.failed) notify(pt('saveError'), 'warning');
+      refreshAll();
+    } catch (error) {
+      console.error(error);
+      notify(pt('saveError'), 'error');
+    } finally {
+      App.saving = false;
+      button.disabled = false;
+    }
   }
 
   async function createFromPick() {
@@ -809,6 +867,8 @@
         projectId: S.pickProject || '',
         assignee: S.pickAssignee && App.user && S.pickAssignee !== App.user.email ? S.pickAssignee : ''
       }));
+      await startIfMine(result.taskId, start,
+        S.pickAssignee && App.user && S.pickAssignee !== App.user.email ? S.pickAssignee : '');
       const made = (result.templateSubtasks && result.templateSubtasks.created) || 0;
       notify(made ? ptf('createdN', { n: made }) : pt('created'));
       hideBusy('pickMessage');
@@ -1466,6 +1526,8 @@
     // SCR-05
     const pickCat = target.closest('[data-pick-cat]');
     if (pickCat) { S.pickCat = pickCat.dataset.pickCat; renderPick(); return; }
+    const quick = target.closest('[data-quick-id]');
+    if (quick) { quickCreate(quick); return; }
     const pickId = target.closest('[data-pick-id]');
     if (pickId) { S.pickId = pickId.dataset.pickId; S.pickName = ''; renderPickPanel(); return; }
     if (target.closest('#pickCreate')) { createFromPick(); return; }
