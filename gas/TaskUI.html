@@ -1643,7 +1643,6 @@
     templatesLoading: ['กำลังโหลดเทมเพลต…', 'Loading templates…', 'テンプレートを読み込み中…'],
     templatesEmpty: ['ยังไม่มีเทมเพลต', 'No Templates Yet', 'テンプレートはまだありません'],
     templatesEmptyHelp: ['ติ๊ก “บันทึกเป็นเทมเพลตด้วย” ตอนสร้างงาน หรือกด “บันทึกเป็นเทมเพลต” ในรายละเอียดการ์ด', 'Tick “Also save as template” when creating a task, or use “Save as template” in card details', 'タスク作成時に「テンプレートとしても保存」、またはカード詳細の「テンプレートとして保存」で作れます'],
-    templatesEmptyStaff: ['ยังไม่มีเทมเพลต หัวหน้าหรือแอดมินเป็นคนเพิ่ม', 'No templates yet. A leader or admin adds them', 'テンプレートはまだありません。リーダーか管理者が追加します'],
     createdWithSubtasks: ['สร้างงานแล้ว พร้อมงานย่อย {n} งาน', 'Task created with {n} subtasks', 'サブタスク{n}件付きで作成しました'],
     templateSubtasksFailed: ['สร้างงานหลักแล้ว แต่งานย่อยจากเทมเพลตสร้างไม่ครบ', 'Task created, but some template subtasks weren’t', 'タスクは作成しましたが、テンプレートのサブタスクの一部を作成できませんでした'],
     templatesNotReady: ['ยังใช้เทมเพลตไม่ได้ ต้องรัน SQL ใน Supabase ก่อน', 'Templates aren’t set up yet: run the SQL in Supabase first', 'テンプレートは未設定です。先にSupabaseでSQLを実行してください'],
@@ -1742,7 +1741,6 @@
     noSubtasks: ['ยังไม่มีงานย่อย', 'No Subtasks Yet', 'サブタスクはまだありません'],
     open: ['เปิด', 'Open', '開く'],
     addCommentPlaceholder: ['เพิ่มความคิดเห็น… (กด Enter เพื่อส่ง)', 'Add a comment… (Enter to post)', 'コメントを追加…（Enterで投稿）'],
-    templateLeadersOnly: ['หัวหน้า ผู้บริหาร และแอดมินเท่านั้น', 'Leaders, owners and admins only', 'リーダー・オーナー・管理者のみ'],
     deleteTask: ['ลบงาน', 'Delete Task', 'タスク削除'],
     deleteProject: ['ลบโปรเจกต์', 'Delete Project', 'プロジェクト削除'],
     deleteProjectHelp: ['ย้ายไปถังขยะ 30 วัน (กู้คืนได้) · งานในโปรเจกต์ยังอยู่', 'Moves to the trash for 30 days (can be restored) · its tasks stay', 'ゴミ箱へ30日間（復元可）・タスクは残ります'],
@@ -1974,9 +1972,14 @@
 
   const STANDARD_CHOICES = [15, 30, 60, 240, 480];
 
-  // Design doc 4-2: Owner / Admin edit templates; everyone uses them
+  // Everyone makes templates. A template is deleted by the person who made it,
+  // or by Owner / Admin (the server checks the same: canDelete)
   function canManageTemplates() {
     return Boolean(App.user && ['Owner', 'Admin'].includes(App.user.role));
+  }
+
+  function canDeleteTemplate(item) {
+    return Boolean(item && (item.canDelete === true || canManageTemplates()));
   }
 
   function templateLabel(item) {
@@ -2066,7 +2069,7 @@
       el('ctTemplateHelp').textContent = mt(
         templates.length
           ? 'templateHelp'
-          : canManageTemplates() ? 'templatesEmptyHelp' : 'templatesEmptyStaff'
+          : 'templatesEmptyHelp'
       );
       if (templates.length) select.focus();
     } catch (error) {
@@ -2084,7 +2087,7 @@
     const item = (UI.templates || []).find(entry => entry.templateId === templateId);
     const remove = el('ctDeleteTemplate');
     UI.templateId = item ? item.templateId : null;
-    remove.hidden = !(item && canManageTemplates());
+    remove.hidden = !canDeleteTemplate(item);
     remove.dataset.confirm = '';
     remove.textContent = mt('deleteTemplate');
     if (!item) return;
@@ -2140,7 +2143,7 @@
   }
 
   async function saveTemplateFromTask() {
-    if (UI.busy || !UI.detail || UI.entityType !== 'task' || !canManageTemplates()) return;
+    if (UI.busy || !UI.detail || UI.entityType !== 'task') return;
     setBusy(true);
     try {
       requireSuccess(await callServer('saveMyTaskTemplateFromTask', UI.detail.task.ID_Task));
@@ -2231,7 +2234,7 @@
     el('ctTemplateRow').hidden = true;
     el('ctDeleteTemplate').hidden = true;
     el('ctUseTemplate').hidden = subtask;
-    el('ctSaveTemplateLabel').hidden = subtask || !canManageTemplates();
+    el('ctSaveTemplateLabel').hidden = subtask;
     UI.templateId = null;
 
     el('ctCategory').innerHTML =
@@ -2805,7 +2808,7 @@
         notify(mt('templateSubtasksFailed'), 'warning');
       }
 
-      if (saveTemplate && canManageTemplates()) {
+      if (saveTemplate) {
         saveTemplateFrom({
           taskName: input.taskName,
           taskDetail: input.taskDetail,
@@ -3538,6 +3541,38 @@
     });
   }
 
+  // The "Use template" page (PagesUI) picks the assignee and the project with the same lists
+  window.MyTaskPickers = {
+    person(anchor, opts) {
+      openPersonPicker(anchor, Object.assign({ note: handOverNote(App.user && App.user.email) }, opts));
+    },
+    async project(anchor, opts) {
+      if (!UI.projectOptions) await loadCreateProjects();
+      openPersonPicker(anchor, {
+        selected: [opts.selected || ''],
+        label: mt('project'),
+        search: mt('searchProject'),
+        empty: mt('noProjectFound'),
+        rows: query => {
+          const text = query.trim().toLowerCase();
+          const rows = (UI.projectOptions || []).map(project => ({
+            value: project.ID_Project,
+            name: localizedName(project, 'Project_Name') || project.ID_Project,
+            sub: project.ID_Project + (Number(project.openTasks) > 0
+              ? ' · ' + mt('openTasksN').replace('{n}', Number(project.openTasks)) : ''),
+            words: [project.ID_Project, project.Project_Name, project.Project_Name_TrTH, project.Project_Name_TrEN, project.Project_Name_TrJP]
+          })).filter(row => !text || row.words.some(part => String(part || '').toLowerCase().includes(text)));
+          return text ? rows : [{ value: '', name: mt('noneProject'), sub: '' }].concat(rows);
+        },
+        onDone: chosen => opts.onDone(chosen[0] || '')
+      });
+    },
+    projectLabel(id) {
+      const project = (UI.projectOptions || []).find(item => item.ID_Project === id);
+      return project ? createProjectLabel(project) : '';
+    }
+  };
+
   window.requestDoneTime = function(task, extra) {
     if (UI.timeResolver) return Promise.resolve(false);
     const info = extra || (typeof taskExtra === 'function' ? taskExtra(task) : {}) || {};
@@ -3963,8 +3998,7 @@
 
       <div class="c-detail-foot">
         <button type="button" id="dtSaveTemplate"
-          ${extra.available && canManageTemplates() ? '' : 'disabled'}
-          title="${esc(canManageTemplates() ? '' : mt('templateLeadersOnly'))}">
+          ${extra.available ? '' : 'disabled'}>
           ${icon('copy', 15)}${esc(mt('saveTemplate'))}
         </button>
         <button type="button" class="c-btn-danger" id="dtDeleteTask"

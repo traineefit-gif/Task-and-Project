@@ -1,11 +1,14 @@
 /**
  * MyTask V2
  * Task Template Service
- * Version: 1.1.0
+ * Version: 1.3.0
  * Database: Supabase · MD_TaskTemplate + MD_TaskTemplateItem
  *           (sql/001_design_c_std_time_templates.sql, design doc 3-2)
- * Rule: everyone creates tasks from templates;
- *       Owner / Admin create, edit and hide templates (design doc 4-2)
+ * Rule: everyone makes templates and creates tasks from them;
+ *       a template is changed or hidden by its maker or by Owner / Admin
+ *       an old company template (copied from AppSheet, no maker) is changed by
+ *       everyone, but hidden only by Owner / Admin
+ *       (sql/017_old_templates_everyone.sql checks the same in the database)
  */
 
 
@@ -18,10 +21,45 @@ function myTaskCanManageTemplates_(user) {
 }
 
 
-function myTaskRequireTemplateManager_(user) {
-  if (!myTaskCanManageTemplates_(user)) {
+// Hide: the maker (MD_TaskTemplate.Created_By: staff id, or email) or Owner / Admin
+function myTaskTemplateDeletable_(user, createdBy) {
+  return myTaskCanManageTemplates_(user) || myTaskMatchesPerson_(createdBy, user);
+}
+
+
+// Change: the same people, and everyone for an old company template
+function myTaskTemplateEditable_(user, createdBy) {
+  return myTaskTemplateDeletable_(user, createdBy) ||
+    /^import:/.test(String(createdBy || '').trim());
+}
+
+
+// Before changing (hide = false) or hiding (hide = true) a template:
+// it exists, and this user may do that
+function myTaskRequireTemplateEditor_(user, templateId, hide) {
+
+  if (myTaskCanManageTemplates_(user)) {
+    return;
+  }
+
+  const rows = myTaskSupabaseGet_(
+    'MD_TaskTemplate',
+    { select: 'ID_Template,Created_By', ID_Template: 'eq.' + templateId, Active: 'eq.true', limit: 1 },
+    true
+  );
+
+  if (!rows.length) {
+    throw new Error('TEMPLATE_NOT_FOUND');
+  }
+
+  const allowed = hide
+    ? myTaskTemplateDeletable_(user, rows[0].Created_By)
+    : myTaskTemplateEditable_(user, rows[0].Created_By);
+
+  if (!allowed) {
     throw new Error('TEMPLATE_PERMISSION_DENIED');
   }
+
 }
 
 
@@ -98,8 +136,6 @@ function myTaskTemplateItem_(input, itemId, parentItemId, sortOrder) {
 // input = { templateId?, templateName?, taskName, taskDetail, categoryId,
 //           priorityId, standardMinutes, dueInDays, subtasks?: [same fields] }
 function myTaskTemplatePayload_(input, user) {
-
-  myTaskRequireTemplateManager_(user);
 
   if (
     !input ||
@@ -240,7 +276,7 @@ function listMyTaskTemplates() {
   try {
 
     const templateQuery = {
-      select: 'ID_Template,Template_Name,Template_Name_TrTH,Template_Name_TrEN,Template_Name_TrJP',
+      select: 'ID_Template,Template_Name,Template_Name_TrTH,Template_Name_TrEN,Template_Name_TrJP,Created_By',
       Active: 'eq.true',
       order: 'Template_Name.asc'
     };
@@ -292,6 +328,10 @@ function listMyTaskTemplates() {
       {
         templateId: template.ID_Template,
         templateName: template.Template_Name,
+        // Who made it (shown on the card) and whether this user may change it
+        createdBy: String(template.Created_By || '').trim(),
+        canEdit: myTaskTemplateEditable_(user, template.Created_By),
+        canDelete: myTaskTemplateDeletable_(user, template.Created_By),
         names: {
           TH: template.Template_Name_TrTH || '',
           EN: template.Template_Name_TrEN || '',
@@ -318,7 +358,7 @@ function listMyTaskTemplates() {
 
 
 // ==========================================
-// 4. SAVE TEMPLATE APIs (Owner / Admin)
+// 4. SAVE TEMPLATE APIs (anyone; changing one: its maker or Owner / Admin)
 // ==========================================
 
 function myTaskExecuteTemplateSave_(template, user, dryRun) {
@@ -351,8 +391,14 @@ function saveMyTaskTemplate(input) {
 
   const user = requireMyTaskUser_();
 
+  const template = myTaskTemplatePayload_(input, user);
+
+  if (!template.isNew) {
+    myTaskRequireTemplateEditor_(user, template.templateId, !template.active);
+  }
+
   return myTaskExecuteTemplateSave_(
-    myTaskTemplatePayload_(input, user),
+    template,
     user,
     false
   );
@@ -380,8 +426,6 @@ function myTaskOffsetDays_(from, to) {
 function saveMyTaskTemplateFromTask(taskId) {
 
   const user = requireMyTaskUser_();
-
-  myTaskRequireTemplateManager_(user);
 
   const columns = [
     'ID_Task',
@@ -450,20 +494,20 @@ function saveMyTaskTemplateFromTask(taskId) {
 
 
 // ==========================================
-// 5. HIDE TEMPLATE API (Owner / Admin)
+// 5. HIDE TEMPLATE API (its maker or Owner / Admin)
 // ==========================================
 
 function deleteMyTaskTemplate(templateId) {
 
   const user = requireMyTaskUser_();
 
-  myTaskRequireTemplateManager_(user);
-
   templateId = String(templateId || '').trim();
 
   if (!templateId || templateId.length > 200) {
     throw new Error('INVALID_TEMPLATE_ID');
   }
+
+  myTaskRequireTemplateEditor_(user, templateId, true);
 
   const result = myTaskSupabaseRpc_(
     'mytask_delete_template_v2',
@@ -502,7 +546,7 @@ function myTaskCreateTemplateSubtasks_(result, templateId, input, user) {
     return result;
   }
 
-  const summary = { created: 0, failed: 0 };
+  const summary = { created: 0, failed: 0, taskIds: [] };
 
   result.templateSubtasks = summary;
 
@@ -593,6 +637,8 @@ function myTaskCreateTemplateSubtasks_(result, templateId, input, user) {
         );
 
         summary.created++;
+
+        summary.taskIds.push(created.taskId);
 
         if (created.standardTimeSaved === false) {
           summary.failed++;

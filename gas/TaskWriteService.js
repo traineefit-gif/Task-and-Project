@@ -270,6 +270,12 @@ function createMyTask(input) {
 
   }
 
+  // "Use template" page: the task and its template subtasks go to this person
+  const assignee = myTaskNewTaskAssignee_(
+    input && input.assignee,
+    user
+  );
+
   const result = myTaskSupabaseRpc_(
 
     'mytask_create_task_v2',
@@ -308,12 +314,101 @@ function createMyTask(input) {
     user
   );
 
-  return myTaskCreateTemplateSubtasks_(
+  myTaskCreateTemplateSubtasks_(
     result,
     templateId,
     input,
     user
   );
+
+  if (assignee) {
+    myTaskHandOverNewTasks_(result, assignee, user);
+  }
+
+  return result;
+
+}
+
+
+// ==========================================
+// 3c. GIVE THE NEW TASKS TO SOMEONE ELSE ("Use template")
+// ==========================================
+
+// '' = keep them (no one chosen, or the user)
+function myTaskNewTaskAssignee_(value, user) {
+
+  if (value == null || value === '') {
+    return '';
+  }
+
+  const assignee = String(value).trim();
+
+  if (
+    typeof value !== 'string' ||
+    !assignee ||
+    assignee.length > 200
+  ) {
+    throw new Error('INVALID_ASSIGNEE');
+  }
+
+  return myTaskMatchesPerson_(assignee, user) ? '' : assignee;
+
+}
+
+
+// The main task first (SQL 005 checks the person), then its template subtasks
+// together (one wait). Staff stay on them as a watcher (SQL 005).
+// Never fails the create: the tasks are saved; result.assigneeSaved tells the page.
+function myTaskHandOverNewTasks_(result, assignee, user) {
+
+  try {
+
+    myTaskExecutePeople_(result.taskId, { assignee: assignee }, user, false);
+
+  } catch (error) {
+
+    console.warn('New task not given to ' + assignee + ': ' + error.message);
+
+    result.assigneeSaved = false;
+
+    return result;
+
+  }
+
+  const kids = (result.templateSubtasks && result.templateSubtasks.taskIds) || [];
+
+  let failed = 0;
+
+  for (let i = 0; i < kids.length; i += 20) {
+
+    const ids = kids.slice(i, i + 20);
+
+    myTaskSupabaseParallel_(ids.map(function(id) {
+      return {
+        rpc: 'mytask_set_task_people_v1',
+        payload: {
+          p_task_id: id,
+          p_patch: { assignee: assignee },
+          p_actor: { staffId: user.staffId, email: user.email, role: user.role },
+          p_log_id: Utilities.getUuid(),
+          p_dry_run: false
+        }
+      };
+    })).forEach(function(entry, index) {
+      try {
+        const answer = myTaskParallelValue_(entry);
+        if (!answer || answer.success !== true || answer.taskId !== ids[index]) failed++;
+      } catch (error) {
+        console.warn('Template subtask not given to ' + assignee + ': ' + error.message);
+        failed++;
+      }
+    });
+
+  }
+
+  result.assigneeSaved = failed === 0;
+
+  return result;
 
 }
 
