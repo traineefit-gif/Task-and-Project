@@ -466,6 +466,11 @@ function getMyTaskDetail(taskId) {
     ? myTaskTaskExtraFromRow_(reads[2].value[0] || {})
     : myTaskReadTaskExtra_(taskId);
 
+  // SQL 014: a Waiting task — how long it may wait, and its extensions
+  if (task.ID_Status === MYTASK_CONFIG.STATUS.WAITING) {
+    extra.waiting = myTaskReadWaiting_(taskId, extra.waitingSince);
+  }
+
 
   // SUBTASK STANDARD TIMES (only for the subtasks this user can see)
 

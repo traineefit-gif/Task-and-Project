@@ -439,6 +439,28 @@
   color: #8a4a00; background: #fff1de; border: 1px solid #f5d9ad; border-radius: 12px; text-align: left;
 }
 .c-wait-reason small { margin-left: auto; }
+/* SQL 014: waiting time */
+.c-wait-until { margin-top: 12px; }
+.c-wait-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.c-wait-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 12px; color: #3a3a3c; font-size: 13px; font-weight: 600; background: #f2f2f7; border: 1px solid transparent; border-radius: 999px; cursor: pointer; }
+.c-wait-chip[aria-checked="true"] { color: #007aff; background: #e8f1ff; border-color: #007aff; }
+.c-wait-date { width: 100%; min-height: 40px; margin: 2px 0 6px; padding: 8px 10px; font-size: 14px; border: 1px solid #d1d1d6; border-radius: 10px; }
+.c-wait-preview { margin: 4px 0 0; padding: 9px 12px; color: #7a4b00; font-size: 12.5px; line-height: 1.45; background: #fff8ec; border-radius: 10px; }
+.c-wait-line { display: block; margin-top: 3px; font-size: 12.5px; font-weight: 700; }
+.c-wait-line.is-left { color: #8a4a00; }
+.c-wait-line.is-today { color: #c2410c; }
+.c-wait-line.is-over { color: #d64545; }
+.c-wait-line.is-none { color: #8e8e93; font-weight: 600; }
+.c-wait-actions { display: flex; justify-content: flex-end; margin: -4px 0 12px; }
+.c-wait-extend { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 12px; color: #b45309; font-size: 12.5px; font-weight: 800; background: #fff1de; border: 0; border-radius: 10px; cursor: pointer; }
+.c-wait-extend:hover { background: #ffe6c4; }
+#waitExtendDialog .c-due-box strong { font-size: 22px; white-space: nowrap; }
+.c-wait-why { display: grid; gap: 4px; margin-top: 8px; color: #636366; font-size: 12.5px; font-weight: 700; }
+.c-wait-why textarea { width: 100%; min-height: 58px; padding: 9px 11px; color: #1c1c1e; font-size: 13px; font-weight: 500; border: 1px solid #d1d1d6; border-radius: 10px; }
+.c-wait-history { margin-top: 10px; padding: 10px 12px; color: #3a3a3c; font-size: 12.5px; line-height: 1.5; background: #f7f7fa; border-radius: 12px; }
+.c-wait-history b { display: block; margin-bottom: 4px; color: #636366; font-size: 11.5px; }
+.c-wait-history div { padding: 4px 0; border-top: 1px solid #ececf0; }
+.c-wait-history div:first-of-type { border-top: 0; }
 
 .c-dtiles { gap: 8px; margin-bottom: 12px; }
 .mt-dialog .c-dtile-btn { text-align: left; border: 0; cursor: pointer; }
@@ -948,6 +970,13 @@
     <div class="mt-field" id="waitingOtherField" hidden>
       <textarea id="waitingReasonInput" maxlength="1000" data-mt-placeholder="reasonOtherPlaceholder" placeholder="ระบุเหตุผล…"></textarea>
     </div>
+    <!-- SQL 014: how long it may wait (required) -->
+    <div id="waitingUntilField" class="c-wait-until">
+      <p class="c-sheet-lead"><span data-mt="waitHowLong">รอได้นานเท่าไร</span> <b class="c-req" data-mt="requiredParen">(จำเป็น)</b></p>
+      <div class="c-wait-chips" id="waitingUntilChips" role="radiogroup"></div>
+      <input type="date" id="waitingUntilInput" class="c-wait-date" hidden>
+      <p class="c-wait-preview" id="waitingUntilPreview" hidden></p>
+    </div>
     <p class="c-help" data-mt="waitStartRecorded">ระบบบันทึกเวลาที่เริ่มรอให้อัตโนมัติ</p>
     <div id="waitingReasonMessage" class="mt-message"></div>
     <div class="c-sheet-foot">
@@ -955,6 +984,32 @@
       <button type="submit" class="primary" id="waitingConfirm" data-mt="moveToWaiting">ย้ายไป “รอ”</button>
     </div>
   </form>
+</dialog>
+
+
+<!-- SQL 014: set / extend how long a Waiting task may wait -->
+<dialog id="waitExtendDialog" class="mt-dialog small c-sheet">
+  <div class="c-sheet-head"><h2 id="waitExtendTitle">ขยายเวลารอ</h2></div>
+  <div class="c-sheet-body">
+    <p class="c-sheet-lead" id="waitExtendTask"></p>
+    <div class="c-due-pair">
+      <div class="c-due-box c-due-old"><span data-mt="waitOldUntil">รอถึง (เดิม)</span><strong id="waitExtendOld">—</strong><small id="waitExtendOldDay"></small></div>
+      <span class="c-due-arrow"><svg class="c-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      <div class="c-due-box c-due-new"><span data-mt="waitNewUntil">รอถึง (ใหม่)</span><strong id="waitExtendNew">—</strong><small id="waitExtendNewDay"></small></div>
+    </div>
+    <div class="c-wait-chips" id="waitExtendChips" role="radiogroup"></div>
+    <input type="date" id="waitExtendInput" class="c-wait-date" hidden>
+    <label class="c-wait-why" id="waitExtendReasonField">
+      <span><span data-mt="waitExtendWhy">รออะไรเพิ่ม / ทำไมต้องขยาย</span> <b class="c-req" data-mt="requiredParen">(จำเป็น)</b></span>
+      <textarea id="waitExtendReason" maxlength="500" rows="2"></textarea>
+    </label>
+    <div class="c-wait-history" id="waitExtendHistory" hidden></div>
+    <div id="waitExtendMessage" class="mt-message"></div>
+    <div class="c-sheet-foot">
+      <button type="button" id="waitExtendCancel" data-mt="cancel">ยกเลิก</button>
+      <button type="button" class="primary" id="waitExtendConfirm">ขยายเวลารอ</button>
+    </div>
+  </div>
 </dialog>
 
 
@@ -1721,6 +1776,38 @@
     reasonOther: ['อื่นๆ', 'Other', 'その他'],
     reasonOtherPlaceholder: ['ระบุเหตุผล…', 'Type the reason…', '理由を入力…'],
     waitStartRecorded: ['ระบบบันทึกเวลาที่เริ่มรอให้อัตโนมัติ', 'The wait start time is recorded automatically', '待ち開始時刻は自動で記録されます'],
+    // SQL 014: waiting time
+    waitHowLong: ['รอได้นานเท่าไร', 'How Long May It Wait', '待てる期間'],
+    waitDays: ['{n} วัน', '{n} Day(s)', '{n}日'],
+    waitWeeks: ['{n} สัปดาห์', '{n} Week(s)', '{n}週間'],
+    waitPlusDays: ['+{n} วัน', '+{n} Day(s)', '+{n}日'],
+    waitPlusWeeks: ['+{n} สัปดาห์', '+{n} Week(s)', '+{n}週間'],
+    waitPickDay: ['เลือกวันที่', 'Pick A Date', '日付を選択'],
+    waitUntilPreview: ['รอถึง {d} · ถ้าพ้นวันนี้แล้วยังรออยู่ ระบบจะแจ้งเตือนผู้รับผิดชอบ', 'Waiting until {d} · after that day the person in charge is reminded', '{d}まで待ち・過ぎても待ちなら担当者に通知します'],
+    waitUntilRequired: ['เลือกว่ารอได้นานเท่าไร', 'Choose how long it may wait', '待てる期間を選んでください'],
+    waitUntilShort: ['รอถึง {d}', 'Until {d}', '{d}まで'],
+    waitLeft: ['เหลืออีก {n} วัน', '{n} day(s) left', '残り{n}日'],
+    waitDueToday: ['ครบวันนี้', 'Ends today', '本日まで'],
+    waitOver: ['เกินมา {n} วัน', '{n} day(s) over', '{n}日超過'],
+    waitExtendedN: ['ขยายแล้ว {n} ครั้ง', 'Extended {n} time(s)', '{n}回延長'],
+    waitNotSet: ['ยังไม่ได้ตั้งเวลารอ', 'No waiting time yet', '待ち期間が未設定'],
+    waitExtend: ['ขยายเวลารอ', 'Extend Waiting', '待ち期間を延長'],
+    waitSet: ['ตั้งเวลารอ', 'Set Waiting Time', '待ち期間を設定'],
+    waitOldUntil: ['รอถึง (เดิม)', 'Until (Now)', '現在の期限'],
+    waitNewUntil: ['รอถึง (ใหม่)', 'Until (New)', '新しい期限'],
+    waitNotSetBox: ['ยังไม่ได้ตั้ง', 'Not set', '未設定'],
+    waitExtendWhy: ['รออะไรเพิ่ม / ทำไมต้องขยาย', 'What is still awaited / why extend', '何を待っているか・延長の理由'],
+    waitHistoryTitle: ['ประวัติการขยาย (ครั้งนี้เป็นครั้งที่ {n})', 'Extensions (this is number {n})', '延長履歴（今回は{n}回目）'],
+    waitHistorySet: ['ตั้งเวลารอ {d} · {by}', 'Set until {d} · {by}', '{d}まで設定・{by}'],
+    waitHistoryExtend: ['ครั้งที่ {k} · {at} โดย {by} · {from} → {to} · {why}', 'No. {k} · {at} by {by} · {from} → {to} · {why}', '{k}回目・{at}・{by}・{from} → {to}・{why}'],
+    waitPickNew: ['เลือกวันรอใหม่', 'Choose the new day', '新しい日付を選んでください'],
+    waitReasonNeeded: ['ใส่ว่ารออะไรเพิ่ม / ทำไมต้องขยาย', 'Say what is still awaited / why', '延長の理由を入力してください'],
+    waitSaved: ['บันทึกเวลารอแล้ว', 'Waiting time saved', '待ち期間を保存しました'],
+    waitErrNotLater: ['วันรอใหม่ต้องหลังวันเดิม', 'The new day must be after the current one', '新しい日付は現在より後にしてください'],
+    waitErrDate: ['วันที่ไม่ถูกต้อง (ตั้งแต่วันนี้ ถึงไม่เกิน 366 วัน)', 'Not a valid day (today up to 366 days ahead)', '無効な日付です（本日から366日以内）'],
+    waitErrNotInstalled: ['ยังใช้ไม่ได้: ต้องรัน SQL 014 ใน Supabase ก่อน', 'Not available yet: run SQL 014 in Supabase first', 'まだ使えません：SupabaseでSQL 014を実行してください'],
+    waitErrDenied: ['คุณแก้เวลารอของงานนี้ไม่ได้', 'You cannot change the waiting time of this task', 'このタスクの待ち期間は変更できません'],
+    waitErrNotWaiting: ['งานนี้ไม่ได้อยู่ในสถานะ “รอ” แล้ว', 'This task is no longer Waiting', 'このタスクは待ちではありません'],
     moveToWaiting: ['ย้ายไป “รอ”', 'Move To Waiting', '「待ち」へ移動'],
     changeDue: ['เปลี่ยนกำหนดส่ง', 'Change Due Date', '期限の変更'],
     currentDue: ['กำหนดเดิม', 'Current Due', '現在の期限'],
@@ -2586,9 +2673,11 @@
     const typedSubtasks = parentId ? [] : (UI.newSubtasks || []).slice();
     let waitingReason = '';
 
+    let waitingUntil = null;
     if (startStatus === STATUS.WAITING) {
       waitingReason = await window.requestWaitingReason('', input.taskName);
       if (waitingReason === null) return;
+      waitingUntil = window.takeWaitingUntil();
     }
 
     setBusy(true);
@@ -2628,7 +2717,7 @@
         try {
           requireSuccess(await callServer('updateMyTaskStatus', result.taskId, STATUS.ONGOING));
           if (startStatus === STATUS.WAITING) {
-            requireSuccess(await callServer('updateMyTaskStatus', result.taskId, STATUS.WAITING, waitingReason));
+            requireSuccess(await callServer('updateMyTaskStatus', result.taskId, STATUS.WAITING, waitingReason, null, waitingUntil));
           }
         } catch (error) {
           console.error(error);
@@ -3037,9 +3126,12 @@
     if (key === 'reasonOther') el('waitingReasonInput').focus();
   }
 
+  // options.askUntil (default true): also ask how long it may wait (SQL 014).
+  // The answer is still the reason; the day chosen is taken with takeWaitingUntil().
   window.requestWaitingReason = function(
     initialValue = '',
-    taskName = ''
+    taskName = '',
+    options = {}
   ) {
 
     if (UI.waitingResolver) {
@@ -3053,6 +3145,11 @@
       UI.waitingResolver = resolve;
 
       UI.waitingChoice = null;
+
+      UI.waitingAskUntil = !(options && options.askUntil === false);
+      UI.waitingUntil = '';
+      UI.lastWaitingUntil = null;
+      resetWaitingUntil();
 
       el('waitingReasonInput').value = '';
 
@@ -3087,6 +3184,187 @@
     });
 
   };
+
+
+  // ---- SQL 014: how long a Waiting task may wait ----
+
+  function plusDays(date, days) {
+    const value = new Date(date + 'T00:00:00Z');
+    value.setUTCDate(value.getUTCDate() + days);
+    return value.toISOString().slice(0, 10);
+  }
+
+  // "2026-12-24 (พฤ.)"
+  function waitDayText(date) {
+    if (!date) return '—';
+    const locale = { TH: 'th-TH', EN: 'en-US', JP: 'ja-JP' }[App.language] || 'th-TH';
+    try {
+      return date + ' (' + new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' })
+        .format(new Date(date + 'T00:00:00Z')) + ')';
+    } catch (error) {
+      return date;
+    }
+  }
+
+  // Chips: 1 day, 3 days, 1 week, 2 weeks, pick a date ('+' labels when extending)
+  const WAIT_STEPS = [1, 3, 7, 14];
+  function waitChipsHtml(plus) {
+    return WAIT_STEPS.map(days => {
+      const weeks = days % 7 === 0 ? days / 7 : 0;
+      const label = weeks
+        ? mt(plus ? 'waitPlusWeeks' : 'waitWeeks').replace('{n}', weeks)
+        : mt(plus ? 'waitPlusDays' : 'waitDays').replace('{n}', days);
+      return `<button type="button" class="c-wait-chip" role="radio" aria-checked="false" data-wait-days="${days}">${esc(label)}</button>`;
+    }).join('') +
+      `<button type="button" class="c-wait-chip" role="radio" aria-checked="false" data-wait-days="pick">${icon('calendar', 14)} ${esc(mt('waitPickDay'))}</button>`;
+  }
+
+  function markWaitChip(box, value) {
+    box.querySelectorAll('[data-wait-days]').forEach(chip => {
+      chip.setAttribute('aria-checked', String(chip.dataset.waitDays === String(value)));
+    });
+  }
+
+  function resetWaitingUntil() {
+    const field = el('waitingUntilField');
+    if (!field) return;
+    field.hidden = !UI.waitingAskUntil;
+    el('waitingUntilChips').innerHTML = waitChipsHtml(false);
+    const input = el('waitingUntilInput');
+    const today = todayDate();
+    input.hidden = true;
+    input.value = '';
+    input.min = today;
+    input.max = plusDays(today, 366);
+    showWaitingUntil();
+  }
+
+  function showWaitingUntil() {
+    const preview = el('waitingUntilPreview');
+    preview.hidden = !UI.waitingUntil;
+    preview.textContent = UI.waitingUntil ? mt('waitUntilPreview').replace('{d}', waitDayText(UI.waitingUntil)) : '';
+  }
+
+  function validWaitDay(date, min) {
+    const today = todayDate();
+    return /^\d{4}-\d{2}-\d{2}$/.test(String(date || '')) &&
+      date >= (min || today) && date <= plusDays(today, 366);
+  }
+
+  // The day chosen in the last "Waiting" dialog (taken once)
+  window.takeWaitingUntil = function() {
+    const value = UI.lastWaitingUntil || null;
+    UI.lastWaitingUntil = null;
+    return value;
+  };
+
+  // Set (no time yet) or extend (a later day, with a reason) — from the task detail
+  function openWaitExtend(task, waiting) {
+    const info = waiting || {};
+    const mode = info.until ? 'extend' : 'set';
+    const today = todayDate();
+    UI.waitExtend = {
+      taskId: task.ID_Task,
+      mode,
+      old: info.until || null,
+      base: info.until && info.until > today ? info.until : today,
+      min: info.until ? (plusDays(info.until, 1) > today ? plusDays(info.until, 1) : today) : today,
+      value: ''
+    };
+    el('waitExtendTitle').textContent = mt(mode === 'extend' ? 'waitExtend' : 'waitSet');
+    el('waitExtendConfirm').textContent = mt(mode === 'extend' ? 'waitExtend' : 'waitSet');
+    el('waitExtendTask').textContent = localizedName(task, 'Task_Name');
+    el('waitExtendOld').textContent = info.until || mt('waitNotSetBox');
+    el('waitExtendOldDay').textContent = info.until ? waitOverText(info.until) : '';
+    el('waitExtendChips').innerHTML = waitChipsHtml(mode === 'extend');
+    const input = el('waitExtendInput');
+    input.hidden = true;
+    input.value = '';
+    input.min = UI.waitExtend.min;
+    input.max = plusDays(today, 366);
+    el('waitExtendReasonField').hidden = mode !== 'extend';
+    el('waitExtendReason').value = '';
+    const extended = (info.history || []).filter(item => item.action === 'extend');
+    const history = el('waitExtendHistory');
+    history.hidden = mode !== 'extend' || !extended.length;
+    history.innerHTML = mode === 'extend' && extended.length ? `<b>${esc(mt('waitHistoryTitle').replace('{n}', extended.length + 1))}</b>` +
+      extended.slice().reverse().map((item, index) => `<div>${esc(mt('waitHistoryExtend')
+        .replace('{k}', index + 1)
+        .replace('{at}', String(item.at || '').slice(0, 10))
+        .replace('{by}', personName(item.byEmail) || item.byEmail)
+        .replace('{from}', item.oldUntil || '—')
+        .replace('{to}', item.newUntil || '—')
+        .replace('{why}', item.reason || '—'))}</div>`).join('') : '';
+    showWaitExtendNew();
+    message('waitExtendMessage', '');
+    translateDialogs();
+    el('waitExtendDialog').showModal();
+  }
+
+  // The line under the waiting reason in the task detail
+  function waitLineHtml(waiting) {
+    if (!waiting || !waiting.available) return '';
+    if (!waiting.until) return `<span class="c-wait-line is-none">${esc(mt('waitNotSet'))}</span>`;
+    const left = daysBetween(todayDate(), waiting.until);
+    const tone = left > 0 ? 'is-left' : left === 0 ? 'is-today' : 'is-over';
+    const parts = [mt('waitUntilShort').replace('{d}', waiting.until), waitOverText(waiting.until)];
+    if (waiting.extendCount) parts.push(mt('waitExtendedN').replace('{n}', waiting.extendCount));
+    return `<span class="c-wait-line ${tone}">${esc(parts.join(' · '))}</span>`;
+  }
+
+  // "เกินมา 2 วัน" / "ครบวันนี้" / "เหลืออีก 3 วัน"
+  function waitOverText(until) {
+    const left = daysBetween(todayDate(), until);
+    if (left > 0) return mt('waitLeft').replace('{n}', left);
+    if (left === 0) return mt('waitDueToday');
+    return mt('waitOver').replace('{n}', -left);
+  }
+
+  function showWaitExtendNew() {
+    const value = UI.waitExtend && UI.waitExtend.value;
+    el('waitExtendNew').textContent = value || '—';
+    el('waitExtendNewDay').textContent = value ? waitDayText(value).replace(value, '').replace(/[()]/g, '').trim() : '';
+  }
+
+  async function confirmWaitExtend() {
+    const state = UI.waitExtend;
+    if (!state) return;
+    const reason = el('waitExtendReason').value.trim();
+    if (!validWaitDay(state.value, state.min)) {
+      message('waitExtendMessage', mt(state.value ? 'waitErrDate' : 'waitPickNew'), 'error');
+      return;
+    }
+    if (state.mode === 'extend' && !reason) {
+      message('waitExtendMessage', mt('waitReasonNeeded'), 'error');
+      el('waitExtendReason').focus();
+      return;
+    }
+    const button = el('waitExtendConfirm');
+    button.disabled = true;
+    try {
+      const result = state.mode === 'extend'
+        ? await callServer('extendMyTaskWaiting', state.taskId, state.value, reason)
+        : await callServer('setMyTaskWaitingUntil', state.taskId, state.value);
+      if (!result || result.success !== true) {
+        const code = result && result.error;
+        message('waitExtendMessage', mt({
+          NOT_LATER: 'waitErrNotLater', INVALID_DATE: 'waitErrDate', REASON_REQUIRED: 'waitReasonNeeded',
+          WAIT_NOT_INSTALLED: 'waitErrNotInstalled', NOT_FOUND: 'waitErrDenied', NOT_WAITING: 'waitErrNotWaiting',
+          ALREADY_SET: 'waitErrNotLater', NOT_SET: 'waitErrDate'
+        }[code] || 'saveError'), 'error');
+        return;
+      }
+      UI.waitExtend = null;
+      el('waitExtendDialog').close();
+      notify(mt('waitSaved'));
+      await reloadDetail();
+    } catch (error) {
+      console.error(error);
+      message('waitExtendMessage', mt('saveError'), 'error');
+    } finally {
+      button.disabled = false;
+    }
+  }
 
 
   // Design C (WF-09 · RULE-06): confirm a later due date
@@ -3583,9 +3861,13 @@
       ${task.ID_Status === STATUS.WAITING ? `
         <button type="button" class="c-wait-reason" id="dtWaitingEdit" ${dis}>
           ${icon('clock', 15)}
-          <span><b>${esc(mt('waitingTitle'))}</b> ${esc(task.Waiting_Reason || '—')}</span>
+          <span><b>${esc(mt('waitingTitle'))}</b> ${esc(task.Waiting_Reason || '—')}${waitLineHtml(extra.waiting)}</span>
           ${extra.waitingSince ? `<small>${esc(t('waitingSince').replace('{d}', shortDate(extra.waitingSince)))}</small>` : ''}
         </button>
+        ${extra.waiting && extra.waiting.available && editable && !closed ? `
+          <div class="c-wait-actions">
+            <button type="button" class="c-wait-extend" id="dtWaitExtend">${icon('clock', 14)} ${esc(mt(extra.waiting.until ? 'waitExtend' : 'waitSet'))}</button>
+          </div>` : ''}
       ` : ''}
 
       ${tiles}
@@ -3804,6 +4086,8 @@
       const reason = await window.requestWaitingReason('', localizedName(task, 'Task_Name'));
       if (reason === null) return keepPlace(() => renderTaskDetail(UI.detail));
       patch.waitingReason = reason;
+      const until = window.takeWaitingUntil();
+      if (until) patch.waitingUntil = until;
     }
     if (target === STATUS.COMPLETED) {
       // A main task moves to Done only when every subtask is ticked
@@ -3891,9 +4175,13 @@
       button.addEventListener('click', () => changeDetailStatus(button.dataset.step));
     });
 
+    if (el('dtWaitExtend')) {
+      el('dtWaitExtend').addEventListener('click', () => openWaitExtend(task, extra.waiting));
+    }
+
     if (el('dtWaitingEdit')) {
       el('dtWaitingEdit').addEventListener('click', async () => {
-        const reason = await window.requestWaitingReason(task.Waiting_Reason, localizedName(task, 'Task_Name'));
+        const reason = await window.requestWaitingReason(task.Waiting_Reason, localizedName(task, 'Task_Name'), { askUntil: false });
         if (reason !== null && reason !== textValue(task.Waiting_Reason)) {
           saveDetail({ statusId: STATUS.WAITING, waitingReason: reason });
         }
@@ -4850,6 +5138,13 @@
             return;
           }
 
+          // SQL 014: how long it may wait is required too
+          if (UI.waitingAskUntil && !validWaitDay(UI.waitingUntil)) {
+            message('waitingReasonMessage', mt('waitUntilRequired'), 'error');
+            return;
+          }
+
+          UI.lastWaitingUntil = UI.waitingAskUntil ? UI.waitingUntil : null;
           finishWaitingReason(key === 'reasonOther' ? other : mt(key));
 
         }
@@ -4859,6 +5154,62 @@
         const button = event.target.closest('[data-reason]');
         if (button) selectReason(button.dataset.reason);
       });
+
+      // SQL 014: how long it may wait (chips or a date)
+      el('waitingUntilChips').addEventListener('click', event => {
+        const chip = event.target.closest('[data-wait-days]');
+        if (!chip) return;
+        const days = chip.dataset.waitDays;
+        markWaitChip(el('waitingUntilChips'), days);
+        const input = el('waitingUntilInput');
+        if (days === 'pick') {
+          input.hidden = false;
+          UI.waitingUntil = validWaitDay(input.value) ? input.value : '';
+          input.focus();
+          try { input.showPicker(); } catch (error) { /* not supported */ }
+        } else {
+          input.hidden = true;
+          UI.waitingUntil = plusDays(todayDate(), Number(days));
+        }
+        showWaitingUntil();
+      });
+      el('waitingUntilInput').addEventListener('change', event => {
+        UI.waitingUntil = validWaitDay(event.target.value) ? event.target.value : '';
+        if (event.target.value && !UI.waitingUntil) message('waitingReasonMessage', mt('waitErrDate'), 'error');
+        showWaitingUntil();
+      });
+
+      // SQL 014: set / extend the waiting time from the task detail
+      el('waitExtendChips').addEventListener('click', event => {
+        const chip = event.target.closest('[data-wait-days]');
+        const state = UI.waitExtend;
+        if (!chip || !state) return;
+        const days = chip.dataset.waitDays;
+        markWaitChip(el('waitExtendChips'), days);
+        const input = el('waitExtendInput');
+        if (days === 'pick') {
+          input.hidden = false;
+          state.value = validWaitDay(input.value, state.min) ? input.value : '';
+          input.focus();
+          try { input.showPicker(); } catch (error) { /* not supported */ }
+        } else {
+          input.hidden = true;
+          state.value = plusDays(state.base, Number(days));
+        }
+        message('waitExtendMessage', '');
+        showWaitExtendNew();
+      });
+      el('waitExtendInput').addEventListener('change', event => {
+        const state = UI.waitExtend;
+        if (!state) return;
+        state.value = validWaitDay(event.target.value, state.min) ? event.target.value : '';
+        message('waitExtendMessage', event.target.value && !state.value
+          ? mt(event.target.value <= (state.old || '') ? 'waitErrNotLater' : 'waitErrDate') : '', 'error');
+        showWaitExtendNew();
+      });
+      el('waitExtendCancel').addEventListener('click', () => { UI.waitExtend = null; el('waitExtendDialog').close(); });
+      el('waitExtendConfirm').addEventListener('click', confirmWaitExtend);
+      el('waitExtendDialog').addEventListener('cancel', () => { UI.waitExtend = null; });
 
       // Design C: postpone + time sheets
       el('postponeCancel').addEventListener('click', () => finishPostpone(false));

@@ -12,6 +12,37 @@
 .c-ov-head h1 { margin: 0; font-size: 26px; }
 .c-ov-head .sub { margin: 2px 0 0; color: #636366; font-size: 12.5px; }
 .c-ov-head .c-viewswitch { margin-left: 0; }
+/* Period: ◀ label ▶, the period buttons, the date range box */
+.c-ov-tools { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
+.c-ov-step { display: inline-flex; align-items: center; gap: 2px; padding: 3px; background: #e9e9ee; border-radius: 12px; }
+.c-ov-step b { min-width: 150px; padding: 0 6px; color: #1c1c1e; font-size: 13px; text-align: center; white-space: nowrap; }
+.c-ov-step button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; color: #1c1c1e; background: transparent; border: 0; border-radius: 9px; cursor: pointer; }
+.c-ov-step button:hover:not(:disabled) { background: #ffffff; }
+.c-ov-step button:disabled { color: #c7c7cc; cursor: default; }
+.c-ov-step button[data-ov-step="-1"] .c-ic { transform: rotate(90deg); }
+.c-ov-step button[data-ov-step="1"] .c-ic { transform: rotate(-90deg); }
+.c-ov-head .c-viewswitch [data-ov-pick] { display: inline-flex; align-items: center; gap: 5px; }
+.c-ov-pick { position: absolute; top: calc(100% + 8px); right: 0; z-index: 40; width: min(340px, calc(100vw - 32px)); padding: 14px; text-align: left; background: #ffffff; border-radius: 16px; box-shadow: 0 12px 34px rgba(0, 0, 0, .18); }
+.c-ov-pick h4 { margin: 0 0 10px; font-size: 14px; }
+.c-ov-pick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.c-ov-pick-row label { display: grid; gap: 4px; color: #636366; font-size: 11.5px; font-weight: 700; }
+.c-ov-pick-row input { width: 100%; min-height: 38px; padding: 8px 10px; color: #1c1c1e; font-size: 13.5px; border: 1px solid #d1d1d6; border-radius: 10px; }
+.c-ov-pick-row .c-ymd { display: block; }
+.c-ov-quick { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.c-ov-quick button { padding: 5px 10px; color: #3a3a3c; font-size: 12px; font-weight: 600; background: #f2f2f7; border: 0; border-radius: 999px; cursor: pointer; }
+.c-ov-quick button:hover { color: #007aff; background: #e8f1ff; }
+.c-ov-pick-error { margin: 0 0 8px; color: #d64545; font-size: 12px; font-weight: 600; }
+.c-ov-pick-foot { display: flex; justify-content: flex-end; gap: 8px; }
+.c-ov-pick-foot .is-plain { color: #3a3a3c; background: #f2f2f7; }
+.c-ov-pick-foot .is-main { color: #ffffff; background: #007aff; }
+/* ↑3 against the period before; "Now" on what is always today's data */
+.c-ov-delta { display: block; margin-top: 3px; color: #636366; font-size: 11.5px; font-weight: 600; }
+.c-ov-delta i { font-style: normal; font-weight: 800; }
+.c-ov-delta .is-good { color: #1f7a4a; }
+.c-ov-delta .is-bad { color: #d64545; }
+.c-ov-delta .is-same, .c-ov-delta .is-plain { color: #636366; }
+.c-ov-nowtag { display: inline-block; margin-left: 6px; padding: 1px 6px; color: #636366; font-size: 10.5px; font-style: normal; font-weight: 700; vertical-align: middle; background: rgba(0, 0, 0, .06); border-radius: 6px; }
+.c-ov-chart.is-many small { font-size: 10px; }
 .c-ov-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.25fr); gap: 12px; margin-bottom: 14px; }
 .c-ov-kpi { padding: 14px 16px; background: var(--gb); border-radius: 16px; }
 .c-ov-kpi strong { display: block; color: var(--g); font-size: 28px; line-height: 1.1; }
@@ -213,6 +244,10 @@
   .c-ov-head { flex-direction: column; align-items: stretch; }
   .c-ov-head .c-viewswitch { width: 100%; }
   .c-ov-head .c-viewswitch button { flex: 1; justify-content: center; }
+  .c-ov-tools { justify-content: stretch; }
+  .c-ov-step { width: 100%; justify-content: space-between; }
+  .c-ov-step b { min-width: 0; }
+  .c-ov-pick { left: 0; right: auto; width: 100%; }
   .c-ov-done { grid-template-columns: auto 18px minmax(0, 1fr) auto; }
   .c-ov-done .c-ov-who, .c-ov-done .c-ov-std { display: none; }
   .c-ov-load { grid-template-columns: minmax(0, 1fr) 52px minmax(0, 1fr); }
@@ -230,8 +265,8 @@
   // ==========================================
 
   const L = {
-    ovTitle: ['ภาพรวมทีม', 'Team Overview', 'チーム概要'],
-    ovSub: ['สำหรับหัวหน้า · {date} · ทีม {n} คน', 'For Leaders · {date} · Team Of {n}', 'リーダー向け・{date}・{n}人'],
+    ovTitle: ['Summary Dashboard', 'Summary Dashboard', 'サマリーダッシュボード'],
+    ovSub: ['สรุปงานของทีมสำหรับหัวหน้า · {date} · ทีม {n} คน', 'Team summary for leaders · {date} · Team of {n}', 'リーダー向けチームのまとめ・{date}・{n}人'],
     pToday: ['วันนี้', 'Today', '今日'],
     pWeek: ['สัปดาห์นี้', 'This Week', '今週'],
     pMonth: ['เดือนนี้', 'This Month', '今月'],
@@ -278,6 +313,45 @@
     upN: ['เพิ่ม {n}', 'up {n}', '+{n}'],
     downN: ['ลด {n}', 'down {n}', '−{n}'],
     same: ['เท่าเดิม', 'same', '同じ'],
+    // Period: step back (◀ ▶), a chosen range, numbers against the period before
+    pPick: ['เลือกวันที่', 'Pick Dates', '日付を選択'],
+    stepBack: ['ช่วงก่อนหน้า', 'Earlier', '前へ'],
+    stepNext: ['ช่วงถัดไป', 'Later', '次へ'],
+    yesterday: ['เมื่อวาน', 'Yesterday', '昨日'],
+    lastWeekName: ['สัปดาห์ก่อน', 'Last Week', '先週'],
+    lastMonthName: ['เดือนก่อน', 'Last Month', '先月'],
+    pickTitle: ['เลือกช่วงวันที่', 'Pick A Date Range', '期間を選択'],
+    pickFrom: ['จาก', 'From', '開始'],
+    pickTo: ['ถึง', 'To', '終了'],
+    pickView: ['ดู', 'View', '表示'],
+    pickCancel: ['ยกเลิก', 'Cancel', 'キャンセル'],
+    q7: ['7 วันล่าสุด', 'Last 7 Days', '直近7日'],
+    q30: ['30 วันล่าสุด', 'Last 30 Days', '直近30日'],
+    qLastMonth: ['เดือนก่อน', 'Last Month', '先月'],
+    qQuarter: ['ไตรมาสนี้', 'This Quarter', '今四半期'],
+    qYear: ['ปีนี้', 'This Year', '今年'],
+    pickBadOrder: ['วันที่ "จาก" ต้องไม่หลังวันที่ "ถึง"', '"From" must not be after "To"', '開始日は終了日より後にできません'],
+    pickTooLong: ['เลือกได้ไม่เกิน 366 วัน', 'At most 366 days', '最大366日まで'],
+    pickMissing: ['เลือกวันที่ให้ครบทั้งสองช่อง', 'Pick both dates', '両方の日付を選んでください'],
+    donePast: ['เสร็จในช่วงนี้', 'Done In This Period', 'この期間の完了'],
+    actualPast: ['เวลาจริงในช่วงนี้ · ประมาณไว้ {s}', 'Actual In This Period · Estimated {s}', 'この期間の実績・目安 {s}'],
+    sumOf: ['สรุป {r} · งานที่เสร็จ', '{r} · Finished Tasks', '{r}のまとめ・完了タスク'],
+    lateAt: ['เลยกำหนด (ณ {d})', 'Late (As Of {d})', '期限切れ（{d}時点）'],
+    nowTag: ['ตอนนี้', 'Now', '現在'],
+    cmpYesterday: ['เมื่อวาน', 'yesterday', '昨日'],
+    cmpDayBefore: ['วันก่อนหน้า', 'the day before', '前日'],
+    cmpLastWeek: ['สัปดาห์ก่อน', 'last week', '先週'],
+    cmpWeekBefore: ['สัปดาห์ก่อนหน้า', 'the week before', '前の週'],
+    cmpLastMonth: ['เดือนก่อน', 'last month', '先月'],
+    cmpMonthBefore: ['เดือนก่อนหน้า', 'the month before', '前の月'],
+    cmpDaysBefore: ['ช่วง {n} วันก่อนหน้า', 'the {n} days before', '前の{n}日間'],
+    vsFrom: ['จาก{x}', 'vs {x}', '{x}比'],
+    vsSame: ['เท่ากับ{x}', 'same as {x}', '{x}と同じ'],
+    weekTitlePast: ['ผลงานสัปดาห์นั้น', 'Results That Week', 'その週の実績'],
+    monthTitlePast: ['ผลงานเดือนนั้น', 'Results That Month', 'その月の実績'],
+    pickChartTitle: ['ผลงานในช่วงที่เลือก', 'Results In This Range', '期間の実績'],
+    perMonth: ['{range} · งานที่เสร็จต่อเดือน', '{range} · tasks finished per month', '{range}・月ごとの完了数'],
+    prevRange: ['ช่วงก่อนหน้า {n} · {d}', 'Period Before {n} · {d}', '前の期間 {n}・{d}'],
     weekN: ['สัปดาห์ {n}', 'Week {n}', '第{n}週'],
     onTime: ['ตรงเวลา {n}%', 'On Time {n}%', '期限内 {n}%'],
     moved: ['เลื่อนกำหนดส่ง {n} ครั้ง', 'Due Date Moved {n} Times', '期限変更 {n}回'],
@@ -328,7 +402,7 @@
     roleAdmin: ['แอดมิน', 'Admin', '管理者'],
     roleOwner: ['หัวหน้า (Owner)', 'Leader (Owner)', 'リーダー (Owner)'],
     roleUnknown: ['ไม่รู้จัก: {v}', 'Unknown: {v}', '不明: {v}'],
-    legendOwner: ['เห็นและแก้ทุกงาน ดูภาพรวมทีม', 'Sees and edits every task, sees the team overview', '全タスクの閲覧・編集、チーム概要'],
+    legendOwner: ['เห็นและแก้ทุกงาน ดู Summary Dashboard', 'Sees and edits every task, sees the Summary Dashboard', '全タスクの閲覧・編集、サマリーダッシュボード'],
     legendAdmin: ['เหมือนหัวหน้า และใช้หน้านี้ได้', 'Same as a leader, plus this page', 'リーダーと同じ＋このページ'],
     legendStaff: ['เห็นงานตัวเองและงานที่เกี่ยวข้อง', 'Sees own tasks and tasks they are related to', '自分と関係するタスク'],
     selfLocked: ['เปลี่ยนสิทธิ์หรือปิดบัญชีของตัวเองไม่ได้', 'You cannot change your own role or switch yourself off', '自分の権限変更・無効化はできません'],
@@ -445,7 +519,10 @@
   // 2. TEAM OVERVIEW
   // ==========================================
 
-  const O = { period: 'today', data: {}, loading: 0 };
+  // period: today / week / month / custom; offset: 0 = now, -1 = the one before …;
+  // custom: from – to; pick: the date range box is open (pickFrom / pickTo: what is typed in it)
+  const O = { period: 'today', offset: 0, from: '', to: '', pick: false, pickFrom: '', pickTo: '', pickError: '', data: {}, loading: 0 };
+  const ovKey = () => O.period === 'custom' ? 'custom:' + O.from + ':' + O.to : O.period + ':' + O.offset;
 
   try {
     const saved = localStorage.getItem('mytask.overviewPeriod');
@@ -454,17 +531,19 @@
 
   async function loadOverview() {
     if (!isPrivileged()) { showOverview(`<p class="message error">${esc(lt('noAccess'))}</p>`); return; }
-    const period = O.period;
+    const key = ovKey();
     const ticket = ++O.loading;
-    if (O.data[period]) renderOverview();
+    if (O.data[key]) renderOverview();
     else showOverview(head() + `<p class="muted">${esc(lt('loading'))}</p>`);
     try {
-      const result = requireSuccess(await callServer('getMyTaskTeamOverview', { period }));
-      O.data[period] = result;
-      if (ticket === O.loading && App.view === 'teamOverview' && O.period === period) renderOverview();
+      const ask = { period: O.period, offset: O.offset };
+      if (O.period === 'custom') Object.assign(ask, { from: O.from, to: O.to });
+      const result = requireSuccess(await callServer('getMyTaskTeamOverview', ask));
+      O.data[key] = result;
+      if (ticket === O.loading && App.view === 'teamOverview' && ovKey() === key) renderOverview();
     } catch (error) {
       console.error(error);
-      if (ticket === O.loading && App.view === 'teamOverview' && !O.data[period]) {
+      if (ticket === O.loading && App.view === 'teamOverview' && !O.data[key]) {
         showOverview(head() + `<p class="message error">${esc(lt('loadError'))}</p>`);
       }
     }
@@ -476,7 +555,101 @@
   }
 
   const PERIOD_KEY = { today: 'Today', week: 'Week', month: 'Month' };
-  const pk = (prefix) => prefix + PERIOD_KEY[O.period];
+  // Labels of the shown period: "this week" words only when it holds today
+  const isNow = () => O.period !== 'custom' && O.offset === 0;
+  const pk = (prefix) => isNow() ? prefix + PERIOD_KEY[O.period] : prefix + 'Past';
+
+  // The shown period, worked out here too, for its label before the data comes
+  function ovSpan() {
+    const today = todayDate();
+    if (O.period === 'custom') return { start: O.from, end: O.to };
+    if (O.period === 'month') {
+      const first = monthStart(today, O.offset);
+      return { start: first, end: addDays(monthStart(first, 1), -1) };
+    }
+    const day = addDays(today, O.offset * (O.period === 'week' ? 7 : 1));
+    if (O.period === 'today') return { start: day, end: day };
+    const monday = addDays(day, -((new Date(day + 'T00:00:00Z').getUTCDay() + 6) % 7));
+    return { start: monday, end: addDays(monday, 6) };
+  }
+
+  function monthStart(date, months) {
+    const value = new Date(date.slice(0, 8) + '01T00:00:00Z');
+    value.setUTCMonth(value.getUTCMonth() + months, 1);
+    return value.toISOString().slice(0, 10);
+  }
+
+  function ovLocale() {
+    return { TH: 'th-TH-u-ca-gregory', EN: 'en-US', JP: 'ja-JP' }[App.language] || 'th-TH-u-ca-gregory';
+  }
+
+  function dateText(date, parts) {
+    try {
+      const sameYear = date.slice(0, 4) === todayDate().slice(0, 4);
+      return new Intl.DateTimeFormat(ovLocale(), Object.assign({ timeZone: 'UTC' }, parts, sameYear ? {} : { year: 'numeric' }))
+        .format(new Date(date + 'T00:00:00Z'));
+    } catch (error) {
+      return date;
+    }
+  }
+
+  // "วันนี้ · จ. 21 ธ.ค." / "สัปดาห์ก่อน · 14 – 20 ธ.ค." / "พ.ย. 2026" / "2026-12-01 → 2026-12-21"
+  function periodLabel() {
+    const span = ovSpan();
+    if (O.period === 'custom') return span.start + ' → ' + span.end;
+    if (O.period === 'month') {
+      let text;
+      try { text = new Intl.DateTimeFormat(ovLocale(), { timeZone: 'UTC', month: 'short', year: 'numeric' }).format(new Date(span.start + 'T00:00:00Z')); }
+      catch (error) { text = span.start.slice(0, 7); }
+      const name = O.offset === 0 ? lt('pMonth') : O.offset === -1 ? lt('lastMonthName') : '';
+      return name ? name + ' · ' + text : text;
+    }
+    if (O.period === 'week') {
+      const name = O.offset === 0 ? lt('pWeek') : O.offset === -1 ? lt('lastWeekName') : '';
+      const text = rangeLabel(span.start, span.end);
+      return name ? name + ' · ' + text : text;
+    }
+    const name = O.offset === 0 ? lt('pToday') : O.offset === -1 ? lt('yesterday') : '';
+    const text = dateText(span.start, { weekday: 'short', day: 'numeric', month: 'short' });
+    return name ? name + ' · ' + text : text;
+  }
+
+  // "จากสัปดาห์ก่อน" — what the numbers on the boxes are compared with
+  function cmpName(range) {
+    if (O.period === 'custom') return ltf('cmpDaysBefore', { n: range.days || daysBetween(range.cmpStart, range.cmpEnd) + 1 });
+    const now = isNow();
+    if (O.period === 'month') return lt(now ? 'cmpLastMonth' : 'cmpMonthBefore');
+    if (O.period === 'week') return lt(now ? 'cmpLastWeek' : 'cmpWeekBefore');
+    return lt(now ? 'cmpYesterday' : 'cmpDayBefore');
+  }
+
+  // ↑3 / ↓2 against the period before; good = 'up' (more is better), 'down' (fewer is better) or '' (neither)
+  function deltaHtml(now, before, good, range, format) {
+    const diff = Math.round(now) - Math.round(before);
+    const x = cmpName(range);
+    if (!diff) return `<small class="c-ov-delta"><i class="is-same">=</i> ${esc(ltf('vsSame', { x }))}</small>`;
+    const better = good === 'up' ? diff > 0 : good === 'down' ? diff < 0 : null;
+    const tone = better === null ? 'is-plain' : better ? 'is-good' : 'is-bad';
+    const amount = format ? format(Math.abs(diff)) : String(Math.abs(diff));
+    return `<small class="c-ov-delta"><i class="${tone}">${diff > 0 ? '↑' : '↓'}${esc(amount)}</i> ${esc(ltf('vsFrom', { x }))}</small>`;
+  }
+
+  // Open main tasks that were late at the start of `at` (finished on or after it count too;
+  // tasks made after it do not)
+  function lateAt(data, at) {
+    const madeBefore = task => {
+      const made = normalizeDate(String(task.Created_Date || '').trim().split(/[ T]/)[0]);
+      return !made || made < at;
+    };
+    const late = task => {
+      const due = normalizeDate(task.Due_Date);
+      return Boolean(due && due < at && madeBefore(task));
+    };
+    return (data.open || []).filter(late).length +
+      (data.done || []).filter(task => task.closedDate >= at && late(task)).length;
+  }
+
+  const nowTag = () => `<em class="c-ov-nowtag">${esc(lt('nowTag'))}</em>`;
 
   function teamSize(data) {
     const people = App.people && App.people.list ? App.people.list.filter(person => person.available) : [];
@@ -488,13 +661,50 @@
 
   function head(data) {
     const switcher = ['today', 'week', 'month'].map(period =>
-      `<button type="button" data-ov-period="${period}" class="${O.period === period ? 'active' : ''}" aria-pressed="${O.period === period}">${esc(lt('p' + PERIOD_KEY[period]))}</button>`).join('');
+      `<button type="button" data-ov-period="${period}" class="${O.period === period ? 'active' : ''}" aria-pressed="${O.period === period}">${esc(lt('p' + PERIOD_KEY[period]))}</button>`).join('') +
+      `<button type="button" data-ov-pick class="${O.period === 'custom' ? 'active' : ''}" aria-pressed="${O.period === 'custom'}" aria-expanded="${O.pick}">${icon('calendar', 14)} ${esc(lt('pPick'))}</button>`;
+    const today = todayDate();
+    const canNext = O.period === 'custom' ? O.to < today : O.offset < 0;
     return `
       <section class="c-ov-head">
         <div><h1>${esc(lt('ovTitle'))}</h1>
           <p class="sub">${esc(ltf('ovSub', { date: localeDateLine(), n: teamSize(data) }))}</p></div>
-        <div class="c-viewswitch" role="group">${switcher}</div>
+        <div class="c-ov-tools">
+          <div class="c-ov-step" role="group">
+            <button type="button" data-ov-step="-1" aria-label="${esc(lt('stepBack'))}" title="${esc(lt('stepBack'))}">${icon('chev', 16)}</button>
+            <b>${esc(periodLabel())}</b>
+            <button type="button" data-ov-step="1" aria-label="${esc(lt('stepNext'))}" title="${esc(lt('stepNext'))}" ${canNext ? '' : 'disabled'}>${icon('chev', 16)}</button>
+          </div>
+          <div class="c-viewswitch" role="group">${switcher}</div>
+          ${O.pick ? pickBox(today) : ''}
+        </div>
       </section>`;
+  }
+
+  // The date range box (From – To, quick ranges)
+  function pickBox(today) {
+    const quick = [['7', 'q7'], ['30', 'q30'], ['lastMonth', 'qLastMonth'], ['quarter', 'qQuarter'], ['year', 'qYear']]
+      .map(([value, key]) => `<button type="button" data-ov-quick="${value}">${esc(lt(key))}</button>`).join('');
+    return `
+      <div class="c-ov-pick" role="dialog" aria-label="${esc(lt('pickTitle'))}">
+        <h4>${esc(lt('pickTitle'))}</h4>
+        <div class="c-ov-pick-row">
+          <label>${esc(lt('pickFrom'))}<input type="date" id="ovPickFrom" max="${today}" value="${esc(O.pickFrom)}"></label>
+          <label>${esc(lt('pickTo'))}<input type="date" id="ovPickTo" max="${today}" value="${esc(O.pickTo)}"></label>
+        </div>
+        <div class="c-ov-quick">${quick}</div>
+        ${O.pickError ? `<p class="c-ov-pick-error" role="alert">${esc(O.pickError)}</p>` : ''}
+        <div class="c-ov-pick-foot">
+          <button type="button" class="c-ov-btn is-plain" data-ov-pick-cancel>${esc(lt('pickCancel'))}</button>
+          <button type="button" class="c-ov-btn is-main" data-ov-pick-apply>${esc(lt('pickView'))}</button>
+        </div>
+      </div>`;
+  }
+
+  // Redraw after a change of the head only (the box opened / closed)
+  function repaintOverview() {
+    if (O.data[ovKey()]) renderOverview();
+    else showOverview(head() + `<p class="muted">${esc(lt('loading'))}</p>`);
   }
 
   // 270 → "4 ชม. 30 นาที"
@@ -548,7 +758,7 @@
   }
 
   function renderOverview() {
-    const data = O.data[O.period];
+    const data = O.data[ovKey()];
     if (!data) return;
     const range = data.range;
     const today = range.today;
@@ -567,16 +777,24 @@
     });
     const actual = periodDone.reduce((sum, task) => sum + (Number(task.Actual_Minutes) || 0), 0);
     const standard = periodDone.reduce((sum, task) => sum + (Number(task.Std_Minutes) || 0), 0);
-    const kpi = (label, value, color, bg) =>
-      `<div class="c-ov-kpi" style="--g:${color};--gb:${bg}"><strong>${value}</strong><span>${esc(label)}</span></div>`;
+    // The period before (same kind and length): finished tasks, time, late at its end
+    const cmpDone = done.filter(task => inRange(task.closedDate, range.cmpStart, range.cmpEnd));
+    const cmpActual = cmpDone.reduce((sum, task) => sum + (Number(task.Actual_Minutes) || 0), 0);
+    const current = range.current !== false;
+    const lateNow = current ? counts.over : lateAt(data, addDays(range.end, 1));
+    const lateBefore = lateAt(data, addDays(range.cmpEnd, 1));
+    const kpi = (label, value, color, bg, extra) =>
+      `<div class="c-ov-kpi" style="--g:${color};--gb:${bg}"><strong>${value}</strong><span>${label}</span>${extra || ''}</div>`;
     const kpis = `
       <section class="c-ov-kpis">
-        ${kpi(lt(pk('done')), periodDone.length, '#1f7a4a', '#e7f4ec')}
-        ${kpi(lt('kDoing'), counts.doing, '#4765e8', '#edf1ff')}
-        ${kpi(lt('kLate'), counts.over, '#d64545', '#fdeceb')}
-        ${kpi(lt('kWait'), counts.wait, '#b45309', '#fff1de')}
+        ${kpi(esc(lt(pk('done'))), periodDone.length, '#1f7a4a', '#e7f4ec', deltaHtml(periodDone.length, cmpDone.length, 'up', range))}
+        ${kpi(esc(lt('kDoing')) + (current ? '' : nowTag()), counts.doing, '#4765e8', '#edf1ff')}
+        ${kpi(esc(current ? lt('kLate') : ltf('lateAt', { d: dateText(range.end, { day: 'numeric', month: 'short' }) })), lateNow, '#d64545', '#fdeceb',
+          deltaHtml(lateNow, lateBefore, 'down', range))}
+        ${kpi(esc(lt('kWait')) + (current ? '' : nowTag()), counts.wait, '#b45309', '#fff1de')}
         <div class="c-ov-kpi is-time"><strong>${esc(hoursText(actual))}</strong>
-          <span>${esc(ltf(pk('actual'), { s: hoursText(standard) }))}</span></div>
+          <span>${esc(ltf(pk('actual'), { s: hoursText(standard) }))}</span>
+          ${actual || cmpActual ? deltaHtml(actual, cmpActual, '', range, hoursText) : ''}</div>
       </section>`;
 
     // ---- finished tasks
@@ -606,7 +824,7 @@
     const doneCard = `
       <section class="c-ov-card">
         <div class="c-ov-card-head">
-          <div><h3>${esc(lt(pk('sum')))}</h3><small>${esc(lt('sumSub'))}</small></div>
+          <div><h3>${esc(isNow() ? lt(pk('sum')) : ltf('sumOf', { r: periodLabel() }))}</h3><small>${esc(lt('sumSub'))}</small></div>
           <button type="button" class="c-ov-btn" data-ov-export ${periodDone.length ? '' : 'disabled'}>${esc(lt('exportSum'))}</button>
         </div>
         ${doneRows ? `<div class="c-ov-scroll">${doneRows}</div>` : `<p class="c-ov-empty">${esc(lt('noDone'))}</p>`}
@@ -635,7 +853,7 @@
     const lateCard = `
       <section class="c-ov-card">
         <div class="c-ov-card-head">
-          <div><h3>${esc(lt('lateTitle'))}</h3><small>${esc(lt('lateSub'))}</small></div>
+          <div><h3>${esc(lt('lateTitle'))}${current ? '' : nowTag()}</h3><small>${esc(lt('lateSub'))}</small></div>
           <button type="button" class="c-ov-link" data-ov-go="late">${esc(lt('seeAll'))}</button>
         </div>
         ${lateRows || `<p class="c-ov-empty">${esc(lt('noLate'))}</p>`}
@@ -674,7 +892,7 @@
     }).join('');
     const loadCard = `
       <section class="c-ov-card">
-        <div class="c-ov-card-head"><div><h3>${esc(lt('loadTitle'))}</h3><small>${esc(lt('loadSub'))}</small></div></div>
+        <div class="c-ov-card-head"><div><h3>${esc(lt('loadTitle'))}${current ? '' : nowTag()}</h3><small>${esc(lt('loadSub'))}</small></div></div>
         ${loadRows ? `<div class="c-ov-scroll">${loadRows}</div>` : `<p class="c-ov-empty">${esc(lt('noLoad'))}</p>`}
       </section>`;
 
@@ -689,13 +907,32 @@
         if (i >= 5 && !n) continue; // Saturday / Sunday only when something was finished
         bars.push({ label: dayLabel(date), n, now: date === today });
       }
+    } else if (range.chart === 'days') {
+      // A chosen range up to 31 days: one bar a day (weekends only when something was finished)
+      for (let date = range.chartStart; date <= range.chartEnd; date = addDays(date, 1)) {
+        const n = chartDone.filter(task => task.closedDate === date).length;
+        const weekday = new Date(date + 'T00:00:00Z').getUTCDay();
+        if ((weekday === 0 || weekday === 6) && !n) continue;
+        bars.push({ label: String(Number(date.slice(8))), n, now: date === today });
+      }
+    } else if (range.chart === 'months') {
+      for (let from = range.chartStart; from <= range.chartEnd; from = monthStart(from, 1)) {
+        const last = addDays(monthStart(from, 1), -1);
+        const to = last > range.chartEnd ? range.chartEnd : last;
+        const n = chartDone.filter(task => inRange(task.closedDate, from, to)).length;
+        let label;
+        try { label = new Intl.DateTimeFormat(ovLocale(), { timeZone: 'UTC', month: 'short' }).format(new Date(from + 'T00:00:00Z')); }
+        catch (error) { label = from.slice(5, 7); }
+        bars.push({ label, n, now: today >= from && today <= to });
+      }
     } else {
-      for (let week = 0; week < 5; week++) {
+      // A month (weeks 1–5) or a chosen range up to 92 days (one bar a week, from its first day)
+      for (let week = 0; week < 14; week++) {
         const from = addDays(range.chartStart, week * 7);
         if (from > range.chartEnd) break;
         const to = addDays(from, 6) > range.chartEnd ? range.chartEnd : addDays(from, 6);
         const n = chartDone.filter(task => inRange(task.closedDate, from, to)).length;
-        bars.push({ label: ltf('weekN', { n: week + 1 }), n, now: today >= from && today <= to });
+        bars.push({ label: range.chart === 'weeks' ? shortDate(from) : ltf('weekN', { n: week + 1 }), n, now: today >= from && today <= to });
       }
     }
     const top = Math.max(1, ...bars.map(bar => bar.n));
@@ -713,15 +950,21 @@
       data.dueMoved == null ? '' : `<span class="${data.dueMoved ? 'is-warn' : 'is-plain'}">${esc(ltf('moved', { n: data.dueMoved }))}</span>`,
       timed.length ? `<span class="is-plain">${esc(ltf('actualStd', { a: hoursText(chartActual), s: hoursText(chartStd) }))}</span>` : ''
     ].join('');
+    const chartNow = today >= range.chartStart && today <= range.chartEnd;
+    const picked = O.period === 'custom';
+    const chartTitle = picked ? 'pickChartTitle'
+      : range.chart === 'week' ? (chartNow ? 'weekTitle' : 'weekTitlePast') : (chartNow ? 'monthTitle' : 'monthTitlePast');
+    const chartSub = range.chart === 'week' || range.chart === 'days' ? 'perDay' : range.chart === 'months' ? 'perMonth' : 'perWeek';
+    const chartBefore = picked || !chartNow ? 'prevRange' : range.chart === 'week' ? 'lastWeek' : 'lastMonth';
     const chartCard = `
       <section class="c-ov-card">
         <div class="c-ov-card-head">
-          <div><h3>${esc(lt(range.chart === 'week' ? 'weekTitle' : 'monthTitle'))}</h3>
-            <small>${esc(ltf(range.chart === 'week' ? 'perDay' : 'perWeek', { range: rangeLabel(range.chartStart, range.chartEnd) }))}</small></div>
+          <div><h3>${esc(lt(chartTitle))}</h3>
+            <small>${esc(ltf(chartSub, { range: rangeLabel(range.chartStart, range.chartEnd) }))}</small></div>
           <div class="c-ov-total"><strong>${esc(ltf('tasksN', { n: chartDone.length }))}</strong>
-            <small>${esc(ltf(range.chart === 'week' ? 'lastWeek' : 'lastMonth', { n: prevDone, d: diffText }))}</small></div>
+            <small>${esc(ltf(chartBefore, { n: prevDone, d: diffText }))}</small></div>
         </div>
-        <div class="c-ov-chart">${bars.map(bar => `
+        <div class="c-ov-chart${bars.length > 10 ? ' is-many' : ''}">${bars.map(bar => `
           <div class="${bar.now ? 'is-now' : ''}"><b>${bar.n}</b><i style="height:${bar.n * 100 / top}%"></i><small>${esc(bar.label)}</small></div>`).join('')}
         </div>
         <div class="c-ov-chips">${chips}</div>
@@ -745,7 +988,7 @@
     const projCard = `
       <section class="c-ov-card">
         <div class="c-ov-card-head">
-          <div><h3>${esc(lt('projTitle'))}</h3><small>${esc(lt(data.progressAvailable ? 'projSub' : 'noProgress'))}</small></div>
+          <div><h3>${esc(lt('projTitle'))}${current ? '' : nowTag()}</h3><small>${esc(lt(data.progressAvailable ? 'projSub' : 'noProgress'))}</small></div>
           <button type="button" class="c-ov-link" data-ov-go="projects">${esc(lt('goProjects'))}</button>
         </div>
         ${projRows || `<p class="c-ov-empty">${esc(lt('noProj'))}</p>`}
@@ -775,7 +1018,7 @@
     if (loads.length > 1 && loads[0].n > loads[1].n) look.push(ltf('lookMost', { p: personName(loads[0].value), n: loads[0].n }));
     const lookCard = `
       <section class="c-ov-card c-ov-look">
-        <div class="c-ov-card-head"><div><h3>${esc(lt('lookTitle'))}</h3></div></div>
+        <div class="c-ov-card-head"><div><h3>${esc(lt('lookTitle'))}${current ? '' : nowTag()}</h3></div></div>
         ${look.length ? `<ul>${look.slice(0, 4).map(line => `<li>${esc(line)}</li>`).join('')}</ul>` : `<p class="c-ov-empty" style="margin-bottom:10px">${esc(lt('lookNone'))}</p>`}
         <p>${esc(lt('lookNote'))}</p>
       </section>`;
@@ -797,7 +1040,7 @@
 
   // Finished tasks of the period as a CSV file (opens in Excel, Thai included)
   function exportSummary() {
-    const data = O.data[O.period];
+    const data = O.data[ovKey()];
     if (!data) return;
     const range = data.range;
     const rows = (data.done || []).filter(task => inRange(task.closedDate, range.start, range.end))
@@ -820,14 +1063,99 @@
     notify(lt('exported'));
   }
 
+  // ◀ ▶: the day / week / month before or after; a chosen range moves by its own length
+  function stepOverview(step) {
+    const today = todayDate();
+    if (O.period === 'custom') {
+      const days = daysBetween(O.from, O.to) + 1;
+      let from = addDays(O.from, step * days);
+      let to = addDays(O.to, step * days);
+      if (to > today) { to = today; from = addDays(today, 1 - days); }
+      if (from < '2000-01-01') return;
+      O.from = from;
+      O.to = to;
+    } else {
+      O.offset = Math.max(-520, Math.min(0, O.offset + step));
+    }
+    O.pick = false;
+    loadOverview();
+  }
+
+  function quickRange(kind) {
+    const today = todayDate();
+    if (kind === '7') return { from: addDays(today, -6), to: today };
+    if (kind === '30') return { from: addDays(today, -29), to: today };
+    if (kind === 'lastMonth') { const first = monthStart(today, -1); return { from: first, to: addDays(monthStart(first, 1), -1) }; }
+    if (kind === 'quarter') {
+      const month = Math.floor((Number(today.slice(5, 7)) - 1) / 3) * 3 + 1;
+      return { from: today.slice(0, 5) + String(month).padStart(2, '0') + '-01', to: today };
+    }
+    return { from: today.slice(0, 5) + '01-01', to: today };
+  }
+
+  function applyPick(from, to) {
+    const today = todayDate();
+    from = normalizeDate(from) || '';
+    to = normalizeDate(to) || '';
+    O.pickFrom = from;
+    O.pickTo = to;
+    if (to > today) to = today;
+    const problem = !from || !to ? 'pickMissing' : from > to ? 'pickBadOrder' : daysBetween(from, to) + 1 > 366 ? 'pickTooLong' : '';
+    if (problem) { O.pickError = lt(problem); repaintOverview(); return; }
+    Object.assign(O, { period: 'custom', from, to, pick: false, pickError: '' });
+    loadOverview();
+  }
+
+  // What is typed in the box survives a redraw
+  document.addEventListener('input', event => {
+    if (event.target.id === 'ovPickFrom') O.pickFrom = event.target.value;
+    if (event.target.id === 'ovPickTo') O.pickTo = event.target.value;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && O.pick && App.view === 'teamOverview') { O.pick = false; O.pickError = ''; repaintOverview(); }
+  });
+
   document.addEventListener('click', event => {
     const target = event.target;
-    if (!target.closest('#viewTeamOverview')) return;
+    if (!target.closest('#viewTeamOverview')) {
+      if (O.pick && App.view === 'teamOverview') { O.pick = false; O.pickError = ''; repaintOverview(); }
+      return;
+    }
+    // The date range box: a click outside it closes it
+    if (O.pick && !target.closest('.c-ov-pick') && !target.closest('[data-ov-pick]')) {
+      O.pick = false;
+      O.pickError = '';
+      repaintOverview();
+      if (!target.closest('button, a, input, select')) return;
+    }
     const period = target.closest('[data-ov-period]');
     if (period) {
       O.period = period.dataset.ovPeriod;
+      O.offset = 0;
+      O.pick = false;
       try { localStorage.setItem('mytask.overviewPeriod', O.period); } catch (error) { /* ignore */ }
       loadOverview();
+      return;
+    }
+    const step = target.closest('[data-ov-step]');
+    if (step && !step.disabled) { stepOverview(Number(step.dataset.ovStep)); return; }
+    if (target.closest('[data-ov-pick]')) {
+      O.pick = !O.pick;
+      O.pickError = '';
+      if (O.pick) {
+        const span = ovSpan();
+        const today = todayDate();
+        O.pickFrom = span.start;
+        O.pickTo = span.end > today ? today : span.end;
+      }
+      repaintOverview();
+      return;
+    }
+    const quick = target.closest('[data-ov-quick]');
+    if (quick) { const r = quickRange(quick.dataset.ovQuick); applyPick(r.from, r.to); return; }
+    if (target.closest('[data-ov-pick-cancel]')) { O.pick = false; O.pickError = ''; repaintOverview(); return; }
+    if (target.closest('[data-ov-pick-apply]')) {
+      applyPick(($l('ovPickFrom') || {}).value || '', ($l('ovPickTo') || {}).value || '');
       return;
     }
     if (target.closest('[data-ov-export]')) { exportSummary(); return; }
@@ -1520,14 +1848,14 @@
   const onLanguage = MyTaskPages.onLanguage;
   MyTaskPages.onLanguage = function () {
     if (onLanguage) onLanguage.apply(this, arguments);
-    if (App.view === 'teamOverview' && O.data[O.period]) renderOverview();
+    if (App.view === 'teamOverview' && O.data[ovKey()]) renderOverview();
     if (App.view === 'admin' && A.data) renderAdmin();
   };
 
   const onPeople = MyTaskPages.onPeople;
   MyTaskPages.onPeople = function () {
     if (onPeople) onPeople.apply(this, arguments);
-    if (App.view === 'teamOverview' && O.data[O.period]) renderOverview();
+    if (App.view === 'teamOverview' && O.data[ovKey()]) renderOverview();
     if (App.view === 'admin' && A.data) renderAdmin();
   };
 

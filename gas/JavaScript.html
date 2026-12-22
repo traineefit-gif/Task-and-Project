@@ -74,7 +74,7 @@ const translations = {
   kanban: ['โปรเจกต์ทั้งหมด', 'All Projects', '全プロジェクト'],
   taskList: ['รายการงาน', 'Task List', 'タスク一覧'],
   teamNav: ['ทีม', 'Team', 'チーム'],
-  teamOverviewNav: ['ภาพรวมทีม', 'Team Overview', 'チーム概要'],
+  teamOverviewNav: ['Summary Dashboard', 'Summary Dashboard', 'サマリーダッシュボード'],
   adminNav: ['ผู้ดูแลระบบ', 'Administration', '管理'],
   projects: ['โปรเจกต์', 'Projects', 'プロジェクト'],
 
@@ -309,7 +309,7 @@ const translations = {
   subOf: ['ย่อย {d}/{t}', 'Sub {d}/{t}', 'サブ {d}/{t}'],
   startDate: ['วันเริ่ม', 'Start Date', '開始日'],
   subtasks: ['งานย่อย', 'Subtasks', 'サブタスク'],
-  colAddPlaceholder: ['+ เพิ่ม… (พิมพ์แล้วกด Enter)', '+ Add… (type, then Enter)', '+ 追加…(入力してEnter)'],
+  colAddPlaceholder: ['เพิ่มงาน… (กด Enter)', 'Add a task… (Enter)', 'タスクを追加…(Enter)'],
   parentAutoDone: ['งานย่อยเสร็จครบแล้ว งานหลัก “{name}” เปลี่ยนเป็น “เสร็จ” อัตโนมัติ', 'All subtasks are done. Main task “{name}” is now Done', 'サブタスクがすべて完了しました。親タスク「{name}」を「完了」にしました'],
   parentAutoReopened: ['มีงานย่อยที่ยังไม่เสร็จ งานหลัก “{name}” กลับเป็น “กำลังทำ”', 'A subtask is not done. Main task “{name}” is back to In progress', '未完了のサブタスクがあります。親タスク「{name}」を「進行中」に戻しました'],
   todayAddPlaceholder: ['+ เพิ่มงานวันนี้… (กด Enter · วันเริ่ม = วันนี้)', '+ Add a task for today… (Enter · start = today)', '+ 今日のタスクを追加…(Enter · 開始日＝今日)'],
@@ -360,7 +360,6 @@ const translations = {
   waitingSince: ['รอตั้งแต่ {d}', 'Waiting Since {d}', '{d}から待ち'],
   daysShort: ['{n} วัน', '{n} Days', '{n}日'],
   linked: ['เชื่อมระบบ', 'Linked', '連携'],
-  emptyColumn: ['เพิ่มงานแรกด้านล่าง', 'Add the first task below', '下から最初のタスクを追加'],
   tookMinutes: ['ใช้ไป {t}', 'Took {t}', '所要 {t}'],
   // People on the cards
   openTasksN: ['{n} งาน', '{n} Tasks', '{n}件'],
@@ -1045,6 +1044,12 @@ async function initializeApp() {
     }
     App.user = result.user;
 
+    // "ภาพรวม" page title: Staff see their own tasks there ("My Tasks"),
+    // Admin / Owner the whole team ("Team Tasks")
+    if ($('dashboardTitle')) {
+      $('dashboardTitle').dataset.i18n = isPrivileged() ? 'teamTasks' : 'myTasks';
+    }
+
     [
       'allTasksOption',
       'kanbanAllTasksOption'
@@ -1105,12 +1110,33 @@ async function initializeApp() {
     // Photos, positions and open-task numbers for the cards
     loadPeople();
 
+    // A link from the daily email alert (?task=T-0001) opens that task
+    openTaskFromLink();
+
   } catch (error) {
 
     showAuthError(error);
 
   }
 
+}
+
+
+// ?task=<id> in the address (the "Open task" link of the daily email): open it once,
+// then take it out of the address so a reload does not open it again
+function openTaskFromLink() {
+  let taskId = '';
+  try {
+    const params = new URLSearchParams(window.location.search);
+    taskId = String(params.get('task') || '').trim();
+    if (!taskId) return;
+    params.delete('task');
+    const rest = params.toString();
+    window.history.replaceState(null, '', window.location.pathname + (rest ? '?' + rest : '') + window.location.hash);
+  } catch (error) {
+    return;
+  }
+  if (/^[A-Za-z0-9_.:-]{1,100}$/.test(taskId)) setTimeout(() => requestOpenTask(taskId), 300);
 }
 
 
@@ -2357,6 +2383,7 @@ const ICONS = {
   pause: '<path d="M9 5v14M15 5v14"/>',
   x: '<path d="M18 6 6 18M6 6l12 12"/>',
   chev: '<path d="m6 9 6 6 6-6"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
   columns: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v10"/>',
@@ -3124,7 +3151,7 @@ function renderKanban() {
 
       container.innerHTML = tasks.length
         ? tasks.map(task => renderKanbanCard(task, true)).join('')
-        : App.loading.kanban ? emptyState() : emptyColumnHtml();
+        : App.loading.kanban ? emptyState() : '';
 
     }
 
@@ -3152,17 +3179,6 @@ function renderKanban() {
   renderKanbanAltView(shown.filter(task => statuses.includes(task.ID_Status)), statuses);
   loadTaskExtras(App.kanbanTasks);
 
-}
-
-
-// Design C: empty column ("+" circle, add below)
-function emptyColumnHtml() {
-  return `
-    <div class="c-empty-col">
-      <span class="c-empty-plus">${icon('plus', 20)}</span>
-      <span>${escapeHtml(t('emptyColumn'))}</span>
-    </div>
-  `;
 }
 
 
@@ -3279,6 +3295,9 @@ async function submitColumnAdd(form) {
       : null;
     if (reason === null || !textValue(reason)) return;
   }
+  // SQL 014: how long it may wait (chosen in the same dialog)
+  const waitingUntil = target === STATUS.WAITING && typeof window.takeWaitingUntil === 'function'
+    ? window.takeWaitingUntil() : null;
 
   App.saving = true;
   input.disabled = true;
@@ -3292,10 +3311,10 @@ async function submitColumnAdd(form) {
     if (target === STATUS.WAITING) {
       // Waiting comes after In progress (ST-03)
       try {
-        requireSuccess(await callServer('updateMyTaskStatus', created.taskId, STATUS.WAITING, reason));
+        requireSuccess(await callServer('updateMyTaskStatus', created.taskId, STATUS.WAITING, reason, null, waitingUntil));
       } catch (error) {
         requireSuccess(await callServer('updateMyTaskStatus', created.taskId, STATUS.ONGOING));
-        requireSuccess(await callServer('updateMyTaskStatus', created.taskId, STATUS.WAITING, reason));
+        requireSuccess(await callServer('updateMyTaskStatus', created.taskId, STATUS.WAITING, reason, null, waitingUntil));
       }
     }
     input.value = '';
@@ -4043,7 +4062,10 @@ async function moveKanbanTask(taskId, targetStatus, options) {
 
     if (targetStatus === STATUS.WAITING) {
 
+      // SQL 014: how long it may wait (chosen in the same dialog)
+      const waitingUntil = typeof window.takeWaitingUntil === 'function' ? window.takeWaitingUntil() : null;
       args.push(reason);
+      if (waitingUntil) args.push(null, waitingUntil);
 
     } else if (undoToken !== null) {
 
@@ -4937,6 +4959,50 @@ function watchYmdInputs() {
 
 
 // ==========================================
+// Page subtitles (the small line under each page title): shown as an
+// (i) icon next to the title instead; point at it (or tap it) to read it
+function syncPageInfo() {
+  document.querySelectorAll('.app-view h1').forEach(h1 => {
+    const sub = h1.nextElementSibling;
+    const isSub = sub && (sub.matches('p.sub') || sub.matches('.c-title-date'));
+    let button = h1.querySelector('.c-page-info');
+    const text = isSub ? sub.textContent.trim() : '';
+    if (isSub && !sub.classList.contains('c-sub-to-info')) sub.classList.add('c-sub-to-info');
+    if (!text) { if (button) button.remove(); return; }
+    if (!button) {
+      button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'c-page-info';
+      button.innerHTML = icon('info', 16) + '<span class="c-page-tip" role="tooltip"></span>';
+      // keep the text inside the screen (small phones)
+      const place = () => {
+        const tip = button.querySelector('.c-page-tip');
+        tip.style.left = '';
+        const over = tip.getBoundingClientRect().right - (window.innerWidth - 10);
+        if (over > 0) tip.style.left = (-6 - over) + 'px';
+      };
+      button.addEventListener('mouseenter', place);
+      button.addEventListener('focus', place);
+      h1.appendChild(button);
+    }
+    if (button.dataset.tip !== text) {
+      button.dataset.tip = text;
+      button.setAttribute('aria-label', text);
+      button.querySelector('.c-page-tip').textContent = text;
+    }
+  });
+}
+
+function watchPageInfo() {
+  const main = document.querySelector('main') || document.body;
+  let queued = false;
+  const run = () => { queued = false; syncPageInfo(); };
+  new MutationObserver(() => {
+    if (!queued) { queued = true; requestAnimationFrame(run); }
+  }).observe(main, { childList: true, subtree: true, characterData: true });
+  syncPageInfo();
+}
+
 // 20. INITIALIZATION
 // ==========================================
 
@@ -4947,6 +5013,8 @@ document.addEventListener(
     bindEvents();
 
     watchYmdInputs();
+
+    watchPageInfo();
 
     initializeApp();
 

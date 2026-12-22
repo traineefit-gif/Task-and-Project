@@ -351,6 +351,16 @@ function updateMyTask(taskId, input, undoToken) {
 
   const user = requireMyTaskUser_();
 
+  // SQL 014: how long a task moved to Waiting may wait. Saved after the
+  // status change (WaitingService.js); not part of the task patch itself.
+  let waitingUntil = null;
+  if (input && typeof input === 'object' && !Array.isArray(input) &&
+      Object.prototype.hasOwnProperty.call(input, 'waitingUntil')) {
+    waitingUntil = input.waitingUntil;
+    input = Object.assign({}, input);
+    delete input.waitingUntil;
+  }
+
   // Staff: a Done task is closed (name and details stay open)
   const locked = myTaskDoneLockCheck_(taskId, user, input, undoToken);
   if (locked) return locked;
@@ -381,6 +391,14 @@ function updateMyTask(taskId, input, undoToken) {
     input && String(input.statusId || '').trim() === MYTASK_CONFIG.STATUS.COMPLETED
   ) {
     result.undoToken = myTaskDoneUndoToken_(String(taskId || '').trim(), user);
+  }
+
+  // Moved to Waiting: save how long it may wait (answer: result.waiting)
+  if (
+    waitingUntil && result && result.success === true &&
+    input && String(input.statusId || '').trim() === MYTASK_CONFIG.STATUS.WAITING
+  ) {
+    result.waiting = myTaskWaitingAfterStatus_(String(taskId || '').trim(), waitingUntil, user);
   }
 
   // A subtask changed status: its main task may follow
@@ -551,7 +569,8 @@ function updateMyTaskStatus(
   taskId,
   statusId,
   waitingReason,
-  undoToken
+  undoToken,
+  waitingUntil
 ) {
 
   const patch = {
@@ -561,6 +580,11 @@ function updateMyTaskStatus(
   // (null comes from the browser when only the undo token is sent)
   if (waitingReason !== undefined && waitingReason !== null) {
     patch.waitingReason = waitingReason;
+  }
+
+  // SQL 014: the last day a task moved to Waiting may wait
+  if (waitingUntil !== undefined && waitingUntil !== null && waitingUntil !== '') {
+    patch.waitingUntil = waitingUntil;
   }
 
   return updateMyTask(taskId, patch, undoToken);

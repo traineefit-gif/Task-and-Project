@@ -97,7 +97,7 @@
           <!-- Leaders (Owner) and admins -->
           <button type="button" class="nav-item" data-view="teamOverview" hidden>
             <span class="nav-icon"><svg class="c-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
-            <span data-i18n="teamOverviewNav">ภาพรวมทีม</span>
+            <span data-i18n="teamOverviewNav">Summary Dashboard</span>
           </button>
           <!-- Admins only -->
           <button type="button" class="nav-item" data-view="admin" hidden>
@@ -181,7 +181,7 @@
         <section class="hero c-hero">
           <!-- Title with the date beside it (no second line) -->
           <div class="c-title-line">
-            <h1 data-i18n="teamTasks">งานของทีม</h1>
+            <h1 id="dashboardTitle" data-i18n="teamTasks">งานของทีม</h1>
             <span class="c-title-date" id="kanbanDateLine">—</span>
             <!-- Admin / Owner: tasks of current staff / of former staff (only when there are some) -->
             <div id="kanbanWhoSet" class="c-viewswitch c-today-who-set" role="group" hidden></div>
@@ -555,7 +555,7 @@
                   required
                   autocomplete="off"
                   data-placeholder="colAddPlaceholder"
-                  placeholder="+ เพิ่ม… (พิมพ์แล้วกด Enter)"
+                  placeholder="เพิ่มงาน… (กด Enter)"
                 >
                 <button
                   type="submit"
@@ -598,7 +598,7 @@
               <!-- DESIGN C: add straight into this column -->
               <form class="c-col-add" data-col-add="S02">
                 <input type="text" maxlength="300" required autocomplete="off"
-                  data-placeholder="colAddPlaceholder" placeholder="+ เพิ่ม… (พิมพ์แล้วกด Enter)">
+                  data-placeholder="colAddPlaceholder" placeholder="เพิ่มงาน… (กด Enter)">
                 <button type="submit" class="c-col-add-btn" data-i18n-aria="addTask" aria-label="+ เพิ่มงาน">↵</button>
               </form>
 
@@ -629,7 +629,7 @@
               <!-- DESIGN C: add straight into this column -->
               <form class="c-col-add" data-col-add="S05">
                 <input type="text" maxlength="300" required autocomplete="off"
-                  data-placeholder="colAddPlaceholder" placeholder="+ เพิ่ม… (พิมพ์แล้วกด Enter)">
+                  data-placeholder="colAddPlaceholder" placeholder="เพิ่มงาน… (กด Enter)">
                 <button type="submit" class="c-col-add-btn" data-i18n-aria="addTask" aria-label="+ เพิ่มงาน">↵</button>
               </form>
 
@@ -660,7 +660,7 @@
               <!-- DESIGN C: add straight into this column -->
               <form class="c-col-add" data-col-add="S04">
                 <input type="text" maxlength="300" required autocomplete="off"
-                  data-placeholder="colAddPlaceholder" placeholder="+ เพิ่ม… (พิมพ์แล้วกด Enter)">
+                  data-placeholder="colAddPlaceholder" placeholder="เพิ่มงาน… (กด Enter)">
                 <button type="submit" class="c-col-add-btn" data-i18n-aria="addTask" aria-label="+ เพิ่มงาน">↵</button>
               </form>
 

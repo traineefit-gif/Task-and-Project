@@ -4,9 +4,12 @@
  * Read only. Main tasks only (subtasks are checklists inside their main task),
  * cancelled tasks left out.
  *
- * getMyTaskTeamOverview({ period: 'today' | 'week' | 'month' })
+ * getMyTaskTeamOverview({ period: 'today' | 'week' | 'month' | 'custom',
+ *                         offset: 0 (now), -1 (the one before), …,
+ *                         from, to: 'yyyy-MM-dd' (custom only, at most 366 days) })
+ *   range     the period shown, the period it is compared with, the chart range
  *   open      main tasks not done yet (Not started, In progress, On hold, Waiting)
- *   done      main tasks finished in the chart range and the one before it,
+ *   done      main tasks finished from the earliest compared day up to today,
  *             each with closedDate (yyyy-MM-dd) and closedTime (HH:mm, '' if unknown)
  *   dueMoved  how many times a due date was changed in the chart range
  *   projects  open projects with their progress (SQL 006), at most 200
@@ -19,8 +22,11 @@ var MYTASK_OVERVIEW_COLUMNS_ = [
   'ID_Task', 'Parent_Task_ID', 'ID_Project',
   'Task_Name', 'Task_Name_TrTH', 'Task_Name_TrEN', 'Task_Name_TrJP',
   'Person_In_Charge', 'ID_Status', 'Start_Date', 'Due_Date', 'Completed_Date',
-  'Waiting_Reason'
+  'Waiting_Reason', 'Created_Date'
 ];
+
+var MYTASK_OVERVIEW_MAX_DAYS_ = 366;   // a chosen range (from – to)
+var MYTASK_OVERVIEW_MAX_BACK_ = 520;   // steps back (◀)
 
 // After SQL 001 + 002 (standard time, actual time, waiting since)
 var MYTASK_OVERVIEW_EXTRA_COLUMNS_ = ['Std_Minutes', 'Actual_Minutes', 'Waiting_Since'];
@@ -36,35 +42,99 @@ function myTaskOverviewAddDays_(date, days) {
   return value.toISOString().slice(0, 10);
 }
 
-// Today: the summary is today, the chart is this week (Mon–Sun) against last week.
-// This week: both are this week. This month: both are this month, against last month.
-function myTaskOverviewRange_(period, today) {
+function myTaskOverviewIsDate_(value) {
+  const text = String(value || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+  const date = new Date(text + 'T00:00:00Z');
+  return !isNaN(date.getTime()) && date.toISOString().slice(0, 10) === text;
+}
 
-  const kind = ['today', 'week', 'month'].includes(period) ? period : 'today';
+function myTaskOverviewDayCount_(from, to) {
+  return Math.round((Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86400000) + 1;
+}
 
-  const weekday = (new Date(today + 'T00:00:00Z').getUTCDay() + 6) % 7; // Monday = 0
-  const monday = myTaskOverviewAddDays_(today, -weekday);
+// First day of the month that is `months` away from the month of `date`
+function myTaskOverviewMonthStart_(date, months) {
+  const value = new Date(date.slice(0, 8) + '01T00:00:00Z');
+  value.setUTCMonth(value.getUTCMonth() + months, 1);
+  return value.toISOString().slice(0, 10);
+}
 
-  if (kind === 'month') {
-    const first = today.slice(0, 8) + '01';
-    const prevLast = myTaskOverviewAddDays_(first, -1);
-    return {
-      period: kind, today: today,
-      start: first, end: today,
-      chart: 'month',
-      chartStart: first, chartEnd: myTaskOverviewAddDays_(
-        myTaskOverviewAddDays_(first, 32).slice(0, 8) + '01', -1),
-      prevStart: prevLast.slice(0, 8) + '01', prevEnd: prevLast
-    };
+// The period shown and what it is compared with.
+//   today   one day (offset -1 = yesterday …); chart: its week (Mon–Sun) against the week before
+//   week    Mon–Sun; month: the calendar month; both charted against the one before
+//   custom  from – to (at most 366 days, never after today), compared with the same
+//           number of days just before it; chart per day (≤ 31 days), per week (≤ 92) or per month
+// start – end         shown (end is never after today)
+// cmpStart – cmpEnd   compared with (the numbers on the coloured boxes)
+// chartStart – chartEnd, chart   the results chart; prevStart – prevEnd: the chart's period before
+function myTaskOverviewRange_(period, today, options) {
+
+  const opts = options || {};
+  const kind = ['today', 'week', 'month', 'custom'].includes(period) ? period : 'today';
+  let offset = Math.trunc(Number(opts.offset) || 0);
+  if (!(offset < 0)) offset = 0;
+  offset = Math.max(-MYTASK_OVERVIEW_MAX_BACK_, offset);
+
+  const earlier = function(a, b) { return a < b ? a : b; };
+  const done = function(range) {
+    return Object.assign({ period: kind, offset: kind === 'custom' ? 0 : offset, today: today }, range, {
+      current: range.end === today
+    });
+  };
+
+  if (kind === 'custom') {
+    const from = String(opts.from || '').trim();
+    let to = String(opts.to || '').trim();
+    if (!myTaskOverviewIsDate_(from) || !myTaskOverviewIsDate_(to)) throw new Error('INVALID_RANGE');
+    if (to > today) to = today;
+    if (from > to) throw new Error('INVALID_RANGE');
+    const days = myTaskOverviewDayCount_(from, to);
+    if (days > MYTASK_OVERVIEW_MAX_DAYS_) throw new Error('RANGE_TOO_LONG');
+    const cmpStart = myTaskOverviewAddDays_(from, -days);
+    const cmpEnd = myTaskOverviewAddDays_(from, -1);
+    return done({
+      start: from, end: to, days: days,
+      cmpStart: cmpStart, cmpEnd: cmpEnd,
+      chart: days <= 31 ? 'days' : days <= 92 ? 'weeks' : 'months',
+      chartStart: from, chartEnd: to,
+      prevStart: cmpStart, prevEnd: cmpEnd
+    });
   }
 
-  return {
-    period: kind, today: today,
-    start: kind === 'today' ? today : monday, end: today,
+  if (kind === 'month') {
+    const first = myTaskOverviewMonthStart_(today, offset);
+    const last = myTaskOverviewAddDays_(myTaskOverviewMonthStart_(first, 1), -1);
+    const prevFirst = myTaskOverviewMonthStart_(first, -1);
+    const prevLast = myTaskOverviewAddDays_(first, -1);
+    return done({
+      start: first, end: earlier(last, today),
+      cmpStart: prevFirst, cmpEnd: prevLast,
+      chart: 'month', chartStart: first, chartEnd: last,
+      prevStart: prevFirst, prevEnd: prevLast
+    });
+  }
+
+  const day = myTaskOverviewAddDays_(today, offset * (kind === 'week' ? 7 : 1));
+  const weekday = (new Date(day + 'T00:00:00Z').getUTCDay() + 6) % 7; // Monday = 0
+  const monday = myTaskOverviewAddDays_(day, -weekday);
+  const week = {
     chart: 'week',
     chartStart: monday, chartEnd: myTaskOverviewAddDays_(monday, 6),
     prevStart: myTaskOverviewAddDays_(monday, -7), prevEnd: myTaskOverviewAddDays_(monday, -1)
   };
+
+  if (kind === 'week') {
+    return done(Object.assign(week, {
+      start: monday, end: earlier(week.chartEnd, today),
+      cmpStart: week.prevStart, cmpEnd: week.prevEnd
+    }));
+  }
+
+  return done(Object.assign(week, {
+    start: day, end: day,
+    cmpStart: myTaskOverviewAddDays_(day, -1), cmpEnd: myTaskOverviewAddDays_(day, -1)
+  }));
 
 }
 
@@ -155,8 +225,17 @@ function getMyTaskTeamOverview(options) {
   }
 
   const today = myTaskDashboardToday_();
-  const range = myTaskOverviewRange_(options && options.period, today);
-  const from = range.prevStart;
+  let range;
+  try {
+    range = myTaskOverviewRange_(options && options.period, today, options);
+  } catch (error) {
+    const code = String(error && error.message);
+    if (code === 'INVALID_RANGE' || code === 'RANGE_TOO_LONG') return { success: false, error: code };
+    throw error;
+  }
+  // Finished tasks are read from the earliest compared day up to today: a task
+  // finished after the shown period still counts as late at its end
+  const from = range.cmpStart < range.prevStart ? range.cmpStart : range.prevStart;
 
   const openQuery = {
     ID_Status: 'in.(' + MYTASK_OVERVIEW_OPEN_.join(',') + ')',
@@ -260,13 +339,14 @@ function getMyTaskTeamOverview(options) {
 
   });
 
-  // Due date changes in the chart range (this week / this month)
+  // Due date changes in the chart range
   let dueMoved = 0;
+  const chartLast = range.chartEnd < today ? range.chartEnd : today;
 
   if (reads[3].ok) {
     reads[3].value.forEach(function(row) {
       const stamp = myTaskOverviewStamp_(row.Created_Date);
-      if (stamp.date >= range.chartStart && stamp.date <= today) dueMoved++;
+      if (stamp.date >= range.chartStart && stamp.date <= chartLast) dueMoved++;
     });
   }
 
@@ -320,6 +400,22 @@ function testMyTaskTeamOverviewRange() {
   const month = myTaskOverviewRange_('month', '2026-03-10');
   check('month', month.start === '2026-03-01' && month.chartEnd === '2026-03-31');
   check('last month', month.prevStart === '2026-02-01' && month.prevEnd === '2026-02-28');
+
+  const back = myTaskOverviewRange_('week', '2026-12-21', { offset: -1 });
+  check('last week', back.start === '2026-12-14' && back.end === '2026-12-20' && back.cmpStart === '2026-12-07' && !back.current);
+
+  const yesterday = myTaskOverviewRange_('today', '2026-12-21', { offset: -1 });
+  check('yesterday', yesterday.start === '2026-12-20' && yesterday.cmpStart === '2026-12-19' && yesterday.chartStart === '2026-12-14');
+
+  const january = myTaskOverviewRange_('month', '2026-03-31', { offset: -2 });
+  check('two months back', january.start === '2026-01-01' && january.end === '2026-01-31' && january.cmpStart === '2025-12-01');
+
+  const pick = myTaskOverviewRange_('custom', '2026-12-21', { from: '2026-12-01', to: '2026-12-31' });
+  check('custom: to after today becomes today', pick.end === '2026-12-21' && pick.days === 21 && pick.cmpStart === '2026-11-10' && pick.chart === 'days');
+
+  let refused = '';
+  try { myTaskOverviewRange_('custom', '2026-12-21', { from: '2025-01-01', to: '2026-12-21' }); } catch (error) { refused = error.message; }
+  check('custom: longer than 366 days refused', refused === 'RANGE_TOO_LONG');
 
   check('stamp with time', myTaskOverviewStamp_('2026/12/16 09:40:12').time === '09:40');
   check('stamp date only', myTaskOverviewStamp_('2026-12-16').date === '2026-12-16');
