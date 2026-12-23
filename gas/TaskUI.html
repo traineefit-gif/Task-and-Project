@@ -79,7 +79,7 @@
 .mt-dialog textarea:focus,
 .mt-dialog select:focus {
   outline: 2px solid #c7c7cc;
-  border-color: #007aff;
+  border-color: var(--primary);
 }
 
 .mt-dialog textarea {
@@ -119,9 +119,9 @@
 }
 
 .mt-dialog button.primary {
-  background: #007aff;
+  background: var(--primary);
   color: #fff;
-  border-color: #007aff;
+  border-color: var(--primary);
 }
 
 .mt-dialog button:disabled {
@@ -211,7 +211,7 @@
 
 .mt-dialog .mt-progress-bar {
   height: 100%;
-  background: #007aff;
+  background: var(--primary);
   border-radius: 10px;
 }
 
@@ -312,7 +312,7 @@
   margin: 0;
   padding: 20px 26px;
   color: #ffffff;
-  background: linear-gradient(135deg, #007aff, #8e8e93);
+  background: linear-gradient(135deg, var(--primary), #8e8e93);
   border: 0;
 }
 .c-create .c-create-head h2 { margin: 0; color: #ffffff; font-size: 22px; }
@@ -346,7 +346,7 @@
   font-size: 12px; font-weight: 500; line-height: 1.45; text-align: left; white-space: normal; cursor: default;
 }
 .c-tip:hover .c-tip-pop, .c-tip:focus-visible .c-tip-pop, .c-tip.is-open .c-tip-pop { display: block; }
-.c-create #ctTaskName { border: 2px solid #007aff; box-shadow: 0 0 0 4px #e5e5ea; font-weight: 600; }
+.c-create #ctTaskName { border: 2px solid var(--primary); box-shadow: 0 0 0 4px #e5e5ea; font-weight: 600; }
 .c-create textarea { min-height: 70px; }
 .c-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .mt-dialog .c-quick button { padding: 4px 12px; border-radius: 999px; font-size: 12px; }
@@ -364,7 +364,7 @@
   background: #ffffff; border: 1px solid #d1d1d6; font-weight: 600;
 }
 .mt-dialog .c-time-tiles button[aria-checked="true"] {
-  color: #1c1c1e; background: #f2f2f7; border: 2px solid #007aff;
+  color: #1c1c1e; background: #f2f2f7; border: 2px solid var(--primary);
 }
 .c-template-row { padding: 12px 14px; background: #f2f2f7; border-radius: 14px; }
 .c-template-pick { display: flex; align-items: center; gap: 12px; }
@@ -404,13 +404,13 @@
   border: 1px solid transparent; border-radius: 8px; font-size: 22px; font-weight: 800;
 }
 .c-title-input:hover { border-color: #e5e5ea; }
-.c-title-input:focus { border-color: #007aff; outline: 0; box-shadow: 0 0 0 3px #e5e5ea; }
+.c-title-input:focus { border-color: var(--primary); outline: 0; box-shadow: 0 0 0 3px #e5e5ea; }
 .mt-dialog .c-detail-input {
   width: 100%; min-height: 34px; padding: 6px; color: #636366; background: transparent;
   border: 1px solid transparent; border-radius: 8px; resize: none; font-size: 13px; overflow: hidden;
 }
 .mt-dialog .c-detail-input:hover:not(:disabled) { border-color: #e5e5ea; }
-.mt-dialog .c-detail-input:focus { background: #ffffff; border-color: #007aff; outline: 0; }
+.mt-dialog .c-detail-input:focus { background: #ffffff; border-color: var(--primary); outline: 0; }
 .mt-dialog .c-detail-input:disabled { background: transparent; }
 
 .c-stepper { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); margin: 14px 0 4px; }
@@ -425,11 +425,11 @@
   display: grid; place-items: center; width: 30px; height: 30px; background: #ffffff;
   border: 2px solid #d1d1d6; border-radius: 50%;
 }
-.c-step.is-past .c-step-dot { border-color: #007aff; }
+.c-step.is-past .c-step-dot { border-color: var(--primary); }
 .c-step.is-current .c-step-dot { background: #8e8e93; border-color: #e5e5ea; box-shadow: 0 0 0 3px #e5e5ea; }
 .c-step.is-current .c-step-dot::after { content: ""; width: 9px; height: 9px; background: #ffffff; border-radius: 50%; }
 .c-step.is-current .c-step-label { color: #1c1c1e; font-weight: 800; }
-.mt-dialog .c-step:hover:not(:disabled) .c-step-dot { border-color: #007aff; }
+.mt-dialog .c-step:hover:not(:disabled) .c-step-dot { border-color: var(--primary); }
 .c-stepper.is-other .c-step-dot { border-style: dashed; }
 .c-status-extra { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; min-height: 26px; margin-bottom: 8px; }
 .c-status-now { margin-right: auto; color: #636366; font-size: 12px; }
@@ -439,11 +439,15 @@
   color: #8a4a00; background: #fff1de; border: 1px solid #f5d9ad; border-radius: 12px; text-align: left;
 }
 .c-wait-reason small { margin-left: auto; }
+.c-wait-why { display: block; margin: 4px 0; font-weight: 400; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+#waitingReasonInput.is-wrong { border: 2px solid #d64545; }
+#waitingOtherField { margin: 4px 0 12px; }
+#waitingOtherField label { display: inline; font: inherit; color: inherit; }
 /* SQL 014: waiting time */
 .c-wait-until { margin-top: 12px; }
 .c-wait-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .c-wait-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 12px; color: #3a3a3c; font-size: 13px; font-weight: 600; background: #f2f2f7; border: 1px solid transparent; border-radius: 999px; cursor: pointer; }
-.c-wait-chip[aria-checked="true"] { color: #007aff; background: #e8f1ff; border-color: #007aff; }
+.c-wait-chip[aria-checked="true"] { color: var(--primary); background: #e8f1ff; border-color: var(--primary); }
 .c-wait-date { width: 100%; min-height: 40px; margin: 2px 0 6px; padding: 8px 10px; font-size: 14px; border: 1px solid #d1d1d6; border-radius: 10px; }
 .c-wait-preview { margin: 4px 0 0; padding: 9px 12px; color: #7a4b00; font-size: 12.5px; line-height: 1.45; background: #fff8ec; border-radius: 10px; }
 .c-wait-line { display: block; margin-top: 3px; font-size: 12.5px; font-weight: 700; }
@@ -464,7 +468,7 @@
 
 .c-dtiles { gap: 8px; margin-bottom: 12px; }
 .mt-dialog .c-dtile-btn { text-align: left; border: 0; cursor: pointer; }
-.mt-dialog .c-dtile-btn:hover:not(:disabled) { box-shadow: inset 0 0 0 2px #007aff; }
+.mt-dialog .c-dtile-btn:hover:not(:disabled) { box-shadow: inset 0 0 0 2px var(--primary); }
 .mt-dialog .c-dtile-btn:disabled { cursor: default; }
 
 .c-ai-box {
@@ -480,7 +484,7 @@
 
 .c-parent-prompt {
   display: grid; justify-items: center; gap: 8px; margin-bottom: 16px; padding: 16px;
-  text-align: center; border: 2px solid #007aff; border-radius: 14px;
+  text-align: center; border: 2px solid var(--primary); border-radius: 14px;
 }
 .c-parent-prompt p { margin: 0; font-size: 13px; }
 .c-prompt-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
@@ -510,15 +514,15 @@
   width: 100%; height: 38px; padding: 0 12px; background: #ffffff;
   border: 1px dashed #d1d1d6; border-radius: 10px; font-size: 12.5px;
 }
-.mt-dialog .c-dashed-input:focus { border-style: solid; border-color: #007aff; outline: 0; }
+.mt-dialog .c-dashed-input:focus { border-style: solid; border-color: var(--primary); outline: 0; }
 /* "Type then Enter" boxes also have a small add button on the right */
 .c-add-inline { display: flex; align-items: center; gap: 8px; }
 .c-add-inline .c-dashed-input { flex: 1; min-width: 0; }
 .mt-dialog button.c-add-go {
   display: grid; place-items: center; flex: none; width: 38px; height: 38px; padding: 0;
-  color: #007aff; background: rgba(0,122,255,.10); border: 0; border-radius: 10px; cursor: pointer;
+  color: var(--primary); background: rgba(var(--primary-rgb), .10); border: 0; border-radius: 10px; cursor: pointer;
 }
-.mt-dialog button.c-add-go:hover { background: rgba(0,122,255,.18); }
+.mt-dialog button.c-add-go:hover { background: rgba(var(--primary-rgb), .18); }
 
 .c-dgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; margin: 18px 0 8px; }
 .c-dgrid input.is-over { border-color: #d64545; }
@@ -534,11 +538,11 @@
 }
 /* Assignee / watchers (SQL 005): the field opens a list of people */
 .mt-dialog .c-person-btn { width: 100%; color: #1c1c1e; font: inherit; font-weight: 700; font-size: 13px; text-align: left; cursor: pointer; }
-.mt-dialog .c-person-btn:hover { border-color: #007aff; }
+.mt-dialog .c-person-btn:hover { border-color: var(--primary); }
 .c-person-btn .c-pick-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .c-person-btn > svg { flex: none; color: #8e8e93; }
 .mt-dialog .c-add-person:not(:disabled) { color: #1c1c1e; border-color: #c7c7cc; cursor: pointer; }
-.mt-dialog .c-add-person:not(:disabled):hover { border-color: #007aff; }
+.mt-dialog .c-add-person:not(:disabled):hover { border-color: var(--primary); }
 .c-watchers .c-watcher { display: inline-flex; }
 .c-ppick {
   position: fixed; z-index: 60; display: flex; flex-direction: column; width: 280px; max-height: 340px; padding: 8px;
@@ -548,7 +552,7 @@
   flex: none; width: 100%; height: 36px; padding: 0 10px; background: #ffffff;
   border: 1px solid #d1d1d6; border-radius: 8px; font: inherit; font-size: 13px;
 }
-.c-ppick .c-ppick-search:focus { border-color: #007aff; outline: 0; }
+.c-ppick .c-ppick-search:focus { border-color: var(--primary); outline: 0; }
 .c-ppick-list { flex: 1; min-height: 0; margin-top: 6px; overflow-y: auto; }
 .c-ppick .c-ppick-row {
   display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin: 0; padding: 6px 8px;
@@ -563,7 +567,7 @@
   display: grid; place-items: center; flex: none; width: 18px; height: 18px; color: transparent;
   border: 1.5px solid #d1d1d6; border-radius: 5px;
 }
-.c-ppick-row[aria-selected="true"] .c-ppick-check { color: #ffffff; background: #007aff; border-color: #007aff; }
+.c-ppick-row[aria-selected="true"] .c-ppick-check { color: #ffffff; background: var(--primary); border-color: var(--primary); }
 .c-ppick-one .c-ppick-check { border: 0; border-radius: 50%; }
 .c-ppick-one .c-ppick-row[aria-selected="true"] .c-ppick-check { color: #1c1c1e; background: none; }
 .c-ppick-empty { padding: 10px; color: #8e8e93; font-size: 12.5px; }
@@ -606,7 +610,7 @@
   min-height: 40px; padding: 0 6px; color: #1c1c1e; background: #ffffff;
   border: 1px solid #d1d1d6; border-radius: 10px; font-weight: 700; font-size: 12.5px;
 }
-.mt-dialog .c-seg button[aria-checked="true"] { color: #1c1c1e; background: #f2f2f7; border: 2px solid #007aff; }
+.mt-dialog .c-seg button[aria-checked="true"] { color: #1c1c1e; background: #f2f2f7; border: 2px solid var(--primary); }
 .c-time-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .c-sub-label { margin-top: 12px; }
 .c-box { width: 16px; height: 16px; flex: none; border: 2px solid #d1d1d6; border-radius: 4px; }
@@ -624,8 +628,8 @@
 
 /* ---------- Sheets: reason tiles, postpone, time tiles (page 12) ---------- */
 .mt-dialog.c-sheet { width: min(420px, 94vw); padding: 0; border: 0; border-radius: 18px; overflow: hidden; }
-.c-sheet-head { padding: 14px 18px; color: #ffffff; background: linear-gradient(135deg, #007aff, #8e8e93); }
-.c-sheet-head.is-green { background: linear-gradient(135deg, #007aff, #8e8e93); }
+.c-sheet-head { padding: 14px 18px; color: #ffffff; background: linear-gradient(135deg, var(--primary), #8e8e93); }
+.c-sheet-head.is-green { background: linear-gradient(135deg, var(--primary), #8e8e93); }
 .c-sheet-head h2 { margin: 0; color: #ffffff; font-size: 15px; }
 .c-sheet-body { padding: 16px 18px 18px; }
 .c-sheet-lead { margin: 0 0 12px; font-size: 13px; }
@@ -635,7 +639,7 @@
   min-height: 72px; padding: 8px 6px; color: #1c1c1e; background: #ffffff;
   border: 1px solid #d1d1d6; border-radius: 12px; font-size: 12px; font-weight: 700; text-align: center;
 }
-.mt-dialog .c-reason[aria-checked="true"] { color: #1c1c1e; background: #f2f2f7; border: 2px solid #007aff; }
+.mt-dialog .c-reason[aria-checked="true"] { color: #1c1c1e; background: #f2f2f7; border: 2px solid var(--primary); }
 .c-sheet-foot { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-top: 14px; }
 /* A tall sheet (e.g. edit staff with its photo) on a short screen: the sheet scrolls and the
    Cancel / Save row stays at the bottom, always in sight */
@@ -661,10 +665,10 @@
 }
 .c-big-tiles b { font-size: 17px; }
 .c-big-tiles small { color: #1c1c1e; font-size: 10.5px; }
-.mt-dialog .c-big-tiles button[aria-checked="true"] { color: #1c1c1e; background: #f2f2f7; border: 2px solid #007aff; }
+.mt-dialog .c-big-tiles button[aria-checked="true"] { color: #1c1c1e; background: #f2f2f7; border: 2px solid var(--primary); }
 .mt-dialog .c-btn-green { color: #ffffff; background: #1f7a4a; border-color: #1f7a4a; }
 .c-big-tiles [data-time="custom"] b { font-size: 15px; }
-.c-time-entry { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 10px; padding: 10px 12px; background: #f2f7ff; border: 2px solid #007aff; border-radius: 12px; }
+.c-time-entry { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 10px; padding: 10px 12px; background: #f2f7ff; border: 2px solid var(--primary); border-radius: 12px; }
 .c-time-entry[hidden] { display: none; }
 .c-time-entry label { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; }
 .mt-dialog .c-time-entry input { width: 76px; min-height: 42px; padding: 0 10px; font-size: 18px; font-weight: 700; text-align: center; }
@@ -682,22 +686,22 @@
   border: 1px solid transparent; border-radius: 8px; font-size: 22px; font-weight: 800; line-height: 1.25;
 }
 #entityDetailDialog .c-title-input:hover { border-color: #e5e5ea; }
-#entityDetailDialog .c-title-input:focus { background: #ffffff; border-color: #007aff; outline: 0; box-shadow: 0 0 0 3px #e5e5ea; }
+#entityDetailDialog .c-title-input:focus { background: #ffffff; border-color: var(--primary); outline: 0; box-shadow: 0 0 0 3px #e5e5ea; }
 .c-title-tr { margin: 0 6px 2px; color: #636366; font-size: 12px; }
 #entityDetailDialog .c-detail-input { min-height: 30px; padding: 4px 6px; border: 1px solid transparent; background: transparent; }
 /* Task details: a visible box (people could not find the old borderless one) */
 #entityDetailDialog .c-detail-label { display: flex; align-items: center; gap: 5px; margin: 10px 0 4px; color: #636366; font-size: 12px; font-weight: 700; }
 #entityDetailDialog .c-detail-input.c-detail-box { min-height: 58px; padding: 9px 12px; color: #1c1c1e; background: #f7f7fa; border: 1px solid #d1d1d6; border-radius: 12px; line-height: 1.5; }
 #entityDetailDialog .c-detail-input.c-detail-box:hover:not(:disabled) { border-color: #aeaeb2; background: #ffffff; }
-#entityDetailDialog .c-detail-input.c-detail-box:focus { background: #ffffff; border-color: #007aff; box-shadow: 0 0 0 3px rgba(0, 122, 255, .15); }
+#entityDetailDialog .c-detail-input.c-detail-box:focus { background: #ffffff; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(var(--primary-rgb), .15); }
 #entityDetailDialog .c-detail-input.c-detail-box:disabled { background: #fafafa; border-color: #ececf0; }
 #entityDetailDialog .c-detail-input.c-detail-box::placeholder { color: #8e8e93; }
 #entityDetailDialog .c-detail-input:hover:not(:disabled) { border-color: #e5e5ea; }
-#entityDetailDialog .c-detail-input:focus { background: #ffffff; border-color: #007aff; outline: 0; }
+#entityDetailDialog .c-detail-input:focus { background: #ffffff; border-color: var(--primary); outline: 0; }
 #entityMessage.error:not(:empty) { margin: 14px 28px 0; padding: 10px 14px; color: #b42318; background: #fdeceb; border-radius: 12px; font-size: 13px; font-weight: 600; }
 #entityDetailDialog .c-sub-row .c-tick, .c-today-row .c-tick { width: 18px; height: 18px; flex: none; padding: 0; }
 #entityDetailDialog .c-dtile-btn { background: #f2f2f7; color: #636366; padding: 12px 14px; border-radius: 14px; }
-#entityDetailDialog .c-dtile-btn:hover:not(:disabled) { box-shadow: inset 0 0 0 2px #007aff; }
+#entityDetailDialog .c-dtile-btn:hover:not(:disabled) { box-shadow: inset 0 0 0 2px var(--primary); }
 #entityDetailDialog .c-dashed-input, #createTaskDialog .c-dashed-input { padding: 0 12px; border: 1px dashed #d1d1d6; }
 #entityDetailDialog .c-comment-form input { padding: 0 12px; }
 #entityDetailDialog .c-mini-select select { width: auto; padding: 4px 8px; font-size: 11.5px; }
@@ -705,7 +709,7 @@
 /* Create project popup (design: สร้างโปรเจกต์ใหม่) */
 #createProjectDialog.c-create { width: min(760px, 94vw); padding: 0; border: 0; border-radius: 22px; overflow: hidden auto; }
 #createProjectDialog [hidden] { display: none !important; }
-.c-create #pcName { border: 2px solid #007aff; box-shadow: 0 0 0 4px #e5e5ea; font-weight: 600; }
+.c-create #pcName { border: 2px solid var(--primary); box-shadow: 0 0 0 4px #e5e5ea; font-weight: 600; }
 #createProjectDialog .c-dashed-input { padding: 0 12px; border: 1px dashed #d1d1d6; }
 .c-pc-id { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 14px; font-size: 12.5px; }
 .c-pc-id .c-help { margin: 0; }
@@ -715,21 +719,21 @@
 /* Create-task popup: project types narrow the project list */
 .c-ct-types { gap: 8px; }
 .c-ct-types:empty { display: none; }
-.mt-dialog .c-ct-types .c-pc-type[aria-pressed="true"] { padding: 0 13px; color: #007aff; background: rgba(0,122,255,.10); border: 2px solid #007aff; font-weight: 700; }
+.mt-dialog .c-ct-types .c-pc-type[aria-pressed="true"] { padding: 0 13px; color: var(--primary); background: rgba(var(--primary-rgb), .10); border: 2px solid var(--primary); font-weight: 700; }
 .mt-dialog .c-pc-type {
   display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px;
   color: #1c1c1e; background: #ffffff; border: 1px solid #d1d1d6; border-radius: 10px;
   font-size: 13px; font-weight: 600; cursor: pointer;
 }
-.mt-dialog .c-pc-type:hover { border-color: #007aff; }
-.mt-dialog .c-pc-type[aria-checked="true"] { padding: 0 13px; background: #f2f2f7; border: 2px solid #007aff; font-weight: 700; }
+.mt-dialog .c-pc-type:hover { border-color: var(--primary); }
+.mt-dialog .c-pc-type[aria-checked="true"] { padding: 0 13px; background: #f2f2f7; border: 2px solid var(--primary); font-weight: 700; }
 .c-pc-type i { flex: none; width: 10px; height: 10px; border-radius: 50%; }
 .c-pc-tasks {
   display: flex; flex-direction: column; gap: 8px; margin: 6px 0 14px; padding: 14px;
   background: #f9f9fb; border: 1px solid #e5e5ea; border-radius: 14px;
 }
 .c-pc-tasks-head { position: relative; display: flex; align-items: center; gap: 8px; font-size: 14px; }
-.c-pc-badge { padding: 2px 8px; color: #ffffff; background: #007aff; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.c-pc-badge { padding: 2px 8px; color: #ffffff; background: var(--primary); border-radius: 999px; font-size: 11px; font-weight: 700; }
 .c-pc-task-list { display: flex; flex-direction: column; gap: 6px; }
 .c-pc-task-list:empty { display: none; }
 .c-pc-task {
@@ -742,7 +746,7 @@
   display: grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0;
   background: none; border: 0; border-radius: 50%; cursor: pointer;
 }
-.mt-dialog .c-pc-task-person:hover { box-shadow: 0 0 0 2px #007aff; }
+.mt-dialog .c-pc-task-person:hover { box-shadow: 0 0 0 2px var(--primary); }
 .mt-dialog .c-pc-task-due { flex: none; width: 142px; min-height: 34px; padding: 0 8px; font-size: 12px; }
 .c-pc-pct { display: flex; align-items: center; gap: 10px; color: #636366; font-size: 12px; }
 .c-pc-pct b { color: #1c1c1e; }
@@ -967,8 +971,10 @@
       <button type="button" class="c-reason" data-reason="reasonSupplier"><svg class="c-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v10"/></svg><span data-mt="reasonSupplier">รอซัพพลายเออร์</span></button>
       <button type="button" class="c-reason" data-reason="reasonOther"><svg class="c-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span data-mt="reasonOther">อื่นๆ</span></button>
     </div>
-    <div class="mt-field" id="waitingOtherField" hidden>
-      <textarea id="waitingReasonInput" maxlength="1000" data-mt-placeholder="reasonOtherPlaceholder" placeholder="ระบุเหตุผล…"></textarea>
+    <!-- What the problem is (required): the leader reads it on the Presentation page -->
+    <div class="mt-field" id="waitingOtherField">
+      <p class="c-sheet-lead"><label for="waitingReasonInput" data-mt="waitProblem">ติดปัญหาอะไร อธิบายสั้นๆ</label> <b class="c-req" data-mt="requiredParen">(จำเป็น)</b></p>
+      <textarea id="waitingReasonInput" rows="3" maxlength="800" data-mt-placeholder="waitProblemHint" placeholder="เช่น ส่งใบเสนอราคาไปแล้ว ลูกค้ายังไม่ยืนยันราคา โทรตาม 2 ครั้งแล้ว"></textarea>
     </div>
     <!-- SQL 014: how long it may wait (required) -->
     <div id="waitingUntilField" class="c-wait-until">
@@ -1671,13 +1677,16 @@
     subtaskNotStarted: ['เพิ่มงานย่อยแล้ว แต่เปลี่ยนเป็น “กำลังทำ” ไม่สำเร็จ', 'Subtask added, but it could not be set to “In progress”', 'サブタスクは追加されましたが「進行中」にできませんでした'],
     searchProject: ['ค้นหาชื่อหรือรหัสโปรเจกต์', 'Search Project', 'プロジェクトを検索'],
     openTasksN: ['{n} งานที่ยังไม่เสร็จ', '{n} open tasks', '未完了 {n} 件'],
+    projectChangeFailed: ['เปลี่ยนโปรเจกต์ไม่สำเร็จ', 'Couldn’t change the project', 'プロジェクトを変更できませんでした'],
+    projectChangeClosed: ['โปรเจกต์นี้ปิดไปแล้ว เลือกโปรเจกต์อื่น', 'That project is closed. Pick another', 'そのプロジェクトは終了しています。別のものを選んでください'],
+    projectSubFollows: ['งานย่อยอยู่ในโปรเจกต์เดียวกับงานหลัก', 'A subtask is always in its main task’s project', 'サブタスクは親タスクと同じプロジェクトです'],
     noProjectFound: ['ไม่พบโปรเจกต์นี้', 'No Project Found', '見つかりません'],
     searchPeople: ['ค้นหาชื่อ', 'Search A Name', '名前で検索'],
     noPeople: ['ไม่พบชื่อนี้', 'No One Found', '見つかりません'],
     pickDone: ['เสร็จ', 'Done', '完了'],
     handOverNote: ['ถ้าเลือกคนอื่น คุณจะอยู่ในผู้เกี่ยวข้อง และแก้ไขงานนี้ไม่ได้อีก', 'If you pick someone else, you become a watcher and can no longer edit this task', '他の人を選ぶと、あなたは関係者になり、このタスクを編集できなくなります'],
     helpPriority: ['เลือก สูง ปานกลาง หรือ ต่ำ', 'Pick High, Medium or Low', '高・中・低から選択'],
-    helpProject: ['ไม่บังคับ · พิมพ์ค้นหาได้ · โปรเจกต์ที่มีงานมากที่สุดอยู่บนสุด · มีเฉพาะโปรเจกต์ที่คุณเกี่ยวข้องและยังไม่ปิด', 'Optional · type to search · busiest projects first · only open projects you are part of', '任意・検索可・タスクの多い順・参加中で未完了のプロジェクトのみ'],
+    helpProject: ['ไม่บังคับ · พิมพ์ค้นหาได้ · เลือกได้ทุกโปรเจกต์ที่ยังไม่ปิด · โปรเจกต์ที่มีงานมากที่สุดอยู่บนสุด', 'Optional · type to search · any open project · busiest projects first', '任意・検索可・未完了のすべてのプロジェクト・タスクの多い順'],
     helpSubtasks: ['ไม่บังคับ · ใช้เทมเพลตเพื่อเพิ่มหลายงานพร้อมกัน', 'Optional · use a template to add several at once', '任意・テンプレートでまとめて追加'],
     aiCreateNote: ['หลังสร้าง AI จะแปลชื่องานและเสนอค่าให้ช่องที่ว่าง (RULE-11) — ยังไม่เปิดใช้งาน', 'After you create it, AI translates it and suggests values for blank fields (RULE-11) — not available yet', '作成後、AIが翻訳し空欄の値を提案します（RULE-11）— まだ使えません'],
     voiceInput: ['ป้อนด้วยเสียง', 'Voice Input', '音声入力'],
@@ -1772,7 +1781,9 @@
     reasonOtherDept: ['รอแผนกอื่น', 'Other Department', '他部署待ち'],
     reasonSupplier: ['รอซัพพลายเออร์', 'Supplier', '仕入先待ち'],
     reasonOther: ['อื่นๆ', 'Other', 'その他'],
-    reasonOtherPlaceholder: ['ระบุเหตุผล…', 'Type the reason…', '理由を入力…'],
+    waitProblem: ['ติดปัญหาอะไร อธิบายสั้นๆ', 'What is the problem? Explain briefly', '何が問題か、簡単に説明'],
+    waitProblemHint: ['เช่น ส่งใบเสนอราคาไปแล้ว ลูกค้ายังไม่ยืนยันราคา โทรตาม 2 ครั้งแล้ว', 'e.g. Quotation sent, the customer has not confirmed the price, called twice', '例：見積送付済み、価格の確認待ち、2回電話済み'],
+    waitProblemNeeded: ['พิมพ์ว่าติดปัญหาอะไรก่อน จึงจะบันทึกได้', 'Type what the problem is first', '先に問題の内容を入力してください'],
     waitStartRecorded: ['ระบบบันทึกเวลาที่เริ่มรอให้อัตโนมัติ', 'The wait start time is recorded automatically', '待ち開始時刻は自動で記録されます'],
     // SQL 014: waiting time
     waitHowLong: ['รอได้นานเท่าไร', 'How Long May It Wait', '待てる期間'],
@@ -3124,9 +3135,8 @@
     document.querySelectorAll('#waitingReasonDialog [data-reason]').forEach(button => {
       button.setAttribute('aria-checked', String(button.dataset.reason === key));
     });
-    el('waitingOtherField').hidden = key !== 'reasonOther';
     message('waitingReasonMessage', '');
-    if (key === 'reasonOther') el('waitingReasonInput').focus();
+    el('waitingReasonInput').focus();
   }
 
   // options.askUntil (default true): also ask how long it may wait (SQL 014).
@@ -3162,23 +3172,26 @@
         button.setAttribute('aria-checked', 'false');
       });
 
-      el('waitingOtherField').hidden = true;
-
       message('waitingReasonMessage', '');
 
       translateDialogs();
 
       // An existing reason: pick its tile, or "Other" with the text
-      const current = textValue(initialValue);
+      const saved = waitingParts(initialValue);
+      const current = saved.reason;
+      el('waitingReasonInput').classList.remove('is-wrong');
 
       if (current) {
         const known = REASON_KEYS.find(key => key !== 'reasonOther' &&
           ['TH', 'EN', 'JP'].some((lang, index) => labels[key][index] === current));
         if (known) {
           selectReason(known);
+          el('waitingReasonInput').value = saved.problem;
         } else {
+          // "Other", or a text typed before the problem had its own box
+          const other = ['TH', 'EN', 'JP'].some((lang, index) => labels.reasonOther[index] === current);
           selectReason('reasonOther');
-          el('waitingReasonInput').value = current;
+          el('waitingReasonInput').value = other ? saved.problem : textValue(initialValue);
         }
       }
 
@@ -3692,6 +3705,10 @@
 
       }
 
+      // A project can be seen by everyone; its own people write the comments
+      el('commentForm').hidden = type === 'project' &&
+        Boolean(result.permissions) && result.permissions.canComment === false;
+
       el('entityTabs').hidden = type === 'task';
       // The work history tab: Admin / Owner only
       const historyTab = document.querySelector('[data-detail-tab="activity"]');
@@ -3742,6 +3759,35 @@
     if (!node) return;
     node.textContent = saveStateText();
     node.classList.toggle('is-error', state === 'error');
+  }
+
+  function detailProjectText(task) {
+    if (!task.ID_Project) return mt('noneProject');
+    return (window.MyTaskPickers.projectLabel(task.ID_Project) || task.ID_Project) +
+      (isTrashedProject(task.ID_Project) ? ' 🗑 ' + mt('projectInTrashNote') : '');
+  }
+
+  // Put the task into another project (or none): saved at once, like the other fields
+  function saveDetailProject(projectId) {
+    const taskId = UI.detail && UI.detail.task && UI.detail.task.ID_Task;
+    if (!taskId || projectId === textValue(UI.detail.task.ID_Project)) return UI.saveChain;
+    setSaveState('saving');
+    UI.saveChain = (UI.saveChain || Promise.resolve()).then(async () => {
+      try {
+        const result = await callServer('updateMyTaskProject', taskId, projectId);
+        if (!result || result.success !== true) throw new Error((result && result.error) || 'PROJECT_LINK_FAILED');
+        UI.saveState = 'saved';
+        await reloadDetail();
+        loadFeed(1);
+        refreshAll();
+      } catch (error) {
+        console.error(error);
+        UI.saveState = 'error';
+        notify(mt(/PROJECT_CLOSED/.test(String(error && error.message)) ? 'projectChangeClosed' : 'projectChangeFailed'), 'error');
+        try { await reloadDetail(); } catch (ignored) { /* keep the open panel */ }
+      }
+    });
+    return UI.saveChain;
   }
 
   function renderTaskDetail(result) {
@@ -3896,7 +3942,7 @@
       ${task.ID_Status === STATUS.WAITING ? `
         <button type="button" class="c-wait-reason" id="dtWaitingEdit" ${dis}>
           ${icon('clock', 15)}
-          <span><b>${esc(mt('waitingTitle'))}</b> ${esc(task.Waiting_Reason || '—')}${waitLineHtml(extra.waiting)}</span>
+          <span><b>${esc(mt('waitingTitle'))}</b> ${esc(waitingParts(task.Waiting_Reason).reason || '—')}${waitingParts(task.Waiting_Reason).problem ? `<span class="c-wait-why">${esc(waitingParts(task.Waiting_Reason).problem)}</span>` : ''}${waitLineHtml(extra.waiting)}</span>
           ${extra.waitingSince ? `<small>${esc(t('waitingSince').replace('{d}', shortDate(extra.waitingSince)))}</small>` : ''}
         </button>
         ${extra.waiting && extra.waiting.available && editable && !closed ? `
@@ -3972,9 +4018,9 @@
         <div class="mt-field">
           <label>${esc(mt('project'))}</label>
           <div class="c-project-row">
-            <select disabled class="is-off" title="${esc(mt('notReady'))}">
-              <option>${esc(task.ID_Project ? task.ID_Project + (isTrashedProject(task.ID_Project) ? ' 🗑 ' + mt('projectInTrashNote') : '') : mt('noneProject'))}</option>
-            </select>
+            ${editable && !closed && !task.Parent_Task_ID
+              ? `<button type="button" class="c-fake-select c-person-btn" id="dtProjectBtn" aria-haspopup="listbox"><span class="c-pick-name">${esc(detailProjectText(task))}</span>${CHEVRON}</button>`
+              : `<div class="c-fake-select is-off" title="${esc(task.Parent_Task_ID ? mt('projectSubFollows') : '')}"><span class="c-pick-name">${esc(detailProjectText(task))}</span></div>`}
             ${task.ID_Project ? `<button type="button" class="c-link-btn c-link-blue"
               data-mt-open-project="${esc(task.ID_Project)}">${esc(mt('open'))}</button>` : ''}
           </div>
@@ -4152,6 +4198,20 @@
     // (Staff, Done task: no person buttons)
     if (el('dtAssigneeBtn')) el('dtAssigneeBtn').addEventListener('click', pickDetailAssignee);
     if (el('dtWatchersAdd')) el('dtWatchersAdd').addEventListener('click', pickDetailWatchers);
+    if (el('dtProjectBtn')) el('dtProjectBtn').addEventListener('click', () => {
+      window.MyTaskPickers.project(el('dtProjectBtn'), {
+        selected: textValue(task.ID_Project),
+        onDone: id => saveDetailProject(id)
+      });
+    });
+    // The project's name (the list is read once)
+    if (task.ID_Project && !UI.projectOptions && !UI.projectLoading) {
+      loadCreateProjects().then(() => {
+        const now = UI.detail && UI.detail.task;
+        const label = document.querySelector('#entityContent .c-project-row .c-pick-name');
+        if (now && label && now.ID_Task === task.ID_Task) label.textContent = detailProjectText(now);
+      });
+    }
 
     el('dtTaskName').addEventListener('keydown', event => {
       if (event.key === 'Enter') { event.preventDefault(); event.target.blur(); }
@@ -4403,10 +4463,10 @@
 
         ${statusBadge(task.ID_Status)}
 
-        <button type="button"
+        ${task.locked ? '' : `<button type="button"
           data-mt-open-task="${esc(task.ID_Task)}">
           →
-        </button>
+        </button>`}
 
       </div>
 
@@ -5162,13 +5222,16 @@
           const key = UI.waitingChoice;
           const other = el('waitingReasonInput').value.trim();
 
-          if (!key || (key === 'reasonOther' && !other)) {
+          if (!key) {
             message('waitingReasonMessage', mt('waitingRequired'), 'error');
             return;
           }
 
-          if (other.length > 1000) {
-            message('waitingReasonMessage', mt('waitingRequired'), 'error');
+          // A few letters or only dots do not explain anything
+          if (other.replace(/[\s\p{P}\p{S}]/gu, '').length < 5) {
+            message('waitingReasonMessage', mt('waitProblemNeeded'), 'error');
+            el('waitingReasonInput').classList.add('is-wrong');
+            el('waitingReasonInput').focus();
             return;
           }
 
@@ -5179,10 +5242,16 @@
           }
 
           UI.lastWaitingUntil = UI.waitingAskUntil ? UI.waitingUntil : null;
-          finishWaitingReason(key === 'reasonOther' ? other : mt(key));
+          finishWaitingReason(mt(key) + '\n' + other);
 
         }
       );
+
+      el('waitingReasonInput').addEventListener('input', () => {
+        if (!el('waitingReasonInput').classList.contains('is-wrong')) return;
+        el('waitingReasonInput').classList.remove('is-wrong');
+        message('waitingReasonMessage', '');
+      });
 
       el('waitingReasonDialog').querySelector('.c-reasons').addEventListener('click', event => {
         const button = event.target.closest('[data-reason]');

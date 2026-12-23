@@ -1,0 +1,83 @@
+<!-- The back office of Admin / Owner: the buttons in and out, its menu, and its look (ThemeMachine.html).
+     Whose tasks a page shows is decided by inOffice() / setArea() in JavaScript.html.
+     The server checks the role on every call; this is only the menu. -->
+<style>
+.c-look { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 42px; margin: auto 0 8px; padding: 0 12px; color: #ffffff; background: var(--primary); border: 0; border-radius: 10px; font-size: 13.5px; font-weight: 700; }
+.c-look[hidden] { display: none; }
+.c-look svg { flex: none; }
+.c-look:not([hidden]) ~ .c-side-lang { margin-top: 0; }
+.c-office-tag { display: none; margin-left: 4px; padding: 2px 10px; color: var(--primary); background: #e5f1ff; font-size: 14px; }
+@media (max-width: 760px) { .c-look { min-height: 38px; margin: 0 0 10px; } }
+</style>
+<script>
+window.MyTaskOffice = (() => {
+  // The menu of each part, in this order. In the back office some pages have another name.
+  const WORK = ['today', 'yesterday', 'dashboard', 'projects', 'late', 'templates', 'settings'];
+  const OFFICE = ['teamOverview', 'team', 'dashboard', 'yesterday', 'late', 'projects', 'admin'];
+  const NAMES = {
+    team: ['officeToday', 'teamNav'], dashboard: ['officeBoard', 'dashboard'], yesterday: ['officeDay', 'yesterday'],
+    late: ['officeLate', 'lateWaiting'], admin: ['officeAdmin', 'adminNav']
+  };
+  const FONT = 'https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap';
+
+  function loadFont() {
+    if (document.getElementById('lookFont')) return;
+    const link = document.createElement('link');
+    link.id = 'lookFont';
+    link.rel = 'stylesheet';
+    link.href = FONT;
+    document.head.appendChild(link);
+  }
+
+  function drawMenu() {
+    const office = inOffice();
+    document.documentElement.dataset.look = office ? 'machine' : 'classic';
+    if (office) loadFont();
+    const list = document.querySelector('.nav-links');
+    const show = office ? OFFICE : WORK;
+    list.querySelectorAll('.nav-item').forEach(item => { item.hidden = true; });
+    show.forEach(view => {
+      const item = list.querySelector('.nav-item[data-view="' + view + '"]');
+      if (!item) return;
+      item.hidden = view === 'admin' && App.user.role !== 'Admin';
+      const label = item.querySelector('[data-i18n]');
+      if (label && NAMES[view]) {
+        label.dataset.i18n = NAMES[view][office ? 0 : 1];
+        label.textContent = t(label.dataset.i18n);
+      }
+      list.appendChild(item);
+    });
+    document.getElementById('officeIn').hidden = office || !isPrivileged();
+    document.getElementById('officeOut').hidden = !office;
+  }
+
+  // A reload stays in the same part; a new visit starts by role
+  function remember(area) {
+    try { sessionStorage.setItem('mytask.area', App.user.staffId + ':' + area); } catch (error) { /* storage blocked */ }
+  }
+
+  function firstArea(role) {
+    let saved = '';
+    try { saved = sessionStorage.getItem('mytask.area') || ''; } catch (error) { /* storage blocked */ }
+    if (saved === App.user.staffId + ':office') return 'office';
+    if (saved === App.user.staffId + ':work') return 'work';
+    return role === 'Owner' ? 'office' : 'work';
+  }
+
+  // On a phone the menu strip scrolls: the chosen page stays in sight
+  function showCurrentTab() {
+    const tab = document.querySelector('.nav-item.active');
+    const strip = tab && tab.closest('.nav-links');
+    if (strip && inOffice()) strip.scrollLeft = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
+  }
+
+  document.addEventListener('click', event => {
+    if (event.target.closest('#officeIn')) { setArea('office'); window.scrollTo(0, 0); }
+    else if (event.target.closest('#officeOut')) { setArea('work'); window.scrollTo(0, 0); }
+    else if (!event.target.closest('.nav-item')) return;
+    setTimeout(showCurrentTab, 0);
+  });
+
+  return { drawMenu, remember, firstArea };
+})();
+</script>

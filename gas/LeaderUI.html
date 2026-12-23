@@ -30,11 +30,11 @@
 .c-ov-pick-row .c-ymd { display: block; }
 .c-ov-quick { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
 .c-ov-quick button { padding: 5px 10px; color: #3a3a3c; font-size: 12px; font-weight: 600; background: #f2f2f7; border: 0; border-radius: 999px; cursor: pointer; }
-.c-ov-quick button:hover { color: #007aff; background: #e8f1ff; }
+.c-ov-quick button:hover { color: var(--primary); background: #e8f1ff; }
 .c-ov-pick-error { margin: 0 0 8px; color: #d64545; font-size: 12px; font-weight: 600; }
 .c-ov-pick-foot { display: flex; justify-content: flex-end; gap: 8px; }
 .c-ov-pick-foot .is-plain { color: #3a3a3c; background: #f2f2f7; }
-.c-ov-pick-foot .is-main { color: #ffffff; background: #007aff; }
+.c-ov-pick-foot .is-main { color: #ffffff; background: var(--primary); }
 /* ↑3 against the period before; "Now" on what is always today's data */
 .c-ov-delta { display: block; margin-top: 3px; color: #636366; font-size: 11.5px; font-weight: 600; }
 .c-ov-delta i { font-style: normal; font-weight: 800; }
@@ -56,9 +56,9 @@
 .c-ov-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .c-ov-card-head h3 { margin: 0; font-size: 15px; }
 .c-ov-card-head small { display: block; margin-top: 2px; color: #636366; font-size: 11.5px; }
-.c-ov-link { padding: 0; color: #007aff; background: none; border: 0; font: inherit; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.c-ov-link { padding: 0; color: var(--primary); background: none; border: 0; font: inherit; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
 .c-ov-link:hover { text-decoration: underline; }
-.c-ov-btn { min-height: 34px; padding: 0 14px; color: #007aff; background: rgba(0,122,255,.1); border: 0; border-radius: 10px; font: inherit; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.c-ov-btn { min-height: 34px; padding: 0 14px; color: var(--primary); background: rgba(var(--primary-rgb), .1); border: 0; border-radius: 10px; font: inherit; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer; }
 .c-ov-btn:disabled { opacity: .45; cursor: not-allowed; }
 .c-ov-empty { margin: 8px 0 2px; color: #8e8e93; font-size: 12.5px; }
 .c-ov-scroll { max-height: 312px; overflow-y: auto; padding-right: 3px; }
@@ -128,7 +128,7 @@
 .c-ad-card { padding: 16px 18px; margin-bottom: 14px; background: #ffffff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 6px 18px rgba(0,0,0,.04); scroll-margin-top: 12px; }
 .c-ad-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .c-ad-search { width: 230px; height: 36px; padding: 0 12px; border: 1px solid #d1d1d6; border-radius: 10px; font: inherit; font-size: 12.5px; background: #ffffff; }
-.c-ad-primary { min-height: 36px; padding: 0 14px; color: #ffffff; background: #007aff; border: 0; border-radius: 10px; font: inherit; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.c-ad-primary { min-height: 36px; padding: 0 14px; color: #ffffff; background: var(--primary); border: 0; border-radius: 10px; font: inherit; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer; }
 .c-ad-primary:disabled, .c-ad-card button:disabled, .c-ad-card select:disabled { opacity: .45; cursor: not-allowed; }
 .c-ad-tablewrap { overflow-x: auto; border: 1px solid #ebebf0; border-radius: 12px; }
 .c-ad-table { width: 100%; min-width: 0 !important; border-collapse: collapse; font-size: 12.5px; }
@@ -152,8 +152,8 @@
 .c-ad-toggle input:checked + i { background: #34c759; }
 .c-ad-toggle input:checked + i::after { left: 21px; }
 .c-ad-toggle input:disabled + i { opacity: .45; }
-.c-ad-toggle input:focus-visible + i { outline: 2px solid #007aff; outline-offset: 2px; }
-.c-ad-edit { padding: 0; color: #007aff; background: none; border: 0; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.c-ad-toggle input:focus-visible + i { outline: 2px solid var(--primary); outline-offset: 2px; }
+.c-ad-edit { padding: 0; color: var(--primary); background: none; border: 0; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .c-ad-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; color: #636366; font-size: 11.5px; }
 .c-ad-legend b { margin-right: 4px; padding: 1px 8px; border-radius: 999px; font-size: 11px; }
 .c-ad-set { margin-left: auto; }
@@ -167,8 +167,8 @@
 .c-ad-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .c-ad-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 11px; color: #1c1c1e; background: #ffffff; border: 1px solid #d1d1d6; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
 .c-ad-chip i { width: 8px; height: 8px; background: var(--c, #8e8e93); border-radius: 50%; }
-.c-ad-chip:hover { border-color: #007aff; }
-.c-ad-chip.is-add { color: #007aff; border-style: dashed; border-color: #007aff; }
+.c-ad-chip:hover { border-color: var(--primary); }
+.c-ad-chip.is-add { color: var(--primary); border-style: dashed; border-color: var(--primary); }
 .c-ad-chip.is-static { cursor: default; }
 .c-ad-chip.is-static:hover { border-color: #d1d1d6; }
 .c-ad-soon { padding: 2px 8px; color: #636366; background: #f2f2f7; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
@@ -193,10 +193,10 @@
 .c-ad-photo-side { display: grid; gap: 6px; min-width: 0; }
 .c-ad-photo-label { font-size: 11.5px; font-weight: 700; }
 .c-ad-photo-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.c-ad-photo-btn { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; color: #007aff; background: #ffffff; border: 1px solid #d1d1d6; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.c-ad-photo-btn { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; color: var(--primary); background: #ffffff; border: 1px solid #d1d1d6; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
 .c-ad-photo-btn:hover { background: #f2f7ff; }
 .c-ad-photo .c-ad-photo-link { height: auto; min-height: 0; padding: 0; box-shadow: none; color: #d64545; background: none; border: 0; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-.c-ad-photo .c-ad-photo-link.is-undo { color: #007aff; }
+.c-ad-photo .c-ad-photo-link.is-undo { color: var(--primary); }
 .c-ad-photo small { color: #8e8e93; font-size: 11px; }
 .c-ad-photo small.is-new { color: #1f7a4a; font-weight: 600; }
 .c-ad-photo small.is-gone { color: #d64545; font-weight: 600; }
@@ -842,7 +842,7 @@
       const tag = row.kind === 'over'
         ? (row.days === 1 ? lt('dayLate1') : ltf('daysLateN', { n: row.days }))
         : (row.days == null ? lt('waitNow') : row.days === 1 ? lt('waitDay1') : ltf('waitDaysN', { n: row.days }));
-      const reason = row.kind === 'wait' && textValue(row.task.Waiting_Reason) ? ' · ' + textValue(row.task.Waiting_Reason) : '';
+      const reason = row.kind === 'wait' && textValue(row.task.Waiting_Reason) ? ' · ' + waitingParts(row.task.Waiting_Reason).reason : '';
       return `
         <button type="button" class="c-ov-late" data-open-task="${esc(row.task.ID_Task)}">
           <span class="c-ov-tag ${row.kind === 'over' ? 'is-over' : 'is-wait'}">${esc(tag)}</span>

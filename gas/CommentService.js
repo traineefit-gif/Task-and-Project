@@ -115,7 +115,7 @@ function myTaskTimelineEntityCheck_(
 
     ? myTaskCanReadTask_(user, record)
 
-    : myTaskCanReadProject_(user, record);
+    : myTaskCanViewProject_(user, record);
 
   if (!allowed) {
     throw new Error(

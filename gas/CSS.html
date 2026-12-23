@@ -2505,7 +2505,7 @@ dialog::backdrop {
 /* ---------- Sidebar: dark navy ---------- */
 .sidebar {
   background: #f7f7fa;
-  border-right-color: #007aff;
+  border-right-color: var(--primary);
 }
 .brand { color: #ffffff; }
 .brand small { color: #ffffff; background: rgba(255,255,255,.16); }
@@ -2729,6 +2729,14 @@ dialog::backdrop {
 /* Date boxes show year-month-day: the box's own text is hidden, the date is written over it */
 .c-ymd { position: relative; display: inline-block; vertical-align: middle; max-width: 100%; }
 .mt-dialog .c-ymd, .mt-field .c-ymd { display: block; width: 100%; }
+/* Project list: the whole row opens the project */
+.c-proj-row { cursor: pointer; }
+.c-proj-row:hover > td { background: #f2f7ff; }
+
+/* Search while typing */
+.c-found { padding: 0 1px; color: inherit; background: #ffe58a; border-radius: 3px; }
+.c-col-none { margin: 10px 0; color: #8e8e93; font-size: 12.5px; text-align: center; }
+
 /* The box is hidden: hide the text written over it too */
 .c-ymd:has(> input[hidden]) { display: none; }
 .mt-dialog .c-ymd:has(> .c-pc-task-due) { flex: none; width: 142px; }
@@ -2742,7 +2750,7 @@ dialog::backdrop {
 .c-ymd-text { position: absolute; top: 50%; left: 12px; transform: translateY(-50%); color: #1c1c1e; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
 .c-ymd-text.is-empty, .c-ymd-text.is-off { color: #8e8e93; }
 /* Task Today of Admin / Owner (everyone's tasks): a mark on their own ones */
-.c-own { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; color: #ffffff; background: #007aff; border-radius: 50%; flex: none; }
+.c-own { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; color: #ffffff; background: var(--primary); border-radius: 50%; flex: none; }
 .c-today-who-set { margin-left: 0; }
 .c-today-who-set[hidden] { display: none; }
 .c-today-who-set .c-group-count { min-width: 0; margin-left: 4px; padding: 1px 7px; color: #636366; background: rgba(0,0,0,.08); font-size: 11.5px; }
@@ -2922,8 +2930,8 @@ dialog::backdrop {
 }
 .c-hero-actions .secondary { color: #1c1c1e; background: #ffffff; border: 1px solid #d1d1d6; }
 .c-btn-voice {
-  display: inline-flex; align-items: center; gap: 8px; color: #ffffff; background: #007aff;
-  border: 1px solid #007aff; border-radius: 10px; font-weight: 700;
+  display: inline-flex; align-items: center; gap: 8px; color: #ffffff; background: var(--primary);
+  border: 1px solid var(--primary); border-radius: 10px; font-weight: 700;
 }
 .c-btn-voice:disabled { opacity: .55; cursor: not-allowed; }
 .c-btn-voice-soft { color: #1c1c1e; background: #f2f2f7; border-color: #d1d1d6; }
@@ -2960,7 +2968,7 @@ dialog::backdrop {
   font-size: 12.5px; font-weight: 700;
 }
 .c-chip-btn[aria-pressed="true"], .c-chip-select.is-on {
-  color: #1c1c1e; background: #f2f2f7; border-color: #007aff;
+  color: #1c1c1e; background: #f2f2f7; border-color: var(--primary);
 }
 .c-chip-late b { color: #d64545; }
 .c-chip-select { position: relative; padding: 0 30px 0 14px; }
@@ -2978,7 +2986,7 @@ dialog::backdrop {
   padding: 0 12px; color: #8e8e93; background: #ffffff; border: 1px solid #d1d1d6; border-radius: 10px;
 }
 .c-filterbar .c-search input { flex: 1; min-width: 0; height: 36px; padding: 0; background: none; border: 0; outline: 0; box-shadow: none; }
-.c-search:focus-within { border-color: #007aff; box-shadow: 0 0 0 3px #e5e5ea; }
+.c-search:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px #e5e5ea; }
 .c-filterbar .check-option, .c-filterbar2 .check-option { color: #636366; font-size: 12.5px; }
 .c-count { color: #8e8e93; }
 .c-filterbar2 { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin: 0 0 12px; }
@@ -3052,6 +3060,7 @@ dialog::backdrop {
 }
 .c-wait-box strong { display: block; color: #1c1c1e; font-size: 12px; }
 .c-wait-box small { font-size: 11px; }
+.c-wait-problem { display: -webkit-box; margin: 2px 0; overflow: hidden; color: #3a3a3c; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .c-wait-ring .c-ring-label { font-size: 8px; color: #8a4a00; }
 .c-col-add { margin: 8px 8px 0; }
 .c-col-add input {
@@ -3073,7 +3082,7 @@ form.c-col-add input[type="text"] {
 }
 form.c-col-add input[type="text"]::placeholder { color: #2463c9; font-weight: 600; opacity: 1; }
 form.c-col-add input[type="text"]:hover { background: #e2ecff; border-color: var(--primary); }
-form.c-col-add input[type="text"]:focus { background: #ffffff; border-style: solid; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0, 122, 255, .15); }
+form.c-col-add input[type="text"]:focus { background: #ffffff; border-style: solid; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(var(--primary-rgb), .15); }
 form.c-col-add input[type="text"]:focus::placeholder { color: #8e8e93; font-weight: 500; }
 .c-empty-col {
   display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 28px 8px 18px;
@@ -3234,7 +3243,7 @@ dialog[open]::backdrop { animation: c-fade-in .22s ease; }
 /* ---------- Kanban: a column opened large (click its coloured head) ---------- */
 #kanbanBoard .kanban-column-header { cursor: zoom-in; transition: filter .15s; }
 #kanbanBoard .kanban-column-header:hover { filter: brightness(1.08); }
-#kanbanBoard .kanban-column-header:focus-visible { outline: 3px solid rgba(0,122,255,.45); outline-offset: 2px; }
+#kanbanBoard .kanban-column-header:focus-visible { outline: 3px solid rgba(var(--primary-rgb), .45); outline-offset: 2px; }
 .c-col-zoom {
   width: min(1240px, 95vw); height: min(90vh, 980px); max-height: none; padding: 0;
   border: 0; border-radius: 22px; overflow: hidden; background: #f2f2f7;
@@ -3301,7 +3310,7 @@ dialog[open]::backdrop { animation: c-fade-in .22s ease; }
 .c-trash-btn { display: inline-flex; align-items: center; gap: 6px; }
 #viewProjects .c-trash-btn.active { margin-left: auto; }
 .c-trash-btn .c-group-count { min-width: 0; padding: 1px 7px; color: #ffffff; background: #8e8e93; font-size: 11.5px; }
-.c-trash-btn.active { color: #007aff; }
+.c-trash-btn.active { color: var(--primary); }
 .c-trash-list { display: grid; gap: 8px; }
 .c-trash-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 12px; }
 .c-trash-name { display: grid; flex: 1; gap: 3px; min-width: 0; }
@@ -3342,10 +3351,10 @@ dialog[open]::backdrop { animation: c-fade-in .22s ease; }
 .nav-item.active, .nav-item.active:hover:not(:disabled) { color: #1c1c1e; background: #ffffff; }
 /* rings drawn by the script for subtasks and people (Today and waiting rings keep their colours) */
 .c-ring circle:first-child { stroke: #e5e5ea; }
-.c-card-ring circle + circle, .c-person-ring circle + circle, .c-dtile-ring circle + circle { stroke: #007aff; }
-.c-late-tile circle + circle[stroke="#4765e8"] { stroke: #007aff; }
+.c-card-ring circle + circle, .c-person-ring circle + circle, .c-dtile-ring circle + circle { stroke: var(--primary); }
+.c-late-tile circle + circle[stroke="#4765e8"] { stroke: var(--primary); }
 /* letter avatars: the script picks one of 6 blues; each one shows as a gray */
-.c-avatar[style*="#4765e8"] { background: #007aff !important; }
+.c-avatar[style*="#4765e8"] { background: var(--primary) !important; }
 .c-avatar[style*="#7b8ff0"] { background: #aeaeb2 !important; }
 .c-avatar[style*="#2b45b8"] { background: #0a6fe0 !important; }
 .c-avatar[style*="#5a6fd6"] { background: #8e8e93 !important; }
@@ -3355,14 +3364,14 @@ dialog[open]::backdrop { animation: c-fade-in .22s ease; }
 .c-tpl-icon[style*="#7b8ff0"] { background: #aeaeb2 !important; }
 .c-tpl-icon[style*="#5b6fd8"] { background: #8e8e93 !important; }
 .c-tpl-icon[style*="#3653d1"] { background: #3a3a3c !important; }
-.c-tpl-icon[style*="#4765e8"] { background: #007aff !important; }
+.c-tpl-icon[style*="#4765e8"] { background: var(--primary) !important; }
 
 
 
 /* Page subtitle as an (i) icon next to the title: point at it or tap it to read */
 .app-view .c-sub-to-info { display: none !important; }
 .c-page-info { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin-left: 6px; padding: 0; vertical-align: middle; color: #8e8e93; background: transparent; border: 0; border-radius: 50%; cursor: help; }
-.c-page-info:hover, .c-page-info:focus-visible { color: #007aff; background: rgba(0, 122, 255, .08); outline: 0; }
+.c-page-info:hover, .c-page-info:focus-visible { color: var(--primary); background: rgba(var(--primary-rgb), .08); outline: 0; }
 .c-page-info .c-page-tip { position: absolute; top: calc(100% + 6px); left: -6px; z-index: 60; display: none; width: max-content; max-width: min(340px, 78vw); padding: 8px 11px; color: #ffffff; background: #1c1c1e; border-radius: 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, .18); font-size: 12.5px; font-weight: 500; line-height: 1.45; letter-spacing: 0; text-align: left; white-space: normal; pointer-events: none; }
 .c-page-info:hover .c-page-tip, .c-page-info:focus .c-page-tip { display: block; }
 </style>

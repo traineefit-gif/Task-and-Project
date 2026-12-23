@@ -126,6 +126,19 @@ function myTaskCanReadProject_(user, project) {
 }
 
 
+// Every signed-in account sees every project and may choose it for a task.
+// Changing a project stays with myTaskCanManageProject_.
+function myTaskCanViewProject_(user, project) {
+
+  return Boolean(
+    myTaskHasRole_(user) &&
+    project &&
+    String(project.ID_Project || '').trim()
+  );
+
+}
+
+
 // ==========================================
 // 7. PROJECT MANAGEMENT PERMISSION
 // ==========================================

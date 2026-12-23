@@ -474,6 +474,51 @@ function myTaskApplyProject_(result, projectId, user) {
 
 
 // ==========================================
+// 3d. CHANGE THE PROJECT OF A TASK ("" = no project)
+// ==========================================
+
+// Who: the person in charge, who created it, Owner / Admin (SQL 019 checks it).
+// Any open project may be chosen; the subtasks move with their main task.
+function updateMyTaskProject(taskId, projectId) {
+
+  const user = requireMyTaskUser_();
+
+  taskId = String(taskId || '').trim();
+  projectId = String(projectId || '').trim();
+
+  if (!taskId || taskId.length > 200) {
+    throw new Error('INVALID_TASK_ID');
+  }
+
+  if (projectId.length > 200 || (projectId && myTaskProjectTrashSet_()[projectId])) {
+    return { success: false, error: 'PROJECT_NOT_FOUND' };
+  }
+
+  const answer = myTaskSupabaseRpc_(
+    'mytask_set_task_project_v1',
+    {
+      p_task_id: taskId,
+      p_project_id: projectId,
+      p_actor: {
+        staffId: user.staffId,
+        email: user.email,
+        role: user.role
+      },
+      p_log_id: Utilities.getUuid(),
+      p_dry_run: false
+    }
+  );
+
+  if (!answer || answer.taskId !== taskId) {
+    throw new Error('PROJECT_LINK_FAILED');
+  }
+
+  return answer;
+
+}
+
+
+// ==========================================
 // 4. TEST CREATE TASK SERVICE
 // ==========================================
 

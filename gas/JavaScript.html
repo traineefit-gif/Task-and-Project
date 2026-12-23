@@ -71,6 +71,8 @@ const translations = {
 
   dashboard: ['ภาพรวม', 'Overview', '概要'],
   todayTasks: ['งานวันนี้', 'Task Today', '今日のタスク'],
+  searchNone: ['ไม่พบงาน', 'No Match', '該当なし'],
+  yesterday: ['พรีเซนเทชัน', 'Presentation', 'プレゼンテーション'],
   kanban: ['โปรเจกต์ทั้งหมด', 'All Projects', '全プロジェクト'],
   taskList: ['รายการงาน', 'Task List', 'タスク一覧'],
   teamNav: ['ทีม', 'Team', 'チーム'],
@@ -282,6 +284,15 @@ const translations = {
   voiceInput: ['ป้อนด้วยเสียง', 'Voice Input', '音声入力'],
   notReadyShort: ['ยังไม่เปิดใช้งาน', 'Not Available Yet', 'まだ利用できません'],
   viewLabel: ['มุมมอง', 'View', '表示'],
+  // Back office (Admin / Owner)
+  office: ['Dashboard Admin', 'Dashboard Admin', 'Dashboard Admin'],
+  officeIn: ['Dashboard Admin', 'Dashboard Admin', 'Dashboard Admin'],
+  officeOut: ['กลับหน้าทำงาน', 'My Work', '自分の画面へ戻る'],
+  officeToday: ['งานวันนี้ของทีม', 'Team Today', 'チームの本日'],
+  officeBoard: ['บอร์ดของทีม', 'Team Board', 'チームボード'],
+  officeDay: ['พรีเซนเทชันทีม', 'Team Presentation', 'チーム発表'],
+  officeLate: ['ล่าช้า・รอ ทั้งทีม', 'Team Late & Waiting', 'チーム遅延・待ち'],
+  officeAdmin: ['จัดการพนักงานและระบบ', 'Staff & System', 'スタッフ・システム管理'],
   viewBoard: ['บอร์ด', 'Board', 'ボード'],
   viewCards: ['การ์ดใหญ่', 'Large Cards', '大きいカード'],
   viewList: ['รายการ', 'List', '一覧'],
@@ -506,6 +517,20 @@ function requireSuccess(result) {
 
 }
 
+
+// The back office (Admin / Owner): everyone's tasks. Outside it an Admin / Owner
+// sees the same pages as Staff: only their own tasks. Rights do not change: they
+// still follow isPrivileged(); this only decides whose tasks a page shows.
+function inOffice() {
+  return isPrivileged() && App.area === 'office';
+}
+
+// A waiting reason is stored as "reason" + new line + "what the problem is"
+function waitingParts(value) {
+  const text = textValue(value);
+  const cut = text.indexOf('\n');
+  return cut < 0 ? { reason: text, problem: '' } : { reason: text.slice(0, cut).trim(), problem: text.slice(cut + 1).trim() };
+}
 
 function isPrivileged() {
 
@@ -1044,12 +1069,6 @@ async function initializeApp() {
     }
     App.user = result.user;
 
-    // "ภาพรวม" page title: Staff see their own tasks there ("My Tasks"),
-    // Admin / Owner the whole team ("Team Tasks")
-    if ($('dashboardTitle')) {
-      $('dashboardTitle').dataset.i18n = isPrivileged() ? 'teamTasks' : 'myTasks';
-    }
-
     [
       'allTasksOption',
       'kanbanAllTasksOption'
@@ -1079,17 +1098,8 @@ async function initializeApp() {
           : 'TH'
     );
 
-    // Scope chips by role:
-    //   Admin / Owner : no "Mine" chip; the board starts on "Team"
-    //   Staff         : no "Team" chip; the board starts on "Mine"
-    const privileged = isPrivileged();
-    document.querySelectorAll('[data-scope-chip="my"]').forEach(button => { button.hidden = privileged; });
-    document.querySelectorAll('[data-scope-chip="team"]').forEach(button => { button.hidden = !privileged; });
-    $('kanbanScope').value = privileged ? scopeChipValue('team') : 'my';
-
-    // Done period (Admin / Owner only), remembered in this browser
+    // Done period (back office only), remembered in this browser
     if ($('kanbanDoneRange')) {
-      $('kanbanDoneRange').closest('label').hidden = !privileged;
       let savedDays = '';
       try { savedDays = localStorage.getItem('mytask.kanbanDoneDays') || ''; } catch (error) { /* storage blocked */ }
       $('kanbanDoneRange').value = ['7', '30', '60'].includes(savedDays) ? savedDays : '30';
@@ -1101,9 +1111,9 @@ async function initializeApp() {
 
     if (window.MyTaskPages) MyTaskPages.afterLogin();
 
-    const startView = window.MyTaskPages ? MyTaskPages.readPref('startView', 'dashboard') : 'dashboard';
-
-    navigate(['today', 'dashboard'].includes(startView) ? startView : 'dashboard');
+    // Leaders start in the back office, everyone else on their own tasks
+    // (a reload stays where it was)
+    setArea(isPrivileged() ? MyTaskOffice.firstArea(App.user.role) : 'work');
 
     loadMasterData();
 
@@ -1167,15 +1177,7 @@ function renderUser() {
   setText('userName', name);
   setText('userRole', t(App.user.role));
 
-  // "Team" page: Admin and Owner only (nobody has the "Task list" page any more)
-  const teamNav = document.querySelector('.nav-item[data-view="team"]');
-  if (teamNav) teamNav.hidden = !isPrivileged();
-  // "Team overview": leaders (Owner) and admins
-  const overviewNav = document.querySelector('.nav-item[data-view="teamOverview"]');
-  if (overviewNav) overviewNav.hidden = !isPrivileged();
-  // "Administration": admins only
-  const adminNav = document.querySelector('.nav-item[data-view="admin"]');
-  if (adminNav) adminNav.hidden = App.user.role !== 'Admin';
+  MyTaskOffice.drawMenu();
 
   if ($('userAvatar')) $('userAvatar').innerHTML = avatarHtml(App.user.email || App.user.staffId, 38);
 
@@ -1248,6 +1250,36 @@ function renderViewTitle() {
 }
 
 
+// Which part of the app: 'work' (own tasks, everyone) or 'office' (Admin / Owner)
+function setArea(area, view) {
+  if (!App.user) return;
+  App.area = area === 'office' && isPrivileged() ? 'office' : 'work';
+  const office = inOffice();
+  MyTaskOffice.remember(App.area);
+  MyTaskOffice.drawMenu();
+
+  // The board: the team here, own tasks there; filters start again
+  if ($('dashboardTitle')) {
+    $('dashboardTitle').dataset.i18n = office ? 'teamTasks' : 'myTasks';
+    setText('dashboardTitle', t($('dashboardTitle').dataset.i18n));
+  }
+  document.querySelectorAll('[data-scope-chip="my"]').forEach(button => { button.hidden = office; });
+  document.querySelectorAll('[data-scope-chip="team"]').forEach(button => { button.hidden = !office; });
+  if ($('kanbanDoneRange')) $('kanbanDoneRange').closest('label').hidden = !office;
+  $('kanbanScope').value = office ? scopeChipValue('team') : 'my';
+  App.kanbanProject = '';
+  App.kanbanPerson = '';
+  App.kanbanLateOnly = false;
+  App.kanbanSet = 'now';
+  App.todaySet = 'now';
+  if ($('kanbanSearch')) $('kanbanSearch').value = '';
+  if (window.MyTaskPages) MyTaskPages.onArea();
+
+  const start = window.MyTaskPages ? MyTaskPages.readPref('startView', 'dashboard') : 'dashboard';
+  navigate(view || (office ? 'teamOverview' : ['today', 'dashboard'].includes(start) ? start : 'dashboard'));
+}
+
+
 function navigate(view) {
 
   if (!App.user) return;
@@ -1255,6 +1287,7 @@ function navigate(view) {
   const allowed = [
     'dashboard',
     'today',
+    'yesterday',
     'projects',
     // Design C: new pages (PagesUI.html)
     'team',
@@ -1270,6 +1303,11 @@ function navigate(view) {
   if (view === 'tasks') view = 'dashboard';
   if ((view === 'team' || view === 'teamOverview') && !isPrivileged()) view = 'today';
   if (view === 'admin' && App.user.role !== 'Admin') view = 'today';
+
+  // Pages of the other part of the app open there
+  const place = ['team', 'teamOverview', 'admin'].includes(view) ? 'office'
+    : ['today', 'settings'].includes(view) ? 'work' : App.area;
+  if (place !== App.area) { setArea(place, view); return; }
 
   if (!allowed.includes(view)) {
 
@@ -2472,7 +2510,7 @@ function visibleKanbanStatuses() {
 
 // Admin and Owner see everyone's tasks here (their own ones carry a "mine" mark)
 function todayEveryone() {
-  return isPrivileged();
+  return inOffice();
 }
 
 async function loadToday() {
@@ -2609,7 +2647,8 @@ function todayRow(task, group) {
     chips.push('<span class="c-chip">' + escapeHtml(tf('tookMinutes', { t: took })) + '</span>');
   }
   if (task.ID_Status === STATUS.WAITING && textValue(task.Waiting_Reason)) {
-    chips.push('<span class="c-chip c-chip-today">' + escapeHtml(task.Waiting_Reason) + '</span>');
+    const wait = waitingParts(task.Waiting_Reason);
+    chips.push('<span class="c-chip c-chip-today" title="' + escapeHtml(wait.problem) + '">' + escapeHtml(wait.reason) + '</span>');
   }
   const due = normalizeDate(task.Due_Date);
   const tickLabel = tf(done ? 'reopenTask' : 'markDone', { name: name });
@@ -2934,23 +2973,91 @@ async function submitTodayAdd(event) {
 // ==========================================
 
 // Admin / Owner, "Team": open tasks + only the tasks finished in the chosen period
-// (1 week / 1 month / 2 months), not every task ever finished. A search reads everything.
+// (1 week / 1 month / 2 months), not every task ever finished.
 function kanbanDoneDays() {
   const days = Number($('kanbanDoneRange') && $('kanbanDoneRange').value);
   return [7, 30, 60].includes(days) ? days : 30;
+}
+
+// The search box filters the loaded cards while typing (kanbanFilteredTasks): task name
+// (3 languages), task ID, or the name of the person in charge. Admin / Owner on "Team"
+// also ask the server (names and IDs): their board leaves out tasks finished long ago.
+function kanbanSearchText() {
+  return $('kanbanSearch') ? $('kanbanSearch').value.trim().toLowerCase() : '';
+}
+
+function taskMatchesSearch(task, text) {
+  return !text || [task.ID_Task, task.Task_Name, task.Task_Name_TrTH, task.Task_Name_TrEN, task.Task_Name_TrJP]
+    .concat(textValue(task.Person_In_Charge).split(',').map(person => person.trim() ? personName(person.trim()) : ''))
+    .some(value => String(value || '').toLowerCase().includes(text));
+}
+
+// The words found are marked in the card's name
+function searchMarkHtml(name) {
+  const text = App.view === 'dashboard' ? kanbanSearchText() : '';
+  const lower = String(name || '').toLowerCase();
+  const at = text && lower.length === String(name || '').length ? lower.indexOf(text) : -1;
+  if (at < 0) return escapeHtml(name);
+  // Thai vowels and tone marks stay with their letter
+  let end = at + text.length;
+  while (end < name.length && /[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(name[end])) end++;
+  return escapeHtml(name.slice(0, at)) + '<mark class="c-found">' + escapeHtml(name.slice(at, end)) + '</mark>' + escapeHtml(name.slice(end));
+}
+
+let kanbanTypeTimer = 0;
+let kanbanDeepTimer = 0;
+
+function kanbanSearchTyped() {
+  clearTimeout(kanbanTypeTimer);
+  clearTimeout(kanbanDeepTimer);
+  dropKanbanDeepRows();
+  kanbanTypeTimer = setTimeout(renderKanban, 80);
+  if (kanbanSearchText()) kanbanDeepTimer = setTimeout(loadKanbanDeep, 450);
+}
+
+// The older finished tasks found by the last search leave the board again
+function dropKanbanDeepRows() {
+  const ids = App.kanbanDeepIds;
+  App.kanbanDeepIds = null;
+  if (ids) App.kanbanTasks = App.kanbanTasks.filter(task => !ids.has(task.ID_Task));
+}
+
+async function loadKanbanDeep() {
+  const text = kanbanSearchText();
+  const scope = $('kanbanScope').value;
+  if (!text || !inOffice() || scope !== 'all') return;
+  const user = App.user;
+  const priority = $('kanbanPriority').value;
+  const current = () => App.user === user && kanbanSearchText() === text &&
+    $('kanbanScope').value === scope && $('kanbanPriority').value === priority;
+  try {
+    const rows = await fetchAllTasks({ scope, status: '', priority, search: text }, current);
+    if (!rows || !current() || App.draggedTaskId) return;
+    dropKanbanDeepRows();
+    const known = new Set(App.kanbanTasks.map(task => task.ID_Task));
+    const extra = rows.filter(task => !known.has(task.ID_Task));
+    if (!extra.length) return;
+    App.kanbanDeepIds = new Set(extra.map(task => task.ID_Task));
+    App.kanbanTasks = App.kanbanTasks.concat(extra);
+    renderKanban();
+  } catch (error) {
+    console.warn('Older tasks not searched', error); // the loaded cards are still filtered
+  }
 }
 
 async function loadKanban(force = false) {
   const options = {
     scope: $('kanbanScope').value,
     status: '', priority: $('kanbanPriority').value,
-    search: $('kanbanSearch').value.trim()
+    search: ''
   };
-  if (isPrivileged() && options.scope === 'all' && !options.search) {
+  if (inOffice() && options.scope === 'all') {
     options.openOnly = true;
     options.doneDays = kanbanDoneDays();
   }
-  return loadCachedBoard('kanban', options, force === true);
+  App.kanbanDeepIds = null;
+  await loadCachedBoard('kanban', options, force === true);
+  return loadKanbanDeep();
 }
 
 // Step 6.4: independent filter keys, cache-first and server revalidation.
@@ -3151,7 +3258,8 @@ function renderKanban() {
 
       container.innerHTML = tasks.length
         ? tasks.map(task => renderKanbanCard(task, true)).join('')
-        : App.loading.kanban ? emptyState() : '';
+        : App.loading.kanban ? emptyState()
+        : kanbanSearchText() ? '<p class="c-col-none">' + escapeHtml(t('searchNone')) + '</p>' : '';
 
     }
 
@@ -3205,17 +3313,19 @@ function kanbanIsLate(task) {
 
 // Admin / Owner: 'now' = tasks of current staff, 'old' = tasks of former staff
 function kanbanSet() {
-  return isPrivileged() && App.kanbanSet === 'old' ? 'old' : 'now';
+  return inOffice() && App.kanbanSet === 'old' ? 'old' : 'now';
 }
 
 // The task belongs to the chosen side (current / former staff); always true for Staff
 function inKanbanSet(task) {
-  return !isPrivileged() || isFormerStaffTask(task) === (kanbanSet() === 'old');
+  return !inOffice() || isFormerStaffTask(task) === (kanbanSet() === 'old');
 }
 
 function kanbanFilteredTasks() {
+  const search = kanbanSearchText();
   return App.kanbanTasks.filter(task => {
     if (isSubtask(task)) return false;
+    if (!taskMatchesSearch(task, search)) return false;
     if (!inKanbanSet(task)) return false;
     if (App.kanbanProject && textValue(task.ID_Project) !== App.kanbanProject) return false;
     if (App.kanbanLateOnly && !kanbanIsLate(task)) return false;
@@ -3227,7 +3337,7 @@ function kanbanFilteredTasks() {
 // Switch current staff / former staff (Admin / Owner, only when former staff have open tasks here)
 function renderKanbanWhoSet() {
   const box = $('kanbanWhoSet');
-  const main = isPrivileged() ? mainTasks(App.kanbanTasks) : [];
+  const main = inOffice() ? mainTasks(App.kanbanTasks) : [];
   const former = main.filter(isFormerStaffTask);
   if (!former.length) App.kanbanSet = 'now';
   const open = list => list.filter(task => OPEN_STATUS.includes(task.ID_Status)).length;
@@ -3473,7 +3583,7 @@ function renderKanbanCard(task, inBoard) {
       </div>
 
       <div class="kanban-card-title${cardTick ? ' c-title-tick' : ''}">
-        ${cardTick ? todayTickHtml(task) + ownMarkHtml(task) : ''}${escapeHtml(localizedName(task, 'Task_Name'))}
+        ${cardTick ? todayTickHtml(task) + ownMarkHtml(task) : ''}${searchMarkHtml(localizedName(task, 'Task_Name'))}
       </div>
 
       ${cardSubtasksHtml(task, cardPool || App.kanbanTasks)}
@@ -3484,7 +3594,8 @@ function renderKanbanCard(task, inBoard) {
             ? `<span class="c-wait-ring">${ringSvg(Math.min(100, waitDays * 100 / 7), 30, 4, '#d97706', tf('daysShort', { n: waitDays }))}</span>`
             : ''}
           <div>
-            <strong>${escapeHtml(reason)}</strong>
+            <strong>${escapeHtml(waitingParts(reason).reason)}</strong>
+            ${waitingParts(reason).problem ? `<p class="c-wait-problem" title="${escapeHtml(waitingParts(reason).problem)}">${escapeHtml(waitingParts(reason).problem)}</p>` : ''}
             ${since ? `<small>${escapeHtml(tf('waitingSince', { d: shortDate(since) }))}</small>` : ''}
           </div>
         </div>
@@ -3691,7 +3802,7 @@ function renderKanbanListRow(task) {
       tabindex="0" role="button">
       ${cardTick ? todayTickHtml(task) : `<span class="c-dot" style="background:${STATUS_COLOR[task.ID_Status] || '#8a97b4'}"></span>`}
       <span class="c-list-name">
-        ${cardTick ? ownMarkHtml(task) : ''}${escapeHtml(localizedName(task, 'Task_Name'))}
+        ${cardTick ? ownMarkHtml(task) : ''}${searchMarkHtml(localizedName(task, 'Task_Name'))}
         ${tag ? `<small>${escapeHtml(tag)}</small>` : ''}
       </span>
       <span class="c-list-who">
@@ -3771,7 +3882,7 @@ function renderKanbanDetails(visible) {
     return `
       <tr class="c-keyopen c-state-${taskState(task).kind}"
         data-open-task="${escapeHtml(task.ID_Task)}" tabindex="0">
-        <td class="c-td-name">${cardTick ? todayTickHtml(task) + ownMarkHtml(task) : ''}${escapeHtml(localizedName(task, 'Task_Name'))}
+        <td class="c-td-name">${cardTick ? todayTickHtml(task) + ownMarkHtml(task) : ''}${searchMarkHtml(localizedName(task, 'Task_Name'))}
           ${isLockedTask(task) ? '<span class="c-lock" title="Locked">🔒</span>' : ''}</td>
         <td>${task.ID_Project ? projectTagHtml(task.ID_Project) : escapeHtml(project || '—')}</td>
         <td><span class="c-list-who">${avatarHtml(task.Person_In_Charge, 22)}${escapeHtml(personLabel(task.Person_In_Charge))}</span></td>
@@ -4132,11 +4243,23 @@ async function moveKanbanTask(taskId, targetStatus, options) {
 // 17. PROJECT LIST
 // ==========================================
 
-async function loadProjects() {
+let projectTypeTimer = 0;
+
+// Typing in the project search: the list follows by itself (it stays shown meanwhile)
+function projectSearchTyped() {
+  clearTimeout(projectTypeTimer);
+  projectTypeTimer = setTimeout(() => {
+    App.projectPage = 1;
+    loadProjects(true);
+  }, 300);
+}
+
+async function loadProjects(keep = false) {
 
   const id = beginRequest('projects');
 
-  renderProjects();
+  if (keep === true) App.loading.projects = false;
+  else renderProjects();
 
   try {
 
@@ -4392,7 +4515,7 @@ function renderProjects() {
     body.innerHTML = App.projects.map(project => {
 
       return `
-        <tr data-project-id="${escapeHtml(project.ID_Project)}">
+        <tr class="c-proj-row" data-project-id="${escapeHtml(project.ID_Project)}" data-open-project="${escapeHtml(project.ID_Project)}">
 
           <td>
 
@@ -4657,6 +4780,8 @@ function bindEvents() {
     }
   );
 
+  $('kanbanSearch').addEventListener('input', kanbanSearchTyped);
+
   $('kanbanRefreshButton').addEventListener(
     'click',
     () => loadKanban(true)
@@ -4671,6 +4796,8 @@ function bindEvents() {
     'change',
     renderKanban
   );
+
+  $('projectSearch').addEventListener('input', projectSearchTyped);
 
   $('projectFilterForm').addEventListener(
     'submit',

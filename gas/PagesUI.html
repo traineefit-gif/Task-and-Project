@@ -17,6 +17,120 @@
 .c-page-msg { margin: 8px 0; }
 .c-off { opacity: .55; cursor: not-allowed !important; }
 
+/* ---------- my work of the last working day ---------- */
+.c-day-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.c-day-nav > button { min-height: 40px; border-radius: 10px; }
+.c-day-step { width: 40px; padding: 0; }
+.c-day-pick { position: relative; }
+.c-day-pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.c-day-label { display: grid; place-items: center; height: 40px; padding: 0 16px; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 10px; font-size: 13px; font-weight: 700; }
+.c-day-pick .c-ymd { position: absolute; inset: 0; width: 100%; }
+.c-day-pick .c-ymd-text { display: none; }
+.c-day-pick:focus-within .c-day-label { border-color: var(--primary); }
+.c-day-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 14px 0; }
+.c-day-tile { padding: 14px 18px; background: #ffffff; border-radius: 16px; }
+.c-day-tile span { color: #636366; font-size: 12.5px; font-weight: 600; }
+.c-day-tile b { display: block; margin-top: 2px; color: var(--g); font-size: 28px; line-height: 1.25; }
+.c-day-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.c-day-box { padding: 16px 18px 8px; background: #ffffff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+.c-day-box h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 15px; }
+.c-day-box h2 i { width: 9px; height: 9px; background: var(--g); border-radius: 50%; }
+.c-day-box h2 small { color: #8e8e93; font-size: 13px; }
+.c-day-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 0; color: inherit; background: none; border: 0; border-top: 1px solid #ebebf0; border-radius: 0; font: inherit; text-align: left; cursor: pointer; }
+.c-day-row:hover b { color: var(--primary); }
+.c-day-row > span:first-child { flex: 1; min-width: 0; }
+.c-day-row b { display: block; font-size: 13.5px; overflow-wrap: anywhere; }
+.c-day-row small { display: block; margin-top: 2px; color: #636366; font-size: 12px; font-weight: 400; overflow-wrap: anywhere; }
+.c-day-tag { flex: none; padding: 3px 9px; color: #1c1c1e; background: #f2f2f7; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.c-day-tag.is-over { color: #b42318; background: #fdeceb; }
+.c-day-tag.is-today { color: #9a4a06; background: #fff4e0; }
+.c-day-tag.is-done { color: #1f7a4a; background: #e8f6ee; }
+.c-day-none { margin: 0; padding: 12px 0; color: #8e8e93; border-top: 1px solid #ebebf0; font-size: 13px; }
+@media (max-width: 860px) { .c-day-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Another day is loading: the bar stays, the old lists fade only when it takes a while */
+.c-day-body.is-busy { pointer-events: none; opacity: .45; transition: opacity .2s ease .35s; }
+@media (min-width: 641px) { .c-day-label { min-width: 176px; text-align: center; } }
+
+/* ---------- everyone's day (Admin / Owner) ---------- */
+.c-pt-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 26px; margin: 14px 0; padding: 13px 20px; color: #636366; background: #ffffff; border-radius: 16px; font-size: 13px; font-weight: 600; }
+.c-pt-sum b { margin-right: 6px; color: var(--g); font-size: 22px; }
+.c-pt-sum .c-pt-who-n { margin-left: auto; font-weight: 500; }
+.c-pt { overflow: hidden; background: #ffffff; border-radius: 16px; }
+.c-pt-row { display: grid; grid-template-columns: 158px repeat(var(--n), minmax(0, 1fr)); border-top: 1px solid #ebebf0; }
+.c-pt-row > div { min-width: 0; padding: 12px 13px; border-left: 1px solid #f2f2f7; }
+.c-pt-row > div:first-child { border-left: 0; }
+.c-pt-row > .is-stuck { background: #fff6f5; }
+.c-pt-head { border-top: 0; background: #fafafc; }
+.c-pt-head > div { display: flex; align-items: center; gap: 7px; padding: 11px 13px; color: var(--g); font-size: 13px; font-weight: 800; }
+.c-pt-head > div:first-child { color: #1c1c1e; }
+.c-pt-dot { flex: none; width: 9px; height: 9px; background: var(--g); border-radius: 50%; }
+.c-pt-person { display: flex; align-items: flex-start; gap: 9px; }
+.c-pt-person > span:last-child { min-width: 0; }
+.c-pt-person b { display: block; font-size: 14px; overflow-wrap: anywhere; }
+.c-pt-person small { display: block; color: #636366; font-size: 11px; line-height: 1.4; }
+.c-pt-person small.is-off { margin-top: 3px; color: #9a4a06; font-weight: 700; }
+.c-pt-item { display: flex; gap: 8px; width: 100%; min-height: 0; margin: 0 0 9px; padding: 0; color: inherit; background: none; border: 0; border-radius: 0; font: inherit; text-align: left; cursor: pointer; }
+.c-pt-item:last-child { margin-bottom: 0; }
+.c-pt-item .c-pt-dot { width: 7px; height: 7px; margin-top: 6px; }
+.c-pt-item b { display: block; font-size: 12.8px; line-height: 1.4; overflow-wrap: anywhere; }
+.c-pt-item:hover b { color: var(--primary); }
+.c-pt-item small, .c-slide-list small { color: #636366; font-size: 11.3px; font-weight: 500; }
+.c-pt-item em, .c-slide-list em { font-style: normal; font-weight: 700; }
+em.is-over { color: #b42318; }
+em.is-today { color: #9a4a06; }
+.c-pt-more { min-height: 0; padding: 2px 0; color: var(--primary); background: none; border: 0; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.c-pt-empty { color: #c7c7cc; }
+.c-pt-label { display: none; }
+.c-pt-none { margin: 12px 0 0; padding: 12px 20px; color: #636366; background: #ffffff; border-radius: 16px; font-size: 13px; }
+.c-pt-none b { margin-right: 8px; color: #1c1c1e; }
+@media (max-width: 900px) {
+  .c-pt-head { display: none; }
+  .c-pt-row { grid-template-columns: minmax(0, 1fr); }
+  .c-pt-row + .c-pt-row { border-top-width: 8px; }
+  .c-pt-row > div { padding: 10px 14px; border-left: 0; }
+  .c-pt-row > .is-empty { display: none; }
+  .c-pt-label { display: flex; align-items: center; gap: 7px; margin: 0 0 7px; color: var(--g); font-size: 12.5px; font-weight: 800; }
+}
+
+/* what the person typed about the problem */
+.c-day-problem { display: block; margin: 5px 0 2px; padding: 6px 9px; color: #1c1c1e; background: #ffffff; border-left: 3px solid #b42318; font-size: 12.5px; font-weight: 400; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.c-day-row .c-day-problem { background: #fff6f5; }
+.c-slide-list .c-day-problem { margin-top: 8px; padding: 2px 0 2px 14px; font-size: 18px; }
+
+/* ---------- presenting: one person on the whole screen ---------- */
+.c-slide { width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 0; background: #f2f2f7; border: 0; border-radius: 0 !important; }
+.c-slide[open] { display: flex; flex-direction: column; }
+.c-slide-in { display: flex; flex: 1; flex-direction: column; min-height: 0; padding: 30px 44px 18px; }
+.c-slide-top { display: flex; align-items: center; gap: 20px; }
+.c-slide-top h1 { margin: 0; font-size: 36px; line-height: 1.2; }
+.c-slide-top p { margin: 2px 0 0; color: #636366; font-size: 17px; }
+.c-slide-date { margin-left: auto; font-size: 17px; font-weight: 700; text-align: right; }
+.c-slide-grid { display: grid; flex: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 16px; min-height: 0; margin: 20px 0 14px; }
+.c-slide-grid section { overflow: auto; padding: 18px 24px; background: #ffffff; border-radius: 20px; }
+.c-slide-grid h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; color: var(--g); font-size: 21px; }
+.c-slide-grid h2 .c-pt-dot { width: 13px; height: 13px; }
+.c-slide-grid h2 small { color: #8e8e93; font-size: 19px; }
+.c-slide-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.c-slide-list b { font-size: 20px; line-height: 1.35; overflow-wrap: anywhere; }
+.c-slide-list small { margin-left: 8px; font-size: 15px; }
+.c-slide-list .c-pt-empty { color: #8e8e93; font-size: 18px; }
+.c-slide-foot { display: flex; align-items: center; gap: 14px; }
+.c-slide-people { display: flex; flex: 1; gap: 8px; min-width: 0; overflow-x: auto; }
+.c-slide-people button { display: flex; flex: none; align-items: center; gap: 8px; min-height: 40px; padding: 5px 14px 5px 6px; color: #636366; background: #ffffff; border: 0; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.c-slide-people button[aria-current="true"] { color: #ffffff; background: var(--primary); }
+.c-slide-nav { display: flex; flex: none; align-items: center; gap: 8px; color: #636366; font-weight: 700; }
+.c-slide-nav button { min-height: 42px; padding: 0 16px; border-radius: 12px; }
+@media (max-width: 760px) {
+  .c-slide-in { padding: 16px 14px 12px; overflow: auto; }
+  .c-slide-top h1 { font-size: 24px; }
+  .c-slide-top p, .c-slide-date { font-size: 13px; }
+  .c-slide-grid { flex: none; grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
+  .c-slide-list b { font-size: 16px; }
+  .c-slide-foot { flex-wrap: wrap; }
+  .c-slide-people { flex-basis: 100%; }
+}
+
 /* ---------- template cards ---------- */
 .c-tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 12px 0; }
 .c-tpl-card {
@@ -24,13 +138,13 @@
   padding: 14px; color: #1c1c1e; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 14px; text-align: left; cursor: pointer;
 }
 .c-tpl-card:hover { border-color: #d1d1d6; }
-.c-tpl-card[aria-pressed="true"] { background: #f2f2f7; border: 2px solid #007aff; }
+.c-tpl-card[aria-pressed="true"] { background: #f2f2f7; border: 2px solid var(--primary); }
 .c-tpl-icon { display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 8px; color: #ffffff; border-radius: 8px; }
 .c-tpl-card b { font-size: 13px; line-height: 1.3; }
 .c-tpl-card small { color: #636366; font-size: 11px; }
 .c-tpl-card .c-tpl-by { display: flex; align-items: center; gap: 5px; margin-top: auto; padding-top: 4px; }
 .c-tpl-dots { position: absolute; top: 16px; right: 14px; display: flex; gap: 3px; }
-.c-tpl-dots i { width: 6px; height: 6px; background: #007aff; border-radius: 50%; }
+.c-tpl-dots i { width: 6px; height: 6px; background: var(--primary); border-radius: 50%; }
 .c-cat-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* ---------- find a template: mine first, chips, search ---------- */
@@ -43,8 +157,8 @@
 /* one click: create the task now */
 .c-tpl-quick { display: flex; flex-direction: column; overflow: hidden; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 14px; }
 .c-tpl-quick .c-tpl-card { flex: 1; border: 0; border-radius: 0; }
-.c-tpl-quick > button[data-quick-id] { display: flex; align-items: center; justify-content: center; gap: 5px; height: 38px; color: #007aff; background: #f0f7ff; border: 0; border-top: 1px solid #e5e5ea; border-radius: 0; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
-.c-tpl-quick > button[data-quick-id]:hover { color: #ffffff; background: #007aff; }
+.c-tpl-quick > button[data-quick-id] { display: flex; align-items: center; justify-content: center; gap: 5px; height: 38px; color: var(--primary); background: var(--primary-faint); border: 0; border-top: 1px solid #e5e5ea; border-radius: 0; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.c-tpl-quick > button[data-quick-id]:hover { color: #ffffff; background: var(--primary); }
 .c-tpl-quick > button[data-quick-id]:disabled { opacity: .5; cursor: wait; }
 
 /* ---------- template windows (edit / use) ---------- */
@@ -57,7 +171,7 @@
 .c-tpl-dialog .c-edit { padding-bottom: 0; }
 .c-tpl-dialog .c-edit-foot { position: sticky; bottom: 0; z-index: 1; margin: 14px -20px 0; padding: 12px 20px; background: #ffffff; border-top: 1px solid #ebebf0; }
 .c-tpl-dialog .c-tpl-delete { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; color: #b42318; background: #ffffff; border: 1px solid #f3c6c1; }
-.c-tpl-dialog .c-tpl-use { display: inline-flex; align-items: center; gap: 6px; color: #007aff; background: #f0f7ff; border: 1px solid #b9dbff; }
+.c-tpl-dialog .c-tpl-use { display: inline-flex; align-items: center; gap: 6px; color: var(--primary); background: var(--primary-faint); border: 1px solid #b9dbff; }
 .c-tpl-dialog .c-tpl-delete.is-sure { color: #ffffff; background: #d92d20; border-color: #d92d20; }
 /* Phone: two buttons on each line */
 @media (max-width: 640px) {
@@ -75,14 +189,14 @@
 }
 .c-pick-form .c-fake-select { display: flex; align-items: center; gap: 8px; color: #636366; background: #f9f9fb; }
 .c-pick-form .c-person-btn { color: #1c1c1e; background: #ffffff; text-align: left; cursor: pointer; }
-.c-pick-form .c-person-btn:hover { border-color: #007aff; }
+.c-pick-form .c-person-btn:hover { border-color: var(--primary); }
 .c-pick-who { margin: -4px 0 10px; }
 .c-pick-title { display: flex; align-items: baseline; gap: 8px; margin: 16px 0 10px; }
 .c-pick-title h3 { margin: 0; font-size: 14px; }
 .c-tree { display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1.4fr); align-items: center; }
 .c-tree-parent {
   display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 14px;
-  color: #ffffff; background: linear-gradient(135deg, #007aff, #8e8e93); border-radius: 12px;
+  color: #ffffff; background: linear-gradient(135deg, var(--primary), #8e8e93); border-radius: 12px;
 }
 .c-tree-parent b { font-size: 14px; }
 .c-tree-parent small { display: block; color: rgba(255,255,255,.85); font-size: 11px; }
@@ -131,7 +245,7 @@
 .c-heat-cell.h1 { background: #fde2df; }
 .c-heat-cell.h2 { background: #f8b4ad; }
 .c-heat-cell.h3 { color: #ffffff; background: #e0675c; }
-.c-heat-cell.is-on { outline: 2px solid #007aff; outline-offset: -2px; }
+.c-heat-cell.is-on { outline: 2px solid var(--primary); outline-offset: -2px; }
 .c-heat-cell:disabled { cursor: not-allowed; }
 .c-late-list h3 { margin: 0 0 8px; color: #b42318; font-size: 14px; }
 .c-late-row {
@@ -157,7 +271,7 @@
 .c-edit-row2.has-owner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto minmax(0, .8fr); }
 .c-edit #tplOwner { display: flex; align-items: center; gap: 8px; width: 100%; height: 38px; padding: 0 10px; color: #1c1c1e; background: #ffffff; border: 1px solid #d1d1d6; border-radius: 10px; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
 .c-active { display: inline-flex; align-items: center; gap: 8px; height: 38px; font-size: 13px; font-weight: 700; }
-.c-active input { width: 18px; height: 18px; accent-color: #007aff; }
+.c-active input { width: 18px; height: 18px; accent-color: var(--primary); }
 .c-edit-body { margin-top: 18px; }
 .c-edit-detail { margin-top: 12px; }
 .c-edit textarea { width: 100%; min-height: 72px; padding: 9px 10px; border: 1px solid #d1d1d6; border-radius: 10px; font: inherit; resize: vertical; background: #ffffff; }
@@ -171,9 +285,9 @@
 .c-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .c-step-card { display: grid; gap: 8px; padding: 10px; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
 .c-step-card.is-drag { opacity: .5; }
-.c-step-card.is-over { border-color: #007aff; }
+.c-step-card.is-over { border-color: var(--primary); }
 .c-step-top { display: flex; align-items: center; gap: 6px; }
-.c-step-no { display: grid; place-items: center; width: 22px; height: 22px; color: #ffffff; background: #007aff; border-radius: 50%; font-size: 11px; font-weight: 800; }
+.c-step-no { display: grid; place-items: center; width: 22px; height: 22px; color: #ffffff; background: var(--primary); border-radius: 50%; font-size: 11px; font-weight: 800; }
 .c-step-off { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding: 2px 8px; color: #1c1c1e; background: #f2f2f7; border-radius: 999px; font-size: 11px; font-weight: 700; }
 .c-step-off input { width: 38px !important; height: 20px !important; padding: 0 2px !important; color: #1c1c1e; background: transparent !important; border: 0 !important; text-align: center; font-weight: 800; }
 .c-step-pair { display: grid; }
@@ -184,7 +298,7 @@
 .c-add-step { margin-top: 10px; padding: 8px 14px; color: #1c1c1e; background: #ffffff; border: 1px dashed #d1d1d6; border-radius: 10px; font-weight: 700; cursor: pointer; }
 .c-switch { width: 38px; height: 22px; margin-left: auto; background: #d1d1d6; border-radius: 999px; position: relative; }
 .c-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; background: #ffffff; border-radius: 50%; }
-.c-switch.is-on { background: #007aff; }
+.c-switch.is-on { background: var(--primary); }
 .c-switch.is-on::after { left: 19px; }
 .c-edit-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
 .c-edit-foot button { min-height: 40px; padding: 0 18px; border-radius: 10px; font-weight: 700; }
@@ -201,7 +315,7 @@
 }
 .c-lang-tile b { font-size: 28px; line-height: 1.1; }
 .c-lang-tile span { font-size: 12px; font-weight: 700; }
-.c-lang-tile[aria-pressed="true"] { color: #1c1c1e; background: #f2f2f7; border: 2px solid #007aff; }
+.c-lang-tile[aria-pressed="true"] { color: #1c1c1e; background: #f2f2f7; border: 2px solid var(--primary); }
 .c-lang-tile:disabled { cursor: not-allowed; opacity: .5; }
 .c-start-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .c-start-tile {
@@ -209,8 +323,8 @@
   background: #ffffff; border: 1px solid #d1d1d6; border-radius: 14px; font-weight: 700; cursor: pointer;
 }
 .c-start-tile i { display: grid; place-items: center; width: 30px; height: 30px; color: #636366; background: #f2f2f7; border-radius: 8px; }
-.c-start-tile[aria-pressed="true"] { color: #1c1c1e; background: #f2f2f7; border: 2px solid #007aff; }
-.c-start-tile[aria-pressed="true"] i { color: #ffffff; background: #007aff; }
+.c-start-tile[aria-pressed="true"] { color: #1c1c1e; background: #f2f2f7; border: 2px solid var(--primary); }
+.c-start-tile[aria-pressed="true"] i { color: #ffffff; background: var(--primary); }
 .c-profile { display: flex; align-items: center; gap: 14px; }
 .c-alert-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #ebebf0; }
 .c-alert-row:first-of-type { border-top: 0; }
@@ -337,6 +451,45 @@
     tplOwner: ['เจ้าของเทมเพลต', 'Template Owner', 'テンプレートの所有者'],
     ownerNotSaved: ['บันทึกเทมเพลตแล้ว แต่ยังเปลี่ยนเจ้าของไม่ได้ (ต้องรัน SQL 018)', 'Template saved, but the owner was not changed (run SQL 018)', 'テンプレートは保存しましたが、所有者は変更されていません（SQL 018が必要）'],
     tplShared: ['ส่วนกลาง', 'Shared', '共有'],
+    dayTitle: ['พรีเซนเทชัน', 'Presentation', 'プレゼンテーション'],
+    daySub: ['งานของคุณในวันทำงานล่าสุด · วันจันทร์แสดงงานวันศุกร์', 'Your tasks of the last working day · on Monday it shows Friday', '前営業日のあなたのタスク・月曜日は金曜日の分を表示'],
+    dayDone: ['เสร็จเมื่อวาน', 'Done', '完了'],
+    dayDoneOld: ['เสร็จวันนั้น', 'Done', '完了'],
+    dayWorked: ['ยังไม่เสร็จ', 'Not Finished', '未完了'],
+    dayDid: ['ทำเมื่อวาน', 'worked on yesterday', '昨日作業'],
+    dayDidOld: ['ทำวันนั้น', 'worked on that day', 'その日に作業'],
+    dayNotStarted: ['ยังไม่เริ่ม', 'not started', '未着手'],
+    dayProblem: ['ปัญหา', 'Problem', '問題'],
+    dayWaited: ['รอมา {n} วัน', 'waiting {n} days', '{n}日待ち'],
+    teamSub: ['งานของทุกคนในวันทำงานล่าสุด · เห็นเฉพาะหัวหน้าและแอดมิน · วันจันทร์แสดงงานวันศุกร์', 'Everyone’s tasks of the last working day · leaders and admins only · on Monday it shows Friday', '前営業日の全員のタスク・リーダーと管理者のみ・月曜日は金曜日の分を表示'],
+    teamName: ['ชื่อ', 'Name', '名前'],
+    teamActive: ['{a} จาก {n} คนมีอัปเดต', '{a} of {n} people have updates', '{n}人中{a}人が更新あり'],
+    teamNoUpdate: ['ไม่มีอัปเดตเมื่อวาน', 'No update yesterday', '昨日の更新なし'],
+    teamNoUpdateOld: ['ไม่มีอัปเดตวันนั้น', 'No update that day', 'その日の更新なし'],
+    teamNothing: ['ไม่มีอัปเดตและไม่มีงาน', 'No updates and no tasks', '更新・タスクなし'],
+    teamMore: ['อีก {n} งาน', '{n} more', 'ほか{n}件'],
+    teamLess: ['ย่อ', 'Show Less', '閉じる'],
+    present: ['นำเสนอ', 'Present', '発表'],
+    slidePrev: ['ก่อนหน้า', 'Previous', '前へ'],
+    slideNext: ['ถัดไป', 'Next', '次へ'],
+    dayWaiting: ['ติดปัญหา / รอ', 'Blocked / Waiting', '待ち・問題'],
+    dayPlan: ['วันนี้จะทำ', 'Plan For Today', '今日の予定'],
+    dayNone: ['ไม่มีงาน', 'Nothing Here', 'なし'],
+    dayDoneAt: ['เสร็จ {t}', 'done {t}', '{t} 完了'],
+    dayAt: ['อัปเดต {t}', 'updated {t}', '{t} 更新'],
+    daySubs: ['งานย่อย {d}/{n}', 'subtasks {d}/{n}', 'サブタスク {d}/{n}'],
+    daySubsDone: ['เสร็จงานย่อย: {s}', 'subtasks done: {s}', '完了したサブタスク：{s}'],
+    dayPartOf: ['งานย่อยของ “{n}”', 'subtask of “{n}”', '「{n}」のサブタスク'],
+    dayDue: ['ส่ง {d}', 'Due {d}', '期限 {d}'],
+    dayDueToday: ['ถึงวันนี้', 'Due Today', '今日まで'],
+    dayOver: ['เกิน {n} วัน', '{n} Days Over', '{n}日超過'],
+    dayUntil: ['รอถึง {d}', 'Until {d}', '{d}まで'],
+    dayCopy: ['คัดลอกสรุป', 'Copy Summary', 'まとめをコピー'],
+    dayCopied: ['คัดลอกแล้ว วางในแชตได้เลย', 'Copied · paste it in a chat', 'コピーしました'],
+    dayCopyFailed: ['คัดลอกไม่ได้', 'Couldn’t copy', 'コピーできませんでした'],
+    dayPrev: ['วันก่อนหน้า', 'Day before', '前の日'],
+    dayNext: ['วันถัดไป', 'Next day', '次の日'],
+    dayPick: ['เลือกวันที่', 'Pick a date', '日付を選択'],
     tplMine: ['ของฉัน', 'Mine', '自分'],
     tplTeam: ['ของทีม', 'Team', 'チーム'],
     tplMineNone: ['ยังไม่มีเทมเพลตของคุณ · กด “+ เทมเพลตใหม่” หรือ “บันทึกเป็นเทมเพลต” ในรายละเอียดงาน', 'You have no templates yet · use “+ New Template”, or “Save as template” in a task', '自分のテンプレートはまだありません・「+ 新しいテンプレート」かタスク詳細の「テンプレートとして保存」で作れます'],
@@ -583,7 +736,7 @@
   }
 
   function lateScope() {
-    return isPrivileged() ? 'all' : 'my';
+    return inOffice() ? 'all' : 'my';
   }
 
   function lateFrom(rows) {
@@ -946,10 +1099,12 @@
 
   async function loadLate(quiet) {
     if (!App.user) return;
+    const area = App.area;
     if (!quiet && !S.late) show('viewLate', pageHead(pt('lateTitle'), ptf('asOf', { t: nowLine() })) + `<p class="muted">${esc(pt('loading'))}</p>`);
     try {
-      const rows = isPrivileged() ? await freshOpenRows() : await freshRows(lateScope());
+      const rows = inOffice() ? await freshOpenRows() : await freshRows(lateScope());
       await extrasFor(rows);
+      if (App.area !== area) return;
       S.late = lateFrom(rows);
       setBadge();
       if (!quiet && App.view === 'late') renderLate();
@@ -1287,6 +1442,323 @@
 
 
   // ==========================================
+  // 6b. MY WORK OF THE LAST WORKING DAY (menu "สรุปเมื่อวาน")
+  // ==========================================
+
+  // Quiet: keep what is shown while reading again
+  async function loadYesterday() {
+    const wanted = S.day || '';
+    const area = App.area;
+    const known = S.daily && (S.daily.latest ? !wanted : S.daily.date === wanted);
+    S.dayBusy = !known;
+    if (known) renderYesterday();
+    else if (S.daily) showDay(dayNav(wanted), null);
+    else show('viewYesterday', pageHead(pt('dayTitle'), pt(inOffice() ? 'teamSub' : 'daySub')) + `<p class="muted">${esc(pt('loading'))}</p>`);
+    try {
+      const result = requireSuccess(await callServer(inOffice() ? 'getMyTaskTeamDailySummary' : 'getMyTaskDailySummary', wanted ? { date: wanted } : {}));
+      if ((S.day || '') !== wanted || App.area !== area) return;
+      S.daily = result;
+      S.dayBusy = false;
+      if (App.view === 'yesterday') renderYesterday();
+    } catch (error) {
+      console.error(error);
+      if (App.view === 'yesterday' && !known && (S.day || '') === wanted && App.area === area) {
+        const text = `<p class="message error c-page-msg">${esc(pt('loadError'))}</p>`;
+        if (S.daily) showDay(dayNav(wanted), text);
+        else show('viewYesterday', pageHead(pt('dayTitle'), pt(inOffice() ? 'teamSub' : 'daySub')) + text);
+      }
+    }
+  }
+
+  // The bar of a day that is still loading (same rule as myTaskDailyWorkday_: no weekends)
+  function dayNav(wanted) {
+    const step = (date, by) => {
+      do { date = addDaysTo(date, by); } while ([0, 6].includes(new Date(date + 'T00:00:00Z').getUTCDay()));
+      return date;
+    };
+    const today = S.daily.today;
+    const last = step(today, -1);
+    const date = wanted || last;
+    const next = step(date, 1);
+    return { today, date, prev: step(date, -1), next: date >= last || next >= today ? '' : next };
+  }
+
+  // Draws the page. The bar on top is drawn once and then only its texts change,
+  // so it does not blink when the day changes. body: null = still loading
+  function showDay(nav, body) {
+    const node = $p('viewYesterday');
+    if (!node) return;
+    const team = inOffice();
+    const key = App.language + '|' + team;
+    let box = node.querySelector('.c-day-body');
+    if (!box || node.dataset.dayBar !== key) {
+      node.innerHTML = pageHead(pt('dayTitle'), pt(team ? 'teamSub' : 'daySub'), dayToolsHtml(nav)) + '<div class="c-day-body"></div>';
+      node.dataset.dayBar = key;
+      box = node.querySelector('.c-day-body');
+    } else {
+      const steps = node.querySelectorAll('.c-day-step');
+      const pick = node.querySelector('#dayPick');
+      node.querySelector('.c-day-label').textContent = dayText(nav.date);
+      steps[0].dataset.dayGo = nav.prev;
+      steps[1].dataset.dayGo = nav.next;
+      steps[1].disabled = !nav.next;
+      pick.value = nav.date;
+      pick.max = addDaysTo(nav.today, -1);
+      pick.min = addDaysTo(nav.today, -366);
+    }
+    box.classList.toggle('is-busy', body === null);
+    if (body !== null) box.innerHTML = body;
+  }
+
+  function dayText(date) {
+    const locale = { TH: 'th-TH-u-ca-gregory', EN: 'en-GB', JP: 'ja-JP' }[App.language] || 'en-GB';
+    return new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+      .format(new Date(date + 'T00:00:00Z'));
+  }
+
+  function dayBoxes(data) {
+    return [
+      { key: 'done', title: data.latest ? 'dayDone' : 'dayDoneOld', color: '#1f7a4a' },
+      { key: 'worked', title: 'dayWorked', color: '#3653d1' },
+      { key: 'waiting', title: 'dayWaiting', color: '#b42318' }
+    ].concat(data.latest ? [{ key: 'plan', title: 'dayPlan', color: '#007aff' }] : []);
+  }
+
+  // The small line under a task, as plain text (also used by "copy")
+  function dayMeta(row, key) {
+    const parts = [];
+    if (row.parent) parts.push(ptf('dayPartOf', { n: localizedName(row.parent, 'Task_Name') }));
+    if (row.project) parts.push(localizedName(row.project, 'Project_Name'));
+    if (key === 'waiting' && textValue(row.task.Waiting_Reason)) parts.push(waitingParts(row.task.Waiting_Reason).reason);
+    if (key === 'waiting' && row.task.Waiting_Since) {
+      const days = daysBetween(normalizeDate(row.task.Waiting_Since), todayDate());
+      if (days > 0) parts.push(ptf('dayWaited', { n: days }));
+    }
+    if (key === 'worked') {
+      if (row.worked) parts.push(pt(S.daily.latest ? 'dayDid' : 'dayDidOld'));
+      else if (row.task.ID_Status === STATUS.NOT_START) parts.push(pt('dayNotStarted'));
+    }
+    if (row.subs && key !== 'done') parts.push(ptf('daySubs', { d: row.subs.done, n: row.subs.total }));
+    if (key === 'worked' && row.subsDone.length) {
+      parts.push(ptf('daySubsDone', { s: row.subsDone.map(sub => localizedName(sub, 'Task_Name')).join(', ') }));
+    }
+    return parts;
+  }
+
+  function dayTag(row, key) {
+    if (key === 'done') {
+      return row.task.Actual_Minutes ? { text: minutesText(row.task.Actual_Minutes), kind: 'is-done' } : null;
+    }
+    const until = key === 'waiting' ? normalizeDate(row.task.Waiting_Until) : '';
+    if (until) return { text: ptf('dayUntil', { d: shortDate(until) }), kind: until < todayDate() ? 'is-over' : 'is-today' };
+    const due = normalizeDate(row.task.Due_Date);
+    if (!due || row.task.ID_Status === 'S04') return null;
+    const over = daysBetween(due, todayDate());
+    if (over > 0) return { text: ptf('dayOver', { n: over }), kind: 'is-over' };
+    return over === 0 ? { text: pt('dayDueToday'), kind: 'is-today' } : { text: ptf('dayDue', { d: shortDate(due) }), kind: '' };
+  }
+
+  // ---------- everyone (Admin / Owner) ----------
+  const TEAM_CELL_MAX = 4;
+
+  function teamRows() {
+    return S.daily.people.filter(person => person.active || dayBoxes(S.daily).some(box => person[box.key].length));
+  }
+
+  // Who is presented: everyone with something to show, or only the user (staff)
+  function slideRows() {
+    if (Array.isArray(S.daily.people)) return teamRows();
+    const user = App.user || {};
+    const info = personInfo(user.email || user.staffId);
+    return [Object.assign({ staffId: user.staffId, email: user.email, jobTitle: info ? textValue(info.position) : '' }, S.daily)];
+  }
+
+  function teamName(person) {
+    return personName(person.email || person.staffId);
+  }
+
+  // "project · worked on yesterday · 1 day over": the last part in its own colour
+  function dayLineHtml(item, key) {
+    const time = key === 'done' && item.doneAt ? ptf('dayDoneAt', { t: item.doneAt }) : '';
+    const tag = dayTag(item, key);
+    return dayMeta(item, key).concat(time || []).map(esc)
+      .concat(tag ? `<em class="${tag.kind}">${esc(tag.text)}</em>` : []).join(' · ');
+  }
+
+  // What the problem is, as the person typed it when the task was moved to Waiting
+  function dayProblem(item, key) {
+    return key === 'waiting' ? waitingParts(item.task.Waiting_Reason).problem : '';
+  }
+
+  function dayProblemHtml(item, key) {
+    const text = dayProblem(item, key);
+    return text ? `<span class="c-day-problem">${esc(text)}</span>` : '';
+  }
+
+  function dayToolsHtml(data) {
+    return `<div class="c-day-nav">
+      <button type="button" class="secondary c-day-step" data-day-go="${esc(data.prev)}" aria-label="${esc(pt('dayPrev'))}">◀</button>
+      <label class="c-day-pick"><span class="c-day-label">${esc(dayText(data.date))}</span><input type="date" id="dayPick" class="c-day-date"
+        value="${esc(data.date)}" max="${esc(addDaysTo(data.today, -1))}" min="${esc(addDaysTo(data.today, -366))}" aria-label="${esc(pt('dayPick'))}"></label>
+      <button type="button" class="secondary c-day-step" data-day-go="${esc(data.next)}" ${data.next ? '' : 'disabled'} aria-label="${esc(pt('dayNext'))}">▶</button>
+      <button type="button" class="secondary" id="dayCopy">${icon('copy', 14)} ${esc(pt('dayCopy'))}</button>
+      <button type="button" class="primary" id="dayPresent">${icon('play', 13)} ${esc(pt('present'))}</button></div>`;
+  }
+
+  function renderTeamDay() {
+    const data = S.daily;
+    const boxes = dayBoxes(data);
+    const rows = teamRows();
+    const nothing = data.people.filter(person => !rows.includes(person));
+    S.dayOpen = S.dayOpen || {};
+    const cell = (person, box) => {
+      const list = person[box.key];
+      const id = person.staffId + '|' + person.email + '|' + box.key;
+      const all = S.dayOpen[id] === true;
+      return `<div style="--g:${box.color}" class="${list.length ? '' : 'is-empty'} ${box.key === 'waiting' && list.length ? 'is-stuck' : ''}">
+        <span class="c-pt-label"><i class="c-pt-dot"></i>${esc(pt(box.title))}</span>
+        ${(all ? list : list.slice(0, TEAM_CELL_MAX)).map(item => {
+          const line = dayLineHtml(item, box.key);
+          return `<button type="button" class="c-pt-item" data-open-task="${esc(item.task.ID_Task)}"><i class="c-pt-dot"></i><span><b>${esc(localizedName(item.task, 'Task_Name'))}</b>${line ? `<small>${line}</small>` : ''}${dayProblemHtml(item, box.key)}</span></button>`;
+        }).join('') || '<span class="c-pt-empty">—</span>'}
+        ${list.length > TEAM_CELL_MAX ? `<button type="button" class="c-pt-more" data-day-more="${esc(id)}">${esc(all ? pt('teamLess') : ptf('teamMore', { n: list.length - TEAM_CELL_MAX }))}</button>` : ''}
+      </div>`;
+    };
+    showDay(data, `
+      <div class="c-pt-sum">${boxes.map(box => `<span style="--g:${box.color}"><b>${data.people.reduce((sum, person) => sum + person[box.key].length, 0)}</b>${esc(pt(box.title))}</span>`).join('')}
+        <span class="c-pt-who-n">${esc(ptf('teamActive', { a: data.people.filter(person => person.active).length, n: data.people.length }))}</span></div>
+      ${rows.length ? `<div class="c-pt" style="--n:${boxes.length}">
+        <div class="c-pt-row c-pt-head"><div>${esc(pt('teamName'))}</div>${boxes.map(box => `<div style="--g:${box.color}"><i class="c-pt-dot"></i>${esc(pt(box.title))}</div>`).join('')}</div>
+        ${rows.map(person => `<div class="c-pt-row"><div class="c-pt-person">${avatarHtml(person.email || person.staffId, 34)}<span><b>${esc(teamName(person))}</b>
+          <small>${esc(person.jobTitle)}</small>${person.active ? '' : `<small class="is-off">${esc(pt(data.latest ? 'teamNoUpdate' : 'teamNoUpdateOld'))}</small>`}</span></div>
+          ${boxes.map(box => cell(person, box)).join('')}</div>`).join('')}</div>` : ''}
+      ${nothing.length ? `<p class="c-pt-none"><b>${esc(pt('teamNothing'))}</b>${esc(nothing.map(teamName).join(' · '))}</p>` : ''}`);
+    if ($p('daySlide') && $p('daySlide').open) renderSlide();
+  }
+
+  // ---------- presenting ----------
+  function openSlides() {
+    let box = $p('daySlide');
+    if (!box) {
+      box = document.createElement('dialog');
+      box.id = 'daySlide';
+      box.className = 'c-slide';
+      box.addEventListener('close', () => {
+        box.innerHTML = '';
+        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      });
+      box.addEventListener('keydown', event => {
+        if (['ArrowRight', 'PageDown'].includes(event.key)) { event.preventDefault(); goSlide(S.slide + 1); }
+        if (['ArrowLeft', 'PageUp'].includes(event.key)) { event.preventDefault(); goSlide(S.slide - 1); }
+      });
+      document.body.appendChild(box);
+    }
+    S.slide = 0;
+    if (!slideRows().length) { notify(pt('dayNone')); return; }
+    renderSlide();
+    if (!box.open) box.showModal();
+    // The whole screen where the browser allows it; otherwise the whole window
+    if (box.requestFullscreen) box.requestFullscreen().catch(() => {});
+  }
+
+  function goSlide(index) {
+    const last = slideRows().length - 1;
+    const next = Math.max(0, Math.min(last, index));
+    if (next === S.slide) return;
+    S.slide = next;
+    renderSlide();
+  }
+
+  function renderSlide() {
+    const box = $p('daySlide');
+    const rows = slideRows();
+    if (!box) return;
+    if (!rows.length) { if (box.open) box.close(); return; }
+    S.slide = Math.min(S.slide || 0, rows.length - 1);
+    const person = rows[S.slide];
+    box.innerHTML = `<div class="c-slide-in">
+      <div class="c-slide-top">${avatarHtml(person.email || person.staffId, 72)}<div><h1>${esc(teamName(person))}</h1><p>${esc(person.jobTitle)}</p></div>
+        <div class="c-slide-date">${esc(dayText(S.daily.date))}</div></div>
+      <div class="c-slide-grid">${dayBoxes(S.daily).map(part => `<section style="--g:${part.color}"><h2><i class="c-pt-dot"></i>${esc(pt(part.title))} <small>${person[part.key].length}</small></h2>
+        <ul class="c-slide-list">${person[part.key].map(item => {
+          const line = dayLineHtml(item, part.key);
+          return `<li><b>${esc(localizedName(item.task, 'Task_Name'))}</b>${line ? `<small>${line}</small>` : ''}${dayProblemHtml(item, part.key)}</li>`;
+        }).join('') || `<li class="c-pt-empty">${esc(pt('dayNone'))}</li>`}</ul></section>`).join('')}</div>
+      <div class="c-slide-foot"><div class="c-slide-people">${rows.length < 2 ? '' : rows.map((row, index) => `<button type="button" data-slide="${index}" aria-current="${index === S.slide}">${avatarHtml(row.email || row.staffId, 28)}${esc(teamName(row))}</button>`).join('')}</div>
+        <div class="c-slide-nav">${rows.length < 2 ? '' : `<span>${S.slide + 1} / ${rows.length}</span>
+          <button type="button" class="secondary" data-slide="${S.slide - 1}" ${S.slide ? '' : 'disabled'}>◀ ${esc(pt('slidePrev'))}</button>
+          <button type="button" class="primary" data-slide="${S.slide + 1}" ${S.slide < rows.length - 1 ? '' : 'disabled'}>${esc(pt('slideNext'))} ▶</button>`}
+          <button type="button" class="secondary" data-slide-close>✕ ${esc(pt('tplClose'))}</button></div></div></div>`;
+    const on = box.querySelector('.c-slide-people [aria-current="true"]');
+    if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (box.open) { box.tabIndex = -1; box.focus(); }
+  }
+
+  function renderYesterday() {
+    if (Array.isArray(S.daily.people)) { renderTeamDay(); return; }
+    const data = S.daily;
+    const boxes = dayBoxes(data);
+    const row = (item, key) => {
+      const time = key === 'done' && item.doneAt ? ptf('dayDoneAt', { t: item.doneAt })
+        : key === 'worked' && item.at ? ptf('dayAt', { t: item.at }) : '';
+      const meta = dayMeta(item, key).concat(time || []).join(' · ');
+      const tag = dayTag(item, key);
+      return `<button type="button" class="c-day-row" data-open-task="${esc(item.task.ID_Task)}">
+        <span><b>${esc(localizedName(item.task, 'Task_Name'))}</b>${meta ? `<small>${esc(meta)}</small>` : ''}${dayProblemHtml(item, key)}</span>
+        ${tag ? `<span class="c-day-tag ${tag.kind}">${esc(tag.text)}</span>` : ''}</button>`;
+    };
+    showDay(data,
+      `<div class="c-day-tiles">${boxes.map(box =>
+        `<div class="c-day-tile" style="--g:${box.color}"><span>${esc(pt(box.title))}</span><b>${data[box.key].length}</b></div>`).join('')}</div>
+      <div class="c-day-grid">${boxes.map(box => `
+        <section class="c-day-box" style="--g:${box.color}"><h2><i></i>${esc(pt(box.title))} <small>${data[box.key].length}</small></h2>
+          ${data[box.key].map(item => row(item, box.key)).join('') || `<p class="c-day-none">${esc(pt('dayNone'))}</p>`}</section>`).join('')}</div>`);
+  }
+
+  function dayCopyText() {
+    const data = S.daily;
+    const lists = (person, gap) => dayBoxes(data).map(box => gap + pt(box.title) + ' (' + person[box.key].length + ')\n' +
+      (person[box.key].map(item => {
+        const tag = dayTag(item, box.key);
+        const extra = dayMeta(item, box.key).concat(tag ? tag.text : []);
+        const problem = dayProblem(item, box.key);
+        return '- ' + localizedName(item.task, 'Task_Name') + (extra.length ? ' (' + extra.join(' · ') + ')' : '') +
+          (problem ? '\n  ' + pt('dayProblem') + ': ' + problem.replace(/\s+/g, ' ') : '');
+      }).join('\n') || '- ' + pt('dayNone'))).join('\n');
+    if (Array.isArray(data.people)) {
+      return [pt('dayTitle'), dayText(data.date)].concat(teamRows().map(person => '\n【' + teamName(person) + '】\n' + lists(person, ''))).join('\n');
+    }
+    const name = App.user ? textValue(App.user.name) : '';
+    return [pt('dayTitle') + (name ? ' - ' + name : ''), dayText(data.date), lists(data, '\n')].join('\n');
+  }
+
+  async function copyDay() {
+    const text = dayCopyText();
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch (error) {
+      // Not allowed here (http, an old browser): the old way
+      const box = document.createElement('textarea');
+      box.value = text;
+      box.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(box);
+      box.select();
+      try { ok = document.execCommand('copy'); } catch (ignored) { ok = false; }
+      box.remove();
+    }
+    notify(pt(ok ? 'dayCopied' : 'dayCopyFailed'), ok ? undefined : 'error');
+  }
+
+  function goDay(date) {
+    if (!date) return;
+    S.day = date;
+    loadYesterday();
+  }
+
+
+  // ==========================================
   // 6. SCR-08 SETTINGS
   // ==========================================
 
@@ -1400,7 +1872,7 @@
     if (state.kind === 'late') chips.push(`<span class="c-chip c-chip-late">${esc(state.days === 1 ? t('startedLate1') : tf('startedLate', { n: state.days }))}</span>`);
     if (kids.total) chips.push(`<span class="c-chip">${esc(tf('subOf', { d: kids.done, t: kids.total }))}</span>`);
     if (task.ID_Status === STATUS.WAITING) {
-      if (textValue(task.Waiting_Reason)) chips.push(`<span class="c-chip c-chip-today">${esc(task.Waiting_Reason)}</span>`);
+      if (textValue(task.Waiting_Reason)) chips.push(`<span class="c-chip c-chip-today" title="${esc(waitingParts(task.Waiting_Reason).problem)}">${esc(waitingParts(task.Waiting_Reason).reason)}</span>`);
       const since = textDay(extras[task.ID_Task] && extras[task.ID_Task].waitingSince);
       if (since) chips.push(`<span class="c-chip c-chip-today">${esc(ptf('dayOfWaiting', { n: daysBetween(since, todayDate()) + 1 }))}</span>`);
     }
@@ -1572,6 +2044,17 @@
   document.addEventListener('click', event => {
     const target = event.target;
 
+    // My work of the last working day
+    const dayGo = target.closest('[data-day-go]');
+    if (dayGo) { goDay(dayGo.dataset.dayGo); return; }
+    if (target.closest('#dayCopy')) { if (!S.dayBusy) copyDay(); return; }
+    if (target.closest('#dayPresent')) { if (!S.dayBusy) openSlides(); return; }
+    const slide = target.closest('[data-slide]');
+    if (slide) { goSlide(Number(slide.dataset.slide)); return; }
+    if (target.closest('[data-slide-close]')) { $p('daySlide').close(); return; }
+    const dayMore = target.closest('[data-day-more]');
+    if (dayMore) { S.dayOpen[dayMore.dataset.dayMore] = !S.dayOpen[dayMore.dataset.dayMore]; renderTeamDay(); return; }
+
     // Template lists and windows
     if (target.closest('[data-tpl-close]')) { closeTplDialog(); return; }
     const onlyMine = target.closest('[data-tpl-mine]');
@@ -1701,6 +2184,7 @@
   });
 
   document.addEventListener('change', event => {
+    if (event.target.id === 'dayPick') goDay(event.target.value);
     if (event.target.id === 'pickStart') { S.pickStart = event.target.value || todayDate(); renderPickPanel(); }
   });
 
@@ -1742,10 +2226,11 @@
   // ==========================================
 
   window.MyTaskPages = {
+    yesterday: loadYesterday,
     templatePick: loadPick,
     late: () => {
       // Speed: last result, or the kanban's list if it is the same one
-      const known = isPrivileged() ? cachedOpenRows() : cachedRows(lateScope());
+      const known = inOffice() ? cachedOpenRows() : cachedRows(lateScope());
       if (!S.late && known) S.late = lateFrom(known);
       if (S.late) renderLate();
       return loadLate(false);
@@ -1756,23 +2241,27 @@
     team: loadTeamToday,
     // The staff list (names, photos) arrived: the team page shows everyone
     onPeople() {
+      if (App.view === 'yesterday' && S.daily && S.daily.people && !S.dayBusy) renderTeamDay();
       if (App.view === 'team' && S.team) renderTeamToday();
       if (App.view === 'late' && S.late) renderLate();
       if (App.view === 'settings') renderSettings();
       if (App.view === 'templatePick' && S.templates) renderPick();
     },
 
-    // After sign-in: enable the new menu items, badge count in the background
+    // After sign-in: enable the new menu items (the badge: onArea)
     afterLogin() {
       document.querySelectorAll('[data-view="late"], [data-view="templates"], [data-view="settings"]')
         .forEach(button => { button.disabled = false; });
-      // Speed: wait until the first screen has loaded; reuse its list if it is the same
-      whenIdle(() => {
-        if (!App.user) return;
-        const rows = isPrivileged() ? cachedOpenRows() : cachedRows(lateScope());
-        if (rows) { S.late = lateFrom(rows); setBadge(); }
-        else loadLate(true);
-      });
+    },
+
+    // Into the back office or out of it: other people's lists must not stay
+    onArea() {
+      S.daily = null;
+      S.day = '';
+      S.dayOpen = {};
+      S.late = null;
+      if ($p('navLateBadge')) $p('navLateBadge').hidden = true;
+      whenIdle(() => { if (App.user && !S.late && App.view !== 'late') loadLate(true); });
     },
 
     // The kanban / Today loaded a list: keep the late badge up to date for free
@@ -1790,12 +2279,14 @@
       if (App.view === 'templatePick') renderPick();
       if (App.view === 'late' && S.late) renderLate();
       if (App.view === 'templates' && S.templates) renderTemplates();
+      if (App.view === 'yesterday' && S.daily) { if (S.dayBusy) showDay(dayNav(S.day), null); else renderYesterday(); }
       if (App.view === 'settings') renderSettings();
       if (App.view === 'team' && S.team) renderTeamToday();
     },
 
     readPref,
     afterNavigate(view) {
+      if (view === 'yesterday') S.day = ''; // the menu always opens the last working day
       if (view === 'templatePick') markTemplatesNav();
     }
   };

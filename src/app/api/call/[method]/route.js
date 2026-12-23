@@ -11,11 +11,11 @@ const ALLOWED = new Set([
   'getMasterData', 'getMyTaskActivity', 'getMyTaskBoard', 'getMyTaskComments',
   'getMyTaskCurrentUser', 'getMyTaskDashboard', 'getMyTaskDetail', 'getMyTaskExtras',
   'getMyTaskList', 'getMyTaskPeople', 'getMyTaskProjectDetail', 'getMyTaskProjectList', 'getMyTaskProjectMasterData',
-  'getMyTaskStaffPhotos', 'getMyTaskTeamOverview', 'listMyTaskTemplates', 'saveMyTaskTemplate',
+  'getMyTaskStaffPhotos', 'getMyTaskTeamOverview', 'getMyTaskDailySummary', 'getMyTaskTeamDailySummary', 'listMyTaskTemplates', 'saveMyTaskTemplate',
   'getMyTaskAdminData', 'getMyTaskAdminLog', 'saveMyTaskStaff', 'saveMyTaskStaffPhoto',
   'getMyTaskProjectTrash', 'deleteMyTaskProject', 'restoreMyTaskProject', 'purgeMyTaskProject', 'setMyTaskWaitingUntil', 'extendMyTaskWaiting', 'saveMyTaskMasterItem', 'saveMyTaskSetting',
   'saveMyTaskTemplateFromTask', 'updateMyTask', 'updateMyTaskExtra',
-  'updateMyTaskPeople', 'updateMyTaskStatus'
+  'updateMyTaskPeople', 'updateMyTaskProject', 'updateMyTaskStatus'
 ]);
 
 // Answers hold the user's own data: never kept by a browser cache or a proxy

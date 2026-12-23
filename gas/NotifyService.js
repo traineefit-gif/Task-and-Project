@@ -356,7 +356,7 @@ function myTaskNotifyMessage_(box, today, appUrl, projects) {
       } else if (item.kind === 'today') {
         sub = T('dueToday', { d: item.due });
       } else if (item.kind === 'waitOver') {
-        sub = T('waitLine', { r: String(task.Waiting_Reason || '—'), d: item.until });
+        sub = T('waitLine', { r: String(task.Waiting_Reason || '—').trim().replace(/\s*\n\s*/g, ': '), d: item.until });
         mark = badge(T('waitDays', { n: item.days }), look);
       } else if (item.kind === 'lateStart') {
         sub = T('startLine', { d: item.start });

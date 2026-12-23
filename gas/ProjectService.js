@@ -149,7 +149,7 @@ function myTaskProjectVisible_(
 ) {
 
   if (
-    !myTaskCanReadProject_(
+    !myTaskCanViewProject_(
       user,
       project
     )
@@ -313,7 +313,7 @@ function getMyTaskProjectOptions() {
     function(project) {
       return !closed.includes(project.ID_Status) &&
         !trash[String(project.ID_Project || '').trim()] &&
-        myTaskCanReadProject_(user, project);
+        myTaskCanViewProject_(user, project);
     },
     myTaskParallelValue_(reads[0])
   );
@@ -793,7 +793,7 @@ function getMyTaskProjectDetail(
 
     project.ID_Project !== projectId ||
 
-    !myTaskCanReadProject_(
+    !myTaskCanViewProject_(
       user,
       project
     )
@@ -817,16 +817,12 @@ function getMyTaskProjectDetail(
 
     function(task) {
 
-      return (
+      if (task.ID_Project !== projectId) return false;
 
-        task.ID_Project === projectId &&
+      // Listed for everyone (name, person, status); opened only by its own people
+      if (!myTaskCanReadTask_(user, task)) task.locked = true;
 
-        myTaskCanReadTask_(
-          user,
-          task
-        )
-
-      );
+      return true;
 
     },
 
@@ -889,7 +885,11 @@ function getMyTaskProjectDetail(
     permissions: {
 
       canEdit:
-        myTaskCanManageProject_(user)
+        myTaskCanManageProject_(user),
+
+      // Comments are written by the project's own people
+      canComment:
+        myTaskCanReadProject_(user, project)
 
     }
 
