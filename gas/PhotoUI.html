@@ -1,0 +1,433 @@
+<!-- Pictures on a task (TaskPhotoService.js, SQL 020): the row of pictures in the task window,
+     the small pictures on the Presentation page, and the large view.
+     Before SQL 020 nothing of this is shown. -->
+<style>
+.c-photos { margin: 14px 0 18px; }
+.c-photos[hidden] { display: none; }
+.c-photos h3 { margin: 0 0 8px; font-size: 14px; }
+.c-photos h3 small { color: #636366; font-weight: 500; }
+.c-photo-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+#entityDetailDialog :is(.c-photo, .c-photo-add) { position: relative; width: 100%; min-width: 0; min-height: 0; aspect-ratio: 4 / 3; margin: 0; padding: 0; overflow: hidden; background: #f2f2f7; border: 1px solid #e5e5ea; border-radius: 10px; cursor: pointer; }
+.c-photo img, .c-strip img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#entityDetailDialog .c-photo:hover { border-color: #aeaeb2; }
+#entityDetailDialog .c-photo-add { display: flex; align-items: center; justify-content: center; color: var(--primary); background: #ffffff; border: 1px dashed var(--primary); font-size: 13px; font-weight: 700; }
+#entityDetailDialog .c-photo-add:hover { background: #f0f7ff; }
+.c-photo.is-busy { cursor: progress; }
+.c-photo.is-busy img { opacity: .45; }
+.c-photo.is-busy::after { content: ""; position: absolute; inset: 0; width: 22px; height: 22px; margin: auto; border: 3px solid #c7c7cc; border-top-color: var(--primary); border-radius: 50%; animation: cPhotoTurn .8s linear infinite; }
+@keyframes cPhotoTurn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .c-photo.is-busy::after { animation: none; } }
+.c-photos-done { margin: 14px 0 2px; }
+.c-photos-done h3 { font-size: 13.5px; }
+.c-photos-done .c-photo-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#timeDialog :is(.c-photo, .c-photo-add) { aspect-ratio: 4 / 3; min-height: 0; padding: 0; border-radius: 10px; }
+#timeDialog .c-photo { position: relative; min-width: 0; overflow: hidden; cursor: default; background: #f2f2f7; border: 1px solid #e5e5ea; }
+#timeDialog .c-photo-add { display: flex; align-items: center; justify-content: center; width: 100%; margin: 0; color: var(--primary); background: #ffffff; border: 1px dashed var(--primary); font-size: 13px; font-weight: 700; }
+#timeDialog .c-photo-add:only-child { grid-column: 1 / -1; aspect-ratio: auto; height: 58px; }
+#timeDialog .c-photo-off { position: absolute; top: 4px; right: 4px; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; min-width: 0; min-height: 0; padding: 0; color: #ffffff; background: rgba(28, 28, 30, .78); border: 0; border-radius: 50%; font-size: 13px; line-height: 1; }
+.c-photos p { margin: 7px 0 0; color: #636366; font-size: 12px; }
+@media (max-width: 560px) { .c-photo-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Presentation page: small; presenting: large */
+.c-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.c-strip-pic { flex: none; width: 56px; height: 42px; min-height: 0; padding: 0; overflow: hidden; background: #f2f2f7; border: 1px solid #e5e5ea; border-radius: 6px; cursor: zoom-in; }
+.c-strip-pic:hover { border-color: var(--primary); }
+.c-strip.is-large { gap: 12px; margin-top: 12px; }
+.c-strip.is-large .c-strip-pic { width: 190px; height: 142px; border-radius: 10px; }
+@media (max-width: 760px) { .c-strip.is-large .c-strip-pic { width: 130px; height: 98px; } }
+
+/* large view */
+.c-photo-view { width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 0; color: #ffffff; background: #1c1c1e !important; border: 0; border-radius: 0 !important; }
+.c-photo-view[open] { display: flex; flex-direction: column; }
+.c-photo-bar { display: flex; flex: none; align-items: center; gap: 10px; padding: 12px 16px; font-size: 14px; }
+.c-photo-bar > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.c-photo-view button { min-height: 42px; padding: 0 16px; color: #ffffff; background: #3a3a3c; border: 0; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.c-photo-view button:hover:not(:disabled) { background: #545458; }
+.c-photo-view button:disabled { opacity: .35; cursor: default; }
+.c-photo-view button.is-delete { background: #b42318; }
+.c-photo-stage { display: flex; flex: 1; align-items: center; gap: 12px; min-height: 0; padding: 0 16px 16px; }
+.c-photo-stage figure { display: flex; flex: 1; align-items: center; justify-content: center; min-width: 0; height: 100%; margin: 0; }
+.c-photo-stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
+@media (max-width: 760px) {
+  .c-photo-stage { flex-wrap: wrap; justify-content: center; padding: 0 0 12px; }
+  .c-photo-stage figure { order: -1; flex: 0 0 100%; height: calc(100% - 58px); }
+}
+</style>
+<script>
+window.MyTaskPhotos = (() => {
+  const TEXT = {
+    title: ['รูปภาพงาน', 'Pictures', '写真'],
+    doneTitle: ['รูปผลงาน', 'Pictures of the result', '完了の写真'],
+    optional: ['ไม่บังคับ', 'optional', '任意'],
+    doneHelp: ['เลือกไฟล์ ถ่ายจากมือถือ หรือกด Ctrl+V', 'Choose a file, take a photo, or press Ctrl+V', 'ファイルを選ぶ、撮影する、または Ctrl+V'],
+    off: ['เอารูปนี้ออก', 'Remove this picture', 'この写真を外す'],
+    add: ['+ เพิ่มรูป', '+ Add picture', '+ 写真を追加'],
+    help: ['เลือกไฟล์ ถ่ายจากมือถือ หรือกด Ctrl+V วางรูปที่แคปมา', 'Choose a file, take a photo on your phone, or press Ctrl+V to paste a screenshot', 'ファイルを選ぶ、スマホで撮る、または Ctrl+V でスクリーンショットを貼り付け'],
+    full: ['ครบ {n} รูปแล้ว ลบรูปเก่าก่อนถึงจะเพิ่มได้', 'This task already has {n} pictures. Delete one to add another.', '写真は {n} 枚までです。追加するには先に 1 枚削除してください。'],
+    some: ['ใส่ได้อีก {n} รูป รูปที่เกินไม่ได้เพิ่ม', 'Only {n} more fit. The rest were not added.', 'あと {n} 枚まで追加できます。残りは追加されませんでした。'],
+    added: ['เพิ่มรูปแล้ว', 'Picture added', '写真を追加しました'],
+    bad: ['เปิดไฟล์นี้เป็นรูปไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG', 'This file cannot be opened as a picture. Try a JPG or PNG file.', 'このファイルは写真として開けません。JPG か PNG をお試しください。'],
+    failed: ['เพิ่มรูปไม่สำเร็จ ลองอีกครั้ง', 'The picture was not added. Try again.', '写真を追加できませんでした。もう一度お試しください。'],
+    del: ['ลบรูป', 'Delete picture', '写真を削除'],
+    sure: ['ยืนยันลบ', 'Confirm delete', '削除を確定'],
+    deleted: ['ลบรูปแล้ว', 'Picture deleted', '写真を削除しました'],
+    delFailed: ['ลบรูปไม่สำเร็จ ลองอีกครั้ง', 'The picture was not deleted. Try again.', '写真を削除できませんでした。もう一度お試しください。'],
+    prev: ['ก่อนหน้า', 'Previous', '前へ'],
+    next: ['ถัดไป', 'Next', '次へ'],
+    close: ['ปิด', 'Close', '閉じる'],
+    open: ['เปิดรูปที่ {n}', 'Open picture {n}', '写真 {n} を開く'],
+    gone: ['เปิดรูปนี้ไม่ได้ ปิดแล้วเปิดหน้านี้ใหม่', 'This picture cannot be shown. Close it and open the page again.', 'この写真を表示できません。閉じてページを開き直してください。']
+  };
+  const LARGE = 1600;
+  const SMALL = 360;
+  const LARGE_CHARS = 1300000;   // about 0.97 MB of picture (the server takes 1000 KB)
+  const SMALL_CHARS = 100000;
+
+  // The open task: { id, max, canAdd, photos }, and the pictures on their way up
+  let now = null;
+  let waiting = [];
+  let sending = false;
+  let missing = false;           // SQL 020 is not installed
+  const shown = new Map();       // pictures of the Presentation page, by id
+
+  const tx = (key, n) => TEXT[key][{ TH: 0, EN: 1, JP: 2 }[App.language] || 0].replace('{n}', n);
+  const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const byId = id => document.getElementById(id);
+
+  // ---------- the task window ----------
+  async function open(taskId) {
+    now = taskId ? { id: taskId, photos: null } : null;
+    if (!taskId || missing) return;
+    try {
+      const result = await callServer('getMyTaskPhotos', taskId);
+      if (!now || now.id !== taskId) return;
+      if (result && result.error === 'PHOTOS_NOT_INSTALLED') missing = true;
+      take(taskId, result);
+    } catch (error) {
+      console.warn('Pictures not loaded', error);
+    }
+  }
+
+  function take(taskId, result) {
+    if (!result || result.success !== true || !now || now.id !== taskId) return;
+    now = { id: taskId, max: result.max, canAdd: result.canAdd === true, photos: result.photos || [] };
+    draw();
+  }
+
+  function mine() {
+    return waiting.filter(item => now && item.taskId === now.id);
+  }
+
+  function draw() {
+    const box = byId('dtPhotos');
+    if (!box) return;
+    const ready = Boolean(now && now.photos);
+    const busy = mine();
+    const total = ready ? now.photos.length + busy.length : 0;
+    box.hidden = !ready || (!total && !now.canAdd);
+    if (box.hidden) { box.innerHTML = ''; return; }
+    const room = now.canAdd && total < now.max;
+    box.innerHTML = `<h3>${esc(tx('title'))} <small>${total}/${now.max}</small></h3>
+      <div class="c-photo-row">${now.photos.map((photo, index) =>
+        `<button type="button" class="c-photo" data-photo-open="${index}" aria-label="${esc(tx('open', index + 1))}"><img src="${esc(photo.thumb)}" alt=""></button>`).join('')}
+        ${busy.map(item => `<div class="c-photo is-busy"><img src="${item.thumb}" alt=""></div>`).join('')}
+        ${room ? `<button type="button" class="c-photo-add" id="dtPhotoAdd">${esc(tx('add'))}</button>` : ''}</div>
+      ${room ? `<input type="file" id="dtPhotoFile" accept="image/*" multiple hidden><p>${esc(tx('help'))}</p>`
+        : now.canAdd ? `<p>${esc(tx('full', now.max))}</p>` : ''}`;
+    if (room) {
+      byId('dtPhotoAdd').addEventListener('click', () => byId('dtPhotoFile').click());
+      byId('dtPhotoFile').addEventListener('change', event => add(Array.from(event.target.files || [])));
+    }
+  }
+
+  // ---------- adding ----------
+  // The browser makes the picture small first: a phone photo of 5 MB becomes about 0.3 MB
+  function shrink(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      const jpeg = (size, quality) => {
+        const scale = Math.min(1, size / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/jpeg', quality);
+      };
+      const fit = (size, limit) => {
+        let quality = .82;
+        let data = jpeg(size, quality);
+        while (data.length > limit && size > 200) {
+          if (quality > .55) quality -= .12; else size = Math.round(size * .8);
+          data = jpeg(size, quality);
+        }
+        return data;
+      };
+      img.onload = () => {
+        try {
+          if (!img.naturalWidth || !img.naturalHeight) throw new Error('INVALID_IMAGE');
+          resolve({ image: fit(LARGE, LARGE_CHARS), thumb: fit(SMALL, SMALL_CHARS) });
+        } catch (error) { reject(error); }
+        URL.revokeObjectURL(url);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('INVALID_IMAGE')); };
+      img.src = url;
+    });
+  }
+
+  async function add(files) {
+    if (!now || !now.photos || !now.canAdd || !files.length) return;
+    const taskId = now.id;
+    const room = now.max - now.photos.length - mine().length;
+    if (room <= 0) { notify(tx('full', now.max), 'error'); return; }
+    if (files.length > room) notify(tx('some', room), 'error');
+    for (const file of files.slice(0, room)) {
+      try {
+        waiting.push(Object.assign({ taskId }, await shrink(file)));
+        draw();
+      } catch (error) {
+        notify(tx('bad'), 'error');
+      }
+    }
+    send();
+  }
+
+  // One at a time, also when the window was closed or another task was opened
+  async function send() {
+    if (sending) return;
+    sending = true;
+    let done = 0;
+    let added = 0;
+    while (waiting.length) {
+      const item = waiting[0];
+      let result = null;
+      try {
+        result = await callServer('addMyTaskPhoto', item.taskId, { image: item.image, thumb: item.thumb });
+      } catch (error) {
+        console.error(error);
+      }
+      waiting.shift();
+      if (result && result.success === true) {
+        added += 1;
+        if (!item.quiet) done += 1;
+        take(item.taskId, result);
+      } else {
+        const full = result && result.error === 'TOO_MANY_PHOTOS';
+        notify(full ? tx('full', 5) : tx('failed'), 'error');
+        // Somebody else filled it, or it was saved but the answer was lost: read again
+        if (now && now.id === item.taskId) open(item.taskId);
+      }
+      draw();
+    }
+    sending = false;
+    if (done) notify(tx('added'));
+    if (added) changed();
+  }
+
+  // Leaving the page now would lose pictures that are still on their way
+  window.addEventListener('beforeunload', event => { if (waiting.length) event.preventDefault(); });
+
+  // ---------- the "task done" window ----------
+  // Pictures chosen here are only kept in the page; "save and close the task" sends them.
+  let finish = null;             // { id, max, canAdd, photos, picks, working }
+
+  async function doneOpen(taskId) {
+    finish = taskId && !missing ? { id: taskId, max: 5, canAdd: true, photos: [], picks: [], working: Promise.resolve() } : null;
+    drawDone();
+    if (!finish) return;
+    const mineNow = finish;
+    let result = null;
+    try {
+      result = now && now.id === taskId && now.photos ? Object.assign({ success: true }, now) : await callServer('getMyTaskPhotos', taskId);
+    } catch (error) {
+      console.warn('Pictures not loaded', error);
+    }
+    if (finish !== mineNow) return;
+    if (result && result.error === 'PHOTOS_NOT_INSTALLED') missing = true;
+    if (result && (result.success !== true || !result.canAdd)) finish = null;
+    else if (result) {
+      finish.max = result.max;
+      finish.photos = result.photos || [];
+      finish.picks.length = Math.min(finish.picks.length, Math.max(0, finish.max - finish.photos.length - onTheWay(taskId)));
+    }
+    drawDone();
+  }
+
+  const onTheWay = taskId => waiting.filter(item => item.taskId === taskId).length;
+
+  function drawDone() {
+    const box = byId('timePhotos');
+    box.hidden = !finish;
+    if (!finish) { box.innerHTML = ''; return; }
+    const total = finish.photos.length + onTheWay(finish.id) + finish.picks.length;
+    const room = total < finish.max;
+    box.innerHTML = `<h3>${esc(tx('doneTitle'))} <small>${total ? total + '/' + finish.max + ' · ' : ''}${esc(tx('optional'))}</small></h3>
+      <div class="c-photo-row">${finish.photos.map(photo => `<div class="c-photo"><img src="${esc(photo.thumb)}" alt=""></div>`).join('')}
+        ${finish.picks.map((pick, index) => `<div class="c-photo"><img src="${pick.thumb}" alt=""><button type="button" class="c-photo-off" data-pick-off="${index}" aria-label="${esc(tx('off'))}" title="${esc(tx('off'))}">✕</button></div>`).join('')}
+        ${room ? `<button type="button" class="c-photo-add" id="timePhotoAdd">${esc(tx('add'))}</button>` : ''}</div>
+      ${room ? `<input type="file" id="timePhotoFile" accept="image/*" multiple hidden>` : ''}<p>${esc(room ? tx('doneHelp') : tx('full', finish.max))}</p>`;
+    box.querySelectorAll('[data-pick-off]').forEach(button => button.addEventListener('click', () => {
+      finish.picks.splice(Number(button.dataset.pickOff), 1);
+      drawDone();
+    }));
+    if (room) {
+      byId('timePhotoAdd').addEventListener('click', () => byId('timePhotoFile').click());
+      byId('timePhotoFile').addEventListener('change', event => pick(Array.from(event.target.files || [])));
+    }
+  }
+
+  function pick(files) {
+    const target = finish;
+    if (!target) return;
+    target.working = target.working.then(async () => {
+      const room = target.max - target.photos.length - onTheWay(target.id) - target.picks.length;
+      if (files.length > room) notify(room > 0 ? tx('some', room) : tx('full', target.max), 'error');
+      for (const file of files.slice(0, Math.max(0, room))) {
+        try {
+          target.picks.push(await shrink(file));
+          if (finish === target) drawDone();
+        } catch (error) {
+          notify(tx('bad'), 'error');
+        }
+      }
+    });
+  }
+
+  // keep: the task is being closed; otherwise the chosen pictures are dropped
+  async function doneClose(keep) {
+    const target = finish;
+    finish = null;
+    if (!target || !keep) return;
+    await target.working;        // a picture may still be getting smaller
+    target.picks.forEach(item => waiting.push(Object.assign({ taskId: target.id, quiet: true }, item)));
+    if (target.picks.length) { draw(); send(); }
+  }
+
+  // The Presentation page shows the same pictures
+  function changed() {
+    if (App.view === 'yesterday' && window.MyTaskPages) MyTaskPages.yesterday();
+  }
+
+  // Ctrl+V anywhere in the open task window. Copied text (also with a picture of it, as Excel does) stays text.
+  document.addEventListener('paste', event => {
+    const dialog = byId('entityDetailDialog');
+    const view = byId('photoView');
+    const doneWindow = byId('timeDialog');
+    const closing = Boolean(finish && doneWindow && doneWindow.open);
+    if (!event.clipboardData || (view && view.open)) return;
+    if (!closing && (!dialog || !dialog.open || !now || !now.photos || !now.canAdd)) return;
+    const files = Array.from(event.clipboardData.files || []).filter(file => /^image\//.test(file.type));
+    if (!files.length || event.clipboardData.getData('text/plain')) return;
+    // Pasting into a small window on top (e.g. the reason for waiting) is not for the task
+    const own = event.target.closest && event.target.closest('dialog');
+    if (own && own !== (closing ? doneWindow : dialog)) return;
+    event.preventDefault();
+    if (closing) pick(files); else add(files);
+  });
+
+  // ---------- Presentation page ----------
+  function strip(photos, large) {
+    if (!photos || !photos.length) return '';
+    const key = photos[0].id;
+    shown.set(key, photos);
+    const tag = large ? 'button type="button"' : 'span';
+    return `<span class="c-strip ${large ? 'is-large' : ''}">${photos.map((photo, index) =>
+      `<${tag} class="c-strip-pic" data-photo-set="${esc(key)}" data-photo-at="${index}"${large ? ` aria-label="${esc(tx('open', index + 1))}"` : ''}><img src="${esc(photo.thumb)}" alt="" loading="lazy"></${large ? 'button' : 'span'}>`).join('')}</span>`;
+  }
+
+  // First of all listeners: a click on a picture must not open the task under it
+  document.addEventListener('click', event => {
+    const pic = event.target.closest && event.target.closest('[data-photo-set]');
+    const own = event.target.closest && event.target.closest('[data-photo-open]');
+    if (!pic && !own) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (own) look(now.photos, Number(own.dataset.photoOpen), now.id);
+    else look(shown.get(pic.dataset.photoSet) || [], Number(pic.dataset.photoAt), '');
+  }, true);
+
+  // ---------- large view ----------
+  let viewing = null;
+
+  function look(photos, index, taskId) {
+    if (!photos.length) return;
+    let box = byId('photoView');
+    if (!box) {
+      box = document.createElement('dialog');
+      box.id = 'photoView';
+      box.className = 'c-photo-view';
+      box.addEventListener('keydown', event => {
+        if (event.key === 'ArrowRight') step(1);
+        if (event.key === 'ArrowLeft') step(-1);
+      });
+      box.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button) { if (event.target.tagName === 'FIGURE') box.close(); return; }
+        if (button.dataset.go) step(Number(button.dataset.go));
+        else if (button.classList.contains('is-delete')) remove(button);
+        else box.close();
+      });
+      box.addEventListener('close', () => { box.innerHTML = ''; viewing = null; });
+      document.body.appendChild(box);
+    }
+    viewing = { photos, index, taskId, sure: false };
+    drawView();
+    if (!box.open) box.showModal();
+    box.tabIndex = -1;
+    box.focus();
+  }
+
+  function step(by) {
+    if (!viewing) return;
+    const next = viewing.index + by;
+    if (next < 0 || next >= viewing.photos.length) return;
+    viewing.index = next;
+    viewing.sure = false;
+    drawView();
+    byId('photoView').focus();
+  }
+
+  function drawView() {
+    const box = byId('photoView');
+    const { photos, index, taskId, sure } = viewing;
+    const photo = photos[index];
+    const locale = { TH: 'th-TH-u-ca-gregory', EN: 'en-GB', JP: 'ja-JP' }[App.language] || 'en-GB';
+    const when = photo.date ? new Date(photo.date).toLocaleString(locale, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+    box.innerHTML = `<div class="c-photo-bar"><span>${index + 1} / ${photos.length} &nbsp; ${esc(personName(photo.by))} &nbsp; ${esc(when)}</span>
+        ${taskId && photo.canDelete ? `<button type="button" class="is-delete">${esc(tx(sure ? 'sure' : 'del'))}</button>` : ''}
+        <button type="button">✕ ${esc(tx('close'))}</button></div>
+      <div class="c-photo-stage">${photos.length > 1 ? `<button type="button" data-go="-1" ${index ? '' : 'disabled'} aria-label="${esc(tx('prev'))}">◀</button>` : ''}
+        <figure><img src="${esc(photo.url)}" alt=""></figure>
+        ${photos.length > 1 ? `<button type="button" data-go="1" ${index < photos.length - 1 ? '' : 'disabled'} aria-label="${esc(tx('next'))}">▶</button>` : ''}</div>`;
+    box.querySelector('figure img').addEventListener('error', event => { event.target.replaceWith(tx('gone')); });
+  }
+
+  // Two presses: "delete picture", then "confirm delete"
+  async function remove(button) {
+    if (!viewing.sure) { viewing.sure = true; button.textContent = tx('sure'); return; }
+    const taskId = viewing.taskId;
+    const photo = viewing.photos[viewing.index];
+    button.disabled = true;
+    let ok = false;
+    try {
+      const result = await callServer('deleteMyTaskPhoto', photo.id);
+      ok = Boolean(result) && (result.success === true || result.error === 'PHOTO_NOT_FOUND');
+    } catch (error) {
+      console.error(error);
+    }
+    if (ok && now && now.id === taskId && now.photos) {
+      now.photos = now.photos.filter(other => other.id !== photo.id);
+      draw();
+    }
+    if (byId('photoView').open) byId('photoView').close();
+    notify(tx(ok ? 'deleted' : 'delFailed'), ok ? undefined : 'error');
+    if (ok) changed();
+  }
+
+  return { open, draw, strip, doneOpen, doneClose };
+})();
+</script>

@@ -429,7 +429,7 @@ function myTaskApplyProject_(result, projectId, user) {
 
   result.projectSaved = false;
 
-  if (projectId.length > 200) {
+  if (projectId.length > 200 || myTaskProjectTrashSet_()[projectId]) {
     result.projectError = 'PROJECT_NOT_FOUND';
     return result;
   }

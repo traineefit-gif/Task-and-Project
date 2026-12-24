@@ -11,7 +11,7 @@ const ALLOWED = new Set([
   'getMasterData', 'getMyTaskActivity', 'getMyTaskBoard', 'getMyTaskComments',
   'getMyTaskCurrentUser', 'getMyTaskDashboard', 'getMyTaskDetail', 'getMyTaskExtras',
   'getMyTaskList', 'getMyTaskPeople', 'getMyTaskProjectDetail', 'getMyTaskProjectList', 'getMyTaskProjectMasterData',
-  'getMyTaskStaffPhotos', 'getMyTaskTeamOverview', 'getMyTaskDailySummary', 'getMyTaskTeamDailySummary', 'listMyTaskTemplates', 'saveMyTaskTemplate',
+  'getMyTaskStaffPhotos', 'getMyTaskTeamOverview', 'getMyTaskDailySummary', 'getMyTaskTeamDailySummary', 'getMyTaskPhotos', 'addMyTaskPhoto', 'deleteMyTaskPhoto', 'getMyTaskProjectChecklists', 'addMyTaskProjectChecklist', 'setMyTaskProjectCheck', 'deleteMyTaskProjectChecklist', 'setMyTaskCheck', 'listMyTaskTemplates', 'saveMyTaskTemplate',
   'getMyTaskAdminData', 'getMyTaskAdminLog', 'saveMyTaskStaff', 'saveMyTaskStaffPhoto',
   'getMyTaskProjectTrash', 'deleteMyTaskProject', 'restoreMyTaskProject', 'purgeMyTaskProject', 'setMyTaskWaitingUntil', 'extendMyTaskWaiting', 'saveMyTaskMasterItem', 'saveMyTaskSetting',
   'saveMyTaskTemplateFromTask', 'updateMyTask', 'updateMyTaskExtra',

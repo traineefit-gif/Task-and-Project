@@ -2927,6 +2927,9 @@ async function submitTodayAdd(event) {
   if (!App.user || App.saving) return;
   const name = $('todayTaskName').value.trim();
   if (!name || name.length > 300) return;
+  // Every new task: which project? (null = closed without choosing, nothing is made)
+  const projectId = await window.MyTaskPickers.ask($('todayTaskName'));
+  if (projectId === null || App.saving) return;
   App.saving = true;
   $('todayTaskName').disabled = true;
   $('todayAddButton').disabled = true;
@@ -2939,9 +2942,11 @@ async function submitTodayAdd(event) {
         priorityId: 'P02',
         categoryId: 'C03',
         startDate: todayDate(),
-        dueDate: ''
+        dueDate: '',
+        projectId
       })
     );
+    window.MyTaskPickers.warn(created);
     $('todayTaskName').value = '';
     // Short page: a task added here is being worked on now: In progress, so it stays on this page
     let started = true;
@@ -3398,6 +3403,10 @@ async function submitColumnAdd(form) {
   const name = input.value.trim();
   if (!name || name.length > 300) return;
 
+  // Every new task: which project? (null = closed without choosing, nothing is made)
+  const projectId = await window.MyTaskPickers.ask(input);
+  if (projectId === null || App.saving) return;
+
   let reason = '';
   if (target === STATUS.WAITING) {
     reason = typeof window.requestWaitingReason === 'function'
@@ -3413,8 +3422,9 @@ async function submitColumnAdd(form) {
   input.disabled = true;
   try {
     const created = requireSuccess(await callServer('createMyTask', {
-      taskName: name, taskDetail: '', priorityId: 'P02', categoryId: 'C03', startDate: todayDate(), dueDate: ''
+      taskName: name, taskDetail: '', priorityId: 'P02', categoryId: 'C03', startDate: todayDate(), dueDate: '', projectId
     }));
+    window.MyTaskPickers.warn(created);
     if (target === STATUS.ONGOING || target === STATUS.COMPLETED) {
       requireSuccess(await callServer('updateMyTaskStatus', created.taskId, target));
     }

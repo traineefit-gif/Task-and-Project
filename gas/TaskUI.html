@@ -776,7 +776,7 @@
     <div>
       <h2 data-mt="createTitle">สร้างงานใหม่</h2>
       <div class="mt-muted" data-mt="createSubtitle">
-        จำเป็นแค่ชื่องาน ช่องอื่นเว้นว่างได้ และแก้ทีหลังได้ในรายละเอียดการ์ด
+        จำเป็นแค่ชื่องานกับโปรเจกต์ ช่องอื่นเว้นว่างได้ และแก้ทีหลังได้ในรายละเอียดการ์ด
       </div>
     </div>
     <button type="button" id="ctClose" class="c-create-close"
@@ -875,9 +875,9 @@
         </div>
 
         <div class="mt-field">
-          <label><span data-mt="project">โปรเจกต์</span><button type="button" class="c-tip" data-tip aria-label="ไม่บังคับ · พิมพ์ค้นหาได้ · โปรเจกต์ที่มีงานมากที่สุดอยู่บนสุด · มีเฉพาะโปรเจกต์ที่คุณเกี่ยวข้องและยังไม่ปิด" data-mt-aria="helpProject"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpProject">ไม่บังคับ · พิมพ์ค้นหาได้ · โปรเจกต์ที่มีงานมากที่สุดอยู่บนสุด · มีเฉพาะโปรเจกต์ที่คุณเกี่ยวข้องและยังไม่ปิด</span></button></label>
+          <label><span data-mt="project">โปรเจกต์</span><span class="c-req">*</span><button type="button" class="c-tip" data-tip aria-label="ต้องเลือกทุกงาน · งานที่ไม่ใช่ของโปรเจกต์ไหน ให้เลือก “ไม่อยู่ในโปรเจกต์” · พิมพ์ค้นหาได้" data-mt-aria="helpProject"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpProject">ต้องเลือกทุกงาน · งานที่ไม่ใช่ของโปรเจกต์ไหน ให้เลือก “ไม่อยู่ในโปรเจกต์” · พิมพ์ค้นหาได้</span></button></label>
           <button type="button" class="c-fake-select c-person-btn" id="ctProjectBtn" aria-haspopup="listbox">
-            <span id="ctProjectName" class="c-pick-name">— ไม่มี —</span>
+            <span id="ctProjectName" class="c-pick-name">เลือกโปรเจกต์</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </button>
           <label for="ctCategory" data-mt="category" class="c-sub-label">ประเภทงาน</label>
@@ -1058,6 +1058,8 @@
       <label><input type="number" id="timeCustomH" min="0" max="168" step="1" inputmode="numeric" placeholder="0"> <span data-mt="hoursUnit">ชั่วโมง</span></label>
       <label><input type="number" id="timeCustomM" min="0" max="59" step="1" inputmode="numeric" placeholder="0"> <span data-mt="minutesUnit">นาที</span></label>
     </div>
+    <!-- Pictures of the result, only when a task is done: PhotoUI.html -->
+    <section class="c-photos c-photos-done" id="timePhotos" hidden></section>
     <div class="c-sheet-foot">
       <button type="button" id="timeSkip">ยกเลิก</button>
       <button type="button" class="primary c-btn-green" id="timeSave">บันทึกและปิดงาน</button>
@@ -1358,9 +1360,9 @@
     ],
 
     createSubtitle: [
-      'จำเป็นแค่ชื่องาน ช่องอื่นเว้นว่างได้ และแก้ทีหลังได้ในรายละเอียดการ์ด',
-      'Only the task name is required. Leave the rest blank and edit it later in card details',
-      '必須はタスク名だけ。ほかは空欄でもよく、あとからカード詳細で編集できます'
+      'จำเป็นแค่ชื่องานกับโปรเจกต์ ช่องอื่นเว้นว่างได้ และแก้ทีหลังได้ในรายละเอียดการ์ด',
+      'Only the task name and the project are required. Leave the rest blank and edit it later in card details',
+      '必須はタスク名とプロジェクトだけ。ほかは空欄でもよく、あとからカード詳細で編集できます'
     ],
 
     subtaskTitle: [
@@ -1686,11 +1688,15 @@
     pickDone: ['เสร็จ', 'Done', '完了'],
     handOverNote: ['ถ้าเลือกคนอื่น คุณจะอยู่ในผู้เกี่ยวข้อง และแก้ไขงานนี้ไม่ได้อีก', 'If you pick someone else, you become a watcher and can no longer edit this task', '他の人を選ぶと、あなたは関係者になり、このタスクを編集できなくなります'],
     helpPriority: ['เลือก สูง ปานกลาง หรือ ต่ำ', 'Pick High, Medium or Low', '高・中・低から選択'],
-    helpProject: ['ไม่บังคับ · พิมพ์ค้นหาได้ · เลือกได้ทุกโปรเจกต์ที่ยังไม่ปิด · โปรเจกต์ที่มีงานมากที่สุดอยู่บนสุด', 'Optional · type to search · any open project · busiest projects first', '任意・検索可・未完了のすべてのプロジェクト・タスクの多い順'],
+    helpProject: ['ต้องเลือกทุกงาน · งานที่ไม่ใช่ของโปรเจกต์ไหน ให้เลือก “ไม่อยู่ในโปรเจกต์” · พิมพ์ค้นหาได้', 'Every task needs a choice · for work outside any project choose “Not in a project” · type to search', '必ず選択してください · どのプロジェクトにも属さない場合は「プロジェクトなし」 · 検索できます'],
     helpSubtasks: ['ไม่บังคับ · ใช้เทมเพลตเพื่อเพิ่มหลายงานพร้อมกัน', 'Optional · use a template to add several at once', '任意・テンプレートでまとめて追加'],
     aiCreateNote: ['หลังสร้าง AI จะแปลชื่องานและเสนอค่าให้ช่องที่ว่าง (RULE-11) — ยังไม่เปิดใช้งาน', 'After you create it, AI translates it and suggests values for blank fields (RULE-11) — not available yet', '作成後、AIが翻訳し空欄の値を提案します（RULE-11）— まだ使えません'],
     voiceInput: ['ป้อนด้วยเสียง', 'Voice Input', '音声入力'],
     notReady: ['ยังไม่เปิดใช้งาน', 'Not Available Yet', 'まだ使えません'],
+    chooseProject: ['เลือกโปรเจกต์', 'Choose a project', 'プロジェクトを選択'],
+    noProject: ['ไม่อยู่ในโปรเจกต์', 'Not in a project', 'プロジェクトなし'],
+    needProject: ['เลือกโปรเจกต์ก่อน ถ้าไม่ใช่งานของโปรเจกต์ เลือก “ไม่อยู่ในโปรเจกต์”', 'Choose a project first. If it is not project work, choose “Not in a project”.', '先にプロジェクトを選んでください。該当しない場合は「プロジェクトなし」を選びます。'],
+    askProjectNote: ['เลือกแล้วสร้างงานทันที', 'The task is created as soon as you choose', '選ぶとすぐにタスクが作成されます'],
     noneProject: ['— ไม่มี —', '— None —', '— なし —'],
     addSubtaskType: ['+ เพิ่มงานย่อย (พิมพ์แล้วกด Enter)', '+ Add subtask (type, then Enter)', '+ サブタスクを追加（入力してEnter）'],
     remove: ['ลบออก', 'Remove', '削除'],
@@ -2261,8 +2267,9 @@
       );
 
     // Project box: open projects the user can read (a subtask follows its main task)
+    // null = not chosen yet (it must be chosen), '' = not in a project
     el('ctProjectBtn').disabled = subtask;
-    UI.newProject = '';
+    UI.newProject = null;
     UI.newProjectType = '';
     el('ctProjectTypeField').hidden = subtask || !(UI.projectTypes || []).length;
     renderCreateProject();
@@ -2460,6 +2467,7 @@
       anchor.focus();
     }
     if (commit && opts && opts.onDone) opts.onDone(chosen.slice());
+    if (!commit && opts && opts.onCancel) opts.onCancel();
     // The field may have been drawn again: put the focus back on it
     if (anchor && !anchor.isConnected && anchor.id && el(anchor.id)) el(anchor.id).focus();
   }
@@ -2659,6 +2667,14 @@
 
       return;
 
+    }
+
+    if (!UI.parentId && UI.newProject === null) {
+      // Show the field and open its list right away
+      message('createTaskMessage', mt('needProject'), 'error');
+      el('ctProjectBtn').scrollIntoView({ block: 'center', behavior: 'instant' });
+      if (!picker.node) pickCreateProject();
+      return;
     }
 
     if (
@@ -3419,7 +3435,7 @@
   // Design C (ST-07): time tiles.
   // mode "done": resolves minutes, null (skip / not sure) or false (cancel)
   // mode "standard": resolves minutes, null (unknown) or false (cancel)
-  function openTimeDialog(mode, taskName, standardMinutes) {
+  function openTimeDialog(mode, taskName, standardMinutes, taskId) {
     return new Promise(resolve => {
       UI.timeResolver = resolve;
       UI.timeMode = mode;
@@ -3447,6 +3463,7 @@
           button.appendChild(tag);
         }
       });
+      window.MyTaskPhotos.doneOpen(mode === 'done' ? taskId : '');
       markTimeTiles();
       translateDialogs();
       el('timeDialog').showModal();
@@ -3472,6 +3489,7 @@
   function finishTime(value) {
     const resolve = UI.timeResolver;
     UI.timeResolver = null;
+    window.MyTaskPhotos.doneClose(value !== false);
     if (el('timeDialog').open) el('timeDialog').close();
     if (resolve) resolve(value);
   }
@@ -3483,8 +3501,9 @@
 
   function renderCreateProject() {
     const project = (UI.projectOptions || []).find(item => item.ID_Project === UI.newProject);
-    if (UI.newProject && UI.projectOptions && !project) UI.newProject = '';
-    el('ctProjectName').textContent = project ? createProjectLabel(project) : mt('noneProject');
+    if (UI.newProject && UI.projectOptions && !project) UI.newProject = null;
+    el('ctProjectName').textContent = project ? createProjectLabel(project)
+      : mt(UI.parentId || UI.newProject === '' ? 'noProject' : 'chooseProject');
     renderCreateProjectTypes();
   }
 
@@ -3501,7 +3520,7 @@
   function pickCreateProjectType(id) {
     UI.newProjectType = UI.newProjectType === id ? '' : id;
     const project = (UI.projectOptions || []).find(item => item.ID_Project === UI.newProject);
-    if (project && UI.newProjectType && String(project.ID_ProjectType || '') !== UI.newProjectType) UI.newProject = '';
+    if (project && UI.newProjectType && String(project.ID_ProjectType || '') !== UI.newProjectType) UI.newProject = null;
     closePersonPicker(false);
     renderCreateProject();
   }
@@ -3519,14 +3538,14 @@
     } finally {
       UI.projectLoading = false;
       if (el('createTaskDialog').open) renderCreateProject();
-      if (picker.node && picker.anchor === el('ctProjectBtn')) renderPicker();
+      if (picker.node && (picker.anchor === el('ctProjectBtn') || picker.opts.projects)) renderPicker();
     }
   }
 
   // Same list box as the people picker: type to search by project name or ID
   function pickCreateProject() {
     openPersonPicker(el('ctProjectBtn'), {
-      selected: [UI.newProject || ''],
+      selected: UI.newProject === null ? [] : [UI.newProject],
       label: mt('project'),
       search: mt('searchProject'),
       empty: mt('noProjectFound'),
@@ -3545,11 +3564,12 @@
             ? ' · ' + mt('openTasksN').replace('{n}', Number(project.openTasks)) : ''),
           words: [project.ID_Project, project.Project_Name, project.Project_Name_TrTH, project.Project_Name_TrEN, project.Project_Name_TrJP]
         })).filter(row => !text || row.words.some(part => String(part || '').toLowerCase().includes(text)));
-        return text ? rows : [{ value: '', name: mt('noneProject'), sub: '' }].concat(rows);
+        return text ? rows : [{ value: '', name: mt('noProject'), sub: '' }].concat(rows);
       },
       onDone: chosen => {
         UI.newProject = chosen[0] || '';
         renderCreateProject();
+        message('createTaskMessage', '');
       }
     });
   }
@@ -3559,10 +3579,13 @@
     person(anchor, opts) {
       openPersonPicker(anchor, Object.assign({ note: handOverNote(App.user && App.user.email) }, opts));
     },
-    async project(anchor, opts) {
-      if (!UI.projectOptions) await loadCreateProjects();
+    // opts: selected, onDone(id), note, none (label of "no project"; false = a project must be chosen)
+    project(anchor, opts) {
       openPersonPicker(anchor, {
-        selected: [opts.selected || ''],
+        projects: true,
+        note: opts.note || '',
+        loading: () => UI.projectLoading && !(UI.projectOptions || []).length,
+        selected: opts.selected === null ? [] : [opts.selected || ''],
         label: mt('project'),
         search: mt('searchProject'),
         empty: mt('noProjectFound'),
@@ -3575,10 +3598,32 @@
               ? ' · ' + mt('openTasksN').replace('{n}', Number(project.openTasks)) : ''),
             words: [project.ID_Project, project.Project_Name, project.Project_Name_TrTH, project.Project_Name_TrEN, project.Project_Name_TrJP]
           })).filter(row => !text || row.words.some(part => String(part || '').toLowerCase().includes(text)));
-          return text ? rows : [{ value: '', name: mt('noneProject'), sub: '' }].concat(rows);
+          const none = { value: '', name: opts.none || mt('noProject'), sub: '' };
+          if (opts.last && !text) {
+            // Quick adding: the project used last comes first (Enter takes it)
+            const at = rows.findIndex(row => row.value === UI.lastProject);
+            return (at > 0 ? rows.splice(at, 1).concat(none, rows) : at === 0 ? [rows[0], none].concat(rows.slice(1)) : [none].concat(rows));
+          }
+          return text || opts.none === false ? rows : [none].concat(rows);
         },
-        onDone: chosen => opts.onDone(chosen[0] || '')
+        onDone: chosen => opts.onDone(chosen[0] || ''),
+        onCancel: opts.onCancel
       });
+      // The list is read again each time: a project may have been closed or put in the trash
+      if (picker.node && !UI.projectLoading) loadCreateProjects();
+    },
+    // Quick adding: asks for the project under a field.
+    // Resolves to its ID, '' (not in a project) or null (closed without choosing)
+    ask(anchor) {
+      return new Promise(resolve => this.project(anchor, {
+        selected: null, last: true, note: mt('askProjectNote'),
+        onDone: id => { UI.lastProject = id; resolve(id); },
+        onCancel: () => resolve(null)
+      }));
+    },
+    // The task was made, but it could not be put in the project: say so
+    warn(result) {
+      if (result && result.projectSaved === false) notify(mt('projectNotSaved'), 'warning');
     },
     projectLabel(id) {
       const project = (UI.projectOptions || []).find(item => item.ID_Project === id);
@@ -3589,7 +3634,7 @@
   window.requestDoneTime = function(task, extra) {
     if (UI.timeResolver) return Promise.resolve(false);
     const info = extra || (typeof taskExtra === 'function' ? taskExtra(task) : {}) || {};
-    return openTimeDialog('done', localizedName(task, 'Task_Name'), info.standardMinutes);
+    return openTimeDialog('done', localizedName(task, 'Task_Name'), info.standardMinutes, task.ID_Task);
   };
 
 
@@ -3677,6 +3722,8 @@
 
     // Speed: comments + activity load at the same time as the detail
     if (type === 'task') loadFeed(1);
+    window.MyTaskPhotos.open(type === 'task' ? id : '');
+    window.MyTaskChecks.openProject(type === 'project' ? id : '');
 
     try {
 
@@ -3890,6 +3937,9 @@
 
     // ---- subtasks: a checklist (tick + name), add box ----
     const subRows = subtasks.map(sub => {
+      // A checklist line (SQL 021): pass / fail / N/A and a note, CheckUI.html
+      const check = (result.subtaskChecks || {})[sub.ID_Task];
+      if (check) return window.MyTaskChecks.row(sub, check, canTickSubtask(sub, task) && !closed && task.ID_Status !== STATUS.CANCEL);
       const subDone = sub.ID_Status === STATUS.COMPLETED;
       const canTick = canTickSubtask(sub, task) && !closed && !doneClosedFor(sub) &&
         [STATUS.NOT_START, STATUS.ONGOING, STATUS.COMPLETED].includes(sub.ID_Status);
@@ -3928,6 +3978,8 @@
       <textarea id="dtTaskDetail" class="c-detail-input c-detail-box" maxlength="10000" rows="2"
         placeholder="${esc(mt(editable ? 'detailPlaceholderEdit' : 'detailPlaceholder'))}" aria-label="${esc(mt('detail'))}"
         ${dis}>${esc(task.Task_Detail)}</textarea>
+      ${textValue(task.Task_Detail) && localizedName(task, 'Task_Detail') !== textValue(task.Task_Detail)
+        ? `<p class="c-tr-note">${esc(localizedName(task, 'Task_Detail'))}</p>` : ''}
 
       <div class="c-stepper ${otherStatus ? 'is-other' : ''}" role="group" aria-label="${esc(mt('status'))}">
         ${steps}
@@ -3959,6 +4011,9 @@
         <span>${esc(mt('aiNotReadyLong'))}</span>
       </div>
 
+      <!-- Pictures of the task: PhotoUI.html -->
+      <section class="c-photos" id="dtPhotos" hidden></section>
+
       ${allDone ? `
         <div class="c-parent-prompt">
           ${ringSvg(100, 64, 7, '#1f7a4a', done + '/' + total)}
@@ -3975,6 +4030,7 @@
       <section class="c-subtasks">
         <h3>${esc(mt('subtasks'))}
           ${total ? `<small>${done}/${total}${total - done ? ' · ' + esc(mt('subtasksLeft').replace('{n}', total - done)) : ''}</small>` : ''}</h3>
+        ${window.MyTaskChecks.summary(result)}
         <div class="c-sub-list">${subRows || `<p class="mt-muted">${esc(mt('noSubtasks'))}</p>`}</div>
         ${permissions.canCreateSubtask === true && !closed ? `
           <div class="c-add-inline">
@@ -4057,6 +4113,7 @@
     `;
 
     bindTaskDetail(task, extra, editable);
+    window.MyTaskPhotos.draw();
 
     // Subtask times come from the extras API (not in the detail payload)
     loadSubtaskMinutes(subtasks);
@@ -4403,6 +4460,14 @@
     }
   }
 
+  // For CheckUI.html: the open task, and drawing it again after an answer
+  window.MyTaskDetailNow = {
+    get: () => (UI.entityType === 'task' && el('entityDetailDialog').open ? UI.detail : null),
+    draw: () => { if (UI.detail) keepPlace(() => renderTaskDetail(UI.detail)); },
+    reload: () => reloadDetail(),
+    state: value => setSaveState(value)
+  };
+
   async function toggleSubtask(id, checked) {
     message('entityMessage', '');
     setSaveState('saving');
@@ -4575,6 +4640,9 @@
 
       </div>
 
+      <!-- Checklists of the project: CheckUI.html -->
+      <div class="mt-section" id="dtChecklists" hidden></div>
+
       <div class="mt-section">
 
         <h3>${esc(mt('tasks'))}</h3>
@@ -4594,6 +4662,8 @@
       </div>` : ''}
 
     `;
+
+    window.MyTaskChecks.drawProject();
 
   }
 

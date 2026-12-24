@@ -335,6 +335,9 @@ function myTaskDailyViews_(results) {
     }, true).forEach(function(row) { projects[row.ID_Project] = row; });
   }
 
+  // Pictures of the tasks shown (SQL 020)
+  const photos = myTaskPhotosOf_(Object.keys(shown));
+
   return results.map(function(result) {
     const view = { active: result.active };
     keys.forEach(function(key) {
@@ -347,6 +350,7 @@ function myTaskDailyViews_(results) {
           doneAt: own.doneAt || '',
           subsDone: own.subsDone,
           subs: subs[own.task.ID_Task] || null,
+          photos: photos[own.task.ID_Task] || [],
           project: projects[String(own.task.ID_Project || '').trim()] || null
         };
       });

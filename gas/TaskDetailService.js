@@ -376,7 +376,9 @@ function getMyTaskDetail(taskId) {
     {
       table: 'TD_Task',
       query: { select: 'ID_Task,Std_Minutes', Parent_Task_ID: 'eq.' + taskId, order: 'ID_Task.asc', limit: 1000 }
-    }
+    },
+    // 4. checklist answers of the subtasks (021)
+    { table: 'TD_TaskCheck', query: { select: 'ID_Task,Result,Note', ID_Parent: 'eq.' + taskId, limit: 1000 } }
 
   ]);
 
@@ -533,6 +535,9 @@ function getMyTaskDetail(taskId) {
 
     // Speed: subtask standard times come with the detail (null = ask separately)
     subtaskMinutes: subtaskMinutes,
+
+    // Checklist lines (SQL 021): { subtaskId: { result, note } }
+    subtaskChecks: reads[4].ok ? myTaskCheckViews_(reads[4].value, subtasks) : {},
 
     permissions: {
 

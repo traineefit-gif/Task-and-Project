@@ -1,0 +1,503 @@
+<!-- Project templates and checklists (ProjectTemplateService.js, SQL 021 + 022):
+     the group on the Templates page, "add a checklist to a project", the checklists
+     in the project window, and checklist lines (pass / fail / N/A + note). -->
+<style>
+/* Templates page */
+.c-ptpl { margin: 10px 0 22px; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 14px; }
+.c-ptpl-top { display: flex; align-items: center; gap: 14px; padding: 16px 18px; }
+.c-ptpl-icon { display: grid; flex: none; place-items: center; width: 42px; height: 42px; color: #ffffff; background: #1d4ed8; border-radius: 11px; }
+.c-ptpl-name { flex: 1; min-width: 0; }
+.c-ptpl-name b { display: block; font-size: 16px; }
+.c-ptpl-name small { color: #636366; font-size: 13px; }
+.c-ptpl-top button { min-height: 42px; padding: 0 16px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.c-ptpl-top button:not(.primary) { color: var(--primary); background: var(--primary-faint); border: 1px solid #b9dbff; }
+.c-ptpl-parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; padding: 0 18px 18px; }
+.c-ptpl-parts p { grid-column: 1 / -1; margin: 0; color: #636366; font-size: 13px; }
+.c-ptpl-parts button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 42px; padding: 8px 12px; color: #1c1c1e; background: #f9f9fb; border: 1px solid #e5e5ea; border-radius: 10px; font: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
+.c-ptpl-parts button:hover { border-color: var(--primary); }
+.c-ptpl-parts small { flex: none; color: #636366; font-weight: 500; }
+@media (max-width: 640px) {
+  .c-ptpl-top { flex-wrap: wrap; }
+  .c-ptpl-name { flex-basis: calc(100% - 60px); }
+  .c-ptpl-top button { flex: 1; }
+}
+
+/* add a checklist to a project */
+#ptplDialog { width: min(660px, 95vw); }
+#ptplDialog .c-ptpl-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+#ptplDialog .c-ptpl-form > .w { grid-column: 1 / -1; }
+#ptplDialog .c-ptpl-form label { display: block; margin: 0 0 5px; font-size: 12.5px; font-weight: 700; }
+#ptplDialog .c-ptpl-form :is(input, select, #ptplPerson, #ptplProject) { width: 100%; height: 42px; margin: 0; }
+#ptplDialog .c-ptpl-pickhead { display: flex; justify-content: space-between; gap: 10px; margin: 16px 0 8px; font-size: 13px; }
+#ptplDialog .c-ptpl-pickhead span { color: #636366; }
+#ptplDialog .c-ptpl-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+#ptplDialog .c-ptpl-pick label { display: flex; align-items: center; gap: 9px; min-height: 42px; margin: 0; padding: 6px 11px; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; }
+#ptplDialog .c-ptpl-pick input { flex: none; width: 19px; height: 19px; margin: 0; accent-color: var(--primary); }
+#ptplDialog .c-ptpl-pick span { flex: 1; min-width: 0; }
+#ptplDialog .c-ptpl-pick small { flex: none; color: #636366; font-weight: 500; }
+#ptplDialog .c-ptpl-pick label:not(:has(:checked)) span { color: #8e8e93; }
+#ptplDialog .c-ptpl-msg { margin: 12px 0 0; scroll-margin-bottom: 90px; color: #b42318; font-size: 13px; font-weight: 600; }
+#ptplDialog .c-ptpl-msg:empty { display: none; }
+@media (max-width: 560px) { #ptplDialog :is(.c-ptpl-form, .c-ptpl-pick) { grid-template-columns: minmax(0, 1fr); } }
+
+/* checklists in the project window */
+.c-plist-none { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px dashed #aeaeb2; border-radius: 14px; }
+.c-plist-none > div { flex: 1; min-width: 0; }
+.c-plist-none b { display: block; font-size: 15px; }
+.c-plist-none small { color: #636366; font-size: 13px; }
+.c-plist-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.mt-section .c-plist-head h3 { margin: 0; }
+.c-plist { margin: 0 0 12px; overflow: hidden; background: #ffffff; border: 1px solid #bcd0ff; border-radius: 14px; }
+.c-plist-top { padding: 14px 16px; background: #eef4ff; }
+.c-plist-title { display: flex; align-items: flex-start; gap: 12px; }
+.c-plist-title > div { flex: 1; min-width: 0; }
+.c-plist-title b { display: block; font-size: 15px; }
+.c-plist-title small { display: block; margin-top: 3px; color: #48484a; font-size: 12.5px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-line; }
+.mt-dialog .c-plist-title button { flex: none; min-height: 34px; padding: 0 12px; color: #b42318; background: #ffffff; border: 1px solid #f3c6c1; border-radius: 9px; font-size: 12.5px; font-weight: 700; }
+.mt-dialog .c-plist-title button.is-sure { color: #ffffff; background: #c4291c; border-color: #c4291c; }
+.c-plist-bar { height: 7px; margin-top: 10px; overflow: hidden; background: #d3e0fb; border-radius: 9px; }
+.c-plist-bar i { display: block; height: 100%; background: #1f7a4a; }
+.c-plist-top .c-chk-sum { margin: 8px 0 0; }
+.mt-dialog .c-plist-sec { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin: 0; padding: 8px 16px; color: #1c1c1e; background: #ffffff; border: 0; border-top: 1px solid #ebebf0; border-radius: 0; font-size: 13.5px; font-weight: 600; text-align: left; }
+.mt-dialog .c-plist-sec:hover { background: #f9f9fb; }
+.c-plist-sec span { flex: 1; min-width: 0; }
+.c-plist-sec em { flex: none; padding: 3px 9px; border-radius: 99px; font-size: 12px; font-style: normal; font-weight: 700; }
+.c-plist-sec .ok { color: #1f7a4a; background: #e8f6ee; }
+.c-plist-sec .bad { color: #b42318; background: #fff0ee; }
+.c-plist-sec small { flex: none; min-width: 32px; color: #48484a; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+.c-plist-sec svg { flex: none; transition: transform .15s; }
+.c-plist-sec[aria-expanded="true"] svg { transform: rotate(90deg); }
+.c-plist-items { display: flex; flex-direction: column; gap: 6px; padding: 4px 12px 14px; }
+
+/* checklist lines */
+.c-chk-sum { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 10px; color: #48484a; font-size: 13px; }
+.c-chk-sum b { font-variant-numeric: tabular-nums; }
+.c-chk { padding: 10px 12px; background: #f9f9fb; border: 1px solid transparent; border-radius: 10px; }
+.c-chk.is-PASS { background: #e8f6ee; }
+.c-chk.is-FAIL { background: #fff0ee; border-color: #f3c6c1; }
+.c-chk.is-NA { background: #ebebf0; }
+.c-chk-top { display: flex; align-items: center; gap: 12px; }
+.c-chk-top p { flex: 1; min-width: 0; margin: 0; font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.c-chk.is-NA .c-chk-top p { color: #636366; }
+.c-chk-set { display: flex; flex: none; gap: 4px; }
+.mt-dialog .c-chk-set button { min-width: 58px; min-height: 36px; padding: 0 10px; color: #48484a; background: #ffffff; border: 1px solid #d1d1d6; border-radius: 8px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.mt-dialog .c-chk-set button:hover:not(:disabled) { border-color: #8e8e93; }
+.mt-dialog .c-chk-set button:disabled { cursor: default; opacity: .6; }
+.mt-dialog .c-chk-set button[aria-pressed="true"] { color: #ffffff; opacity: 1; }
+.mt-dialog .c-chk-set [data-check="PASS"][aria-pressed="true"] { background: #1f7a4a; border-color: #1f7a4a; }
+.mt-dialog .c-chk-set [data-check="FAIL"][aria-pressed="true"] { background: #c4291c; border-color: #c4291c; }
+.mt-dialog .c-chk-set [data-check="NA"][aria-pressed="true"] { background: #636366; border-color: #636366; }
+.mt-dialog .c-chk input { width: 100%; height: 36px; margin: 8px 0 0; padding: 0 11px; background: #ffffff; border: 1px solid #d1d1d6; border-radius: 8px; font-size: 13px; }
+.c-chk-note { margin: 7px 0 0; color: #48484a; font-size: 13px; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .c-chk-top { display: block; }
+  .c-chk-set { margin-top: 9px; }
+  .mt-dialog .c-chk-set button { flex: 1; min-height: 42px; }
+}
+</style>
+<script>
+window.MyTaskChecks = (() => {
+  const TEXT = {
+    group: ['เทมเพลตเช็กลิสต์ของโปรเจกต์', 'Project checklist templates', 'プロジェクトのチェックリストテンプレート'],
+    meta: ['{a} หมวด · {b} รายการตรวจ · ทุกคนใช้และแก้ได้', '{a} sections · {b} checks · everyone can use and edit', '{a} 分類 · {b} 項目 · 全員が利用・編集可'],
+    edit: ['แก้รายการ', 'Edit items', '項目を編集'],
+    hide: ['ซ่อนรายการ', 'Hide items', '項目を隠す'],
+    editHelp: ['กดหมวดที่จะแก้ มีผลกับเช็กลิสต์ที่เพิ่มหลังจากนี้ อันที่เพิ่มไปแล้วไม่เปลี่ยน', 'Choose a section to edit. This changes checklists added from now on, not existing ones.', '編集する項目を選んでください。今後追加するチェックリストに反映され、既存のものは変わりません。'],
+    use: ['ใช้กับโปรเจกต์', 'Use in a project', 'プロジェクトで使う'],
+    addTitle: ['เพิ่มเช็กลิสต์', 'Add checklist', 'チェックリストを追加'],
+    addMore: ['+ เพิ่มเช็กลิสต์', '+ Add checklist', '+ チェックリストを追加'],
+    again: ['+ ตรวจรอบใหม่', '+ Check again', '+ もう一度確認'],
+    section: ['ตรวจสอบก่อนส่งมอบ', 'Checks before delivery', '納品前の確認'],
+    none: ['ยังไม่มีเช็กลิสต์ในโปรเจกต์นี้', 'This project has no checklist yet', 'このプロジェクトにはまだチェックリストがありません'],
+    project: ['โปรเจกต์ที่จะตรวจ', 'Project to check', '確認するプロジェクト'],
+    template: ['เช็กลิสต์', 'Checklist', 'チェックリスト'],
+    chooseProject: ['เลือกโปรเจกต์', 'Choose a project', 'プロジェクトを選択'],
+    person: ['ผู้ทดสอบ', 'Tester', 'テスト担当者'],
+    due: ['กำหนดตรวจเสร็จ', 'Check by', '確認の期限'],
+    pick: ['หมวดที่จะตรวจ', 'Sections to check', '確認する項目'],
+    count: ['{a} หมวด · {b} รายการ', '{a} sections · {b} checks', '{a} 分類 · {b} 項目'],
+    lines: ['{n} รายการ', '{n} checks', '{n} 項目'],
+    cancel: ['ยกเลิก', 'Cancel', 'キャンセル'],
+    making: ['กำลังเพิ่ม…', 'Adding…', '追加中…'],
+    needProject: ['เลือกโปรเจกต์ที่จะตรวจ', 'Choose the project to check', '確認するプロジェクトを選んでください'],
+    needPart: ['เลือกอย่างน้อย 1 หมวด', 'Choose at least 1 section', '1 つ以上選んでください'],
+    changed: ['เทมเพลตเพิ่งถูกแก้ ปิดหน้าต่างนี้แล้วเปิดใหม่', 'The template was just changed. Close this window and open it again.', 'テンプレートが変更されました。閉じて開き直してください。'],
+    notInstalled: ['ยังใช้ไม่ได้ ผู้ดูแลต้องรัน SQL 022 ก่อน', 'Not available yet: SQL 022 must be run first', 'まだ使えません。先に SQL 022 の実行が必要です'],
+    failed: ['เพิ่มเช็กลิสต์ไม่สำเร็จ ลองอีกครั้ง', 'The checklist was not added. Try again.', 'チェックリストを追加できませんでした。もう一度お試しください。'],
+    made: ['เพิ่มเช็กลิสต์แล้ว {b} รายการ', 'Checklist added: {b} checks', 'チェックリストを追加しました（{b} 項目）'],
+    by: ['ผู้ทดสอบ {p}', 'Tester {p}', '担当 {p}'],
+    until: ['ภายใน {d}', 'by {d}', '期限 {d}'],
+    all: ['ตรวจครบ', 'Checked', '確認済み'],
+    bad: ['ไม่ผ่าน {n}', '{n} failed', '不合格 {n}'],
+    del: ['ลบ', 'Delete', '削除'],
+    sure: ['ยืนยันลบ', 'Confirm delete', '削除を確定'],
+    deleted: ['ลบเช็กลิสต์แล้ว', 'Checklist deleted', 'チェックリストを削除しました'],
+    delFailed: ['ลบไม่สำเร็จ ลองอีกครั้ง', 'Not deleted. Try again.', '削除できませんでした。もう一度お試しください。'],
+    PASS: ['ผ่าน', 'Pass', '合格'],
+    FAIL: ['ไม่ผ่าน', 'Fail', '不合格'],
+    NA: ['N/A', 'N/A', '対象外'],
+    left: ['ยังไม่ตรวจ', 'Not checked', '未確認'],
+    note: ['หมายเหตุ เช่น พบปัญหาอะไร', 'Note, e.g. what went wrong', '備考（例：見つかった問題）'],
+    noteName: ['หมายเหตุ', 'Note', '備考'],
+    closed: ['งานนี้ปิดแล้ว แก้ผลตรวจไม่ได้', 'This task is closed, so the result cannot be changed', 'このタスクは完了しているため変更できません'],
+    notSaved: ['บันทึกผลตรวจไม่สำเร็จ ลองอีกครั้ง', 'The result was not saved. Try again.', '結果を保存できませんでした。もう一度お試しください。']
+  };
+  const tx = (key, values) => Object.entries(values || {}).reduce((text, [name, value]) => text.split('{' + name + '}').join(value),
+    TEXT[key][{ TH: 0, EN: 1, JP: 2 }[App.language] || 0]);
+  const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const byId = id => document.getElementById(id);
+  const nameOf = item => (item.names && item.names[App.language]) || item.name || item.templateName;
+  const linesOf = parts => parts.reduce((sum, part) => sum + (part.subItems || []).length, 0);
+
+  // ---------- Templates page ----------
+  let list = [];
+  const opened = new Set();
+
+  function templates(all, search) {
+    list = all;
+    const query = String(search || '').trim().toLowerCase();
+    const found = all.filter(item => !query || [item.name].concat(Object.values(item.names || {}), item.parts.map(nameOf)).join(' ').toLowerCase().includes(query));
+    if (!found.length) return '';
+    return `<h2 class="c-tpl-group">${esc(tx('group'))}<small>${found.length}</small></h2>` + found.map(item => {
+      const open = opened.has(item.id);
+      return `<section class="c-ptpl">
+        <div class="c-ptpl-top">
+          <span class="c-ptpl-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m9 13 2 2 4-4"/></svg></span>
+          <div class="c-ptpl-name"><b>${esc(nameOf(item))}</b><small>${esc(tx('meta', { a: item.parts.length, b: linesOf(item.parts) }))}</small></div>
+          <button type="button" data-ptpl-edit="${esc(item.id)}" aria-expanded="${open}">${esc(tx(open ? 'hide' : 'edit'))}</button>
+          <button type="button" class="primary" data-ptpl-use="${esc(item.id)}">${esc(tx('use'))}</button>
+        </div>
+        ${open ? `<div class="c-ptpl-parts"><p>${esc(tx('editHelp'))}</p>${item.parts.map(part =>
+          `<button type="button" data-edit-id="${esc(part.templateId)}"><span>${esc(nameOf(part))}</span><small>${esc(tx('lines', { n: (part.subItems || []).length }))}</small></button>`).join('')}</div>` : ''}
+      </section>`;
+    }).join('');
+  }
+
+  // ---------- add a checklist to a project ----------
+  let use = null;                // { item, items, project: { id, name } | null, fixed, person, busy }
+
+  // project: given when the window is opened from a project
+  function openUse(items, item, project) {
+    let box = byId('ptplDialog');
+    if (!box) {
+      box = document.createElement('dialog');
+      box.id = 'ptplDialog';
+      box.className = 'mt-dialog small c-sheet';
+      box.addEventListener('cancel', event => { if (use && use.busy) event.preventDefault(); });
+      box.addEventListener('close', () => { box.innerHTML = ''; use = null; });
+      box.addEventListener('click', event => {
+        if (event.target.closest('#ptplCancel')) box.close();
+        if (event.target.closest('#ptplPerson')) window.MyTaskPickers.person(byId('ptplPerson'), {
+          selected: [use.person],
+          onDone: chosen => { if (chosen[0] && use) { use.person = chosen[0]; drawPerson(); } }
+        });
+        if (event.target.closest('#ptplProject')) window.MyTaskPickers.project(byId('ptplProject'), {
+          selected: use.project ? use.project.id : null, none: false,
+          onDone: id => { if (use) { use.project = id ? { id, name: window.MyTaskPickers.projectLabel(id) || id } : null; drawProject(); } }
+        });
+      });
+      box.addEventListener('change', event => {
+        if (event.target.name === 'ptplPart') drawCount();
+        if (event.target.id === 'ptplTemplate') { use.item = use.items.find(row => row.id === event.target.value); drawUse(); }
+      });
+      box.addEventListener('submit', event => { event.preventDefault(); add(); });
+      document.body.appendChild(box);
+    }
+    use = { items, item, project: project || null, fixed: Boolean(project), person: App.user.email, busy: false };
+    drawUse();
+    box.showModal();
+  }
+
+  function drawUse() {
+    const { item, items, fixed } = use;
+    const label = (id, text, must) => `<label for="${id}">${esc(text)}${must ? '<span class="c-req">*</span>' : ''}</label>`;
+    byId('ptplDialog').innerHTML = `<form novalidate>
+      <div class="c-sheet-head"><h2>${esc(tx('addTitle'))}: ${esc(nameOf(item))}</h2></div>
+      <div class="c-sheet-body">
+        <div class="c-ptpl-form">
+          <div class="w">${label('ptplProject', tx('project'), true)}<button type="button" class="c-fake-select" id="ptplProject" aria-haspopup="listbox" ${fixed ? 'disabled' : ''}></button></div>
+          ${items.length > 1 ? `<div class="w">${label('ptplTemplate', tx('template'))}<select id="ptplTemplate">${items.map(row =>
+            `<option value="${esc(row.id)}" ${row === item ? 'selected' : ''}>${esc(nameOf(row))}</option>`).join('')}</select></div>` : ''}
+          ${item.fields.map((field, index) => `<div>${label('ptplField' + index, field[App.language] || field.TH)}${Array.isArray(field.options)
+            ? `<select id="ptplField${index}"><option value="">—</option>${field.options.map(option => `<option>${esc(option)}</option>`).join('')}</select>`
+            : `<input id="ptplField${index}" maxlength="400" autocomplete="off">`}</div>`).join('')}
+          <div>${label('ptplDue', tx('due'))}<input type="date" id="ptplDue"></div>
+          <div class="w">${label('ptplPerson', tx('person'), true)}<button type="button" class="c-fake-select c-person-btn" id="ptplPerson" aria-haspopup="listbox"></button></div>
+        </div>
+        <div class="c-ptpl-pickhead"><b>${esc(tx('pick'))}</b><span id="ptplCount"></span></div>
+        <div class="c-ptpl-pick">${item.parts.map(part => `<label><input type="checkbox" name="ptplPart" value="${esc(part.templateId)}" checked>
+          <span>${esc(nameOf(part))}</span><small>${esc(tx('lines', { n: (part.subItems || []).length }))}</small></label>`).join('')}</div>
+        <p class="c-ptpl-msg" id="ptplMsg" role="alert"></p>
+        <div class="c-sheet-foot"><button type="button" id="ptplCancel">${esc(tx('cancel'))}</button>
+          <button type="submit" class="primary" id="ptplSave">${esc(tx('addTitle'))}</button></div>
+      </div></form>`;
+    drawProject();
+    drawPerson();
+    drawCount();
+  }
+
+  function drawProject() {
+    byId('ptplProject').innerHTML = `<span class="c-pick-name">${esc(use.project ? use.project.name : tx('chooseProject'))}</span>`;
+  }
+
+  function drawPerson() {
+    byId('ptplPerson').innerHTML = `<span>${avatarHtml(use.person, 24)}</span><span class="c-pick-name">${esc(personName(use.person))}</span>`;
+  }
+
+  const chosenParts = () => Array.from(document.querySelectorAll('#ptplDialog [name="ptplPart"]:checked')).map(box => box.value);
+
+  function drawCount() {
+    const ids = chosenParts();
+    byId('ptplCount').textContent = tx('count', { a: ids.length, b: linesOf(use.item.parts.filter(part => ids.includes(part.templateId))) });
+  }
+
+  async function add() {
+    if (!use || use.busy) return;
+    const mine = use;
+    const say = text => { byId('ptplMsg').textContent = text; if (text) byId('ptplMsg').scrollIntoView({ block: 'center' }); };
+    const value = id => byId(id).value.trim();
+    const parts = chosenParts();
+    if (!mine.project) { say(tx('needProject')); byId('ptplProject').focus({ preventScroll: true }); return; }
+    if (!parts.length) { say(tx('needPart')); return; }
+    const input = {
+      info: mine.item.fields.map((field, index) => value('ptplField' + index) ? (field[App.language] || field.TH) + ': ' + value('ptplField' + index) : '').filter(Boolean).join('\n'),
+      tester: mine.person,
+      dueDate: value('ptplDue')
+    };
+    mine.busy = true;
+    say('');
+    byId('ptplSave').disabled = byId('ptplCancel').disabled = true;
+    byId('ptplSave').textContent = tx('making');
+    let result = null;
+    let code = '';
+    try {
+      result = await callServer('addMyTaskProjectChecklist', mine.project.id, mine.item.id, parts, input);
+      if (!result || result.success !== true) { code = String(result && result.error); result = null; }
+    } catch (error) {
+      console.error(error);
+      code = String(error && error.message);
+    }
+    mine.busy = false;
+    if (!result) {
+      byId('ptplSave').disabled = byId('ptplCancel').disabled = false;
+      byId('ptplSave').textContent = tx('addTitle');
+      say(tx(/TEMPLATE_CHANGED/.test(code) ? 'changed' : /NOT_INSTALLED/.test(code) ? 'notInstalled' : 'failed'));
+      return;
+    }
+    byId('ptplDialog').close();
+    notify(tx('made', { b: result.lines }));
+    if (mine.fixed) openProject(mine.project.id);
+    else window.openProjectDetail(mine.project.id);
+  }
+
+  // ---------- the checklists in the project window ----------
+  let project = null;            // { id, lists }
+  const openSections = new Set();
+
+  async function openProject(projectId) {
+    if (!projectId || !project || project.id !== projectId) project = projectId ? { id: projectId, lists: null } : null;
+    if (!projectId) return;
+    try {
+      const result = await callServer('getMyTaskProjectChecklists', projectId);
+      if (!project || project.id !== projectId || !result || result.success !== true) return;
+      project.lists = result.checklists;
+      drawProjectLists();
+    } catch (error) {
+      console.warn('Checklists not loaded', error);
+    }
+  }
+
+  function countOf(items) {
+    const n = answer => items.filter(item => item.result === answer).length;
+    return { total: items.length, PASS: n('PASS'), FAIL: n('FAIL'), NA: n('NA'), left: n('') };
+  }
+
+  function sumHtml(count) {
+    return `<p class="c-chk-sum">${['PASS', 'FAIL', 'NA', 'left'].map(key => `<span>${esc(tx(key))} <b>${count[key]}</b></span>`).join('')}</p>`;
+  }
+
+  function drawProjectLists() {
+    const box = byId('dtChecklists');
+    if (!box) return;
+    box.hidden = !project || !project.lists;
+    if (box.hidden) { box.innerHTML = ''; return; }
+    const focusId = document.activeElement && box.contains(document.activeElement) ? document.activeElement.id : '';
+    if (!project.lists.length) {
+      box.innerHTML = `<div class="c-plist-none"><div><b>${esc(tx('section'))}</b><small>${esc(tx('none'))}</small></div>
+        <button type="button" class="primary" data-plist-add>${esc(tx('addMore'))}</button></div>`;
+      return;
+    }
+    const locale = { TH: 'th-TH-u-ca-gregory', EN: 'en-GB', JP: 'ja-JP' }[App.language] || 'en-GB';
+    const day = value => new Date(value).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
+    box.innerHTML = `<div class="c-plist-head"><h3>${esc(tx('section'))}</h3><button type="button" data-plist-add>${esc(tx('again'))}</button></div>` + project.lists.map(list => {
+      const count = countOf([].concat(...list.sections.map(section => section.items)));
+      return `<section class="c-plist">
+        <div class="c-plist-top"><div class="c-plist-title"><div><b>${esc(nameOf(list))}</b>
+            <small>${esc([day(list.createdDate), tx('by', { p: personName(list.tester) }), list.dueDate ? tx('until', { d: day(list.dueDate + 'T00:00:00') }) : ''].filter(Boolean).join(' · '))}${list.info ? '\n' + esc(list.info) : ''}</small></div>
+            ${list.canDelete ? `<button type="button" data-plist-del="${esc(list.id)}">${esc(tx('del'))}</button>` : ''}</div>
+          <div class="c-plist-bar"><i style="width:${Math.round((count.total - count.left) * 100 / count.total)}%"></i></div>${sumHtml(count)}</div>
+        ${list.sections.map(section => {
+          const key = list.id + '|' + section.no;
+          const open = openSections.has(key);
+          const n = countOf(section.items);
+          return `<button type="button" class="c-plist-sec" id="plist-${esc(key)}" data-plist-sec="${esc(key)}" aria-expanded="${open}">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+              <span>${esc(nameOf(section))}</span>${n.FAIL ? `<em class="bad">${esc(tx('bad', { n: n.FAIL }))}</em>` : !n.left ? `<em class="ok">${esc(tx('all'))}</em>` : ''}
+              <small>${n.total - n.left}/${n.total}</small></button>
+            ${open ? `<div class="c-plist-items">${section.items.map(item => lineHtml(item.id, nameOf(item), item, list.canAnswer)).join('')}</div>` : ''}`;
+        }).join('')}</section>`;
+    }).join('');
+    if (focusId && byId(focusId)) byId(focusId).focus();
+  }
+
+  async function addToProject(button) {
+    button.disabled = true;
+    try {
+      const result = requireSuccess(await callServer('listMyTaskTemplates'));
+      const items = result.projectTemplates || [];
+      const detail = byId('entityDetailTitle');
+      if (items.length && project) openUse(items, items[0], { id: project.id, name: project.id + (detail ? ' · ' + detail.textContent.trim() : '') });
+      else notify(tx('failed'), 'error');
+    } catch (error) {
+      console.error(error);
+      notify(tx('failed'), 'error');
+    }
+    button.disabled = false;
+  }
+
+  async function removeList(button) {
+    if (!button.classList.contains('is-sure')) {
+      button.classList.add('is-sure');
+      button.textContent = tx('sure');
+      return;
+    }
+    button.disabled = true;
+    const id = button.dataset.plistDel;
+    let ok = false;
+    try {
+      const result = await callServer('deleteMyTaskProjectChecklist', id);
+      ok = Boolean(result) && result.success === true;
+    } catch (error) {
+      console.error(error);
+    }
+    notify(tx(ok ? 'deleted' : 'delFailed'), ok ? undefined : 'error');
+    if (ok && project && project.lists) project.lists = project.lists.filter(list => list.id !== id);
+    drawProjectLists();
+  }
+
+  // ---------- checklist lines (in a project, and the subtasks of projects made with v13.20) ----------
+  function row(sub, check, can) {
+    return lineHtml(sub.ID_Task, localizedName(sub, 'Task_Name'), check, can);
+  }
+
+  function lineHtml(id, name, check, can) {
+    const showNote = check.result === 'FAIL' || check.result === 'NA' || check.note;
+    return `<div class="c-chk is-${check.result || 'none'}" data-check-row="${esc(id)}">
+      <div class="c-chk-top"><p>${esc(name)}</p>
+        <div class="c-chk-set" role="group" aria-label="${esc(name)}">${['PASS', 'FAIL', 'NA'].map(answer =>
+          `<button type="button" id="chk-${answer}-${esc(id)}" data-check="${answer}" aria-pressed="${check.result === answer}" ${can ? '' : 'disabled'}>${esc(tx(answer))}</button>`).join('')}</div></div>
+      ${!showNote ? '' : can
+        ? `<input id="chk-note-${esc(id)}" data-check-note maxlength="1000" autocomplete="off" value="${esc(check.note)}" placeholder="${esc(tx('note'))}" aria-label="${esc(tx('noteName'))}">`
+        : check.note ? `<p class="c-chk-note">${esc(tx('noteName'))}: ${esc(check.note)}</p>` : ''}
+    </div>`;
+  }
+
+  function summary(detail) {
+    const all = Object.values((detail && detail.subtaskChecks) || {});
+    return all.length ? sumHtml(countOf(all)) : '';
+  }
+
+  // Shown at once, saved one after another; the page behind is read again after the last one
+  let queue = Promise.resolve();
+  let waiting = 0;
+
+  function save(line, answer, note) {
+    waiting += 1;
+    if (line.sub) MyTaskDetailNow.state('saving');
+    const reload = () => (line.sub ? MyTaskDetailNow.reload() : openProject(line.project));
+    queue = queue.then(async () => {
+      let ok = false;
+      try {
+        const result = await callServer(line.sub ? 'setMyTaskCheck' : 'setMyTaskProjectCheck', line.id, answer, note);
+        ok = Boolean(result && result.success === true);
+        if (!ok) notify(tx(result && result.error === 'CHECK_CLOSED' ? 'closed' : 'notSaved'), 'error');
+        // The main task was opened again: show it
+        else if (result.parentStatus) await reload();
+      } catch (error) {
+        console.error(error);
+        notify(tx('notSaved'), 'error');
+      }
+      waiting -= 1;
+      if (!ok) await reload().catch(() => {});
+      if (waiting || !line.sub) return;
+      MyTaskDetailNow.state(ok ? 'saved' : 'error');
+      if (answer !== null) refreshAll();
+    });
+  }
+
+  function lineOf(target) {
+    const box = target.closest('[data-check-row]');
+    const id = box && box.dataset.checkRow;
+    if (!id) return null;
+    if (box.closest('#dtChecklists')) {
+      for (const list of (project && project.lists) || []) for (const section of list.sections) {
+        const item = section.items.find(row => row.id === id);
+        if (item) return { id, check: item, project: project.id };
+      }
+      return null;
+    }
+    const detail = MyTaskDetailNow.get();
+    const check = detail && (detail.subtaskChecks || {})[id];
+    return check ? { id, check, sub: detail.subtasks.find(item => item.ID_Task === id) } : null;
+  }
+
+  document.addEventListener('click', event => {
+    const target = event.target.closest && event.target.closest('[data-check], [data-ptpl-use], [data-ptpl-edit], [data-plist-add], [data-plist-sec], [data-plist-del]');
+    if (!target || target.disabled) return;
+    if (target.dataset.ptplUse) { const item = list.find(row => row.id === target.dataset.ptplUse); if (item) openUse([item], item); return; }
+    if (target.hasAttribute('data-plist-add')) { addToProject(target); return; }
+    if (target.dataset.plistDel) { removeList(target); return; }
+    if (target.dataset.plistSec) {
+      const key = target.dataset.plistSec;
+      if (openSections.has(key)) openSections.delete(key); else openSections.add(key);
+      drawProjectLists();
+      return;
+    }
+    if (target.dataset.ptplEdit) {
+      const id = target.dataset.ptplEdit;
+      if (opened.has(id)) opened.delete(id); else opened.add(id);
+      if (window.MyTaskPages) MyTaskPages.drawTemplates();
+      return;
+    }
+    const line = lineOf(target);
+    if (!line) return;
+    // The same button again takes the answer away
+    const answer = line.check.result === target.dataset.check ? '' : target.dataset.check;
+    line.check.result = answer;
+    if (line.sub) line.sub.ID_Status = { PASS: STATUS.COMPLETED, NA: STATUS.COMPLETED, FAIL: STATUS.ONGOING, '': STATUS.NOT_START }[answer];
+    if (line.sub) MyTaskDetailNow.draw(); else drawProjectLists();
+    if (answer === 'FAIL' && byId('chk-note-' + line.id)) byId('chk-note-' + line.id).focus();
+    save(line, answer, null);
+  });
+
+  // The note is kept as it is typed (the list may be drawn again), and saved when leaving the box or with Enter
+  document.addEventListener('input', event => {
+    if (!event.target.matches || !event.target.matches('[data-check-note]')) return;
+    const line = lineOf(event.target);
+    if (line) line.check.note = event.target.value;
+  });
+  document.addEventListener('change', event => {
+    if (!event.target.matches || !event.target.matches('[data-check-note]')) return;
+    const line = lineOf(event.target);
+    if (line) save(line, null, event.target.value);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.isComposing && event.target.matches && event.target.matches('[data-check-note]')) {
+      event.preventDefault();
+      event.target.blur();
+    }
+  });
+
+  return { templates, row, summary, openProject, drawProject: drawProjectLists };
+})();
+</script>

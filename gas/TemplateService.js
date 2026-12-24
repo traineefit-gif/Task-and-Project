@@ -284,6 +284,7 @@ function listMyTaskTemplates() {
 
   let templates;
   let items;
+  let projectReads;
 
   try {
 
@@ -302,7 +303,9 @@ function listMyTaskTemplates() {
     const reads = myTaskSupabaseParallel_([
       { table: 'MD_TaskTemplate', query: Object.assign({}, templateQuery, { limit: 1000, offset: 0 }) },
       { table: 'MD_TaskTemplateItem', query: Object.assign({}, itemQuery, { limit: 1000, offset: 0 }) }
-    ]);
+    ].concat(myTaskProjectTemplateReads_()));
+
+    projectReads = reads.slice(2);
 
     templates = myTaskTemplateRows_('MD_TaskTemplate', templateQuery, myTaskParallelValue_(reads[0]));
 
@@ -360,9 +363,13 @@ function listMyTaskTemplates() {
 
   });
 
+  // SQL 021: the parts of a project template are not ordinary templates
+  const views = myTaskProjectTemplateViews_(projectReads, result);
+
   return {
     success: true,
-    templates: result,
+    templates: views.templates,
+    projectTemplates: views.projectTemplates,
     canManage: myTaskCanManageTemplates_(user)
   };
 

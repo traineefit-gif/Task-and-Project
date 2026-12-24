@@ -437,6 +437,10 @@ em.is-today { color: #9a4a06; }
     startNotSaved: ['สร้างงานแล้ว แต่ยังอยู่ที่ “ยังไม่เริ่ม”', 'Task created, but it is still “Not Started”', 'タスクは作成しましたが「未着手」のままです'],
     createOne: ['สร้างงาน', 'Create Task', 'タスクを作成'],
     quickCreate: ['สร้างเลย', 'Create Now', 'すぐ作成'],
+    chooseProject: ['เลือกโปรเจกต์', 'Choose a project', 'プロジェクトを選択'],
+    needProject: ['เลือกโปรเจกต์ก่อน ถ้าไม่ใช่งานของโปรเจกต์ เลือก “ไม่อยู่ในโปรเจกต์”', 'Choose a project first. If it is not project work, choose “Not in a project”.', '先にプロジェクトを選んでください。該当しない場合は「プロジェクトなし」を選びます。'],
+    quickNoProject: ['ไม่อยู่ในโปรเจกต์', 'Not in a project', 'プロジェクトなし'],
+    quickDoneIn: ['สร้าง “{n}” ใน {p} แล้ว', 'Created “{n}” in {p}', '{p} に「{n}」を作成しました'],
     quickDone: ['สร้าง “{n}” แล้ว', 'Created “{n}”', '「{n}」を作成しました'],
     tplDetail: ['รายละเอียดงาน', 'Task Detail', 'タスクの詳細'],
     tplDetailHint: ['เช่น วิธีทำ ลิงก์ สิ่งที่ต้องเช็ก · จะขึ้นในงานทุกครั้งที่ใช้เทมเพลตนี้', 'How to do it, links, things to check · shown in every task made from this template', '手順・リンク・確認事項など・このテンプレートから作るタスクに毎回入ります'],
@@ -625,7 +629,7 @@ em.is-today { color: #9a4a06; }
 
   const S = {
     templates: null, canManage: false, templatesError: '',
-    pickId: null, pickCat: '', pickSearch: '', pickName: '', pickStart: '', pickAssignee: '', pickProject: '', tplOnlyMine: false,
+    pickId: null, pickCat: '', pickSearch: '', pickName: '', pickStart: '', pickAssignee: '', pickProject: null, tplOnlyMine: false,
     late: null, lateType: 'over', latePerson: '',
     editId: null, draft: null, dragIndex: null,
     team: null
@@ -766,6 +770,7 @@ em.is-today { color: #9a4a06; }
     try {
       const result = requireSuccess(await callServer('listMyTaskTemplates'));
       S.templates = result.templates || [];
+      S.projectTemplates = result.projectTemplates || [];
       S.canManage = result.canManage === true;
       S.templatesError = '';
     } catch (error) {
@@ -774,6 +779,11 @@ em.is-today { color: #9a4a06; }
       S.templatesError = /TEMPLATES_NOT_READY/.test(String(error && error.message)) ? 'templatesNotReady' : 'loadError';
     }
     return S.templates;
+  }
+
+  // An ordinary template, or a part of a project template (SQL 021)
+  function tplById(id) {
+    return (S.templates || []).concat(...(S.projectTemplates || []).map(item => item.parts)).find(item => item.templateId === id);
   }
 
   function tplName(tpl) {
@@ -862,7 +872,7 @@ em.is-today { color: #9a4a06; }
       box = document.createElement('dialog');
       box.id = 'tplDialog';
       box.className = 'mt-dialog c-tpl-dialog';
-      box.addEventListener('close', () => { S.draft = null; S.editId = null; S.pickId = null; S.pickName = ''; S.pickStart = ''; S.pickAssignee = ''; S.pickProject = ''; box.innerHTML = ''; });
+      box.addEventListener('close', () => { S.draft = null; S.editId = null; S.pickId = null; S.pickName = ''; S.pickStart = ''; S.pickAssignee = ''; S.pickProject = null; box.innerHTML = ''; });
       document.body.appendChild(box);
     }
     box.dataset.kind = kind;
@@ -924,7 +934,7 @@ em.is-today { color: #9a4a06; }
     const other = me !== mine;
     const projectName = S.pickProject
       ? ((window.MyTaskPickers && window.MyTaskPickers.projectLabel(S.pickProject)) || S.pickProject)
-      : pt('none');
+      : pt(S.pickProject === '' ? 'quickNoProject' : 'chooseProject');
     const parentDue = tpl.dueInDays == null ? '' : addDaysTo(start, tpl.dueInDays);
     const kids = (tpl.subItems || []).map(item => {
       const due = item.dueInDays == null ? '' : addDaysTo(start, item.dueInDays);
@@ -946,7 +956,7 @@ em.is-today { color: #9a4a06; }
             <input id="pickStart" type="date" value="${esc(start)}"></div>
           <div><label for="pickAssignee">${esc(pt('assignee'))}</label>
             <button type="button" class="c-fake-select c-person-btn" id="pickAssignee" aria-haspopup="listbox">${avatarHtml(me, 22)}<span class="c-pick-name">${esc(personLabel(me))}${other ? '' : ' ' + esc(pt('me'))}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
-          <div><label for="pickProject">${esc(pt('project'))}</label>
+          <div><label for="pickProject">${esc(pt('project'))}<span class="c-req">*</span></label>
             <button type="button" class="c-fake-select c-person-btn" id="pickProject" aria-haspopup="listbox"><span class="c-pick-name">${esc(projectName)}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
         </div>
         <div class="c-pick-title"><h3>${esc(pt('toCreate'))}</h3><span class="c-note">${esc(ptf('toCreateNote', { n }))}</span></div>
@@ -980,9 +990,14 @@ em.is-today { color: #9a4a06; }
     }
   }
 
-  // "Create now" on a card: my task, starting today, nothing to fill in. The page stays
-  // open, so several can be created one after the other.
-  async function quickCreate(button) {
+  // "Create now" on a card: choose the project (or none), then my task is made, starting today.
+  // The page stays open, so several can be created one after the other.
+  function quickCreate(button) {
+    if (App.saving) return;
+    window.MyTaskPickers.ask(button).then(id => { if (id !== null) quickSave(button, id); });
+  }
+
+  async function quickSave(button, projectId) {
     const tpl = (S.templates || []).find(item => item.templateId === button.dataset.quickId);
     if (!tpl || App.saving) return;
     const start = todayDate();
@@ -998,10 +1013,13 @@ em.is-today { color: #9a4a06; }
         startDate: start,
         dueDate: tpl.dueInDays == null ? '' : addDaysTo(start, tpl.dueInDays),
         standardMinutes: tpl.standardMinutes || null,
-        templateId: tpl.templateId
+        templateId: tpl.templateId,
+        projectId: projectId || ''
       }));
       await startIfMine(result.taskId, start, '');
-      notify(ptf('quickDone', { n: name }));
+      const project = projectId && result.projectSaved !== false ? window.MyTaskPickers.projectLabel(projectId) || projectId : '';
+      notify(project ? ptf('quickDoneIn', { n: name, p: project }) : ptf('quickDone', { n: name }));
+      if (result.projectSaved === false) notify(pt('projectNotSaved'), 'warning');
       if (result.templateSubtasks && result.templateSubtasks.failed) notify(pt('saveError'), 'warning');
       refreshAll();
     } catch (error) {
@@ -1019,6 +1037,11 @@ em.is-today { color: #9a4a06; }
     const name = String(S.pickName || '').trim();
     if (!name || name.length > 300) {
       showMessage('pickMessage', pt('emptyName'), 'error');
+      return;
+    }
+    if (S.pickProject === null) {
+      showMessage('pickMessage', pt('needProject'), 'error');
+      $p('pickProject').focus();
       return;
     }
     const start = S.pickStart || todayDate();
@@ -1050,7 +1073,7 @@ em.is-today { color: #9a4a06; }
       if (result.projectSaved === false) notify(pt('projectNotSaved'), 'warning');
       S.pickName = '';
       S.pickAssignee = '';
-      S.pickProject = '';
+      S.pickProject = null;
       App.saving = false;
       closeTplDialog();
       navigate('dashboard');
@@ -1213,18 +1236,20 @@ em.is-today { color: #9a4a06; }
 
   async function loadTemplatesPage() {
     // Speed: show the templates already loaded, then refresh quietly
-    const before = S.templates ? JSON.stringify(S.templates) : null;
+    const known = () => JSON.stringify([S.templates, S.projectTemplates]);
+    const before = S.templates ? known() : null;
     if (before) renderTemplates();
     else show('viewTemplates', pageHead(pt('tplTitle'), pt('tplSub')) + `<p class="muted">${esc(pt('loading'))}</p>`);
     await getTemplates(true);
-    if (App.view === 'templates' && JSON.stringify(S.templates) !== before) renderTemplates();
+    if (App.view === 'templates' && known() !== before) renderTemplates();
   }
 
   function renderTemplates() {
     const tools = tplSearchBox() + `<button type="button" class="primary" id="tplNew">${icon('plus', 14)} ${esc(pt('newTemplate'))}</button>`;
     const body = S.templatesError
       ? `<p class="message error c-page-msg">${esc(pt(S.templatesError))}</p>`
-      : `<div class="c-tpl-filter">${tplMineChips()}</div>` + tplGroups((S.templates || []).filter(tplMatches), 'data-edit-id', true);
+      : `<div class="c-tpl-filter">${tplMineChips()}</div>` +
+        (S.tplOnlyMine ? '' : window.MyTaskChecks.templates(S.projectTemplates || [], S.pickSearch)) + tplGroups((S.templates || []).filter(tplMatches), 'data-edit-id', true);
     show('viewTemplates', pageHead(pt('tplTitle'), pt('tplSub'), tools) + body);
   }
 
@@ -1261,7 +1286,7 @@ em.is-today { color: #9a4a06; }
   // A new template is the maker's own. Others: the server says (maker or Owner / Admin)
   function tplCanEdit(templateId) {
     if (!templateId) return true;
-    const tpl = (S.templates || []).find(item => item.templateId === templateId);
+    const tpl = tplById(templateId);
     return Boolean(tpl && (tpl.canEdit === true || S.canManage));
   }
 
@@ -1269,7 +1294,7 @@ em.is-today { color: #9a4a06; }
     const d = S.draft || newDraft();
     const can = tplCanEdit(d.templateId);
     const dis = can ? '' : 'disabled';
-    const saved = (S.templates || []).find(item => item.templateId === d.templateId);
+    const saved = tplById(d.templateId);
     const maker = (saved || {}).createdBy;
     // Admin / Owner choose whose template it is. '' = an old company template (nobody's)
     const owner = d.owner || (saved ? (maker && personInfo(maker) ? maker : '') : App.user.email);
@@ -1401,7 +1426,7 @@ em.is-today { color: #9a4a06; }
     if (d.steps.some(empty)) { showMessage('tplMessage', pt('stepRequired'), 'error'); return; }
     // The task name follows the template name, unless they were different before
     // (e.g. "Sales 06 - Pack" makes a task called "Pack")
-    const saved = (S.templates || []).find(item => item.templateId === d.templateId);
+    const saved = tplById(d.templateId);
     const sameName = !saved || String(saved.taskName || '').trim() === String(saved.templateName || '').trim();
     $p('tplSave').disabled = true;
     showMessage('tplMessage', t('saving'));
@@ -1619,7 +1644,7 @@ em.is-today { color: #9a4a06; }
         <span class="c-pt-label"><i class="c-pt-dot"></i>${esc(pt(box.title))}</span>
         ${(all ? list : list.slice(0, TEAM_CELL_MAX)).map(item => {
           const line = dayLineHtml(item, box.key);
-          return `<button type="button" class="c-pt-item" data-open-task="${esc(item.task.ID_Task)}"><i class="c-pt-dot"></i><span><b>${esc(localizedName(item.task, 'Task_Name'))}</b>${line ? `<small>${line}</small>` : ''}${dayProblemHtml(item, box.key)}</span></button>`;
+          return `<button type="button" class="c-pt-item" data-open-task="${esc(item.task.ID_Task)}"><i class="c-pt-dot"></i><span><b>${esc(localizedName(item.task, 'Task_Name'))}</b>${line ? `<small>${line}</small>` : ''}${dayProblemHtml(item, box.key)}${window.MyTaskPhotos.strip(item.photos)}</span></button>`;
         }).join('') || '<span class="c-pt-empty">—</span>'}
         ${list.length > TEAM_CELL_MAX ? `<button type="button" class="c-pt-more" data-day-more="${esc(id)}">${esc(all ? pt('teamLess') : ptf('teamMore', { n: list.length - TEAM_CELL_MAX }))}</button>` : ''}
       </div>`;
@@ -1682,7 +1707,7 @@ em.is-today { color: #9a4a06; }
       <div class="c-slide-grid">${dayBoxes(S.daily).map(part => `<section style="--g:${part.color}"><h2><i class="c-pt-dot"></i>${esc(pt(part.title))} <small>${person[part.key].length}</small></h2>
         <ul class="c-slide-list">${person[part.key].map(item => {
           const line = dayLineHtml(item, part.key);
-          return `<li><b>${esc(localizedName(item.task, 'Task_Name'))}</b>${line ? `<small>${line}</small>` : ''}${dayProblemHtml(item, part.key)}</li>`;
+          return `<li><b>${esc(localizedName(item.task, 'Task_Name'))}</b>${line ? `<small>${line}</small>` : ''}${dayProblemHtml(item, part.key)}${window.MyTaskPhotos.strip(item.photos, true)}</li>`;
         }).join('') || `<li class="c-pt-empty">${esc(pt('dayNone'))}</li>`}</ul></section>`).join('')}</div>
       <div class="c-slide-foot"><div class="c-slide-people">${rows.length < 2 ? '' : rows.map((row, index) => `<button type="button" data-slide="${index}" aria-current="${index === S.slide}">${avatarHtml(row.email || row.staffId, 28)}${esc(teamName(row))}</button>`).join('')}</div>
         <div class="c-slide-nav">${rows.length < 2 ? '' : `<span>${S.slide + 1} / ${rows.length}</span>
@@ -1704,7 +1729,7 @@ em.is-today { color: #9a4a06; }
       const meta = dayMeta(item, key).concat(time || []).join(' · ');
       const tag = dayTag(item, key);
       return `<button type="button" class="c-day-row" data-open-task="${esc(item.task.ID_Task)}">
-        <span><b>${esc(localizedName(item.task, 'Task_Name'))}</b>${meta ? `<small>${esc(meta)}</small>` : ''}${dayProblemHtml(item, key)}</span>
+        <span><b>${esc(localizedName(item.task, 'Task_Name'))}</b>${meta ? `<small>${esc(meta)}</small>` : ''}${dayProblemHtml(item, key)}${window.MyTaskPhotos.strip(item.photos)}</span>
         ${tag ? `<span class="c-day-tag ${tag.kind}">${esc(tag.text)}</span>` : ''}</button>`;
     };
     showDay(data,
@@ -2082,6 +2107,7 @@ em.is-today { color: #9a4a06; }
     if (target.closest('#pickProject') && window.MyTaskPickers) {
       window.MyTaskPickers.project($p('pickProject'), {
         selected: S.pickProject,
+        none: pt('quickNoProject'),
         onDone: id => { S.pickProject = id; renderPickPanel(); }
       });
       return;
@@ -2098,7 +2124,7 @@ em.is-today { color: #9a4a06; }
     // SCR-07
     const editId = target.closest('[data-edit-id]');
     if (editId) {
-      const tpl = (S.templates || []).find(item => item.templateId === editId.dataset.editId);
+      const tpl = tplById(editId.dataset.editId);
       if (tpl) { S.editId = tpl.templateId; S.draft = draftFrom(tpl); renderEditor(); }
       return;
     }
@@ -2107,7 +2133,7 @@ em.is-today { color: #9a4a06; }
       readDraftFromForm();
       window.MyTaskPickers.person($p('tplOwner'), {
         selected: [S.draft.owner || (S.draft.templateId
-          ? ((S.templates || []).find(item => item.templateId === S.draft.templateId) || {}).createdBy : App.user.email)],
+          ? (tplById(S.draft.templateId) || {}).createdBy : App.user.email)],
         note: '', label: pt('tplOwner'),
         onDone: chosen => { if (chosen[0]) { S.draft.owner = chosen[0]; renderEditor(); } }
       });
@@ -2236,6 +2262,7 @@ em.is-today { color: #9a4a06; }
       return loadLate(false);
     },
     templates: loadTemplatesPage,
+    drawTemplates: renderTemplates,
     settings: renderSettings,
     // Team page (Admin and Owner; navigate() sends others to Today)
     team: loadTeamToday,
