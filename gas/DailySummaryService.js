@@ -1,6 +1,6 @@
 /**
  * MyTask V2
- * Daily Summary Service (page "พรีเซนเทชัน"). Read only.
+ * Daily Summary Service (page "สรุปงานรายวัน"). Read only.
  *   getMyTaskDailySummary      every account: own tasks only
  *   getMyTaskTeamDailySummary  Admin / Owner: every active staff member
  *
@@ -12,6 +12,11 @@
  *             latest: also the ones in progress now, and the overdue ones
  *   waiting   latest: my tasks waiting now · an older day: moved to Waiting that day
  *   plan      latest only: in progress, or due / starting by today
+ *
+ * { span: true } instead of a date: today and the two working days before it.
+ *   done      finished on any of these days, newest first (doneDay = which one)
+ *   worked, waiting, plan   as they are now, and what was worked on in these days
+ *   from      the first day · date = today
  *
  * A subtask counts for its main task; a subtask of someone else's task that is
  * mine is listed itself (with the name of its main task).
@@ -88,6 +93,14 @@ function myTaskDailyRowsIn_(column, ids) {
 function myTaskDailyDay_(options) {
 
   const today = myTaskDashboardToday_();
+
+  if (options && options.span === true) {
+    return {
+      today: today, date: today, latest: true, span: true, prev: '', next: '',
+      from: myTaskDailyWorkday_(myTaskDailyWorkday_(today, -1), -1)
+    };
+  }
+
   const last = myTaskDailyWorkday_(today, -1);
   const date = String((options && options.date) || '').trim() || last;
 
@@ -110,10 +123,21 @@ function myTaskDailyDay_(options) {
 }
 
 
+// Every date shown, newest first (a weekend inside the span too: work done then is not lost)
+function myTaskDailyDates_(day) {
+  const dates = [day.date];
+  while (day.span && dates[dates.length - 1] > day.from) {
+    dates.push(myTaskOverviewAddDays_(dates[dates.length - 1], -1));
+  }
+  return dates;
+}
+
+
 // Everything read for that day. people: one person, or null = the whole team
 function myTaskDailyData_(day, person) {
 
   const nextDay = myTaskOverviewAddDays_(day.date, 1);
+  const firstDay = day.from || day.date;
 
   // What happened that day: the task log, and tasks with that completed date
   const reads = myTaskSupabaseParallel_([
@@ -121,28 +145,30 @@ function myTaskDailyData_(day, person) {
       table: 'TD_TaskLog',
       query: {
         select: 'ID_Task,ID_Staff,Action_Type,New_Status,Created_Date',
-        and: '(Created_Date.gte.' + day.date.replace(/-/g, '/') + ',Created_Date.lt.' + nextDay.replace(/-/g, '/') + ')',
+        and: '(Created_Date.gte.' + firstDay.replace(/-/g, '/') + ',Created_Date.lt.' + nextDay.replace(/-/g, '/') + ')',
         order: 'Created_Date.asc',
-        limit: 5000
+        limit: day.span ? 15000 : 5000
       }
     },
     {
       table: 'TD_Task',
       query: {
         select: 'ID_Task',
-        and: '(Completed_Date.gte.' + day.date + ',Completed_Date.lt.' + nextDay + ')',
-        limit: 1000
+        and: '(Completed_Date.gte.' + firstDay + ',Completed_Date.lt.' + nextDay + ')',
+        limit: day.span ? 3000 : 1000
       }
     }
   ]);
 
-  // id → { doneAt, waitAt, by: [{ staff, created, at }] }
-  const log = {};
+  // date → id → { doneAt, waitAt, by: [{ staff, created, at }] }
+  const logs = {};
+  myTaskDailyDates_(day).forEach(function(date) { logs[date] = {}; });
 
   myTaskParallelValue_(reads[0]).forEach(function(row) {
     const id = String(row.ID_Task || '').trim();
     const stamp = myTaskOverviewStamp_(row.Created_Date);
-    if (!id || stamp.date !== day.date) return;
+    const log = logs[stamp.date];
+    if (!id || !log) return;
     const entry = log[id] = log[id] || { doneAt: '', waitAt: '', by: [] };
     const status = String(row.New_Status || '').trim();
     if (status === 'S04') entry.doneAt = stamp.time;
@@ -155,7 +181,9 @@ function myTaskDailyData_(day, person) {
   });
 
   const ids = {};
-  Object.keys(log).forEach(function(id) { ids[id] = true; });
+  Object.keys(logs).forEach(function(date) {
+    Object.keys(logs[date]).forEach(function(id) { ids[id] = true; });
+  });
   if (reads[1].ok) reads[1].value.forEach(function(row) { ids[String(row.ID_Task || '').trim()] = true; });
   delete ids[''];
 
@@ -181,7 +209,7 @@ function myTaskDailyData_(day, person) {
   });
   myTaskDailyRowsIn_('ID_Task', Object.keys(missing)).forEach(keep);
 
-  return { log: log, rows: rows };
+  return { logs: logs, rows: rows };
 
 }
 
@@ -198,7 +226,7 @@ function myTaskDailyPerson_(day, data, person) {
 
   // What this person did to a task that day
   const did = function(id) {
-    const entry = data.log[id];
+    const entry = data.logs[date][id];
     if (!entry) return null;
     const own = { mine: false, created: false, at: '', doneAt: entry.doneAt, waitAt: entry.waitAt };
     entry.by.forEach(function(step) {
@@ -298,6 +326,46 @@ function myTaskDailyPerson_(day, data, person) {
 }
 
 
+// One day, or the span put together
+function myTaskDailyLists_(day, data, person) {
+
+  const result = myTaskDailyPerson_(day, data, person);
+
+  if (!day.span) return result;
+
+  const shown = {};
+  ['done', 'worked', 'waiting'].forEach(function(key) {
+    result[key].forEach(function(own) {
+      shown[own.task.ID_Task] = own;
+      if (key === 'done') own.doneDay = day.date;
+    });
+  });
+
+  myTaskDailyDates_(day).slice(1).forEach(function(date) {
+    const older = myTaskDailyPerson_({ today: day.today, date: date, latest: false }, data, person);
+    if (older.active) result.active = true;
+    older.done.forEach(function(own) {
+      if (shown[own.task.ID_Task]) return;
+      own.doneDay = date;
+      shown[own.task.ID_Task] = own;
+      result.done.push(own);
+    });
+    older.worked.concat(older.waiting).forEach(function(own) {
+      const known = shown[own.task.ID_Task];
+      if (known) {
+        known.mine = true;
+      } else if (own.task.ID_Status !== 'S04') {
+        shown[own.task.ID_Task] = own;
+        result.worked.push(own);
+      }
+    });
+  });
+
+  return result;
+
+}
+
+
 // Subtask counts ("3/5") and project names of what is shown; then the answer's form
 function myTaskDailyViews_(results) {
 
@@ -348,6 +416,7 @@ function myTaskDailyViews_(results) {
           worked: own.mine === true,
           at: own.at || '',
           doneAt: own.doneAt || '',
+          doneDay: own.doneDay || '',
           subsDone: own.subsDone,
           subs: subs[own.task.ID_Task] || null,
           photos: photos[own.task.ID_Task] || [],
@@ -373,7 +442,7 @@ function getMyTaskDailySummary(options) {
   return Object.assign(
     { success: true },
     day,
-    myTaskDailyViews_([myTaskDailyPerson_(day, data, user)])[0]
+    myTaskDailyViews_([myTaskDailyLists_(day, data, user)])[0]
   );
 
 }
@@ -409,7 +478,7 @@ function getMyTaskTeamDailySummary(options) {
   const data = myTaskDailyData_(day, null);
 
   const views = myTaskDailyViews_(staff.map(function(person) {
-    return myTaskDailyPerson_(day, data, person);
+    return myTaskDailyLists_(day, data, person);
   }));
 
   return Object.assign({ success: true }, day, {

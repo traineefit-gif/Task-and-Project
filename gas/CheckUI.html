@@ -153,10 +153,31 @@ window.MyTaskChecks = (() => {
   let list = [];
   const opened = new Set();
 
-  function templates(all, search) {
+  // The templates whose name, or the name of a section, has these words
+  function find(all, search) {
     list = all;
     const query = String(search || '').trim().toLowerCase();
-    const found = all.filter(item => !query || [item.name].concat(Object.values(item.names || {}), item.parts.map(nameOf)).join(' ').toLowerCase().includes(query));
+    return all.filter(item => !query || [item.name].concat(Object.values(item.names || {}), item.parts.map(nameOf)).join(' ').toLowerCase().includes(query));
+  }
+
+  // With categories (SQL 024): a card like the other templates. A click shows its sections under
+  // the cards of the same block (where: the block's key)
+  function card(item, where, star) {
+    const key = where + '|' + item.id;
+    return `<div class="c-tpl-quick">${star}<button type="button" class="c-tpl-card" data-ptpl-edit="${esc(key)}" aria-expanded="${opened.has(key)}">
+        <span class="c-tpl-icon" style="background:#1d4ed8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg></span>
+        <b>${esc(nameOf(item))}</b><small>${esc(tx('count', { a: item.parts.length, b: linesOf(item.parts) }))}</small></button>
+      <button type="button" class="c-tpl-usecheck" data-ptpl-use="${esc(item.id)}">${esc(tx('use'))}</button></div>`;
+  }
+
+  function parts(item, where) {
+    return !opened.has(where + '|' + item.id) ? '' : `<div class="c-ptpl-parts"><p>${esc(tx('editHelp'))}</p>${item.parts.map(part =>
+      `<button type="button" data-edit-id="${esc(part.templateId)}"><span>${esc(nameOf(part))}</span><small>${esc(tx('lines', { n: (part.subItems || []).length }))}</small></button>`).join('')}</div>`;
+  }
+
+  // Before SQL 024
+  function templates(all, search) {
+    const found = find(all, search);
     if (!found.length) return '';
     return `<h2 class="c-tpl-group">${esc(tx('group'))}<small>${found.length}</small></h2>` + found.map(item => {
       const open = opened.has(item.id);
@@ -498,6 +519,6 @@ window.MyTaskChecks = (() => {
     }
   });
 
-  return { templates, row, summary, openProject, drawProject: drawProjectLists };
+  return { templates, find, card, parts, nameOf, row, summary, openProject, drawProject: drawProjectLists };
 })();
 </script>

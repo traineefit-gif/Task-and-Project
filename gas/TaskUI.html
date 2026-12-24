@@ -255,25 +255,16 @@
    DESIGN C — details drawer + create popup
    ========================================== */
 
-/* Card details open as a panel on the right */
+/* Details of a task / a project: a window in the middle that fits the screen.
+   Only a long list inside it scrolls; the head and the buttons below stay */
 #entityDetailDialog.mt-dialog {
-  position: fixed;
-  inset: 0 0 0 auto;
-  margin: 0;
-  width: min(720px, 100vw);
-  max-width: 100vw;
-  height: 100vh;
-  max-height: 100vh;
-  padding: 24px 28px;
-  border: 0;
-  border-radius: 22px 0 0 22px;
-  box-shadow: -16px 0 40px rgba(0,0,0,.2);
+  position: fixed; inset: 0; margin: auto;
+  width: min(1270px, calc(100vw - 40px)); max-width: none;
+  height: min(740px, calc(100vh - 36px)); height: min(740px, calc(100dvh - 36px)); max-height: none;
+  padding: 0; overflow: hidden; border: 0; border-radius: 20px;
 }
-#entityDetailDialog[open] { animation: c-drawer-in .24s cubic-bezier(.2,.8,.2,1); }
-@keyframes c-drawer-in {
-  from { transform: translateX(40px); opacity: .6; }
-  to { transform: none; opacity: 1; }
-}
+#entityDetailDialog.is-project { width: min(1080px, calc(100vw - 40px)); }
+#entityDetailDialog[open] { animation: c-pop-in .22s cubic-bezier(.2,.8,.2,1); }
 @media (prefers-reduced-motion: reduce) {
   #entityDetailDialog[open] { animation: none; }
 }
@@ -282,8 +273,8 @@
   background: #f2f2f7; border-color: transparent;
 }
 
-/* Tiles at the top of the drawer */
-.c-dtiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+/* Two tiles: estimated time, postponed */
+.c-dtiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0 0; }
 .c-dtile {
   display: flex; flex-direction: column; justify-content: center; gap: 1px;
   padding: 12px 14px; color: #636366; background: #f2f2f7; border-radius: 14px;
@@ -291,12 +282,6 @@
 .c-dtile span { font-size: 12px; }
 .c-dtile strong { color: inherit; font-size: 20px; font-weight: 800; line-height: 1.2; }
 .c-dtile small { min-height: 15px; font-size: 11px; }
-.c-dtile-ring { flex-direction: row; align-items: center; gap: 10px; }
-.c-dtile-ring > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.c-dtile-blue { color: #1c1c1e; background: #f2f2f7; }
-.c-dtile-over { color: #b42318; background: #fdeceb; }
-.c-dtile-today { color: #8a4a00; background: #fff1de; }
-.c-dtile-late { color: #7a4f00; background: #fff4d6; }
 
 /* Create popup */
 #createTaskDialog.c-create {
@@ -379,8 +364,6 @@
 .c-create .mt-message:empty { display: none; }
 
 @media (max-width: 760px) {
-  #entityDetailDialog.mt-dialog { border-radius: 0; padding: 18px; }
-  .c-dtiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .c-time-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .c-create .c-create-foot { flex-wrap: wrap; }
 }
@@ -390,8 +373,103 @@
    ========================================== */
 
 /* ---------- Details panel (SCR-02) ---------- */
-#entityDetailDialog.mt-dialog { padding: 20px 26px 0; }
-#entityDetailDialog .mt-header { align-items: flex-start; margin-bottom: 4px; }
+#entityDetailDialog[open] { display: flex; flex-direction: column; }
+#entityDetailDialog .mt-header { flex: none; align-items: center; margin: 0; padding: 12px 22px; }
+#entityDetailDialog .mt-header > div { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; }
+#entityDetailDialog #entityDetailId { flex: none; max-width: 45%; }
+#entityDetailDialog .mt-header h2 { min-width: 0; margin: 0; font-size: 20px; overflow-wrap: anywhere; }
+#entityDetailDialog.is-task #entityDetailStatus { flex: 1; min-width: 0; }
+#entityDetailDialog.is-project #entityDetailId { order: 1; }
+#entityDetailDialog.is-project #entityDetailStatus { flex: none; order: 2; }
+#entityClose { flex: none; }
+#entityDetailDialog .mt-message { flex: none; margin: 0; padding: 10px 22px 0; }
+#entityDetailDialog .mt-message:empty { display: none; }
+#entityDetailDialog.is-task #entityContent { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+#entityDetailDialog .c-w-warn { flex: none; padding: 10px 22px 0; }
+#entityDetailDialog .c-w-warn .mt-warning { margin: 0 0 6px; padding: 8px 12px; }
+
+/* Task: what to do · the fields · pictures and comments */
+.c-w { display: grid; flex: 1; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr); min-height: 0; }
+.c-w-col { min-width: 0; min-height: 0; padding: 12px 20px 8px; overflow-y: auto; overscroll-behavior: contain; }
+.c-w-col + .c-w-col { border-left: 1px solid #ebebf0; }
+.c-w-side { display: flex; flex-direction: column; background: #f9f9fb; }
+#entityDetailDialog .c-w-side .c-photos { flex: none; margin: 0 0 14px; }
+#entityDetailDialog .c-w-side .c-photos h3 { margin: 4px 0 8px; }
+.c-w-side .c-activity { display: flex; flex: 1; flex-direction: column; min-height: 170px; margin: 0; }
+.c-w-side .c-feed { flex: 1 1 0; min-height: 60px; overflow-y: auto; }
+.c-w-side .c-activity > :is(h3, button, form) { flex: none; }
+#entityDetailDialog .c-w .c-detail-label { margin-top: 0; }
+#entityDetailDialog .c-w #dtTaskDetail { max-height: 190px; overflow-y: auto; }
+#entityDetailDialog .c-w .c-dgrid { gap: 11px 12px; margin: 0; }
+#entityDetailDialog .c-w .mt-field { margin: 0; }
+#entityDetailDialog .c-w .mt-field label em { float: right; color: #b42318; font-size: 11.5px; font-style: normal; font-weight: 700; }
+#entityDetailDialog .c-w .mt-field label em.is-soft { color: #8a4a00; }
+#entityDetailDialog .c-w .mt-field :is(select, input[type="date"]) { height: 40px; min-height: 40px; }
+#entityDetailDialog .c-w .c-quick { flex-wrap: nowrap; gap: 4px; margin-top: 6px; }
+#entityDetailDialog .c-w .c-quick button { flex: 1 1 auto; min-width: 0; min-height: 28px; padding: 0 5px; font-size: 11.5px; white-space: nowrap; }
+#entityDetailDialog .c-w .c-dtile { padding: 9px 12px; }
+#entityDetailDialog .c-w .c-dtile strong { font-size: 15px; }
+#entityDetailDialog .c-w .c-dtile small:empty { display: none; }
+#entityDetailDialog .c-w .c-status-extra { min-height: 0; margin: 6px 0; }
+#entityDetailDialog .c-w .c-stepper { margin: 11px 0 2px; }
+#entityDetailDialog .c-w .c-wait-reason { margin-bottom: 8px; padding: 8px 12px; }
+#entityDetailDialog .c-w .c-wait-actions { margin: 0 0 4px; }
+
+/* Project: about it on the left, its tasks on the right; comments and history take the
+   place of the tasks. The parts of #entityContent are placed in the grid of the window */
+#entityDetailDialog.is-project[open] { display: grid; grid-template-columns: 390px minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
+#entityDetailDialog.is-project .mt-header { grid-column: 1 / -1; grid-row: 1; }
+#entityDetailDialog.is-project #entityMessage { grid-column: 1 / -1; grid-row: 2; }
+#entityDetailDialog.is-project #entityContent { display: contents; }
+#entityDetailDialog.is-project .c-p-about { grid-column: 1; grid-row: 3; padding: 16px 22px; overflow-y: auto; border-right: 1px solid #ebebf0; }
+#entityDetailDialog.is-project :is(.c-p-tasks, #entityComments, #entityActivity) { grid-column: 2; grid-row: 3; min-width: 0; padding: 16px 22px; overflow-y: auto; background: #f9f9fb; }
+#entityDetailDialog.is-project.is-tab .c-p-tasks { display: none; }
+#entityDetailDialog.is-project #entityTabs { grid-column: 1 / -1; grid-row: 4; margin: 0; padding: 11px 22px; border-top: 1px solid #e5e5ea; }
+#entityDetailDialog.is-project .mt-tabs button { min-height: 38px; border-radius: 10px; font-weight: 700; }
+#entityDetailDialog.is-project .mt-tabs button.active { color: #ffffff; background: var(--primary); border-color: var(--primary); }
+#entityDetailDialog.is-project .c-detail-foot { grid-column: 2; grid-row: 4; justify-self: end; padding: 11px 22px; background: none; border: 0; }
+.c-p-about h3, .c-p-tasks h3 { margin: 0 0 8px; font-size: 14px; }
+.c-p-about h3 small, .c-p-tasks h3 small { margin-left: 5px; color: #636366; font-size: 12.5px; font-weight: 500; }
+.c-p-people { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 15px; font-size: 14px; font-weight: 700; }
+.c-p-people > span { display: inline-flex; align-items: center; gap: 8px; }
+.c-p-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 15px; }
+.c-p-facts div { padding: 8px 11px; background: #f5f5f8; border-radius: 10px; font-size: 13px; font-weight: 700; }
+.c-p-facts small { display: block; margin-bottom: 2px; color: #636366; font-size: 11.5px; font-weight: 500; }
+.c-p-bar { display: flex; height: 9px; margin-bottom: 16px; overflow: hidden; background: #e9e9ee; border-radius: 9px; }
+.c-p-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.c-p-head span { color: #636366; font-size: 13px; }
+.c-p-head span b { color: #1c1c1e; }
+#entityDetailDialog .c-p-about .mt-section { margin: 0; padding: 0; border: 0; }
+#entityDetailDialog .c-p-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; margin: 0 0 8px; padding: 9px 14px; color: #1c1c1e; background: #ffffff; border: 1px solid #ebebf0; border-radius: 12px; font: inherit; text-align: left; }
+#entityDetailDialog button.c-p-row:hover { border-color: var(--primary); }
+.c-p-row > span:first-child { flex: 1; min-width: 0; }
+.c-p-row b { display: block; font-size: 13.5px; overflow-wrap: anywhere; }
+.c-p-row small { color: #636366; font-size: 12px; }
+.c-p-row > i { width: 8px; color: #aeaeb2; font-size: 18px; font-style: normal; }
+
+/* Narrower windows: two columns, the third part below them */
+@media (min-width: 761px) and (max-width: 1099px) {
+  .c-w { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; overflow-y: auto; }
+  #entityDetailDialog .c-w-side .c-photo-row { grid-template-columns: repeat(5, 110px); }
+  .c-w-col { overflow: visible; }
+  .c-w-side { grid-column: 1 / -1; border-top: 1px solid #ebebf0; border-left: 0 !important; }
+  #entityDetailDialog.is-project[open] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+}
+/* Phone: the whole screen, one part after the other */
+@media (max-width: 760px) {
+  #entityDetailDialog.mt-dialog, #entityDetailDialog.is-project { width: 100vw; height: 100vh; height: 100dvh; border-radius: 0; }
+  #entityDetailDialog .mt-header { padding: 12px 16px; }
+  #entityDetailDialog .mt-header > div { flex-wrap: wrap; gap: 4px 10px; }
+  #entityDetailDialog.is-task #entityDetailId { max-width: 100%; }
+  #entityDetailDialog.is-task #entityDetailStatus { flex: 1 0 100%; }
+  .c-w { display: block; overflow-y: auto; }
+  .c-w-col { padding: 14px 16px; overflow: visible; }
+  .c-w-col + .c-w-col { border-top: 1px solid #ebebf0; border-left: 0; }
+  .c-w-side .c-feed { overflow: visible; }
+  #entityDetailDialog.is-project[open] { display: block; overflow-y: auto; }
+  #entityDetailDialog.is-project .mt-header { position: sticky; top: 0; z-index: 2; background: #ffffff; }
+  #entityDetailDialog.is-project .c-p-about { border-right: 0; }
+}
 .c-head-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 11.5px; }
 .c-pill { padding: 3px 10px; color: #1c1c1e; background: #f2f2f7; border-radius: 999px; font-weight: 700; }
 .c-head-meta { color: #636366; }
@@ -466,17 +544,10 @@
 .c-wait-history div { padding: 4px 0; border-top: 1px solid #ececf0; }
 .c-wait-history div:first-of-type { border-top: 0; }
 
-.c-dtiles { gap: 8px; margin-bottom: 12px; }
 .mt-dialog .c-dtile-btn { text-align: left; border: 0; cursor: pointer; }
 .mt-dialog .c-dtile-btn:hover:not(:disabled) { box-shadow: inset 0 0 0 2px var(--primary); }
 .mt-dialog .c-dtile-btn:disabled { cursor: default; }
 
-.c-ai-box {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; padding: 12px 14px;
-  border: 2px solid #d1d1d6; border-radius: 14px; font-size: 12.5px;
-}
-.c-ai-box.is-off { color: #8e8e93; border-style: dashed; background: #f9f9fb; }
-.c-ai-box b { color: #636366; font-size: 13.5px; }
 .c-ai-dot {
   display: grid; place-items: center; width: 26px; height: 26px; color: #ffffff;
   background: #8e8e93; border-radius: 8px;
@@ -589,7 +660,7 @@
 
 .c-detail-foot {
   position: sticky; bottom: 0; z-index: 1; display: flex; align-items: center; gap: 10px;
-  margin: 16px -26px 0; padding: 14px 26px; background: #ffffff; border-top: 1px solid #e5e5ea;
+  flex: none; margin: 0; padding: 10px 22px; background: #ffffff; border-top: 1px solid #e5e5ea;
 }
 .c-detail-foot button {
   display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px;
@@ -676,14 +747,14 @@
 @media (max-width: 760px) {
   .c-dgrid { grid-template-columns: minmax(0, 1fr); }
   .c-reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .c-detail-foot { flex-wrap: wrap; margin: 16px -18px 0; padding: 12px 18px; }
+  .c-detail-foot { flex-wrap: wrap; padding: 12px 16px; }
 }
 
 
 /* Design C exact: fixes over the generic dialog field rules */
 #entityDetailDialog .c-title-input {
-  width: 100%; margin: 6px 0 0; padding: 4px 6px; color: #1c1c1e; background: transparent;
-  border: 1px solid transparent; border-radius: 8px; font-size: 22px; font-weight: 800; line-height: 1.25;
+  width: 100%; margin: 0; padding: 4px 6px; color: #1c1c1e; background: transparent;
+  border: 1px solid transparent; border-radius: 8px; font-size: 20px; font-weight: 800; line-height: 1.25;
 }
 #entityDetailDialog .c-title-input:hover { border-color: #e5e5ea; }
 #entityDetailDialog .c-title-input:focus { background: #ffffff; border-color: var(--primary); outline: 0; box-shadow: 0 0 0 3px #e5e5ea; }
@@ -1745,8 +1816,8 @@
     completedOn: ['เสร็จเมื่อ {d}', 'Done On {d}', '{d} 完了'],
     otherStatus: ['สถานะอื่น…', 'Other status…', 'その他の状態…'],
     actualShort: ['ใช้จริง {t}', 'Actual {t}', '実績 {t}'],
-    aiSuggestion: ['ข้อเสนอ AI', 'AI Suggestion', 'AI提案'],
-    aiNotReadyLong: ['แตะเพื่อตอบ ไม่ต้องพิมพ์ · ยังไม่เปิดใช้งาน', 'Tap to answer · no typing · not available yet', 'タップで回答・入力不要・まだ使えません'],
+    peopleN: ['{n} คน', '{n} people', '{n}人'],
+    doneOfTasks: ['เสร็จ {d} จาก {t} งาน', '{d} of {t} tasks done', '{t}件中{d}件完了'],
     allSubDone: ['งานย่อยเสร็จครบแล้ว', 'All subtasks are done.', 'サブタスクはすべて完了しました。'],
     completeParentQ: ['ปิดงานหลัก “{name}” เลยไหม?', 'Complete the parent task “{name}”?', '親タスク「{name}」を完了しますか？'],
     notYet: ['ยังก่อน', 'Not Yet', 'まだ'],
@@ -3675,6 +3746,10 @@
 
     const requestId = ++UI.requestId;
 
+    el('entityDetailDialog').classList.toggle('is-task', type === 'task');
+    el('entityDetailDialog').classList.toggle('is-project', type !== 'task');
+    el('entityDetailDialog').classList.remove('is-tab');
+
     UI.entityType = type;
     UI.entityId = id;
     UI.detail = null;
@@ -3738,6 +3813,13 @@
 
       if (requestId !== UI.requestId) return;
 
+      // A project with many tasks comes in pages: all of them are listed
+      for (let page = 2; type === 'project' && page <= Math.min(result.totalPages || 1, 10); page++) {
+        const next = requireSuccess(await callServer('getMyTaskProjectDetail', id, { page }));
+        if (requestId !== UI.requestId) return;
+        result.tasks = result.tasks.concat(next.tasks || []);
+      }
+
       UI.detail = result;
 
       message('entityMessage', '');
@@ -3756,6 +3838,7 @@
       el('commentForm').hidden = type === 'project' &&
         Boolean(result.permissions) && result.permissions.canComment === false;
 
+      document.querySelectorAll('[data-detail-tab]').forEach(button => button.classList.remove('active'));
       el('entityTabs').hidden = type === 'task';
       // The work history tab: Admin / Owner only
       const historyTab = document.querySelector('[data-detail-tab="activity"]');
@@ -3868,7 +3951,11 @@
       </div>
     `;
     el('entityDetailTitle').hidden = true;
-    el('entityDetailStatus').replaceChildren();
+    el('entityDetailStatus').innerHTML = (editable
+      ? `<input id="dtTaskName" class="c-title-input" value="${esc(task.Task_Name)}" maxlength="300"
+           aria-label="${esc(mt('taskName'))}">`
+      : `<h2 class="c-title-text">${esc(name)}</h2>`) +
+      (editable && name !== textValue(task.Task_Name) ? `<p class="c-title-tr">${esc(name)}</p>` : '');
 
     // ---- status steps ----
     const current = STEP_STATUSES.indexOf(task.ID_Status);
@@ -3882,56 +3969,28 @@
 
     const otherStatus = !STEP_STATUSES.includes(task.ID_Status);
 
-    // ---- tiles ----
     const total = subtasks.length;
     const done = subtasks.filter(sub => sub.ID_Status === STATUS.COMPLETED).length;
-    const percent = total ? Math.round(done * 100 / total) : 0;
+    // Beside "due date": how late it is
     const dueNote = state.kind === 'over'
       ? (state.days === 1 ? t('dayLate') : tf('daysLate', { n: state.days }))
       : state.kind === 'today' ? t('dueTodayChip')
       : state.kind === 'late' ? t('lateStart') : '';
-    const dueTone = ['over', 'today', 'late'].includes(state.kind) ? ' c-dtile-' + state.kind : '';
     const stdText = extra.standardMinutes ? formatMinutes(extra.standardMinutes) : mt('notSet');
 
-    const tiles = `
+    // ---- estimated time, postponed ----
+    const tiles = !extra.available ? '' : `
       <div class="c-dtiles">
-        <div class="c-dtile${dueTone}">
-          <span>${esc(mt('dueDate'))}</span>
-          <strong>${esc(due ? shortDate(due) : mt('notSet'))}</strong>
-          <small>${esc(dueNote)}</small>
-        </div>
-        <div class="c-dtile c-dtile-blue c-dtile-ring">
-          ${ringSvg(percent, 46, 6, '#4765e8', percent + '%')}
-          <div>
-            <span>${esc(mt('subtasks'))}</span>
-            <strong>${done}/${total}</strong>
-            <small>${esc(total ? mt('subtasksLeft').replace('{n}', total - done) : '')}</small>
-          </div>
-        </div>
-        ${extra.available ? `
         <button type="button" class="c-dtile c-dtile-btn" id="dtStdTile" ${lockDis}
           title="${esc(mt('stdQuestion'))}">
           <span>${esc(mt('standardTime'))}</span>
           <strong>${esc(stdText)}</strong>
           <small>${esc(extra.actualMinutes ? mt('actualShort').replace('{t}', formatMinutes(extra.actualMinutes)) : '')}</small>
         </button>
-        <div class="c-dtile">
+        <div class="c-dtile" title="${esc(mt('postponeHelp'))}">
           <span>${esc(mt('postponed'))}</span>
           <strong>${esc(mt('timesN').replace('{n}', Number(extra.postponeCount) || 0))}</strong>
-          <small>${esc(mt('postponeHelp'))}</small>
         </div>
-        ` : `
-        <div class="c-dtile">
-          <span>${esc(t('priority'))}</span>
-          <strong>${esc(task.ID_Priority ? t(task.ID_Priority) : '—')}</strong>
-          <small>${esc(category)}</small>
-        </div>
-        <div class="c-dtile">
-          <span>${esc(mt('status'))}</span>
-          <strong>${esc(task.ID_Status ? t(task.ID_Status) : '—')}</strong>
-          <small></small>
-        </div>
-        `}
       </div>
     `;
 
@@ -3962,16 +4021,10 @@
 
     el('entityContent').innerHTML = `
 
-      ${editable ? '' : `<div class="mt-warning">${esc(mt('readOnly'))}</div>`}
-      ${closed ? `<div class="mt-warning">${esc(mt('doneClosed'))}</div>` : ''}
+      ${!editable || closed ? `<div class="c-w-warn"><div class="mt-warning">${esc(mt(closed ? 'doneClosed' : 'readOnly'))}</div></div>` : ''}
 
-      ${editable
-        ? `<input id="dtTaskName" class="c-title-input" value="${esc(task.Task_Name)}" maxlength="300"
-             aria-label="${esc(mt('taskName'))}">`
-        : `<h2 class="c-title-text">${esc(name)}</h2>`}
-
-      ${editable && name !== textValue(task.Task_Name)
-        ? `<p class="c-title-tr">${esc(name)}</p>` : ''}
+      <div class="c-w">
+      <div class="c-w-col">
 
       <!-- Details: a box that is easy to see, with its name above it -->
       <label class="c-detail-label" for="dtTaskDetail">${icon('edit', 13)}<span>${esc(mt('detail'))}</span></label>
@@ -4003,17 +4056,6 @@
           </div>` : ''}
       ` : ''}
 
-      ${tiles}
-
-      <div class="c-ai-box is-off" title="${esc(mt('notReady'))}">
-        <span class="c-ai-dot">${icon('sparkle', 13)}</span>
-        <b>${esc(mt('aiSuggestion'))}</b>
-        <span>${esc(mt('aiNotReadyLong'))}</span>
-      </div>
-
-      <!-- Pictures of the task: PhotoUI.html -->
-      <section class="c-photos" id="dtPhotos" hidden></section>
-
       ${allDone ? `
         <div class="c-parent-prompt">
           ${ringSvg(100, 64, 7, '#1f7a4a', done + '/' + total)}
@@ -4042,6 +4084,9 @@
       </section>
       ` : ''}
 
+      </div>
+      <div class="c-w-col">
+
       <div class="c-dgrid">
         <div class="mt-field">
           <label${editable ? ' for="dtAssigneeBtn"' : ''}>${esc(mt('assignee'))}</label>
@@ -4066,7 +4111,7 @@
           ${quickDatesHtml('dtStartDate', lockDis)}
         </div>
         <div class="mt-field">
-          <label for="dtDueDate">${esc(mt('dueDate'))}</label>
+          <label for="dtDueDate">${esc(mt('dueDate'))}${dueNote ? ` <em class="${state.kind === 'over' ? '' : 'is-soft'}">${esc(dueNote)}</em>` : ''}</label>
           <input type="date" id="dtDueDate" class="${state.kind === 'over' ? 'is-over' : ''}"
             value="${esc(due || '')}" ${lockDis}>
           ${quickDatesHtml('dtDueDate', lockDis)}
@@ -4087,6 +4132,14 @@
         </div>
       </div>
 
+      ${tiles}
+
+      </div>
+      <div class="c-w-col c-w-side">
+
+      <!-- Pictures of the task: PhotoUI.html -->
+      <section class="c-photos" id="dtPhotos" hidden></section>
+
       <section class="c-activity">
         <h3>${esc(mt(isPrivileged() ? 'activity' : 'comments'))}</h3>
         <div id="dtFeed" class="c-feed">${feedHtml()}</div>
@@ -4097,6 +4150,9 @@
             placeholder="${esc(mt('addCommentPlaceholder'))}" aria-label="${esc(mt('addComment'))}">
         </form>
       </section>
+
+      </div>
+      </div>
 
       <div class="c-detail-foot">
         <button type="button" id="dtSaveTemplate"
@@ -4161,10 +4217,11 @@
   // Re-render without losing the scroll position or the focused field
   function keepPlace(render) {
     const dialog = el('entityDetailDialog');
-    const scroll = dialog.scrollTop;
+    const parts = () => [...dialog.querySelectorAll('.c-w, .c-w-col, .c-feed')];
+    const scroll = parts().map(part => part.scrollTop);
     const focusId = document.activeElement && document.activeElement.id;
     render();
-    dialog.scrollTop = scroll;
+    parts().forEach((part, index) => { part.scrollTop = scroll[index] || 0; });
     if (focusId && el(focusId) && dialog.contains(el(focusId))) el(focusId).focus();
   }
 
@@ -4506,47 +4563,14 @@
   }
 
 
+  // A task in the project window; one that is not mine is only listed
   function taskRow(task) {
-
-    return `
-
-      <div class="mt-row">
-
-        <div class="mt-row-main">
-
-          <div class="mt-row-title">
-            ${esc(localizedName(task,'Task_Name'))}
-          </div>
-
-          <div class="mt-row-meta">
-            ${esc(displayDate(task.Due_Date))}
-            ·
-            ${esc(personNames(task.Person_In_Charge))}
-          </div>
-
-        </div>
-
-        ${statusBadge(task.ID_Status)}
-
-        ${task.locked ? '' : `<button type="button"
-          data-mt-open-task="${esc(task.ID_Task)}">
-          →
-        </button>`}
-
-      </div>
-
-    `;
-
+    const tag = task.locked ? 'div' : 'button';
+    const meta = [task.Due_Date ? displayDate(task.Due_Date) : '', personNames(task.Person_In_Charge)].filter(Boolean).join(' · ');
+    return `<${tag} class="c-p-row"${task.locked ? '' : ` type="button" data-mt-open-task="${esc(task.ID_Task)}"`}>
+      <span><b>${esc(localizedName(task, 'Task_Name'))}</b><small>${esc(meta)}</small></span>
+      ${statusBadge(task.ID_Status)}<i aria-hidden="true">${task.locked ? '' : '›'}</i></${tag}>`;
   }
-
-
-  // ==========================================
-  // 10. UPDATE TASK
-  // ==========================================
-
-  // ==========================================
-  // 11. PROJECT DETAIL
-  // ==========================================
 
   function renderProjectDetail(result) {
 
@@ -4569,88 +4593,40 @@
     el('entityDetailStatus').innerHTML =
       statusBadge(project.ID_Status);
 
+    const people = textValue(project.Person_In_Charge).split(',').map(value => value.trim()).filter(Boolean);
+    const nameOf = value => { const name = personName(value); return name === '—' ? value : name; };
+    const tasks = (result.tasks || []).filter(task => !task.Parent_Task_ID);
+    const total = Number(summary.total) || 0;
+    const done = Number(summary.completed) || 0;
+    const doing = Number(summary.ongoing) || 0;
+
     el('entityContent').innerHTML = `
 
-      <div class="mt-grid">
+      <div class="c-p-about">
 
-        <div class="mt-field">
+        <h3>${esc(mt('assignee'))}${people.length > 1 ? `<small>${esc(mt('peopleN').replace('{n}', people.length))}</small>` : ''}</h3>
+        <div class="c-p-people">${people.length > 3
+          ? people.map(value => `<span title="${esc(nameOf(value))}" role="img" aria-label="${esc(nameOf(value))}">${avatarHtml(value, 32, nameOf(value))}</span>`).join('')
+          : people.map(value => `<span>${avatarHtml(value, 32, nameOf(value))}${esc(nameOf(value))}</span>`).join('') || '—'}</div>
 
-          <label>${esc(mt('assignee'))}</label>
-
-          <div class="mt-value">
-            ${esc(personNames(project.Person_In_Charge))}
-          </div>
-
+        <div class="c-p-facts">
+          <div><small>${esc(mt('priority'))}</small>${project.ID_Priority ? priorityBadge(project.ID_Priority) : '—'}</div>
+          <div><small>${esc(mt('startDate'))}</small>${esc(displayDate(project.Start_Date))}</div>
+          <div><small>${esc(mt('dueDate'))}</small>${esc(displayDate(project.Due_Date))}</div>
         </div>
 
-        <div class="mt-field">
+        <div class="c-p-head"><h3>${esc(mt('progress'))}</h3>
+          <span><b>${progress}%</b> ${esc(mt('doneOfTasks').replace('{d}', done).replace('{t}', total))}</span></div>
+        <div class="c-p-bar"><span style="flex:${done};background:${STATUS_COLOR.S04}"></span><span style="flex:${doing};background:${STATUS_COLOR.S02}"></span><span style="flex:${Math.max(0, total - done - doing) || (total ? 0 : 1)}"></span></div>
 
-          <label>${esc(mt('priority'))}</label>
-
-          <div class="mt-value">
-            ${priorityBadge(project.ID_Priority)}
-          </div>
-
-        </div>
-
-        <div class="mt-field">
-
-          <label>${esc(mt('startDate'))}</label>
-
-          <div class="mt-value">
-            ${esc(displayDate(project.Start_Date))}
-          </div>
-
-        </div>
-
-        <div class="mt-field">
-
-          <label>${esc(mt('dueDate'))}</label>
-
-          <div class="mt-value">
-            ${esc(displayDate(project.Due_Date))}
-          </div>
-
-        </div>
+        <!-- Checklists of the project: CheckUI.html -->
+        <div class="mt-section" id="dtChecklists" hidden></div>
 
       </div>
 
-      <div class="mt-section">
-
-        <h3>${esc(mt('progress'))}</h3>
-
-        <div class="mt-progress">
-
-          <div class="mt-progress-bar"
-            style="width:${progress}%"></div>
-
-        </div>
-
-        <div class="mt-muted">
-
-          ${progress}%
-
-          ·
-
-          ${Number(summary.completed || 0)}
-          /
-          ${Number(summary.total || 0)}
-
-        </div>
-
-      </div>
-
-      <!-- Checklists of the project: CheckUI.html -->
-      <div class="mt-section" id="dtChecklists" hidden></div>
-
-      <div class="mt-section">
-
-        <h3>${esc(mt('tasks'))}</h3>
-
-        ${(result.tasks || []).filter(task => !task.Parent_Task_ID).length
-          ? result.tasks.filter(task => !task.Parent_Task_ID).map(taskRow).join('')
-          : esc(mt('empty'))}
-
+      <div class="c-p-tasks">
+        <h3>${esc(mt('tasks'))}<small>${tasks.length}</small></h3>
+        ${tasks.map(taskRow).join('') || `<p class="mt-muted">${esc(mt('empty'))}</p>`}
       </div>
 
       ${App.user && App.user.role === 'Admin' ? `
@@ -4658,7 +4634,6 @@
         <button type="button" class="c-btn-danger" id="dtDeleteProject" title="${esc(mt('deleteProjectHelp'))}">
           ${icon('trash', 15)}<span>${esc(mt('deleteProject'))}</span>
         </button>
-        <span class="c-save-state">${esc(mt('deleteProjectHelp'))}</span>
       </div>` : ''}
 
     `;
@@ -4729,7 +4704,11 @@
 
     if (!UI.detail || UI.busy) return;
 
+    // The same button again: back to the tasks
+    if (tab && UI.tab === tab) tab = null;
+
     UI.tab = tab;
+    el('entityDetailDialog').classList.toggle('is-tab', Boolean(tab));
 
     el('entityComments').hidden =
       tab !== 'comments';

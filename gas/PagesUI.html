@@ -50,48 +50,35 @@
 
 /* Another day is loading: the bar stays, the old lists fade only when it takes a while */
 .c-day-body.is-busy { pointer-events: none; opacity: .45; transition: opacity .2s ease .35s; }
-@media (min-width: 641px) { .c-day-label { min-width: 176px; text-align: center; } }
 
-/* ---------- everyone's day (Admin / Owner) ---------- */
-.c-pt-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 26px; margin: 14px 0; padding: 13px 20px; color: #636366; background: #ffffff; border-radius: 16px; font-size: 13px; font-weight: 600; }
-.c-pt-sum b { margin-right: 6px; color: var(--g); font-size: 22px; }
-.c-pt-sum .c-pt-who-n { margin-left: auto; font-weight: 500; }
-.c-pt { overflow: hidden; background: #ffffff; border-radius: 16px; }
-.c-pt-row { display: grid; grid-template-columns: 158px repeat(var(--n), minmax(0, 1fr)); border-top: 1px solid #ebebf0; }
-.c-pt-row > div { min-width: 0; padding: 12px 13px; border-left: 1px solid #f2f2f7; }
-.c-pt-row > div:first-child { border-left: 0; }
-.c-pt-row > .is-stuck { background: #fff6f5; }
-.c-pt-head { border-top: 0; background: #fafafc; }
-.c-pt-head > div { display: flex; align-items: center; gap: 7px; padding: 11px 13px; color: var(--g); font-size: 13px; font-weight: 800; }
-.c-pt-head > div:first-child { color: #1c1c1e; }
+/* ---------- which day, whose day ---------- */
+.c-day-head { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.c-day-head h1 { margin: 0; font-size: 25px; }
+.c-day-head p { margin: 1px 0 0; color: #636366; font-size: 13px; }
+.c-day-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.c-day-chips > button, .c-day-chips .c-day-label { display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 40px; padding: 0 16px; color: #1c1c1e; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.c-day-chips small { color: #636366; font-size: 12px; font-weight: 600; }
+.c-day-chips > [aria-pressed="true"], .c-day-pick.is-on .c-day-label { color: #ffffff; background: var(--primary); border-color: var(--primary); }
+.c-day-chips > [aria-pressed="true"] small { color: #ffffff; }
+.c-day-box h3 { margin: 10px 0 7px; color: var(--primary); font-size: 12.5px; }
+/* The circles stay at the bottom of the window */
+#viewYesterday.has-dock:not([hidden]) { display: flex; flex-direction: column; min-height: calc(100vh - 32px); min-height: calc(100dvh - 32px); }
+#viewYesterday.has-dock .c-day-body { padding-bottom: 18px; }
+.c-dock { display: flex; gap: 6px; max-width: 100%; overflow-x: auto; }
+.c-day-dock { position: sticky; bottom: 14px; z-index: 20; align-self: center; margin-top: auto; padding: 10px 14px 7px; background: rgba(255,255,255,.96); border-radius: 26px; box-shadow: 0 8px 32px rgba(0,0,0,.2); }
+.c-dock button { position: relative; flex: none; width: 70px; min-height: 0; padding: 5px 2px 2px; color: #48484a; background: none; border: 0; border-radius: 14px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.c-dock button .c-avatar { margin: 0 auto 7px; }
+.c-dock button > span:last-of-type { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-dock button:hover { color: var(--primary); }
+.c-dock button[aria-current="true"] { color: var(--primary); font-weight: 800; }
+.c-dock button[aria-current="true"] .c-avatar { box-shadow: 0 0 0 2px #ffffff, 0 0 0 5px var(--primary); }
+.c-dock i { position: absolute; top: 3px; left: 50%; z-index: 1; width: 14px; height: 14px; margin-left: 13px; background: #d92d20; border: 2px solid #ffffff; border-radius: 50%; }
 .c-pt-dot { flex: none; width: 9px; height: 9px; background: var(--g); border-radius: 50%; }
-.c-pt-person { display: flex; align-items: flex-start; gap: 9px; }
-.c-pt-person > span:last-child { min-width: 0; }
-.c-pt-person b { display: block; font-size: 14px; overflow-wrap: anywhere; }
-.c-pt-person small { display: block; color: #636366; font-size: 11px; line-height: 1.4; }
-.c-pt-person small.is-off { margin-top: 3px; color: #9a4a06; font-weight: 700; }
-.c-pt-item { display: flex; gap: 8px; width: 100%; min-height: 0; margin: 0 0 9px; padding: 0; color: inherit; background: none; border: 0; border-radius: 0; font: inherit; text-align: left; cursor: pointer; }
-.c-pt-item:last-child { margin-bottom: 0; }
-.c-pt-item .c-pt-dot { width: 7px; height: 7px; margin-top: 6px; }
-.c-pt-item b { display: block; font-size: 12.8px; line-height: 1.4; overflow-wrap: anywhere; }
-.c-pt-item:hover b { color: var(--primary); }
-.c-pt-item small, .c-slide-list small { color: #636366; font-size: 11.3px; font-weight: 500; }
-.c-pt-item em, .c-slide-list em { font-style: normal; font-weight: 700; }
-em.is-over { color: #b42318; }
-em.is-today { color: #9a4a06; }
-.c-pt-more { min-height: 0; padding: 2px 0; color: var(--primary); background: none; border: 0; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.c-slide-list small { color: #636366; font-weight: 500; }
+.c-slide-list em { font-style: normal; font-weight: 700; }
+.c-slide-list em.is-over { color: #b42318; }
+.c-slide-list em.is-today { color: #9a4a06; }
 .c-pt-empty { color: #c7c7cc; }
-.c-pt-label { display: none; }
-.c-pt-none { margin: 12px 0 0; padding: 12px 20px; color: #636366; background: #ffffff; border-radius: 16px; font-size: 13px; }
-.c-pt-none b { margin-right: 8px; color: #1c1c1e; }
-@media (max-width: 900px) {
-  .c-pt-head { display: none; }
-  .c-pt-row { grid-template-columns: minmax(0, 1fr); }
-  .c-pt-row + .c-pt-row { border-top-width: 8px; }
-  .c-pt-row > div { padding: 10px 14px; border-left: 0; }
-  .c-pt-row > .is-empty { display: none; }
-  .c-pt-label { display: flex; align-items: center; gap: 7px; margin: 0 0 7px; color: var(--g); font-size: 12.5px; font-weight: 800; }
-}
 
 /* what the person typed about the problem */
 .c-day-problem { display: block; margin: 5px 0 2px; padding: 6px 9px; color: #1c1c1e; background: #ffffff; border-left: 3px solid #b42318; font-size: 12.5px; font-weight: 400; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
@@ -111,14 +98,14 @@ em.is-today { color: #9a4a06; }
 .c-slide-grid h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; color: var(--g); font-size: 21px; }
 .c-slide-grid h2 .c-pt-dot { width: 13px; height: 13px; }
 .c-slide-grid h2 small { color: #8e8e93; font-size: 19px; }
+.c-slide-grid h3 { margin: 14px 0 8px; color: var(--primary); font-size: 16px; }
 .c-slide-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .c-slide-list b { font-size: 20px; line-height: 1.35; overflow-wrap: anywhere; }
 .c-slide-list small { margin-left: 8px; font-size: 15px; }
 .c-slide-list .c-pt-empty { color: #8e8e93; font-size: 18px; }
 .c-slide-foot { display: flex; align-items: center; gap: 14px; }
-.c-slide-people { display: flex; flex: 1; gap: 8px; min-width: 0; overflow-x: auto; }
-.c-slide-people button { display: flex; flex: none; align-items: center; gap: 8px; min-height: 40px; padding: 5px 14px 5px 6px; color: #636366; background: #ffffff; border: 0; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
-.c-slide-people button[aria-current="true"] { color: #ffffff; background: var(--primary); }
+.c-slide-foot .c-dock { flex: 1; min-width: 0; }
+.c-slide-foot .c-dock button { padding-top: 6px; }
 .c-slide-nav { display: flex; flex: none; align-items: center; gap: 8px; color: #636366; font-weight: 700; }
 .c-slide-nav button { min-height: 42px; padding: 0 16px; border-radius: 12px; }
 @media (max-width: 760px) {
@@ -128,7 +115,7 @@ em.is-today { color: #9a4a06; }
   .c-slide-grid { flex: none; grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
   .c-slide-list b { font-size: 16px; }
   .c-slide-foot { flex-wrap: wrap; }
-  .c-slide-people { flex-basis: 100%; }
+  .c-slide-foot .c-dock { flex-basis: 100%; }
 }
 
 /* ---------- template cards ---------- */
@@ -158,8 +145,48 @@ em.is-today { color: #9a4a06; }
 .c-tpl-quick { display: flex; flex-direction: column; overflow: hidden; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 14px; }
 .c-tpl-quick .c-tpl-card { flex: 1; border: 0; border-radius: 0; }
 .c-tpl-quick > button[data-quick-id] { display: flex; align-items: center; justify-content: center; gap: 5px; height: 38px; color: var(--primary); background: var(--primary-faint); border: 0; border-top: 1px solid #e5e5ea; border-radius: 0; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.c-tpl-quick > .c-tpl-usecheck { height: 38px; min-height: 0; color: var(--primary); background: var(--primary-faint); border: 0; border-top: 1px solid #e5e5ea; border-radius: 0; font-size: 12.5px; font-weight: 700; }
+.c-tpl-quick > .c-tpl-usecheck:hover { color: #ffffff; background: var(--primary); }
 .c-tpl-quick > button[data-quick-id]:hover { color: #ffffff; background: var(--primary); }
 .c-tpl-quick > button[data-quick-id]:disabled { opacity: .5; cursor: wait; }
+
+/* categories and stars (SQL 024) */
+.c-tpl-cat { position: relative; }
+.c-tpl-catbtn { display: flex; align-items: center; gap: 7px; min-width: 240px; min-height: 40px; padding: 0 14px; color: #1c1c1e; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 10px; font-size: 13px; font-weight: 600; text-align: left; }
+.c-tpl-catbtn b { flex: 1; min-width: 0; color: var(--primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-tpl-catbtn svg { flex: none; }
+.c-tpl-catmenu { position: absolute; top: 46px; left: 0; z-index: 30; width: 280px; max-height: min(460px, 70vh); padding: 6px; overflow-y: auto; background: #ffffff; border-radius: 12px; box-shadow: 0 12px 34px rgba(0,0,0,.2); }
+.c-tpl-catmenu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 8px 12px; color: #1c1c1e; background: none; border: 0; border-radius: 8px; font-size: 13.5px; font-weight: 600; text-align: left; }
+.c-tpl-catmenu button:hover, .c-tpl-catmenu button:focus-visible { background: #eef5ff; }
+.c-tpl-catmenu button[aria-selected="true"] { color: var(--primary); }
+.c-tpl-catmenu span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.c-tpl-catmenu small { color: #636366; font-size: 12.5px; }
+.c-tpl-catmenu .c-tpl-catedit { margin-top: 4px; color: var(--primary); border-top: 1px solid #ebebf0; border-radius: 0 0 8px 8px; }
+.c-tpl-dot { flex: none; width: 11px; height: 11px; background: var(--g); border-radius: 4px; }
+.c-tpl-sec { margin: 20px 0 0; }
+.c-tpl-sec > .c-tpl-group { align-items: center; margin: 0; }
+.c-tpl-sec .c-tpl-grid { grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); margin: 10px 0 0; }
+.c-tpl-group .c-tpl-more { margin-left: auto; min-height: 32px; padding: 0 8px; color: var(--primary); background: none; border: 0; font-size: 12.5px; font-weight: 700; }
+.c-tpl-sec.is-star { padding: 14px; background: #fff8e6; border-radius: 16px; }
+.c-tpl-sec.is-star .c-tpl-group > i { color: #e09600; font-size: 19px; font-style: normal; line-height: 1; }
+.c-tpl-quick { position: relative; }
+.c-tpl-star { position: absolute; top: 6px; right: 6px; z-index: 1; display: grid; place-items: center; width: 38px; height: 38px; min-height: 0; padding: 0; color: #8e8e93; background: none; border: 0; border-radius: 50%; font-size: 22px; line-height: 1; }
+.c-tpl-star:hover { background: #fff4d6; }
+.c-tpl-star[aria-pressed="true"] { color: #e09600; }
+.c-tpl-sec .c-ptpl-parts { margin: 10px 0 0; padding: 14px; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 14px; }
+.c-tpl-catlist { padding: 14px 20px 18px; }
+.c-tpl-catlist form { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
+.c-tpl-catlist input { flex: 1; min-width: 0; height: 42px; margin: 0; padding: 0 12px; border: 1px solid #d1d1d6; border-radius: 9px; font-size: 14px; }
+.c-tpl-catlist form button { min-height: 42px; padding: 0 14px; border-radius: 9px; font-weight: 700; white-space: nowrap; }
+.c-tpl-catlist .c-tpl-catdel { color: #b42318; background: #ffffff; border: 1px solid #f3c6c1; }
+.c-tpl-catlist .c-tpl-catdel.is-sure { color: #ffffff; background: #d92d20; border-color: #d92d20; }
+.c-tpl-catlist .is-new { margin-top: 14px; padding-top: 14px; border-top: 1px solid #ebebf0; }
+@media (min-width: 1100px) { .c-tpl-sec .c-tpl-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+#tplDialog[data-kind="cats"] { width: min(560px, 95vw); }
+@media (max-width: 760px) {
+  .c-tpl-cat, .c-tpl-catbtn { width: 100%; }
+  .c-tpl-sec .c-tpl-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+}
 
 /* ---------- template windows (edit / use) ---------- */
 .c-tpl-dialog { width: min(1080px, 95vw); padding: 0; }
@@ -276,6 +303,8 @@ em.is-today { color: #9a4a06; }
 .c-edit-detail { margin-top: 12px; }
 .c-edit textarea { width: 100%; min-height: 72px; padding: 9px 10px; border: 1px solid #d1d1d6; border-radius: 10px; font: inherit; resize: vertical; background: #ffffff; }
 .c-edit textarea:disabled { color: #636366; background: #f9f9fb; }
+.c-name-tr { display: flex; align-items: center; gap: 9px; min-height: 38px; }
+.c-name-tr button { flex: none; min-height: 34px; padding: 0 12px; border-radius: 9px; font-size: 12.5px; font-weight: 700; }
 .c-edit-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
 .c-edit-due { display: flex; align-items: center; gap: 8px; }
 .c-edit-due input { width: 84px !important; flex: none; }
@@ -332,81 +361,11 @@ em.is-today { color: #9a4a06; }
 .c-alert-row small { color: #636366; font-size: 11px; }
 .c-alert-row .c-switch { flex: none; }
 
-/* ---------- team today (leaders) ---------- */
-.c-team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; align-items: start; }
-.c-person-card { padding: 14px; }
-.c-person-head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; margin-bottom: 10px; }
-.c-person-head .c-ring { cursor: pointer; }
-.c-person-name { padding: 0; color: #1c1c1e; background: none; border: 0; font-size: 17px; font-weight: 800; text-align: left; cursor: pointer; }
-.c-person-name:hover { color: #1c1c1e; text-decoration: underline; }
-.c-person-head small { display: block; color: #636366; font-size: 11px; }
-.c-person-done { text-align: right; }
-.c-person-done strong { display: block; font-size: 22px; line-height: 1; }
-.c-person-done small { font-size: 10.5px; }
+/* ---------- person ring, progress bar, chips ---------- */
 .c-pbar { display: flex; gap: 2px; height: 7px; margin-bottom: 6px; border-radius: 999px; overflow: hidden; background: #ebebf0; }
 .c-plegend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 8px; color: #636366; font-size: 11px; }
 .c-plegend i { display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 50%; }
-.c-team-row {
-  display: grid; grid-template-columns: auto 1fr auto; gap: 10px; width: 100%; padding: 9px 0; color: #1c1c1e;
-  background: none; border: 0; border-top: 1px solid #ebebf0; text-align: left; cursor: pointer;
-}
-.c-team-row .c-today-icon { width: 24px; height: 24px; color: #ffffff; background: var(--g); border-radius: 7px; display: grid; place-items: center; }
-.c-team-row b { display: block; font-size: 12.5px; }
-.c-team-row.is-done b { color: #636366; text-decoration: line-through; }
-.c-team-row .c-chips-line { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .c-out { padding: 0 7px; height: 20px; color: var(--g, #636366); background: #ffffff; border: 1px solid currentColor; }
-.c-watch { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #d1d1d6; }
-.c-watch h4 { margin: 0 0 6px; color: #636366; font-size: 11.5px; }
-.c-watch .c-team-row { padding: 8px 10px; background: #f9f9fb; border: 0; border-radius: 10px; margin-bottom: 6px; }
-.c-team-none { margin: 0; padding: 12px 0 2px; color: #8e8e93; border-top: 1px solid #ebebf0; font-size: 12.5px; text-align: center; }
-.c-team-list { position: relative; overflow-y: auto; padding-right: 3px; }
-.c-person-card.is-free { opacity: .78; }
-.c-team-setbar { display: flex; margin: 0 0 12px; }
-.c-team-setbar .c-viewswitch { margin-left: 0; }
-.c-team-setbar .c-group-count { min-width: 0; margin-left: 4px; padding: 1px 7px; color: #636366; background: rgba(0,0,0,.08); font-size: 11.5px; }
-.c-team-setbar button.active .c-group-count { color: #ffffff; background: #636366; }
-.c-former { margin-top: 4px; color: #8e8e93; background: #f2f2f7; }
-
-/* Every person card is the same height, however many tasks it has;
-   the task list scrolls inside the card. Click the card to open it large. */
-.c-team-grid .c-person-card {
-  display: flex; flex-direction: column; height: 410px; cursor: zoom-in;
-  transition: box-shadow .15s, transform .15s;
-}
-.c-team-grid .c-person-card:hover { box-shadow: 0 4px 18px rgba(0,0,0,.10); }
-.c-team-grid .c-person-card .c-team-list { flex: 1 1 auto; min-height: 0; }
-.c-team-grid .c-person-card .c-team-none { flex: 1 1 auto; display: grid; place-items: center; }
-.c-team-grid .c-person-card .c-pbar { margin-bottom: 4px; }
-
-/* The large card (dialog) */
-.c-team-zoom {
-  width: min(980px, 94vw); height: min(88vh, 940px); max-height: none; padding: 0;
-  border: 0; border-radius: 22px; overflow: hidden;
-}
-.c-team-zoom[open] { display: flex; flex-direction: column; }
-.c-team-zoom .c-zoom-close {
-  position: absolute; top: 14px; right: 14px; z-index: 2; display: grid; place-items: center;
-  width: 32px; height: 32px; padding: 0; color: #636366; background: rgba(118,118,128,.14);
-  border: 0; border-radius: 50%; font-size: 16px; cursor: pointer;
-}
-.c-team-zoom .c-person-card {
-  display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; height: 100%;
-  padding: 22px 24px 16px; border-radius: 0; box-shadow: none; opacity: 1; cursor: default;
-}
-.c-team-zoom .c-person-head { padding-right: 44px; margin-bottom: 14px; }
-.c-team-zoom .c-person-name { font-size: 22px; }
-.c-team-zoom .c-pbar { height: 9px; margin-bottom: 10px; }
-.c-team-zoom .c-team-list {
-  flex: 1 1 auto; min-height: 0; display: grid; align-content: start;
-  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); column-gap: 20px;
-}
-.c-team-zoom .c-watch { grid-column: 1 / -1; }
-.c-team-zoom .c-watch-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); column-gap: 12px; }
-.c-team-zoom .c-team-none { flex: 1 1 auto; display: grid; place-items: center; }
-@media (max-width: 760px) {
-  .c-team-zoom { width: 100vw; height: 100dvh; max-width: 100vw; border-radius: 0; }
-  .c-team-zoom .c-person-card { padding: 16px 14px 12px; }
-}
 
 @media (max-width: 1100px) {
   .c-late-body, .c-edit-body, .c-set-grid { grid-template-columns: minmax(0, 1fr); }
@@ -455,24 +414,26 @@ em.is-today { color: #9a4a06; }
     tplOwner: ['เจ้าของเทมเพลต', 'Template Owner', 'テンプレートの所有者'],
     ownerNotSaved: ['บันทึกเทมเพลตแล้ว แต่ยังเปลี่ยนเจ้าของไม่ได้ (ต้องรัน SQL 018)', 'Template saved, but the owner was not changed (run SQL 018)', 'テンプレートは保存しましたが、所有者は変更されていません（SQL 018が必要）'],
     tplShared: ['ส่วนกลาง', 'Shared', '共有'],
-    dayTitle: ['พรีเซนเทชัน', 'Presentation', 'プレゼンテーション'],
-    daySub: ['งานของคุณในวันทำงานล่าสุด · วันจันทร์แสดงงานวันศุกร์', 'Your tasks of the last working day · on Monday it shows Friday', '前営業日のあなたのタスク・月曜日は金曜日の分を表示'],
+    dayTitle: ['สรุปงานรายวัน', 'Daily Report', '日報'],
+    daySub: ['งานของคุณในแต่ละวัน · นับเฉพาะวันทำงาน เช่น วันจันทร์ “เมื่อวาน” คือวันศุกร์', 'Your tasks day by day · working days only: on Monday, “yesterday” is Friday', '日ごとのあなたのタスク・営業日のみ：月曜日の「昨日」は金曜日'],
     dayDone: ['เสร็จเมื่อวาน', 'Done', '完了'],
     dayDoneOld: ['เสร็จวันนั้น', 'Done', '完了'],
     dayWorked: ['ยังไม่เสร็จ', 'Not Finished', '未完了'],
+    dayDone3: ['เสร็จใน 3 วัน', 'Done In 3 Days', '3日間の完了'],
+    dayDid3: ['ทำใน 3 วันนี้', 'worked on in these 3 days', 'この3日間に作業'],
+    dayB1: ['เมื่อวาน', 'Yesterday', '昨日'],
+    dayB2: ['2 วันก่อน', '2 Days Ago', '2日前'],
+    dayB3: ['3 วันก่อน', '3 Days Ago', '3日前'],
+    daySpan: ['รวม 3 วัน', 'Last 3 Days', '3日間'],
+    dayToday: ['วันนี้', 'Today', '今日'],
+    dayWho: ['เลือกคนที่จะดู', 'Choose a person', '表示する人を選択'],
+    dayStuck: ['มีงานติดปัญหาหรือรอ', 'has blocked or waiting tasks', '待ち・問題のタスクあり'],
+    dayNobody: ['ไม่มีรายชื่อพนักงาน', 'No staff to show', '表示するスタッフがいません'],
     dayDid: ['ทำเมื่อวาน', 'worked on yesterday', '昨日作業'],
     dayDidOld: ['ทำวันนั้น', 'worked on that day', 'その日に作業'],
     dayNotStarted: ['ยังไม่เริ่ม', 'not started', '未着手'],
     dayProblem: ['ปัญหา', 'Problem', '問題'],
     dayWaited: ['รอมา {n} วัน', 'waiting {n} days', '{n}日待ち'],
-    teamSub: ['งานของทุกคนในวันทำงานล่าสุด · เห็นเฉพาะหัวหน้าและแอดมิน · วันจันทร์แสดงงานวันศุกร์', 'Everyone’s tasks of the last working day · leaders and admins only · on Monday it shows Friday', '前営業日の全員のタスク・リーダーと管理者のみ・月曜日は金曜日の分を表示'],
-    teamName: ['ชื่อ', 'Name', '名前'],
-    teamActive: ['{a} จาก {n} คนมีอัปเดต', '{a} of {n} people have updates', '{n}人中{a}人が更新あり'],
-    teamNoUpdate: ['ไม่มีอัปเดตเมื่อวาน', 'No update yesterday', '昨日の更新なし'],
-    teamNoUpdateOld: ['ไม่มีอัปเดตวันนั้น', 'No update that day', 'その日の更新なし'],
-    teamNothing: ['ไม่มีอัปเดตและไม่มีงาน', 'No updates and no tasks', '更新・タスクなし'],
-    teamMore: ['อีก {n} งาน', '{n} more', 'ほか{n}件'],
-    teamLess: ['ย่อ', 'Show Less', '閉じる'],
     present: ['นำเสนอ', 'Present', '発表'],
     slidePrev: ['ก่อนหน้า', 'Previous', '前へ'],
     slideNext: ['ถัดไป', 'Next', '次へ'],
@@ -491,9 +452,25 @@ em.is-today { color: #9a4a06; }
     dayCopy: ['คัดลอกสรุป', 'Copy Summary', 'まとめをコピー'],
     dayCopied: ['คัดลอกแล้ว วางในแชตได้เลย', 'Copied · paste it in a chat', 'コピーしました'],
     dayCopyFailed: ['คัดลอกไม่ได้', 'Couldn’t copy', 'コピーできませんでした'],
-    dayPrev: ['วันก่อนหน้า', 'Day before', '前の日'],
-    dayNext: ['วันถัดไป', 'Next day', '次の日'],
     dayPick: ['เลือกวันที่', 'Pick a date', '日付を選択'],
+    catLabel: ['หมวดหมู่', 'Category', 'カテゴリー'],
+    catManage: ['จัดการหมวดหมู่', 'Manage Categories', 'カテゴリーを管理'],
+    catSave: ['บันทึกชื่อ', 'Save Name', '名前を保存'],
+    catAdd: ['+ เพิ่มหมวด', '+ Add', '+ 追加'],
+    catNew: ['ชื่อหมวดใหม่', 'New category name', '新しいカテゴリー名'],
+    catNote: ['ลบหมวดแล้ว เทมเพลตในหมวดนั้นจะไปอยู่ในหมวดทั่วไป · เปลี่ยนชื่อมีผลเฉพาะภาษาที่เปิดอยู่', 'Templates of a deleted category move to General · a new name applies to the language shown now', '削除したカテゴリーのテンプレートは「一般」に移ります・名前の変更は表示中の言語のみ'],
+    catDelete: ['ลบ', 'Delete', '削除'],
+    catDeleteSure: ['ยืนยันลบ', 'Confirm Delete', '削除を確定'],
+    catTaken: ['มีหมวดชื่อนี้แล้ว', 'This category already exists', 'このカテゴリーは既にあります'],
+    catFailed: ['บันทึกหมวดไม่สำเร็จ ลองอีกครั้ง', 'The category was not saved. Try again', 'カテゴリーを保存できませんでした。もう一度お試しください'],
+    catNotSaved: ['บันทึกเทมเพลตแล้ว แต่หมวดหมู่ยังไม่ได้บันทึก', 'Template saved, but not its category', 'テンプレートは保存しましたが、カテゴリーは未保存です'],
+    catEmpty: ['ยังไม่มีเทมเพลตในหมวดนี้', 'No templates in this category yet', 'このカテゴリーにはまだテンプレートがありません'],
+    starred: ['ติดดาวของฉัน', 'My Starred', '自分のスター付き'],
+    starOn: ['ติดดาว {n}', 'Star {n}', '{n} にスターを付ける'],
+    starOff: ['เอาดาวออก {n}', 'Remove the star from {n}', '{n} のスターを外す'],
+    starFailed: ['บันทึกดาวไม่สำเร็จ ลองอีกครั้ง', 'The star was not saved. Try again', 'スターを保存できませんでした。もう一度お試しください'],
+    seeAllN: ['ดูทั้งหมด {n}', 'See All {n}', 'すべて見る {n}'],
+    seeLess: ['ย่อ', 'Show Less', '折りたたむ'],
     tplMine: ['ของฉัน', 'Mine', '自分'],
     tplTeam: ['ของทีม', 'Team', 'チーム'],
     tplMineNone: ['ยังไม่มีเทมเพลตของคุณ · กด “+ เทมเพลตใหม่” หรือ “บันทึกเป็นเทมเพลต” ในรายละเอียดงาน', 'You have no templates yet · use “+ New Template”, or “Save as template” in a task', '自分のテンプレートはまだありません・「+ 新しいテンプレート」かタスク詳細の「テンプレートとして保存」で作れます'],
@@ -561,7 +538,10 @@ em.is-today { color: #9a4a06; }
     tplName: ['ชื่อเทมเพลต', 'Template Name', 'テンプレート名'],
     taskType: ['ประเภทงาน', 'Task Type', 'タスク分類'],
     active: ['ใช้งาน', 'Active', '有効'],
-    namesNote: ['ชื่อภาษาอื่นแก้ได้เอง (ยังไม่แปลอัตโนมัติ)', 'Names in other languages are editable (not translated automatically yet)', '他言語の名前は編集できます（自動翻訳はまだ）'],
+    trAgain: ['แปลชื่อใหม่', 'Translate Again', 'もう一度翻訳'],
+    trBusy: ['กำลังแปล…', 'Translating…', '翻訳中…'],
+    trDone: ['แปลให้แล้ว แก้เองได้', 'Translated · you can edit it', '翻訳しました・編集できます'],
+    trLater: ['ยังแปลตอนนี้ไม่ได้ ระบบจะแปลให้หลังบันทึก', 'Not translated now · it will be after saving', '今は翻訳できません・保存後に翻訳されます'],
     workflow: ['ขั้นตอน · {n} ขั้น', 'Workflow · {n} Steps', 'ワークフロー・{n}ステップ'],
     dragNote: ['ลากเพื่อเรียงใหม่', 'Drag To Reorder', 'ドラッグで並べ替え'],
     startPlus: ['เริ่ม +', 'Start +', '開始 +'],
@@ -605,19 +585,6 @@ em.is-today { color: #9a4a06; }
     prefSaved: ['บันทึกแล้ว', 'Saved', '保存しました'],
 
     leadersOnly: ['เฉพาะหัวหน้าและผู้บริหาร', 'Leaders And Owners Only', 'リーダー・オーナーのみ'],
-    teamToday: ['งานวันนี้ของทีม', 'Team Tasks Today', 'チームの今日のタスク'],
-    teamSub: ['{date} · {n} คน', '{date} · {n} People', '{date}・{n}人'],
-    doneTodayShort: ['เสร็จวันนี้', 'Done Today', '今日完了'],
-    alsoWatcher: ['เกี่ยวข้องในฐานะผู้ติดตามด้วย', 'Also involved as a watcher', 'ウォッチャーとしても関与'],
-    assigneeIs: ['ผู้รับผิดชอบ: {p}', 'Assignee: {p}', '担当：{p}'],
-    dayOfWaiting: ['รอวันที่ {n}', 'Day {n} Of Waiting', '待ち{n}日目'],
-    teamHint: ['คลิกกรอบของแต่ละคนเพื่อขยายดูงานทั้งหมด · คลิกชื่อเพื่อดูคัมบังของคนนั้น · คลิกงานเพื่อดูรายละเอียด · หน้านี้ไว้ดูอย่างเดียว ปิดหรือแก้งานในรายละเอียดการ์ด', 'Click a person’s card to see all their tasks large · click a name to see that person’s kanban · click a task for card details · this screen is for viewing; complete or change tasks in card details', 'カードをクリックで拡大表示・名前でその人のかんばん・タスクで詳細・この画面は閲覧用（完了や変更はカード詳細で）'],
-    nobodyToday: ['วันนี้ยังไม่มีงานของทีม', 'No team tasks for today', '今日のチームタスクはありません'],
-    noTasksToday: ['ไม่มีงาน', 'No Tasks', 'タスクなし'],
-    teamNow: ['พนักงานปัจจุบัน', 'Current Staff', '在籍スタッフ'],
-    teamOld: ['พนักงานเก่าที่ยังมีงาน', 'Former Staff With Tasks', 'タスクが残る退職者'],
-    formerBadge: ['ไม่ได้ใช้งานแล้ว', 'Inactive', '無効'],
-    teamOldHint: ['คนที่ไม่ได้ใช้งานแล้วใน MD_Staff (หรือไม่มีในรายชื่อ) แต่ยังมีงานค้างอยู่ · คลิกงานเพื่อเปิดแล้วเปลี่ยนผู้รับผิดชอบได้', 'People who are inactive in MD_Staff (or not in the staff list) but still have open tasks · click a task to open it and change the assignee', 'MD_Staffで無効（または名簿にない）だがタスクが残っている人・タスクを開いて担当者を変更できます']
   };
 
   const lang = () => ({ TH: 0, EN: 1, JP: 2 }[App.language] ?? 0);
@@ -630,9 +597,10 @@ em.is-today { color: #9a4a06; }
   const S = {
     templates: null, canManage: false, templatesError: '',
     pickId: null, pickCat: '', pickSearch: '', pickName: '', pickStart: '', pickAssignee: '', pickProject: null, tplOnlyMine: false,
+    groups: null, group: '', groupOpen: false, groupMore: new Set(),
     late: null, lateType: 'over', latePerson: '',
     editId: null, draft: null, dragIndex: null,
-    team: null
+    daily: null, dailyKey: '', day: '', daySpan: false, dayPerson: ''
   };
 
   // Category look (design: Project / Case / Routine / Issue)
@@ -772,6 +740,8 @@ em.is-today { color: #9a4a06; }
       S.templates = result.templates || [];
       S.projectTemplates = result.projectTemplates || [];
       S.canManage = result.canManage === true;
+      S.groups = Array.isArray(result.groups) && result.groups.length ? result.groups : null;
+      if (S.group && !groupById(S.group)) S.group = '';
       S.templatesError = '';
     } catch (error) {
       console.error(error);
@@ -865,6 +835,163 @@ em.is-today { color: #9a4a06; }
     return html || `<p class="c-tpl-none">${esc(pt('tplNotFound'))}</p>`;
   }
 
+  // ---------- categories and stars (SQL 024; S.groups is null before it) ----------
+  const GROUP_FIRST = 5; // cards of a category shown before "see all"
+
+  function groupById(id) {
+    return (S.groups || []).find(item => item.id === id);
+  }
+
+  function groupName(group) {
+    return group.names[App.language] || group.names.TH;
+  }
+
+  function redrawTemplates() {
+    if (App.view === 'templates') renderTemplates(); else renderPick();
+  }
+
+  // The project checklists are on the Templates page only
+  function shownChecklists() {
+    return App.view === 'templates' && !S.tplOnlyMine ? S.projectTemplates || [] : [];
+  }
+
+  // Drop-down of the categories + "mine"
+  function groupFilter() {
+    const items = (S.templates || []).filter(tpl => !S.tplOnlyMine || tplIsMine(tpl)).concat(shownChecklists());
+    const now = groupById(S.group);
+    const option = (id, label, n, color) => `<button type="button" role="option" data-group-pick="${esc(id)}" aria-selected="${S.group === id}">${color ? `<i class="c-tpl-dot" style="--g:${color}"></i>` : ''}<span>${esc(label)}</span><small>${n}</small></button>`;
+    return `<div class="c-tpl-filter">
+      <div class="c-tpl-cat">
+        <button type="button" class="c-tpl-catbtn" data-group-toggle aria-haspopup="listbox" aria-expanded="${S.groupOpen}">${esc(pt('catLabel'))}: <b>${esc(now ? groupName(now) : pt('all'))}</b>${icon('chev', 14)}</button>
+        ${S.groupOpen ? `<div class="c-tpl-catmenu" role="listbox" aria-label="${esc(pt('catLabel'))}">
+          ${option('', pt('all'), items.length)}
+          ${S.groups.map(group => option(group.id, groupName(group), items.filter(item => item.groupId === group.id).length, group.color)).join('')}
+          ${S.canManage ? `<button type="button" class="c-tpl-catedit" data-group-manage>${icon('edit', 14)}<span>${esc(pt('catManage'))}</span></button>` : ''}
+        </div>` : ''}
+      </div>
+      <button type="button" class="c-chip-btn" data-tpl-mine="${S.tplOnlyMine ? '' : '1'}" aria-pressed="${S.tplOnlyMine}">${esc(pt('tplMine'))}<i>${(S.templates || []).filter(tplIsMine).length}</i></button>
+    </div>`;
+  }
+
+  function starButton(key, on, name) {
+    return `<button type="button" class="c-tpl-star" data-tpl-star="${esc(key)}" aria-pressed="${on}" title="${esc(ptf(on ? 'starOff' : 'starOn', { n: name }))}" aria-label="${esc(ptf(on ? 'starOff' : 'starOn', { n: name }))}">${on ? '★' : '☆'}</button>`;
+  }
+
+  // My starred ones on top, then every category
+  function groupedTemplates(attr) {
+    const list = (S.templates || []).filter(tpl => (!S.tplOnlyMine || tplIsMine(tpl)) && (!S.group || tpl.groupId === S.group) && tplMatches(tpl));
+    const checks = window.MyTaskChecks.find(shownChecklists().filter(item => !S.group || item.groupId === S.group), S.pickSearch);
+    const card = item => `<div class="c-tpl-quick">${starButton('T:' + item.templateId, item.starred, tplName(item))}${tplCard(item, false, attr, false)}<button type="button" data-quick-id="${esc(item.templateId)}" aria-label="${esc(pt('quickCreate') + ' · ' + tplName(item))}">${icon('plus', 13)} ${esc(pt('quickCreate'))}</button></div>`;
+    const section = (key, head, tpls, lists, all) => {
+      const total = tpls.length + lists.length;
+      const cards = lists.map(item => window.MyTaskChecks.card(item, key, starButton('P:' + item.id, item.starred, window.MyTaskChecks.nameOf(item)))).concat(tpls.map(card));
+      const more = !all && total > GROUP_FIRST;
+      const open = S.groupMore.has(key);
+      return `<section class="c-tpl-sec${key === '*' ? ' is-star' : ''}"><h2 class="c-tpl-group">${head}<small>${total}</small>
+          ${more ? `<button type="button" class="c-tpl-more" data-group-more="${esc(key)}" aria-expanded="${open}">${esc(open ? pt('seeLess') : ptf('seeAllN', { n: total }))}</button>` : ''}</h2>
+        <div class="c-tpl-grid">${(more && !open ? cards.slice(0, GROUP_FIRST) : cards).join('')}</div>
+        ${lists.map(item => window.MyTaskChecks.parts(item, key)).join('')}</section>`;
+    };
+    const starred = item => item.starred;
+    let html = '';
+    if (list.some(starred) || checks.some(starred)) {
+      html += section('*', `<i aria-hidden="true">★</i>${esc(pt('starred'))}`, list.filter(starred), checks.filter(starred), true);
+    }
+    // A chosen category, or a search: everything found is shown
+    const all = Boolean(S.group || S.pickSearch.trim());
+    S.groups.forEach(group => {
+      const tpls = list.filter(tpl => tpl.groupId === group.id);
+      const lists = checks.filter(item => item.groupId === group.id);
+      if (tpls.length || lists.length) html += section(group.id, `<i class="c-tpl-dot" style="--g:${group.color}"></i>${esc(groupName(group))}`, tpls, lists, all);
+    });
+    const none = S.pickSearch.trim() ? 'tplNotFound' : S.tplOnlyMine && !S.group ? 'tplMineNone' : S.group ? 'catEmpty' : 'tplNotFound';
+    return groupFilter() + (html || `<p class="c-tpl-none">${esc(pt(none))}</p>`);
+  }
+
+  // Shown at once, saved in the background; put back when it was not saved
+  const starBusy = new Set();
+
+  async function toggleStar(key) {
+    if (starBusy.has(key)) return;
+    const find = () => key.startsWith('P:')
+      ? (S.projectTemplates || []).find(item => 'P:' + item.id === key)
+      : (S.templates || []).find(item => 'T:' + item.templateId === key);
+    const item = find();
+    if (!item) return;
+    const on = !item.starred;
+    const set = value => { const now = find(); if (now) now.starred = value; redrawTemplates(); };
+    starBusy.add(key);
+    set(on);
+    const button = document.querySelector('.app-view:not([hidden]) [data-tpl-star="' + CSS.escape(key) + '"]');
+    if (button) button.focus({ preventScroll: true });
+    try {
+      requireSuccess(await callServer('setMyTaskTemplateStar', key, on));
+    } catch (error) {
+      console.error(error);
+      set(!on);
+      notify(pt('starFailed'), 'error');
+    } finally {
+      starBusy.delete(key);
+    }
+  }
+
+  // Admin / Owner: add, rename, delete a category
+  function manageGroups() {
+    tplDialog(pt('catManage'), `<div class="c-tpl-catlist">
+      ${S.groups.map(group => `<form data-group-form="${esc(group.id)}"><i class="c-tpl-dot" style="--g:${group.color}"></i>
+        <input name="name" maxlength="60" required value="${esc(groupName(group))}" aria-label="${esc(pt('catLabel'))}">
+        <button type="submit" class="secondary">${esc(pt('catSave'))}</button>
+        ${group.id === 'GENERAL' ? '' : `<button type="button" class="c-tpl-catdel" data-group-delete="${esc(group.id)}">${esc(pt('catDelete'))}</button>`}</form>`).join('')}
+      <form class="is-new" data-group-form=""><input name="name" maxlength="60" required placeholder="${esc(pt('catNew'))}" aria-label="${esc(pt('catNew'))}">
+        <button type="submit" class="primary">${esc(pt('catAdd'))}</button></form>
+      <p class="c-note">${esc(pt('catNote'))}</p></div>`, 'cats');
+  }
+
+  async function saveGroup(change) {
+    if (App.saving) return;
+    App.saving = true;
+    try {
+      const result = await callServer('saveMyTaskTemplateGroup', change);
+      if (!result || result.success !== true) {
+        notify(pt(result && result.error === 'GROUP_NAME_TAKEN' ? 'catTaken' : 'catFailed'), 'error');
+        return;
+      }
+      await getTemplates(true);
+      notify(t('saveSuccess'));
+      redrawTemplates();
+      if (S.groups) manageGroups();
+    } catch (error) {
+      console.error(error);
+      notify(pt('catFailed'), 'error');
+    } finally {
+      App.saving = false;
+    }
+  }
+
+  document.addEventListener('submit', event => {
+    const form = event.target.closest('[data-group-form]');
+    if (!form) return;
+    event.preventDefault();
+    const name = form.elements.name.value.trim();
+    if (name) saveGroup({ id: form.dataset.groupForm, name, lang: App.language });
+  });
+
+  document.addEventListener('keydown', event => {
+    if (!S.groupOpen) return;
+    const menu = document.querySelector('.c-tpl-catmenu');
+    if (event.key === 'Escape') {
+      S.groupOpen = false;
+      redrawTemplates();
+      const button = document.querySelector('.app-view:not([hidden]) [data-group-toggle]');
+      if (button) button.focus();
+    } else if (menu && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+      event.preventDefault();
+      const rows = [...menu.querySelectorAll('button')];
+      const at = rows.indexOf(document.activeElement);
+      rows[(at + (event.key === 'ArrowDown' ? 1 : at < 0 ? 0 : -1) + rows.length) % rows.length].focus();
+    }
+  });
+
   // The window over the page: 'edit' (change a template) or 'use' (create tasks from one)
   function tplDialog(title, html, kind) {
     let box = $p('tplDialog');
@@ -895,13 +1022,13 @@ em.is-today { color: #9a4a06; }
   async function loadPick() {
     if (!S.pickStart) S.pickStart = todayDate();
     // Speed: show the templates already loaded, then refresh quietly
-    const before = S.templates ? JSON.stringify(S.templates) : null;
+    const before = S.templates ? JSON.stringify([S.templates, S.groups]) : null;
     if (before) renderPick();
     else show('viewTemplatePick', pageHead(pt('pickTitle'), pt('pickSub')) + `<p class="muted">${esc(pt('loading'))}</p>`);
     markTemplatesNav();
     await getTemplates(true);
     if (App.view !== 'templatePick') return;
-    if (JSON.stringify(S.templates) !== before) renderPick();
+    if (JSON.stringify([S.templates, S.groups]) !== before) renderPick();
     markTemplatesNav();
   }
 
@@ -912,7 +1039,7 @@ em.is-today { color: #9a4a06; }
     } else if (!(S.templates || []).length) {
       body = `<p class="muted c-page-msg">${esc(pt('noTemplates'))}</p>`;
     } else {
-      body = `<div class="c-tpl-filter">${tplMineChips()}${catChips(S.pickCat, 'data-pick-cat')}</div>` +
+      body = S.groups ? groupedTemplates('data-pick-id') : `<div class="c-tpl-filter">${tplMineChips()}${catChips(S.pickCat, 'data-pick-cat')}</div>` +
         tplGroups(S.templates.filter(tpl => (!S.pickCat || tpl.categoryId === S.pickCat) && tplMatches(tpl)), 'data-pick-id', false);
     }
     show('viewTemplatePick', pageHead(pt('pickTitle'), pt('pickSub'), tplSearchBox()) + body);
@@ -1236,7 +1363,7 @@ em.is-today { color: #9a4a06; }
 
   async function loadTemplatesPage() {
     // Speed: show the templates already loaded, then refresh quietly
-    const known = () => JSON.stringify([S.templates, S.projectTemplates]);
+    const known = () => JSON.stringify([S.templates, S.projectTemplates, S.groups]);
     const before = S.templates ? known() : null;
     if (before) renderTemplates();
     else show('viewTemplates', pageHead(pt('tplTitle'), pt('tplSub')) + `<p class="muted">${esc(pt('loading'))}</p>`);
@@ -1248,14 +1375,14 @@ em.is-today { color: #9a4a06; }
     const tools = tplSearchBox() + `<button type="button" class="primary" id="tplNew">${icon('plus', 14)} ${esc(pt('newTemplate'))}</button>`;
     const body = S.templatesError
       ? `<p class="message error c-page-msg">${esc(pt(S.templatesError))}</p>`
-      : `<div class="c-tpl-filter">${tplMineChips()}</div>` +
+      : S.groups ? groupedTemplates('data-edit-id') : `<div class="c-tpl-filter">${tplMineChips()}</div>` +
         (S.tplOnlyMine ? '' : window.MyTaskChecks.templates(S.projectTemplates || [], S.pickSearch)) + tplGroups((S.templates || []).filter(tplMatches), 'data-edit-id', true);
     show('viewTemplates', pageHead(pt('tplTitle'), pt('tplSub'), tools) + body);
   }
 
   function newDraft() {
     return {
-      templateId: '', names: { TH: '', EN: '', JP: '' }, categoryId: 'C03', active: true,
+      templateId: '', names: { TH: '', EN: '', JP: '' }, categoryId: 'C03', active: true, groupId: S.group || 'GENERAL',
       taskName: '', taskDetail: '', priorityId: 'P02', standardMinutes: null, dueInDays: null,
       steps: [{ taskName: '', standardMinutes: null, dueInDays: 1, role: '' }]
     };
@@ -1265,7 +1392,7 @@ em.is-today { color: #9a4a06; }
     const names = Object.assign({ TH: '', EN: '', JP: '' }, tpl.names || {});
     if (!names[App.language]) names[App.language] = tpl.templateName;
     return {
-      templateId: tpl.templateId, names, categoryId: tpl.categoryId || 'C03', active: true,
+      templateId: tpl.templateId, names, categoryId: tpl.categoryId || 'C03', active: true, groupId: tpl.groupId || '',
       taskName: tpl.taskName, taskDetail: tpl.taskDetail || '', priorityId: tpl.priorityId || 'P02',
       standardMinutes: tpl.standardMinutes, dueInDays: tpl.dueInDays,
       steps: (tpl.subItems || []).map(item => ({
@@ -1332,13 +1459,15 @@ em.is-today { color: #9a4a06; }
           ${langField(App.language, pt('tplName') + ' (' + { TH: 'ไทย', EN: 'English', JP: '日本語' }[App.language] + ')')}
           ${['TH', 'EN', 'JP'].filter(code => code !== App.language).map(code => langField(code, { TH: 'ไทย', EN: 'English', JP: '日本語' }[code])).join('')}
         </div>
+        ${S.groups && d.groupId ? `<div class="c-edit-detail"><label for="tplGroup">${esc(pt('catLabel'))}</label>
+          <select id="tplGroup" ${dis}>${S.groups.map(group => `<option value="${esc(group.id)}" ${group.id === d.groupId ? 'selected' : ''}>${esc(groupName(group))}</option>`).join('')}</select></div>` : ''}
         <div class="c-edit-row2${S.canManage ? ' has-owner' : ''}">
           <div><label for="tplCategory">${esc(pt('taskType'))}</label>
             <select id="tplCategory" ${dis}>${['C01', 'C02', 'C03', 'C04', 'C05'].map(c => `<option value="${c}" ${c === d.categoryId ? 'selected' : ''}>${esc(t(c))}</option>`).join('')}</select></div>
           ${S.canManage ? `<div><label for="tplOwner">${esc(pt('tplOwner'))}</label>
             <button type="button" class="c-fake-select c-person-btn" id="tplOwner" aria-haspopup="listbox">${owner ? avatarHtml(owner, 22) : ''}<span class="c-pick-name">${esc(owner ? personLabel(owner) : pt('tplShared'))}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>` : ''}
           <label class="c-active"><input type="checkbox" id="tplActive" ${d.active ? 'checked' : ''} ${canHide ? '' : 'disabled'}> ${esc(pt('active'))}</label>
-          <p class="c-note">${esc(pt('namesNote'))}</p>
+          ${can ? `<div class="c-name-tr"><button type="button" class="secondary" id="tplTranslate">${esc(pt('trAgain'))}</button><span class="c-note" id="tplTrNote" role="status"></span></div>` : '<span></span>'}
         </div>
         <div class="c-edit-detail"><label for="tplDetail">${esc(pt('tplDetail'))}</label>
           <textarea id="tplDetail" rows="3" maxlength="10000" placeholder="${esc(pt('tplDetailHint'))}" ${dis}>${esc(d.taskDetail || '')}</textarea></div>
@@ -1369,10 +1498,46 @@ em.is-today { color: #9a4a06; }
     tplDialog(d.templateId ? pt(can ? 'tplEdit' : 'tplView') : pt('newTemplate'), editor, 'edit');
   }
 
+  // The name typed in one language fills the other two (TranslateNow.gs). What a person typed is
+  // never replaced: only empty boxes and the ones filled here (d.auto). all: "translate again"
+  async function translateNames(code, all) {
+    const d = S.draft;
+    if (!d) return;
+    readDraftFromForm();
+    d.auto = d.auto || {};
+    const text = String(d.names[code] || '').trim();
+    const targets = ['TH', 'EN', 'JP'].filter(other => other !== code && (all || d.auto[other] || !String(d.names[other] || '').trim()));
+    if (!text || !targets.length) return;
+    const box = other => $p('tplName' + other);
+    const say = key => { if (S.draft === d && $p('tplTrNote')) $p('tplTrNote').textContent = key ? pt(key) : ''; };
+    const fill = (other, value) => {
+      d.names[other] = value;
+      if (box(other)) box(other).value = value;
+    };
+    const turn = d.trTurn = (d.trTurn || 0) + 1;
+    targets.forEach(other => { d.auto[other] = true; if (!all) fill(other, ''); if (box(other)) box(other).placeholder = pt('trBusy'); });
+    say('trBusy');
+    let names = null;
+    try {
+      const result = await callServer('translateMyTaskName', text);
+      names = result && result.success ? result.names : null;
+    } catch (error) {
+      console.error(error);
+    }
+    if (S.draft !== d || d.trTurn !== turn) return;
+    // d.auto is false again when the person typed in that box meanwhile
+    targets.forEach(other => {
+      if (box(other)) box(other).placeholder = '';
+      if (names && names[other] && d.auto[other]) fill(other, names[other].slice(0, 200));
+    });
+    say(names ? 'trDone' : 'trLater');
+  }
+
   function readDraftFromForm() {
     const d = S.draft;
     if (!d) return;
     document.querySelectorAll('#tplDialog [data-name-lang]').forEach(input => { d.names[input.dataset.nameLang] = input.value; });
+    if ($p('tplGroup')) d.groupId = $p('tplGroup').value;
     if ($p('tplCategory')) d.categoryId = $p('tplCategory').value;
     if ($p('tplDetail')) d.taskDetail = $p('tplDetail').value;
     if ($p('tplPriority')) d.priorityId = $p('tplPriority').value;
@@ -1418,7 +1583,9 @@ em.is-today { color: #9a4a06; }
   async function saveTemplatePage() {
     readDraftFromForm();
     const d = S.draft;
-    const name = String(d.names[App.language] || d.names.TH || d.names.EN || d.names.JP || '').trim();
+    // A new template keeps the words that were typed, not their translation
+    const typed = d.templateId || !d.firstTyped ? '' : String(d.names[d.firstTyped] || '').trim();
+    const name = String(typed || d.names[App.language] || d.names.TH || d.names.EN || d.names.JP || '').trim();
     if (!name) { showMessage('tplMessage', pt('nameRequired'), 'error'); return; }
     // A step left empty is not saved (a template may be one task without steps)
     const empty = step => !String(step.taskName || '').trim();
@@ -1439,6 +1606,7 @@ em.is-today { color: #9a4a06; }
         active: d.active,
         taskName: sameName ? name : String(d.taskName || name).trim(),
         taskDetail: d.taskDetail || '',
+        groupId: S.groups ? d.groupId || undefined : undefined,
         categoryId: d.categoryId,
         priorityId: d.priorityId || 'P02',
         standardMinutes: d.standardMinutes,
@@ -1454,6 +1622,7 @@ em.is-today { color: #9a4a06; }
         }))
       }));
       notify(pt('saved'));
+      if (result.groupSaved === false) notify(pt('catNotSaved'), 'warning');
       if (result.ownerSaved === false) notify(pt('ownerNotSaved'), 'warning');
       hideBusy('tplMessage');
       closeTplDialog();
@@ -1470,69 +1639,98 @@ em.is-today { color: #9a4a06; }
   // 6b. MY WORK OF THE LAST WORKING DAY (menu "สรุปเมื่อวาน")
   // ==========================================
 
+  // S.day: '' = the last working day, or a date · S.daySpan: today and the two working days before
+  // S.dayPerson: whose day (Admin / Owner; the circles at the bottom)
+  function dayKey() {
+    return App.area + '|' + (S.daySpan ? 'span' : S.day);
+  }
+
+  // The working day (Monday to Friday) before a date, as myTaskDailyWorkday_ on the server
+  function workdayBefore(date) {
+    do { date = addDaysTo(date, -1); } while ([0, 6].includes(new Date(date + 'T00:00:00Z').getUTCDay()));
+    return date;
+  }
+
   // Quiet: keep what is shown while reading again
   async function loadYesterday() {
-    const wanted = S.day || '';
-    const area = App.area;
-    const known = S.daily && (S.daily.latest ? !wanted : S.daily.date === wanted);
+    const key = dayKey();
+    const known = S.daily && S.dailyKey === key;
     S.dayBusy = !known;
     if (known) renderYesterday();
-    else if (S.daily) showDay(dayNav(wanted), null);
-    else show('viewYesterday', pageHead(pt('dayTitle'), pt(inOffice() ? 'teamSub' : 'daySub')) + `<p class="muted">${esc(pt('loading'))}</p>`);
+    else showDay(null);
     try {
-      const result = requireSuccess(await callServer(inOffice() ? 'getMyTaskTeamDailySummary' : 'getMyTaskDailySummary', wanted ? { date: wanted } : {}));
-      if ((S.day || '') !== wanted || App.area !== area) return;
+      const options = S.daySpan ? { span: true } : S.day ? { date: S.day } : {};
+      const result = requireSuccess(await callServer(inOffice() ? 'getMyTaskTeamDailySummary' : 'getMyTaskDailySummary', options));
+      if (dayKey() !== key) return;
       S.daily = result;
+      S.dailyKey = key;
       S.dayBusy = false;
       if (App.view === 'yesterday') renderYesterday();
     } catch (error) {
       console.error(error);
-      if (App.view === 'yesterday' && !known && (S.day || '') === wanted && App.area === area) {
-        const text = `<p class="message error c-page-msg">${esc(pt('loadError'))}</p>`;
-        if (S.daily) showDay(dayNav(wanted), text);
-        else show('viewYesterday', pageHead(pt('dayTitle'), pt(inOffice() ? 'teamSub' : 'daySub')) + text);
+      if (App.view === 'yesterday' && !known && dayKey() === key) {
+        showDay(`<p class="message error c-page-msg">${esc(pt('loadError'))}</p>`);
       }
     }
   }
 
-  // The bar of a day that is still loading (same rule as myTaskDailyWorkday_: no weekends)
-  function dayNav(wanted) {
-    const step = (date, by) => {
-      do { date = addDaysTo(date, by); } while ([0, 6].includes(new Date(date + 'T00:00:00Z').getUTCDay()));
-      return date;
-    };
-    const today = S.daily.today;
-    const last = step(today, -1);
-    const date = wanted || last;
-    const next = step(date, 1);
-    return { today, date, prev: step(date, -1), next: date >= last || next >= today ? '' : next };
+  // Only what changed is drawn again, so nothing blinks when the day or the person changes
+  function setPart(node, html) {
+    if (node.dayHtml === html) return;
+    node.dayHtml = html;
+    node.innerHTML = html;
   }
 
-  // Draws the page. The bar on top is drawn once and then only its texts change,
-  // so it does not blink when the day changes. body: null = still loading
-  function showDay(nav, body) {
+  // body: null = still loading (the old lists stay, faded)
+  function showDay(body) {
     const node = $p('viewYesterday');
     if (!node) return;
-    const team = inOffice();
-    const key = App.language + '|' + team;
     let box = node.querySelector('.c-day-body');
-    if (!box || node.dataset.dayBar !== key) {
-      node.innerHTML = pageHead(pt('dayTitle'), pt(team ? 'teamSub' : 'daySub'), dayToolsHtml(nav)) + '<div class="c-day-body"></div>';
-      node.dataset.dayBar = key;
+    if (!box) {
+      node.innerHTML = '<div class="c-day-top"></div><div class="c-day-chips" role="group"></div><div class="c-day-body"></div><div class="c-dock c-day-dock" role="group"></div>';
       box = node.querySelector('.c-day-body');
-    } else {
-      const steps = node.querySelectorAll('.c-day-step');
-      const pick = node.querySelector('#dayPick');
-      node.querySelector('.c-day-label').textContent = dayText(nav.date);
-      steps[0].dataset.dayGo = nav.prev;
-      steps[1].dataset.dayGo = nav.next;
-      steps[1].disabled = !nav.next;
-      pick.value = nav.date;
-      pick.max = addDaysTo(nav.today, -1);
-      pick.min = addDaysTo(nav.today, -366);
     }
-    box.classList.toggle('is-busy', body === null);
+    const people = inOffice() ? dayPeople() : [];
+    const person = inOffice() ? shownPerson() : null;
+    const tools = `<div class="c-day-nav">
+      <button type="button" class="secondary" id="dayCopy">${icon('copy', 14)} ${esc(pt('dayCopy'))}</button>
+      <button type="button" class="primary" id="dayPresent">${icon('play', 13)} ${esc(pt('present'))}</button></div>`;
+    setPart(node.querySelector('.c-day-top'), person
+      ? `<section class="c-page-head"><div class="c-day-head">${avatarHtml(person.email || person.staffId, 48)}<div><h1>${esc(teamName(person))}</h1><p>${esc([person.jobTitle, dayRange()].filter(Boolean).join(' · '))}</p></div></div><div class="c-page-tools">${tools}</div></section>`
+      : pageHead(pt('dayTitle'), pt('daySub'), tools));
+    setPart(node.querySelector('.c-day-chips'), dayChips());
+    node.classList.toggle('has-dock', people.length > 0);
+    const dock = node.querySelector('.c-day-dock');
+    dock.hidden = !people.length;
+    dock.setAttribute('aria-label', pt('dayWho'));
+    const left = dock.scrollLeft;
+    setPart(dock, dockHtml(people, people.indexOf(person), 'data-day-person'));
+    dock.scrollLeft = left;
+    box.classList.toggle('is-busy', body === null && box.childElementCount > 0);
     if (body !== null) box.innerHTML = body;
+    else if (!box.childElementCount) box.innerHTML = `<p class="muted">${esc(pt('loading'))}</p>`;
+  }
+
+  // Yesterday · 2 days ago · 3 days ago · these 3 days · a date
+  function dayChips() {
+    const today = S.daily ? S.daily.today : todayDate();
+    const b1 = workdayBefore(today);
+    const b2 = workdayBefore(b1);
+    const b3 = workdayBefore(b2);
+    const on = S.daySpan ? 'span' : S.day || b1;
+    const other = ![b1, b2, b3, 'span'].includes(on);
+    const chip = (date, value, key) => `<button type="button" data-day-go="${value}" aria-pressed="${on === date}">${esc(pt(key))} <small>${esc(shortDate(date))}</small></button>`;
+    return chip(b1, 'last', 'dayB1') + chip(b2, b2, 'dayB2') + chip(b3, b3, 'dayB3') +
+      `<button type="button" data-day-go="span" aria-pressed="${on === 'span'}">${esc(pt('daySpan'))} <small>${esc(shortDate(b2) + ' – ' + shortDate(today))}</small></button>
+      <label class="c-day-pick${other ? ' is-on' : ''}"><span class="c-day-label">${esc(other ? dayText(on) : pt('dayPick'))} ${icon('chev', 13)}</span><input type="date" id="dayPick" class="c-day-date"
+        value="${esc(on === 'span' ? '' : on)}" max="${esc(addDaysTo(today, -1))}" min="${esc(addDaysTo(today, -366))}" aria-label="${esc(pt('dayPick'))}"></label>`;
+  }
+
+  // The day (or days) shown, as text
+  function dayRange() {
+    const today = S.daily ? S.daily.today : todayDate();
+    if (!S.daySpan) return dayText(S.day || workdayBefore(today));
+    return dayText(workdayBefore(workdayBefore(today))) + ' – ' + dayText(today);
   }
 
   function dayText(date) {
@@ -1543,7 +1741,7 @@ em.is-today { color: #9a4a06; }
 
   function dayBoxes(data) {
     return [
-      { key: 'done', title: data.latest ? 'dayDone' : 'dayDoneOld', color: '#1f7a4a' },
+      { key: 'done', title: data.span ? 'dayDone3' : data.latest ? 'dayDone' : 'dayDoneOld', color: '#1f7a4a' },
       { key: 'worked', title: 'dayWorked', color: '#3653d1' },
       { key: 'waiting', title: 'dayWaiting', color: '#b42318' }
     ].concat(data.latest ? [{ key: 'plan', title: 'dayPlan', color: '#007aff' }] : []);
@@ -1560,7 +1758,7 @@ em.is-today { color: #9a4a06; }
       if (days > 0) parts.push(ptf('dayWaited', { n: days }));
     }
     if (key === 'worked') {
-      if (row.worked) parts.push(pt(S.daily.latest ? 'dayDid' : 'dayDidOld'));
+      if (row.worked) parts.push(pt(S.daily.span ? 'dayDid3' : S.daily.latest ? 'dayDid' : 'dayDidOld'));
       else if (row.task.ID_Status === STATUS.NOT_START) parts.push(pt('dayNotStarted'));
     }
     if (row.subs && key !== 'done') parts.push(ptf('daySubs', { d: row.subs.done, n: row.subs.total }));
@@ -1584,18 +1782,54 @@ em.is-today { color: #9a4a06; }
   }
 
   // ---------- everyone (Admin / Owner) ----------
-  const TEAM_CELL_MAX = 4;
-
-  function teamRows() {
-    return S.daily.people.filter(person => person.active || dayBoxes(S.daily).some(box => person[box.key].length));
+  // In the order of the staff ID, like Fit Thai Team
+  function dayPeople() {
+    if (!S.daily || !Array.isArray(S.daily.people)) return [];
+    return S.daily.people.slice().sort((a, b) => a.staffId.localeCompare(b.staffId, 'en', { numeric: true }));
   }
 
-  // Who is presented: everyone with something to show, or only the user (staff)
+  // The person chosen; at first the first one with something to show
+  function shownPerson() {
+    const people = dayPeople();
+    return people.find(person => person.staffId === S.dayPerson) ||
+      people.find(person => dayBoxes(S.daily).some(box => person[box.key].length)) || people[0] || null;
+  }
+
+  // Everyone as a circle; the red dot = blocked or waiting tasks
+  function dockHtml(people, current, attr) {
+    return people.map((person, index) => {
+      const stuck = person.waiting.length > 0;
+      return `<button type="button" ${attr}="${attr === 'data-slide' ? index : esc(person.staffId)}" aria-current="${index === current}" title="${esc(teamName(person) + (stuck ? ' · ' + pt('dayStuck') : ''))}">${stuck ? '<i aria-hidden="true"></i>' : ''}${avatarHtml(person.email || person.staffId, 48)}<span>${esc(teamName(person))}</span></button>`;
+    }).join('');
+  }
+
+  // Who is presented: everyone, or only the user (staff, or "Me" is on)
   function slideRows() {
-    if (Array.isArray(S.daily.people)) return teamRows();
+    if (Array.isArray(S.daily.people)) return dayPeople();
     const user = App.user || {};
     const info = personInfo(user.email || user.staffId);
     return [Object.assign({ staffId: user.staffId, email: user.email, jobTitle: info ? textValue(info.position) : '' }, S.daily)];
+  }
+
+  // The finished tasks of 3 days: under the name of their day
+  function dayGroups(list) {
+    const groups = [];
+    list.forEach(item => {
+      const last = groups[groups.length - 1];
+      if (last && last.day === item.doneDay) last.items.push(item);
+      else groups.push({ day: item.doneDay, items: [item] });
+    });
+    const today = S.daily.today;
+    return groups.map(group => ({
+      items: group.items,
+      title: (group.day === today ? pt('dayToday') + ' · ' : group.day === workdayBefore(today) ? pt('dayB1') + ' · ' : '') + dayText(group.day)
+    }));
+  }
+
+  function dayListHtml(list, key, itemHtml, wrap) {
+    if (!list.length) return '';
+    if (key !== 'done' || !S.daily.span) return wrap(list.map(itemHtml).join(''));
+    return dayGroups(list).map(group => `<h3>${esc(group.title)}</h3>` + wrap(group.items.map(itemHtml).join(''))).join('');
   }
 
   function teamName(person) {
@@ -1620,48 +1854,12 @@ em.is-today { color: #9a4a06; }
     return text ? `<span class="c-day-problem">${esc(text)}</span>` : '';
   }
 
-  function dayToolsHtml(data) {
-    return `<div class="c-day-nav">
-      <button type="button" class="secondary c-day-step" data-day-go="${esc(data.prev)}" aria-label="${esc(pt('dayPrev'))}">◀</button>
-      <label class="c-day-pick"><span class="c-day-label">${esc(dayText(data.date))}</span><input type="date" id="dayPick" class="c-day-date"
-        value="${esc(data.date)}" max="${esc(addDaysTo(data.today, -1))}" min="${esc(addDaysTo(data.today, -366))}" aria-label="${esc(pt('dayPick'))}"></label>
-      <button type="button" class="secondary c-day-step" data-day-go="${esc(data.next)}" ${data.next ? '' : 'disabled'} aria-label="${esc(pt('dayNext'))}">▶</button>
-      <button type="button" class="secondary" id="dayCopy">${icon('copy', 14)} ${esc(pt('dayCopy'))}</button>
-      <button type="button" class="primary" id="dayPresent">${icon('play', 13)} ${esc(pt('present'))}</button></div>`;
-  }
-
-  function renderTeamDay() {
-    const data = S.daily;
-    const boxes = dayBoxes(data);
-    const rows = teamRows();
-    const nothing = data.people.filter(person => !rows.includes(person));
-    S.dayOpen = S.dayOpen || {};
-    const cell = (person, box) => {
-      const list = person[box.key];
-      const id = person.staffId + '|' + person.email + '|' + box.key;
-      const all = S.dayOpen[id] === true;
-      return `<div style="--g:${box.color}" class="${list.length ? '' : 'is-empty'} ${box.key === 'waiting' && list.length ? 'is-stuck' : ''}">
-        <span class="c-pt-label"><i class="c-pt-dot"></i>${esc(pt(box.title))}</span>
-        ${(all ? list : list.slice(0, TEAM_CELL_MAX)).map(item => {
-          const line = dayLineHtml(item, box.key);
-          return `<button type="button" class="c-pt-item" data-open-task="${esc(item.task.ID_Task)}"><i class="c-pt-dot"></i><span><b>${esc(localizedName(item.task, 'Task_Name'))}</b>${line ? `<small>${line}</small>` : ''}${dayProblemHtml(item, box.key)}${window.MyTaskPhotos.strip(item.photos)}</span></button>`;
-        }).join('') || '<span class="c-pt-empty">—</span>'}
-        ${list.length > TEAM_CELL_MAX ? `<button type="button" class="c-pt-more" data-day-more="${esc(id)}">${esc(all ? pt('teamLess') : ptf('teamMore', { n: list.length - TEAM_CELL_MAX }))}</button>` : ''}
-      </div>`;
-    };
-    showDay(data, `
-      <div class="c-pt-sum">${boxes.map(box => `<span style="--g:${box.color}"><b>${data.people.reduce((sum, person) => sum + person[box.key].length, 0)}</b>${esc(pt(box.title))}</span>`).join('')}
-        <span class="c-pt-who-n">${esc(ptf('teamActive', { a: data.people.filter(person => person.active).length, n: data.people.length }))}</span></div>
-      ${rows.length ? `<div class="c-pt" style="--n:${boxes.length}">
-        <div class="c-pt-row c-pt-head"><div>${esc(pt('teamName'))}</div>${boxes.map(box => `<div style="--g:${box.color}"><i class="c-pt-dot"></i>${esc(pt(box.title))}</div>`).join('')}</div>
-        ${rows.map(person => `<div class="c-pt-row"><div class="c-pt-person">${avatarHtml(person.email || person.staffId, 34)}<span><b>${esc(teamName(person))}</b>
-          <small>${esc(person.jobTitle)}</small>${person.active ? '' : `<small class="is-off">${esc(pt(data.latest ? 'teamNoUpdate' : 'teamNoUpdateOld'))}</small>`}</span></div>
-          ${boxes.map(box => cell(person, box)).join('')}</div>`).join('')}</div>` : ''}
-      ${nothing.length ? `<p class="c-pt-none"><b>${esc(pt('teamNothing'))}</b>${esc(nothing.map(teamName).join(' · '))}</p>` : ''}`);
-    if ($p('daySlide') && $p('daySlide').open) renderSlide();
-  }
-
   // ---------- presenting ----------
+  function shownInSlides() {
+    const person = inOffice() ? shownPerson() : null;
+    return slideRows().find(row => person && row.staffId === person.staffId);
+  }
+
   function openSlides() {
     let box = $p('daySlide');
     if (!box) {
@@ -1678,8 +1876,8 @@ em.is-today { color: #9a4a06; }
       });
       document.body.appendChild(box);
     }
-    S.slide = 0;
-    if (!slideRows().length) { notify(pt('dayNone')); return; }
+    if (!S.daily || !slideRows().length) { notify(pt('dayNone')); return; }
+    S.slide = Math.max(0, slideRows().findIndex(row => row.staffId === (shownInSlides() || {}).staffId));
     renderSlide();
     if (!box.open) box.showModal();
     // The whole screen where the browser allows it; otherwise the whole window
@@ -1692,6 +1890,8 @@ em.is-today { color: #9a4a06; }
     if (next === S.slide) return;
     S.slide = next;
     renderSlide();
+    // The page behind shows the same person
+    if (inOffice()) { S.dayPerson = slideRows()[next].staffId; renderYesterday(true); }
   }
 
   function renderSlide() {
@@ -1703,58 +1903,65 @@ em.is-today { color: #9a4a06; }
     const person = rows[S.slide];
     box.innerHTML = `<div class="c-slide-in">
       <div class="c-slide-top">${avatarHtml(person.email || person.staffId, 72)}<div><h1>${esc(teamName(person))}</h1><p>${esc(person.jobTitle)}</p></div>
-        <div class="c-slide-date">${esc(dayText(S.daily.date))}</div></div>
+        <div class="c-slide-date">${esc(dayRange())}</div></div>
       <div class="c-slide-grid">${dayBoxes(S.daily).map(part => `<section style="--g:${part.color}"><h2><i class="c-pt-dot"></i>${esc(pt(part.title))} <small>${person[part.key].length}</small></h2>
-        <ul class="c-slide-list">${person[part.key].map(item => {
+        ${dayListHtml(person[part.key], part.key, item => {
           const line = dayLineHtml(item, part.key);
           return `<li><b>${esc(localizedName(item.task, 'Task_Name'))}</b>${line ? `<small>${line}</small>` : ''}${dayProblemHtml(item, part.key)}${window.MyTaskPhotos.strip(item.photos, true)}</li>`;
-        }).join('') || `<li class="c-pt-empty">${esc(pt('dayNone'))}</li>`}</ul></section>`).join('')}</div>
-      <div class="c-slide-foot"><div class="c-slide-people">${rows.length < 2 ? '' : rows.map((row, index) => `<button type="button" data-slide="${index}" aria-current="${index === S.slide}">${avatarHtml(row.email || row.staffId, 28)}${esc(teamName(row))}</button>`).join('')}</div>
+        }, html => `<ul class="c-slide-list">${html}</ul>`) || `<ul class="c-slide-list"><li class="c-pt-empty">${esc(pt('dayNone'))}</li></ul>`}</section>`).join('')}</div>
+      <div class="c-slide-foot">${rows.length < 2 ? '<span style="flex:1"></span>' : `<div class="c-dock" role="group" aria-label="${esc(pt('dayWho'))}">${dockHtml(rows, S.slide, 'data-slide')}</div>`}
         <div class="c-slide-nav">${rows.length < 2 ? '' : `<span>${S.slide + 1} / ${rows.length}</span>
           <button type="button" class="secondary" data-slide="${S.slide - 1}" ${S.slide ? '' : 'disabled'}>◀ ${esc(pt('slidePrev'))}</button>
           <button type="button" class="primary" data-slide="${S.slide + 1}" ${S.slide < rows.length - 1 ? '' : 'disabled'}>${esc(pt('slideNext'))} ▶</button>`}
           <button type="button" class="secondary" data-slide-close>✕ ${esc(pt('tplClose'))}</button></div></div></div>`;
-    const on = box.querySelector('.c-slide-people [aria-current="true"]');
+    const on = box.querySelector('.c-dock [aria-current="true"]');
     if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     if (box.open) { box.tabIndex = -1; box.focus(); }
   }
 
-  function renderYesterday() {
-    if (Array.isArray(S.daily.people)) { renderTeamDay(); return; }
-    const data = S.daily;
-    const boxes = dayBoxes(data);
+  // behind: called by the presentation, which is drawn already
+  function renderYesterday(behind) {
+    const data = inOffice() ? shownPerson() : S.daily;
+    if (!data) { showDay(`<p class="muted">${esc(pt('dayNobody'))}</p>`); return; }
+    const boxes = dayBoxes(S.daily);
     const row = (item, key) => {
       const time = key === 'done' && item.doneAt ? ptf('dayDoneAt', { t: item.doneAt })
-        : key === 'worked' && item.at ? ptf('dayAt', { t: item.at }) : '';
+        : key === 'worked' && item.at && !S.daily.span ? ptf('dayAt', { t: item.at }) : '';
       const meta = dayMeta(item, key).concat(time || []).join(' · ');
       const tag = dayTag(item, key);
       return `<button type="button" class="c-day-row" data-open-task="${esc(item.task.ID_Task)}">
         <span><b>${esc(localizedName(item.task, 'Task_Name'))}</b>${meta ? `<small>${esc(meta)}</small>` : ''}${dayProblemHtml(item, key)}${window.MyTaskPhotos.strip(item.photos)}</span>
         ${tag ? `<span class="c-day-tag ${tag.kind}">${esc(tag.text)}</span>` : ''}</button>`;
     };
-    showDay(data,
+    showDay(
       `<div class="c-day-tiles">${boxes.map(box =>
         `<div class="c-day-tile" style="--g:${box.color}"><span>${esc(pt(box.title))}</span><b>${data[box.key].length}</b></div>`).join('')}</div>
       <div class="c-day-grid">${boxes.map(box => `
         <section class="c-day-box" style="--g:${box.color}"><h2><i></i>${esc(pt(box.title))} <small>${data[box.key].length}</small></h2>
-          ${data[box.key].map(item => row(item, box.key)).join('') || `<p class="c-day-none">${esc(pt('dayNone'))}</p>`}</section>`).join('')}</div>`);
+          ${dayListHtml(data[box.key], box.key, item => row(item, box.key), html => html) || `<p class="c-day-none">${esc(pt('dayNone'))}</p>`}</section>`).join('')}</div>`);
+    if (!behind && $p('daySlide') && $p('daySlide').open) renderSlide();
   }
 
+  // Copies what is on the page: one person
   function dayCopyText() {
-    const data = S.daily;
-    const lists = (person, gap) => dayBoxes(data).map(box => gap + pt(box.title) + ' (' + person[box.key].length + ')\n' +
-      (person[box.key].map(item => {
-        const tag = dayTag(item, box.key);
-        const extra = dayMeta(item, box.key).concat(tag ? tag.text : []);
-        const problem = dayProblem(item, box.key);
-        return '- ' + localizedName(item.task, 'Task_Name') + (extra.length ? ' (' + extra.join(' · ') + ')' : '') +
-          (problem ? '\n  ' + pt('dayProblem') + ': ' + problem.replace(/\s+/g, ' ') : '');
-      }).join('\n') || '- ' + pt('dayNone'))).join('\n');
-    if (Array.isArray(data.people)) {
-      return [pt('dayTitle'), dayText(data.date)].concat(teamRows().map(person => '\n【' + teamName(person) + '】\n' + lists(person, ''))).join('\n');
-    }
-    const name = App.user ? textValue(App.user.name) : '';
-    return [pt('dayTitle') + (name ? ' - ' + name : ''), dayText(data.date), lists(data, '\n')].join('\n');
+    const person = inOffice() ? shownPerson() : null;
+    const data = person || S.daily;
+    const name = person ? teamName(person) : App.user ? textValue(App.user.name) : '';
+    const line = (item, key) => {
+      const tag = dayTag(item, key);
+      const extra = dayMeta(item, key).concat(tag ? tag.text : []);
+      const problem = dayProblem(item, key);
+      return '- ' + localizedName(item.task, 'Task_Name') + (extra.length ? ' (' + extra.join(' · ') + ')' : '') +
+        (problem ? '\n  ' + pt('dayProblem') + ': ' + problem.replace(/\s+/g, ' ') : '');
+    };
+    const lists = dayBoxes(S.daily).map(box => {
+      const list = data[box.key];
+      const text = box.key === 'done' && S.daily.span
+        ? dayGroups(list).map(group => group.title + '\n' + group.items.map(item => line(item, box.key)).join('\n')).join('\n')
+        : list.map(item => line(item, box.key)).join('\n');
+      return '\n' + pt(box.title) + ' (' + list.length + ')\n' + (text || '- ' + pt('dayNone'));
+    });
+    return [pt('dayTitle') + (name ? ' - ' + name : ''), dayRange()].concat(lists).join('\n');
   }
 
   async function copyDay() {
@@ -1778,7 +1985,9 @@ em.is-today { color: #9a4a06; }
 
   function goDay(date) {
     if (!date) return;
-    S.day = date;
+    const today = S.daily ? S.daily.today : todayDate();
+    S.daySpan = date === 'span';
+    S.day = ['span', 'last', workdayBefore(today)].includes(date) ? '' : date;
     loadYesterday();
   }
 
@@ -1842,227 +2051,6 @@ em.is-today { color: #9a4a06; }
 
 
   // ==========================================
-  // 7. SCR-03 TEAM TASKS TODAY (leaders)
-  // ==========================================
-
-  const GROUP_LOOK = {
-    over: { label: 'overdue', color: '#d64545', icon: 'alert' },
-    today: { label: 'dueToday', color: '#d97706', icon: 'clock' },
-    doing: { label: 'ongoing', color: '#4765e8', icon: 'play' },
-    start: { label: 'startsToday', color: '#64748b', icon: 'plus' },
-    wait: { label: 'S05', color: '#b45309', icon: 'pause' },
-    done: { label: 'doneToday', color: '#1f7a4a', icon: 'check' }
-  };
-
-  function bucketOf(task, today) {
-    if (task.ID_Status === STATUS.COMPLETED) return normalizeDate(task.Completed_Date) === today ? 'done' : null;
-    if (!OPEN_STATUS.includes(task.ID_Status)) return null;
-    const due = normalizeDate(task.Due_Date);
-    const start = normalizeDate(task.Start_Date);
-    const arrived = (start && start <= today) || (due && due <= today);
-    if (!arrived && task.ID_Status !== STATUS.ONGOING && task.ID_Status !== STATUS.WAITING) return null;
-    if (due && due < today) return 'over';
-    if (due && due === today) return 'today';
-    if (task.ID_Status === STATUS.ONGOING) return 'doing';
-    if (task.ID_Status === STATUS.WAITING) return 'wait';
-    return 'start';
-  }
-
-  async function loadTeamToday() {
-    // Everyone (with photos) comes from the staff list; it may still be on its way
-    if (!App.people && typeof loadPeople === 'function') loadPeople();
-    // Speed: show the last team list (or the kanban's "all" list) at once
-    if (!S.team && cachedOpenRows()) S.team = { rows: cachedOpenRows(), extras: App.taskExtras };
-    if (S.team) renderTeamToday();
-    else show('todayTeam', `<p class="muted">${esc(pt('loading'))}</p>`);
-    try {
-      const rows = await freshOpenRows();
-      const extras = await extrasFor(rows);
-      S.team = { rows, extras };
-      if (App.view === 'team') renderTeamToday();
-    } catch (error) {
-      console.error(error);
-      show('todayTeam', `<p class="message error">${esc(pt('loadError'))}</p>`);
-    }
-  }
-
-  function teamRow(task, group, extras, asWatcher) {
-    const look = GROUP_LOOK[group];
-    const state = taskState(task);
-    const kids = childStats(task, S.team.rows);
-    const chips = [];
-    const statusColor = STATUS_COLOR[task.ID_Status] || '#4a556b';
-    chips.push(`<span class="c-chip c-out" style="--g:${statusColor}">${esc(t(task.ID_Status))}</span>`);
-    if (state.kind === 'over') chips.push(`<span class="c-chip c-chip-over">${esc(state.days === 1 ? t('dayLate') : tf('daysLate', { n: state.days }))}</span>`);
-    if (state.kind === 'late') chips.push(`<span class="c-chip c-chip-late">${esc(state.days === 1 ? t('startedLate1') : tf('startedLate', { n: state.days }))}</span>`);
-    if (kids.total) chips.push(`<span class="c-chip">${esc(tf('subOf', { d: kids.done, t: kids.total }))}</span>`);
-    if (task.ID_Status === STATUS.WAITING) {
-      if (textValue(task.Waiting_Reason)) chips.push(`<span class="c-chip c-chip-today" title="${esc(waitingParts(task.Waiting_Reason).problem)}">${esc(waitingParts(task.Waiting_Reason).reason)}</span>`);
-      const since = textDay(extras[task.ID_Task] && extras[task.ID_Task].waitingSince);
-      if (since) chips.push(`<span class="c-chip c-chip-today">${esc(ptf('dayOfWaiting', { n: daysBetween(since, todayDate()) + 1 }))}</span>`);
-    }
-    const took = minutesText(extras[task.ID_Task] && extras[task.ID_Task].actualMinutes);
-    if (group === 'done' && took) chips.push(`<span class="c-chip">${esc(tf('tookMinutes', { t: took }))}</span>`);
-    if (asWatcher) chips.push(`<span class="c-chip">${esc(ptf('assigneeIs', { p: personLabel(task.Person_In_Charge) }))}</span>`);
-    const due = normalizeDate(task.Due_Date);
-    return `
-      <button type="button" class="c-team-row ${group === 'done' ? 'is-done' : ''}" data-open-task="${esc(task.ID_Task)}" style="--g:${look.color}">
-        <span class="c-today-icon">${icon(look.icon, 13)}</span>
-        <span><b>${esc(localizedName(task, 'Task_Name'))}</b><span class="c-chips-line">${chips.join('')}</span></span>
-        ${due ? `<span class="c-chip c-date-${group === 'wait' ? 'today' : group}">${esc(shortDate(due))}</span>` : '<span></span>'}
-      </button>`;
-  }
-
-  // Every person card has the same fixed height (CSS: .c-team-grid .c-person-card);
-  // the task list scrolls inside the card. Clicking a card opens it large (below).
-
-  // ---------- the large card ----------
-  function zoomDialog() {
-    let dialog = $p('teamZoomDialog');
-    if (!dialog) {
-      dialog = document.createElement('dialog');
-      dialog.id = 'teamZoomDialog';
-      dialog.className = 'c-team-zoom';
-      // A click on the dark area around the card closes it
-      dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-      dialog.addEventListener('close', () => { S.zoomKey = null; });
-      document.body.appendChild(dialog);
-    }
-    return dialog;
-  }
-
-  function fillZoom() {
-    const dialog = $p('teamZoomDialog');
-    const html = S.zoomKey && S.teamCards && S.teamCards[S.zoomKey];
-    if (!dialog || !html) return false;
-    dialog.innerHTML = `<button type="button" class="c-zoom-close" data-zoom-close aria-label="${esc(pt('cancel'))}">✕</button>` + html;
-    return true;
-  }
-
-  function openZoom(key) {
-    S.zoomKey = key;
-    const dialog = zoomDialog();
-    if (!fillZoom()) { S.zoomKey = null; return; }
-    if (!dialog.open) dialog.showModal();
-    const list = dialog.querySelector('.c-team-list');
-    if (list) list.scrollTop = 0;
-  }
-
-  function closeZoom() {
-    const dialog = $p('teamZoomDialog');
-    if (dialog && dialog.open) dialog.close();
-  }
-
-  function renderTeamToday() {
-    if (!S.team) return;
-    const today = todayDate();
-    const { extras } = S.team;
-    const rows = mainTasks(S.team.rows);
-    const people = Object.create(null);
-    const order = ['over', 'today', 'doing', 'start', 'wait', 'done'];
-    // A task belongs to its first person in charge: the staff record (email) when known
-    const keyOf = personKey;
-    const add = (key, value, info) => {
-      if (!people[key]) people[key] = { value, info: info || null, tasks: [], watch: [] };
-      return people[key];
-    };
-    // Everyone who works here (MD_Staff, Status = Available), also with no task today
-    ((App.people && App.people.list) || []).forEach(info => {
-      if (!info.available) return;
-      const value = info.email || info.staffId;
-      if (value) add(keyOf(value), value, info);
-    });
-    rows.forEach(task => {
-      const group = bucketOf(task, today);
-      if (!group) return;
-      add(keyOf(task.Person_In_Charge), task.Person_In_Charge, personInfo(task.Person_In_Charge)).tasks.push({ task, group });
-    });
-    // watchers: tasks of others where this person is in Related_Person_In_Charge
-    rows.forEach(task => {
-      const group = bucketOf(task, today);
-      if (!group || group === 'done') return;
-      textValue(task.Related_Person_In_Charge).split(',').map(v => v.trim()).filter(Boolean).forEach(person => {
-        const key = keyOf(person);
-        if (people[key] && key !== keyOf(task.Person_In_Charge)) people[key].watch.push({ task, group });
-      });
-    });
-    // Someone not in MD_Staff has no nickname: show the email instead of "—"
-    const nameOf = key => {
-      const name = personName(people[key].value);
-      return name !== '—' ? name : textValue(people[key].value).split(',')[0].trim() || '—';
-    };
-    // Former staff (inactive in MD_Staff, or not in it) who still have tasks: their own switch
-    const former = key => Boolean(App.people) && (!people[key].info || people[key].info.available === false);
-    const formerCount = Object.keys(people).filter(key => former(key) && people[key].tasks.length).length;
-    if (!formerCount) S.teamSet = 'now';
-    const old = S.teamSet === 'old';
-    const names = Object.keys(people).filter(key => old ? former(key) && people[key].tasks.length : !former(key)).sort((a, b) => people[b].tasks.length - people[a].tasks.length || nameOf(a).localeCompare(nameOf(b)));
-    const all = names.flatMap(name => people[name].tasks);
-    const count = group => all.filter(row => row.group === group).length;
-    const done = count('done');
-
-    const tiles = ['over', 'today', 'doing', 'start', 'wait'].map(group => {
-      const look = GROUP_LOOK[group];
-      const bg = { over: '#fdeceb', today: '#fff1de', doing: '#edf1ff', start: '#eef1f7', wait: '#fff1de' }[group];
-      return `<div class="c-tile" style="--g:${look.color};--gb:${bg}"><span>${esc(t(look.label))}</span><strong>${count(group)}</strong></div>`;
-    }).join('');
-
-    // One card per person (same html in the grid and in the large card)
-    S.teamCards = {};
-    const cards = names.map(key => {
-      const person = people[key];
-      const list = person.tasks.slice().sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
-      const mineDone = list.filter(row => row.group === 'done').length;
-      const bar = order.map(group => {
-        const n = list.filter(row => row.group === group).length;
-        return n ? `<span style="flex:${n};background:${GROUP_LOOK[group].color}"></span>` : '';
-      }).join('');
-      const sub = person.info && person.info.position ? person.info.position : textValue(person.value).split(',')[0];
-      const badge = old ? `<span class="c-chip c-former">${esc(pt('formerBadge'))}</span>` : '';
-      const free = !list.length && !person.watch.length;
-      // The colour legend is not repeated on each card: the tiles at the top explain the colours
-      const html = `
-        <section class="c-card-box c-person-card${free ? ' is-free' : ''}" data-team-card="${esc(key)}">
-          <div class="c-person-head">
-            <span class="c-person-ring c-ring" data-team-person="${esc(person.value)}">${ringSvg(list.length ? mineDone * 100 / list.length : 0, 56, 5, '#1f7a4a', '')}
-              <span class="c-person-avatar">${avatarHtml(person.value, 40, nameOf(key))}</span></span>
-            <div><button type="button" class="c-person-name" data-team-person="${esc(person.value)}">${esc(nameOf(key))}</button>
-              <small>${esc(sub)}</small>${badge}</div>
-            <div class="c-person-done"><strong>${mineDone}/${list.length}</strong><small>${esc(pt('doneTodayShort'))}</small></div>
-          </div>
-          ${free ? `<p class="c-team-none">${esc(pt('noTasksToday'))}</p>` : `
-          ${list.length ? `<div class="c-pbar">${bar}</div>` : ''}
-          <div class="c-team-list">
-          ${list.map(row => teamRow(row.task, row.group, extras, false)).join('')}
-          ${person.watch.length ? `<div class="c-watch"><h4>${esc(pt('alsoWatcher'))}</h4>
-            <div class="c-watch-rows">${person.watch.map(row => teamRow(row.task, row.group, extras, true)).join('')}</div></div>` : ''}
-          </div>`}
-        </section>`;
-      S.teamCards[key] = html;
-      return html;
-    }).join('');
-
-    show('todayTeam', `
-      <section class="panel c-today-hero">
-        <div class="c-today-ring">${ringSvg(all.length ? done * 100 / all.length : 0, 118, 12, '#1f7a4a', '')}
-          <div class="c-today-ring-text"><strong>${done}/${all.length}</strong><span>${esc(pt('doneTodayShort'))}</span></div></div>
-        <div class="c-today-head"><h1>${esc(pt('teamToday'))}</h1>
-          <p class="sub">${esc(ptf('teamSub', { date: localeDateLine(), n: names.length }))}</p>
-          <div class="c-tiles">${tiles}</div></div>
-      </section>
-      ${formerCount ? `<div class="c-team-setbar"><div class="c-viewswitch" role="group">
-        <button type="button" data-team-set="now" class="${old ? '' : 'active'}" aria-pressed="${!old}">${esc(pt('teamNow'))}</button>
-        <button type="button" data-team-set="old" class="${old ? 'active' : ''}" aria-pressed="${old}">${esc(pt('teamOld'))} <span class="c-group-count">${formerCount}</span></button>
-      </div></div>` : ''}
-      ${old ? `<p class="c-note" style="margin:0 0 10px">${esc(pt('teamOldHint'))}</p>` : ''}
-      ${cards ? `<div class="c-team-grid">${cards}</div>` : `<p class="muted">${esc(pt('nobodyToday'))}</p>`}
-      <p class="c-note" style="margin-top:12px">${esc(pt('teamHint'))}</p>`);
-    // New data while a card is open large: show the new data there too
-    if (S.zoomKey && !fillZoom()) closeZoom();
-  }
-
-
-  // ==========================================
   // 8. EVENTS (one delegated listener per page)
   // ==========================================
 
@@ -2077,8 +2065,44 @@ em.is-today { color: #9a4a06; }
     const slide = target.closest('[data-slide]');
     if (slide) { goSlide(Number(slide.dataset.slide)); return; }
     if (target.closest('[data-slide-close]')) { $p('daySlide').close(); return; }
-    const dayMore = target.closest('[data-day-more]');
-    if (dayMore) { S.dayOpen[dayMore.dataset.dayMore] = !S.dayOpen[dayMore.dataset.dayMore]; renderTeamDay(); return; }
+    const dayPerson = target.closest('[data-day-person]');
+    if (dayPerson) {
+      S.dayPerson = dayPerson.dataset.dayPerson;
+      renderYesterday();
+      const now = document.querySelector('.c-day-dock [aria-current="true"]');
+      if (now) now.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    if (target.closest('#tplTranslate') && S.draft) {
+      const names = S.draft.names;
+      readDraftFromForm();
+      translateNames(S.draft.typed && names[S.draft.typed] ? S.draft.typed : [App.language, 'TH', 'EN', 'JP'].find(code => String(names[code] || '').trim()) || App.language, true);
+      return;
+    }
+
+    // Categories and stars
+    const star = target.closest('[data-tpl-star]');
+    if (star) { toggleStar(star.dataset.tplStar); return; }
+    const groupPick = target.closest('[data-group-pick]');
+    if (groupPick) { S.group = groupPick.dataset.groupPick; S.groupOpen = false; redrawTemplates(); return; }
+    if (target.closest('[data-group-manage]')) { S.groupOpen = false; redrawTemplates(); manageGroups(); return; }
+    if (target.closest('[data-group-toggle]')) { S.groupOpen = !S.groupOpen; redrawTemplates(); return; }
+    if (S.groupOpen) { S.groupOpen = false; if (['templates', 'templatePick'].includes(App.view)) redrawTemplates(); if (!target.isConnected) return; }
+    const groupMore = target.closest('[data-group-more]');
+    if (groupMore) {
+      const key = groupMore.dataset.groupMore;
+      if (!S.groupMore.delete(key)) S.groupMore.add(key);
+      redrawTemplates();
+      return;
+    }
+    const groupDelete = target.closest('[data-group-delete]');
+    if (groupDelete) {
+      if (groupDelete.classList.contains('is-sure')) saveGroup({ id: groupDelete.dataset.groupDelete, remove: true });
+      else { groupDelete.classList.add('is-sure'); groupDelete.textContent = pt('catDeleteSure'); }
+      return;
+    }
 
     // Template lists and windows
     if (target.closest('[data-tpl-close]')) { closeTplDialog(); return; }
@@ -2170,31 +2194,15 @@ em.is-today { color: #9a4a06; }
     const setScope = target.closest('[data-set-scope]');
     if (setScope) { writePref('kanbanScope', setScope.dataset.setScope); renderSettings(); notify(pt('prefSaved')); return; }
 
-    // Team page: a name opens that person's kanban
-    // Team page: the large card
-    if (target.closest('[data-zoom-close]')) { closeZoom(); return; }
-
-    const person = target.closest('[data-team-person]');
-    if (person) {
-      closeZoom();
-      App.kanbanPerson = textValue(person.dataset.teamPerson).split(',')[0].trim();
-      if ($p('kanbanScope')) $p('kanbanScope').value = scopeChipValue('team');
-      navigate('dashboard');
-      return;
-    }
-
-    // Team page: a click on a person card (not on a task, a name or a button) opens it large
-    // Team: current staff / former staff who still have tasks
-    const teamSet = target.closest('[data-team-set]');
-    if (teamSet) { S.teamSet = teamSet.dataset.teamSet; closeZoom(); renderTeamToday(); return; }
-    const card = target.closest('#todayTeam [data-team-card]');
-    if (card && !target.closest('[data-open-task], button, a, input, select')) {
-      openZoom(card.dataset.teamCard);
-      return;
-    }
   });
 
   document.addEventListener('input', event => {
+    const nameLang = event.target.dataset && event.target.dataset.nameLang;
+    if (nameLang && S.draft) {
+      S.draft.auto = Object.assign({}, S.draft.auto, { [nameLang]: false });
+      S.draft.typed = nameLang;
+      if (!S.draft.firstTyped) S.draft.firstTyped = nameLang;
+    }
     if (event.target.id === 'pickSearch') {
       S.pickSearch = event.target.value;
       const at = event.target.selectionStart;
@@ -2210,6 +2218,7 @@ em.is-today { color: #9a4a06; }
   });
 
   document.addEventListener('change', event => {
+    if (event.target.dataset && event.target.dataset.nameLang) translateNames(event.target.dataset.nameLang);
     if (event.target.id === 'dayPick') goDay(event.target.value);
     if (event.target.id === 'pickStart') { S.pickStart = event.target.value || todayDate(); renderPickPanel(); }
   });
@@ -2265,11 +2274,11 @@ em.is-today { color: #9a4a06; }
     drawTemplates: renderTemplates,
     settings: renderSettings,
     // Team page (Admin and Owner; navigate() sends others to Today)
-    team: loadTeamToday,
+    team: () => MyTaskTeam.load(), // TeamUI.html
     // The staff list (names, photos) arrived: the team page shows everyone
     onPeople() {
-      if (App.view === 'yesterday' && S.daily && S.daily.people && !S.dayBusy) renderTeamDay();
-      if (App.view === 'team' && S.team) renderTeamToday();
+      if (App.view === 'yesterday' && S.daily && S.daily.people && !S.dayBusy) renderYesterday();
+      if (App.view === 'team') MyTaskTeam.draw();
       if (App.view === 'late' && S.late) renderLate();
       if (App.view === 'settings') renderSettings();
       if (App.view === 'templatePick' && S.templates) renderPick();
@@ -2281,14 +2290,15 @@ em.is-today { color: #9a4a06; }
         .forEach(button => { button.disabled = false; });
     },
 
-    // Into the back office or out of it: other people's lists must not stay
-    onArea() {
+    // From my own tasks to the team's, or back: other people's lists must not stay
+    // stay: the same page and day, only the data changes
+    onArea(stay) {
       S.daily = null;
-      S.day = '';
-      S.dayOpen = {};
+      if (!stay) { S.day = ''; S.daySpan = false; }
+      if (isPrivileged()) S.tplOnlyMine = !inOffice();
       S.late = null;
       if ($p('navLateBadge')) $p('navLateBadge').hidden = true;
-      whenIdle(() => { if (App.user && !S.late && App.view !== 'late') loadLate(true); });
+      whenIdle(() => { if (App.user && !isPrivileged() && !S.late && App.view !== 'late') loadLate(true); });
     },
 
     // The kanban / Today loaded a list: keep the late badge up to date for free
@@ -2306,14 +2316,15 @@ em.is-today { color: #9a4a06; }
       if (App.view === 'templatePick') renderPick();
       if (App.view === 'late' && S.late) renderLate();
       if (App.view === 'templates' && S.templates) renderTemplates();
-      if (App.view === 'yesterday' && S.daily) { if (S.dayBusy) showDay(dayNav(S.day), null); else renderYesterday(); }
+      if (App.view === 'yesterday' && S.daily) { if (S.dayBusy) showDay(null); else renderYesterday(); }
       if (App.view === 'settings') renderSettings();
-      if (App.view === 'team' && S.team) renderTeamToday();
+      if (App.view === 'team') MyTaskTeam.draw();
     },
 
     readPref,
     afterNavigate(view) {
-      if (view === 'yesterday') S.day = ''; // the menu always opens the last working day
+      if (view === 'yesterday') { S.day = ''; S.daySpan = false; } // the menu always opens the last working day
+      if (view === 'team') MyTaskTeam.reset();
       if (view === 'templatePick') markTemplatesNav();
     }
   };

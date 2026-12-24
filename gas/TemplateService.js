@@ -285,6 +285,7 @@ function listMyTaskTemplates() {
   let templates;
   let items;
   let projectReads;
+  let groupReads;
 
   try {
 
@@ -303,9 +304,10 @@ function listMyTaskTemplates() {
     const reads = myTaskSupabaseParallel_([
       { table: 'MD_TaskTemplate', query: Object.assign({}, templateQuery, { limit: 1000, offset: 0 }) },
       { table: 'MD_TaskTemplateItem', query: Object.assign({}, itemQuery, { limit: 1000, offset: 0 }) }
-    ].concat(myTaskProjectTemplateReads_()));
+    ].concat(myTaskProjectTemplateReads_(), myTaskTemplateGroupReads_(user)));
 
-    projectReads = reads.slice(2);
+    projectReads = reads.slice(2, 4);
+    groupReads = reads.slice(4);
 
     templates = myTaskTemplateRows_('MD_TaskTemplate', templateQuery, myTaskParallelValue_(reads[0]));
 
@@ -370,6 +372,8 @@ function listMyTaskTemplates() {
     success: true,
     templates: views.templates,
     projectTemplates: views.projectTemplates,
+    // SQL 024: the categories; null = not installed
+    groups: myTaskTemplateGroupViews_(groupReads, views),
     canManage: myTaskCanManageTemplates_(user)
   };
 
@@ -421,11 +425,23 @@ function saveMyTaskTemplate(input) {
     myTaskRequireTemplateEditor_(user, template.templateId, !template.active);
   }
 
-  return myTaskExecuteTemplateSave_(
+  const result = myTaskExecuteTemplateSave_(
     template,
     user,
     false
   );
+
+  // SQL 024: its category
+  const groupId = String(input.groupId || '').trim();
+
+  if (groupId && template.active) {
+    const filed = myTaskTemplateExtra_('mytask_set_template_group_v1', { p_template_id: template.templateId, p_group: groupId }, user);
+    result.groupSaved = filed.success === true;
+  }
+
+  if (template.isNew) myTaskStarNewTemplate_(template.templateId, user);
+
+  return result;
 
 }
 
@@ -512,6 +528,8 @@ function saveMyTaskTemplateFromTask(taskId) {
 
   result.subtasksSkipped = Math.max(0, children.length - 30);
 
+  myTaskStarNewTemplate_(result.templateId, user);
+
   return result;
 
 }
@@ -551,6 +569,105 @@ function deleteMyTaskTemplate(templateId) {
   }
 
   return result;
+
+}
+
+
+// ==========================================
+// 5b. CATEGORIES AND STARS (SQL 024)
+// ==========================================
+
+// Reads that belong to listMyTaskTemplates (sent together with its own)
+function myTaskTemplateGroupReads_(user) {
+  return [
+    { table: 'MD_TemplateGroup', query: { select: 'ID_Group,Name_TH,Name_EN,Name_JP,Color', order: 'Sort_Order.asc,ID_Group.asc', limit: 100 } },
+    { table: 'MD_TemplateGroupLink', query: { select: 'Template_Key,ID_Group', limit: 5000 } },
+    { table: 'TD_TemplateStar', query: { select: 'Template_Key', ID_Staff: 'eq.' + String(user.staffId || '').trim(), limit: 1000 } }
+  ];
+}
+
+
+// Puts groupId and starred on every template; returns the categories
+function myTaskTemplateGroupViews_(reads, views) {
+
+  if (!reads || !reads.every(function(read) { return read.ok; })) return null;
+
+  const known = {};
+  const groupOf = {};
+  const stars = {};
+  reads[0].value.forEach(function(row) { known[row.ID_Group] = true; });
+  reads[1].value.forEach(function(row) { groupOf[row.Template_Key] = row.ID_Group; });
+  reads[2].value.forEach(function(row) { stars[row.Template_Key] = true; });
+
+  const mark = function(item, key) {
+    item.groupId = known[groupOf[key]] ? groupOf[key] : 'GENERAL';
+    item.starred = stars[key] === true;
+  };
+  views.templates.forEach(function(item) { mark(item, 'T:' + item.templateId); });
+  views.projectTemplates.forEach(function(item) { mark(item, 'P:' + item.id); });
+
+  return reads[0].value.map(function(row) {
+    return { id: row.ID_Group, names: { TH: row.Name_TH, EN: row.Name_EN, JP: row.Name_JP }, color: row.Color };
+  });
+
+}
+
+
+// The template itself is saved already: a problem here is reported, not thrown
+function myTaskTemplateExtra_(name, payload, user) {
+  try {
+    return myTaskSupabaseRpc_(name, Object.assign({ p_actor: myTaskTemplateActor_(user) }, payload)) || {};
+  } catch (error) {
+    console.warn(name + ': ' + error.message);
+    return { success: false };
+  }
+}
+
+
+function myTaskStarNewTemplate_(templateId, user) {
+  myTaskTemplateExtra_('mytask_star_new_template_v1', { p_template_id: templateId }, user);
+}
+
+
+// key: 'T:' + template id, or 'P:' + project checklist template id
+function setMyTaskTemplateStar(key, on) {
+
+  const user = requireMyTaskUser_();
+
+  key = String(key || '').trim();
+
+  if (!/^[TP]:.{1,200}$/.test(key)) {
+    throw new Error('INVALID_TEMPLATE_ID');
+  }
+
+  return myTaskSupabaseRpc_('mytask_set_template_star_v1', {
+    p_key: key, p_on: on === true, p_actor: myTaskTemplateActor_(user)
+  });
+
+}
+
+
+// Owner / Admin: { name } adds, { id, name, lang } renames, { id, remove: true } deletes
+function saveMyTaskTemplateGroup(change) {
+
+  const user = requireMyTaskUser_();
+
+  if (!myTaskCanManageTemplates_(user)) {
+    return { success: false, error: 'TEMPLATE_PERMISSION_DENIED' };
+  }
+
+  const input = change || {};
+
+  // A name already used, and so on, come back as { success: false, error }
+  return myTaskSupabaseRpc_('mytask_save_template_groups_v1', {
+    p_change: {
+      id: String(input.id || '').trim(),
+      name: String(input.name || '').trim(),
+      lang: String(input.lang || ''),
+      remove: input.remove === true
+    },
+    p_actor: myTaskTemplateActor_(user)
+  });
 
 }
 

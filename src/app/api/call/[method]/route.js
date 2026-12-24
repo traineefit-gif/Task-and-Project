@@ -3,6 +3,7 @@
 import 'server-only';
 import { runGas } from '@/server/gasRuntime';
 import { currentEmail } from '@/server/currentUser';
+import { translateNow } from '@/server/translateNow';
 
 // Only the functions the MyTask pages call (Apps Script allowed every function
 // whose name does not end with "_"; here the list is explicit)
@@ -11,11 +12,11 @@ const ALLOWED = new Set([
   'getMasterData', 'getMyTaskActivity', 'getMyTaskBoard', 'getMyTaskComments',
   'getMyTaskCurrentUser', 'getMyTaskDashboard', 'getMyTaskDetail', 'getMyTaskExtras',
   'getMyTaskList', 'getMyTaskPeople', 'getMyTaskProjectDetail', 'getMyTaskProjectList', 'getMyTaskProjectMasterData',
-  'getMyTaskStaffPhotos', 'getMyTaskTeamOverview', 'getMyTaskDailySummary', 'getMyTaskTeamDailySummary', 'getMyTaskPhotos', 'addMyTaskPhoto', 'deleteMyTaskPhoto', 'getMyTaskProjectChecklists', 'addMyTaskProjectChecklist', 'setMyTaskProjectCheck', 'deleteMyTaskProjectChecklist', 'setMyTaskCheck', 'listMyTaskTemplates', 'saveMyTaskTemplate',
+  'getMyTaskStaffPhotos', 'getMyTaskTeamOverview', 'getMyTaskDailySummary', 'getMyTaskTeamDailySummary', 'getMyTaskPhotos', 'addMyTaskPhoto', 'deleteMyTaskPhoto', 'getMyTaskProjectChecklists', 'addMyTaskProjectChecklist', 'setMyTaskProjectCheck', 'deleteMyTaskProjectChecklist', 'setMyTaskCheck', 'listMyTaskTemplates', 'saveMyTaskTemplate', 'setMyTaskTemplateStar', 'saveMyTaskTemplateGroup',
   'getMyTaskAdminData', 'getMyTaskAdminLog', 'saveMyTaskStaff', 'saveMyTaskStaffPhoto',
   'getMyTaskProjectTrash', 'deleteMyTaskProject', 'restoreMyTaskProject', 'purgeMyTaskProject', 'setMyTaskWaitingUntil', 'extendMyTaskWaiting', 'saveMyTaskMasterItem', 'saveMyTaskSetting',
   'saveMyTaskTemplateFromTask', 'updateMyTask', 'updateMyTaskExtra',
-  'updateMyTaskPeople', 'updateMyTaskProject', 'updateMyTaskStatus'
+  'translateMyTaskName', 'updateMyTaskPeople', 'updateMyTaskProject', 'updateMyTaskStatus'
 ]);
 
 // Answers hold the user's own data: never kept by a browser cache or a proxy
@@ -49,6 +50,11 @@ export async function POST(request, { params }) {
   }
 
   try {
+    // Waits for Google, so it does not run in the (synchronous) script code. Staff only
+    if (method === 'translateMyTaskName') {
+      runGas('requireMyTaskUser_', [], { email });
+      return answer({ ok: true, value: await translateNow(args[0]) });
+    }
     return answer({ ok: true, value: runGas(method, args, { email }) });
   } catch (error) {
     return answer({ ok: false, message: String((error && error.message) || error) });

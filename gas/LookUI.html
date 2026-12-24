@@ -1,83 +1,93 @@
-<!-- The back office of Admin / Owner: the buttons in and out, its menu, and its look (ThemeMachine.html).
-     Whose tasks a page shows is decided by inOffice() / setArea() in JavaScript.html.
+<!-- The menu on the left. Staff: their own pages. Admin / Owner: one list
+     with their own pages and the team's.
+     Whose tasks a page shows: App.area ('work' = own, 'office' = everyone), set by
+     navigate() / setArea() in JavaScript.html; the button "Me" switches it on any page.
      The server checks the role on every call; this is only the menu. -->
 <style>
-.c-look { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 42px; margin: auto 0 8px; padding: 0 12px; color: #ffffff; background: var(--primary); border: 0; border-radius: 10px; font-size: 13.5px; font-weight: 700; }
-.c-look[hidden] { display: none; }
-.c-look svg { flex: none; }
-.c-look:not([hidden]) ~ .c-side-lang { margin-top: 0; }
-.c-office-tag { display: none; margin-left: 4px; padding: 2px 10px; color: var(--primary); background: #e5f1ff; font-size: 14px; }
-@media (max-width: 760px) { .c-look { min-height: 38px; margin: 0 0 10px; } }
+/* "Me": a switch, on = only my own data on every page */
+.c-me { align-self: flex-start; min-width: 52px; min-height: 38px; margin: auto 0 8px; padding: 0 14px; color: var(--primary); background: #ffffff; border: 1px solid #d1d1d6; border-radius: 10px; font-size: 13.5px; font-weight: 700; }
+.c-me[hidden] { display: none; }
+.c-me:hover { border-color: var(--primary); }
+.c-me[aria-pressed="true"] { color: #ffffff; background: var(--primary); border-color: var(--primary); }
+.c-me:not([hidden]) ~ .c-side-lang { margin-top: 0; }
+@media (max-width: 760px) { .c-me { min-height: 34px; margin: 6px 0 0; } }
+/* Low screens (small notebooks): the longer menu fits without scrolling */
+@media (min-width: 761px) and (max-height: 720px) {
+  .nav-links.is-leader .nav-item { min-height: 35px; }
+}
 </style>
 <script>
 window.MyTaskOffice = (() => {
-  // The menu of each part, in this order. In the back office some pages have another name.
   const WORK = ['today', 'yesterday', 'dashboard', 'projects', 'late', 'templates', 'settings'];
-  const OFFICE = ['teamOverview', 'team', 'dashboard', 'yesterday', 'late', 'projects', 'admin'];
-  const NAMES = {
-    team: ['officeToday', 'teamNav'], dashboard: ['officeBoard', 'dashboard'], yesterday: ['officeDay', 'yesterday'],
-    late: ['officeLate', 'lateWaiting'], admin: ['officeAdmin', 'adminNav']
-  };
-  const FONT = 'https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap';
-
-  function loadFont() {
-    if (document.getElementById('lookFont')) return;
-    const link = document.createElement('link');
-    link.id = 'lookFont';
-    link.rel = 'stylesheet';
-    link.href = FONT;
-    document.head.appendChild(link);
-  }
+  // [page, name]; no late page: the board has a "late" filter
+  const LEADER = [
+    ['today'], ['yesterday'], ['dashboard'], ['projects'], ['templates'],
+    ['team', 'officeToday'], ['teamOverview'], ['settings'], ['admin']
+  ];
 
   function drawMenu() {
-    const office = inOffice();
-    document.documentElement.dataset.look = office ? 'machine' : 'classic';
-    if (office) loadFont();
     const list = document.querySelector('.nav-links');
-    const show = office ? OFFICE : WORK;
-    list.querySelectorAll('.nav-item').forEach(item => { item.hidden = true; });
-    show.forEach(view => {
-      const item = list.querySelector('.nav-item[data-view="' + view + '"]');
-      if (!item) return;
-      item.hidden = view === 'admin' && App.user.role !== 'Admin';
+    const leader = isPrivileged();
+    list.classList.toggle('is-leader', leader);
+    document.getElementById('meButton').hidden = !leader;
+    const items = {};
+    list.querySelectorAll('.nav-item').forEach(item => {
+      items[item.dataset.view] = item;
+      item.hidden = true;
+    });
+    if (!leader) {
+      WORK.forEach(view => { items[view].hidden = false; list.appendChild(items[view]); });
+      return;
+    }
+    LEADER.forEach(([view, name]) => {
+      if (view === 'admin' && App.user.role !== 'Admin') return;
+      const item = items[view];
+      item.hidden = false;
+      item.disabled = false;
       const label = item.querySelector('[data-i18n]');
-      if (label && NAMES[view]) {
-        label.dataset.i18n = NAMES[view][office ? 0 : 1];
-        label.textContent = t(label.dataset.i18n);
-      }
+      if (label && name) { label.dataset.i18n = name; label.textContent = t(name); }
       list.appendChild(item);
     });
-    document.getElementById('officeIn').hidden = office || !isPrivileged();
-    document.getElementById('officeOut').hidden = !office;
+    markCurrent();
   }
 
-  // A reload stays in the same part; a new visit starts by role
-  function remember(area) {
-    try { sessionStorage.setItem('mytask.area', App.user.staffId + ':' + area); } catch (error) { /* storage blocked */ }
+  // Admin / Owner: the button "Me" is a switch. On = every page shows my own data, off = the team's
+  function setMine(on) {
+    if (!isPrivileged()) return;
+    try { sessionStorage.setItem('mytask.mine', on ? '1' : ''); } catch (error) { /* storage blocked */ }
+    setArea(on ? 'work' : 'office', App.view, true);
   }
 
-  function firstArea(role) {
-    let saved = '';
-    try { saved = sessionStorage.getItem('mytask.area') || ''; } catch (error) { /* storage blocked */ }
-    if (saved === App.user.staffId + ':office') return 'office';
-    if (saved === App.user.staffId + ':work') return 'work';
-    return role === 'Owner' ? 'office' : 'work';
+  function savedMine() {
+    try { return sessionStorage.getItem('mytask.mine') === '1'; } catch (error) { return false; }
+  }
+
+  // A click on a person: that person's board (while "Me" is on, that is my own)
+  function openPerson(value) {
+    if (inOffice()) App.kanbanPerson = textValue(value).split(',')[0].trim();
+    document.getElementById('kanbanScope').value = inOffice() ? scopeChipValue('team') : 'my';
+    navigate('dashboard');
+  }
+
+  function markCurrent() {
+    document.querySelectorAll('[data-view]').forEach(button => {
+      button.classList.toggle('active', button.dataset.view === App.view);
+    });
+    document.getElementById('meButton').setAttribute('aria-pressed', String(isPrivileged() && !inOffice()));
   }
 
   // On a phone the menu strip scrolls: the chosen page stays in sight
   function showCurrentTab() {
     const tab = document.querySelector('.nav-item.active');
-    const strip = tab && tab.closest('.nav-links');
-    if (strip && inOffice()) strip.scrollLeft = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
+    const strip = tab && tab.closest('nav');
+    if (strip && isPrivileged() && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
   }
 
   document.addEventListener('click', event => {
-    if (event.target.closest('#officeIn')) { setArea('office'); window.scrollTo(0, 0); }
-    else if (event.target.closest('#officeOut')) { setArea('work'); window.scrollTo(0, 0); }
-    else if (!event.target.closest('.nav-item')) return;
-    setTimeout(showCurrentTab, 0);
+    if (event.target.closest('#meButton')) setMine(inOffice());
+    if (event.target.closest('.nav-item')) setTimeout(showCurrentTab, 0);
   });
 
-  return { drawMenu, remember, firstArea };
+  return { drawMenu, markCurrent, setMine, savedMine, openPerson };
 })();
 </script>

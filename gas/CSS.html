@@ -2974,13 +2974,14 @@ dialog::backdrop {
   color: #1c1c1e; background: #f2f2f7; border-color: var(--primary);
 }
 .c-chip-late b { color: #d64545; }
-.c-chip-select { position: relative; padding: 0 30px 0 14px; }
+.c-chip-select { position: relative; padding: 0; }
 .c-chip-select select {
-  appearance: none; -webkit-appearance: none; min-height: 34px; padding: 0; color: inherit;
-  background: transparent; border: 0; font: inherit; cursor: pointer;
+  appearance: none; -webkit-appearance: none; min-height: 34px; max-width: 240px; padding: 0 30px 0 14px; color: inherit;
+  background: transparent; border: 0; border-radius: 999px; font: inherit; text-overflow: ellipsis; cursor: pointer; field-sizing: content;
 }
+.c-chip-select option { color: #1c1c1e; background: #ffffff; }
 .c-chip-select::after {
-  content: ""; position: absolute; right: 13px; top: 50%; width: 7px; height: 7px; margin-top: -5px;
+  content: ""; position: absolute; right: 13px; top: 50%; pointer-events: none; width: 7px; height: 7px; margin-top: -5px;
   border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg);
 }
 .c-chip-small { min-height: 32px; }
@@ -3354,7 +3355,7 @@ dialog[open]::backdrop { animation: c-fade-in .22s ease; }
 .nav-item.active, .nav-item.active:hover:not(:disabled) { color: #1c1c1e; background: #ffffff; }
 /* rings drawn by the script for subtasks and people (Today and waiting rings keep their colours) */
 .c-ring circle:first-child { stroke: #e5e5ea; }
-.c-card-ring circle + circle, .c-person-ring circle + circle, .c-dtile-ring circle + circle { stroke: var(--primary); }
+.c-card-ring circle + circle, .c-person-ring circle + circle { stroke: var(--primary); }
 .c-late-tile circle + circle[stroke="#4765e8"] { stroke: var(--primary); }
 /* letter avatars: the script picks one of 6 blues; each one shows as a gray */
 .c-avatar[style*="#4765e8"] { background: var(--primary) !important; }

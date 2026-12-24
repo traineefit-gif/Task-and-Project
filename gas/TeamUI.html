@@ -1,0 +1,285 @@
+<!-- "Fit Thai Team" (Admin / Owner): everyone with their projects and task numbers; a click on a
+     person shows all of that person's tasks as a kanban board.
+     window.MyTaskTeam { load, draw, reset } is used by PagesUI.html and JavaScript.html. -->
+<style>
+.c-ft-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 14px; }
+.c-ft-head h1 { margin: 0; font-size: 26px; letter-spacing: -.01em; }
+.c-ft-head > span, .c-ft-head small { color: #636366; font-size: 13px; }
+.c-ft-head small { display: block; }
+.c-ft-head .c-viewswitch { margin-left: auto; }
+.c-ft-head .c-group-count { min-width: 0; margin-left: 4px; padding: 1px 7px; color: #636366; background: rgba(0,0,0,.08); font-size: 11.5px; }
+.c-ft-list { padding: 6px 18px; background: #ffffff; border-radius: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.c-ft-row {
+  display: grid; grid-template-columns: 44px 150px minmax(0, 1fr) auto 14px; align-items: center; gap: 14px; width: 100%;
+  min-height: 72px; padding: 13px 8px; color: #1c1c1e; background: none; border: 0; border-top: 1px solid #ebebf0; border-radius: 0; text-align: left; cursor: pointer;
+}
+.c-ft-row:first-child { border-top: 0; }
+.c-ft-row:hover { background: #eef5ff; }
+.c-ft-row:focus-visible { outline: 3px solid rgba(var(--primary-rgb), .45); outline-offset: -3px; }
+.c-ft-who { min-width: 0; }
+.c-ft-who b { display: block; font-size: 14.5px; overflow-wrap: anywhere; }
+.c-ft-who small { color: #636366; font-size: 12px; font-weight: 500; }
+.c-ft-projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; }
+.c-ft-none { grid-column: 1 / -1; color: #8e8e93; font-size: 12.5px; font-weight: 500; }
+.c-ft-more { grid-column: 1 / -1; color: var(--primary); font-size: 12px; font-weight: 700; }
+.c-ft-project { display: block; min-width: 0; }
+.c-ft-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.c-ft-line b { min-width: 0; overflow: hidden; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.c-ft-line strong { font-size: 13px; }
+.c-ft-line small { color: #636366; font-size: 11.5px; font-weight: 500; }
+.c-ft-line em { color: #b42318; font-size: 11.5px; font-style: normal; font-weight: 700; white-space: nowrap; }
+.c-ft-project .c-pbar { margin: 5px 0 4px; }
+.c-ft-counts { display: flex; gap: 8px; }
+.c-ft-counts span { min-width: 48px; color: #636366; font-size: 11.5px; font-weight: 500; text-align: center; white-space: nowrap; }
+.c-ft-counts strong { display: block; color: var(--g); font-size: 17px; }
+.c-ft-counts .is-zero strong { color: #c7c7cc; }
+.c-ft-go { color: #aeaeb2; font-size: 18px; }
+.c-ft-back { min-height: 36px; padding: 0 14px; color: var(--primary); background: #ffffff; border: 0; border-radius: 10px; font-size: 13.5px; font-weight: 700; }
+.c-ft-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 420px); flex: none; gap: 12px; margin: 0 0 12px; padding-bottom: 2px; overflow-x: auto; }
+.c-ft-strip .c-ft-project { padding: 11px 16px; color: #1c1c1e; background: #ffffff; border: 0; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.05); text-align: left; cursor: pointer; }
+#teamBoard .kanban-column-header { cursor: default; }
+@media (min-width: 761px) and (min-height: 560px) {
+  .main:has(> #viewTeam.is-person:not([hidden])) { padding-bottom: 0; }
+  #viewTeam.is-person:not([hidden]) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; padding-bottom: 14px; overflow: hidden; }
+  #viewTeam.is-person #todayTeam { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+  #viewTeam.is-person .c-ft-head { flex: none; }
+  #teamBoard { flex: 1 1 auto; min-height: 0; align-items: stretch; padding-bottom: 4px; }
+  #teamBoard .kanban-column { height: auto; min-height: 0; }
+}
+@media (max-width: 1180px) {
+  .c-ft-row { grid-template-columns: 44px minmax(0, 1fr) auto 14px; }
+  .c-ft-projects { grid-column: 2 / -1; grid-row: 2; }
+}
+@media (max-width: 760px) {
+  .c-ft-list { padding: 4px 12px; }
+  .c-ft-row { grid-template-columns: 44px minmax(0, 1fr) 14px; gap: 10px 12px; padding: 13px 2px; }
+  .c-ft-counts { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; }
+  .c-ft-projects { grid-column: 1 / -1; grid-row: 3; }
+  .c-ft-head .c-viewswitch { margin-left: 0; }
+}
+</style>
+<script>
+window.MyTaskTeam = (() => {
+  const L = {
+    title: ['Fit Thai Team', 'Fit Thai Team', 'Fit Thai Team'],
+    sub: ['{n} คน · {p} โปรเจกต์', '{n} people · {p} projects', '{n}人・{p}件のプロジェクト'],
+    late: ['ล่าช้า', 'Late', '遅延'],
+    lateN: ['ล่าช้า {n}', '{n} late', '遅延 {n}'],
+    doneOf: ['{d} จาก {t} งานเสร็จ', '{d} of {t} tasks done', '{t}件中{d}件完了'],
+    more: ['+ อีก {n} โปรเจกต์', '+ {n} more projects', '+ 他{n}件のプロジェクト'],
+    noProjects: ['ไม่มีโปรเจกต์ที่กำลังทำ', 'No open projects', '進行中のプロジェクトなし'],
+    all: ['งานทั้งหมด {n} งาน', '{n} tasks', 'タスク {n}件'],
+    done30: ['เสร็จใน 30 วัน', 'Done in 30 days', '30日以内の完了'],
+    doneAll: ['เสร็จทั้งหมด', 'All done tasks', 'すべての完了'],
+    now: ['พนักงานปัจจุบัน', 'Current staff', '在籍スタッフ'],
+    old: ['พนักงานเก่าที่ยังมีงาน', 'Former staff with tasks', 'タスクが残る退職者'],
+    none: ['ไม่มีรายชื่อ', 'Nobody here', '該当者なし'],
+    loading: ['กำลังโหลด…', 'Loading…', '読み込み中…'],
+    error: ['โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชอีกครั้ง', 'Could not load. Please refresh', '読み込めませんでした。再読み込みしてください']
+  };
+  const tx = (key, values) => Object.entries(values || {}).reduce((text, [name, value]) => text.split('{' + name + '}').join(value),
+    L[key][{ TH: 0, EN: 1, JP: 2 }[App.language] || 0]);
+  const esc = escapeHtml;
+  // person: whose board is open ('' = the list); all: every finished task, not only the last 30 days
+  const T = { rows: null, all: false, person: '', set: 'now', projects: {}, progress: false, ticket: 0, failed: false };
+
+  const params = () => Object.assign({ scope: 'all', status: '', priority: '', search: '' }, T.all ? {} : { openOnly: true, doneDays: 30 });
+  const peopleOf = task => textValue(task.Person_In_Charge).split(',').map(value => value.trim()).filter(Boolean);
+  const tasksOf = key => mainTasks(T.rows).filter(task => peopleOf(task).some(value => personKey(value) === key));
+  // The button "Me" is on: my own board, no list
+  const mine = () => !inOffice();
+  const shownPerson = () => mine() ? personKey(App.user.email) : T.person;
+
+  function put(html, person) {
+    document.getElementById('viewTeam').classList.toggle('is-person', person === true);
+    document.getElementById('todayTeam').innerHTML = html;
+  }
+
+  async function readProjects() {
+    const found = {};
+    let progress = false;
+    for (let page = 1, pages = 1; page <= pages && page <= 20; page++) {
+      const result = requireSuccess(await callServer('getMyTaskProjectList',
+        { scope: 'accessible', search: '', status: '', page, pageSize: 100, withProgress: true }));
+      (result.projects || []).forEach(project => { found[project.ID_Project] = project; });
+      progress = result.progressAvailable === true;
+      pages = Number(result.totalPages) || 1;
+    }
+    T.projects = found;
+    T.progress = progress;
+  }
+
+  async function load() {
+    if (!isPrivileged()) return;
+    const ticket = ++T.ticket;
+    const ask = params();
+    // An older answer for the Overview board must not replace these tasks
+    beginRequest('kanban');
+    App.loading.kanban = false;
+    if (!App.people) loadPeople();
+    const known = MyTaskFrontendCache.get('kanban', ask);
+    if (Array.isArray(known)) T.rows = known;
+    T.failed = false;
+    draw();
+    const projects = readProjects().catch(error => console.error(error)).then(() => {
+      if (ticket === T.ticket) draw();
+    });
+    try {
+      const generation = MyTaskFrontendCache.getGeneration();
+      const rows = (await fetchAllTasks(ask)) || [];
+      if (ticket !== T.ticket) return;
+      if (dashboardWritesPending === 0) MyTaskFrontendCache.set('kanban', ask, rows, generation);
+      if (App.draggedTaskId) return; // a card is being moved: the next load brings it
+      T.rows = rows;
+    } catch (error) {
+      console.error(error);
+      if (ticket === T.ticket) T.failed = !T.rows;
+    }
+    draw();
+    return projects;
+  }
+
+  function draw() {
+    if (App.view !== 'team' || App.draggedTaskId) return;
+    if (!T.rows) {
+      put(`<section class="c-ft-head"><h1>${esc(tx('title'))}</h1></section><p class="${T.failed ? 'message error' : 'muted'}">${esc(tx(T.failed ? 'error' : 'loading'))}</p>`);
+      return;
+    }
+    App.kanbanTasks = T.rows; // drag and ticks look the tasks up here
+    if (shownPerson()) drawBoard(shownPerson()); else drawList();
+  }
+
+  // ---------- projects ----------
+  // Open projects this person has tasks in: late ones first, then the ones with most of their tasks
+  function projectsOf(tasks) {
+    const n = {};
+    tasks.forEach(task => { const id = textValue(task.ID_Project); if (id) n[id] = (n[id] || 0) + 1; });
+    return Object.keys(n).map(id => T.projects[id])
+      .filter(project => project && ![STATUS.COMPLETED, STATUS.CANCEL].includes(project.ID_Status))
+      .sort((a, b) => lateOf(b) - lateOf(a) || n[b.ID_Project] - n[a.ID_Project] || a.ID_Project.localeCompare(b.ID_Project));
+  }
+
+  function lateOf(project) {
+    return Number(project.progress && project.progress.late) || 0;
+  }
+
+  function projectHtml(project, link) {
+    const p = T.progress && project.progress;
+    const name = localizedName(project, 'Project_Name') || project.ID_Project;
+    const tag = link ? 'button' : 'span';
+    return `<${tag} class="c-ft-project" title="${esc(name)}"${link ? ` type="button" data-open-project="${esc(project.ID_Project)}"` : ''}>
+      <span class="c-ft-line"><b>${esc(name)}</b>${p ? `<strong>${projectPercent(p) || 0}%</strong>` : ''}</span>
+      ${p ? `<span class="c-pbar"><span style="flex:${p.done};background:${STATUS_COLOR.S04}"></span><span style="flex:${p.doing};background:${STATUS_COLOR.S02}"></span><span style="flex:${Math.max(0, p.total - p.done - p.doing)}"></span></span>
+      <span class="c-ft-line"><small>${esc(tx('doneOf', { d: p.done, t: p.total }))}</small>${p.late ? `<em>${esc(tx('lateN', { n: p.late }))}</em>` : ''}</span>` : ''}
+    </${tag}>`;
+  }
+
+  // ---------- the list ----------
+  function nameOf(value) {
+    const name = personName(value);
+    return name !== '—' ? name : textValue(value) || '—';
+  }
+
+  // The list is in the order of the staff ID (ST2 before ST10); people without one come last
+  function staffId(person) {
+    return textValue((personInfo(person.value) || {}).staffId);
+  }
+
+  function drawList() {
+    const people = new Map();
+    ((App.people && App.people.list) || []).forEach(info => {
+      const value = info.email || info.staffId;
+      if (value && info.available) people.set(personKey(value), { value, old: false, tasks: [] });
+    });
+    mainTasks(T.rows).forEach(task => new Set(peopleOf(task).map(personKey)).forEach(key => {
+      if (!people.has(key)) {
+        const value = peopleOf(task).find(item => personKey(item) === key);
+        const info = personInfo(value);
+        people.set(key, { value, old: Boolean(App.people) && (!info || info.available === false), tasks: [] });
+      }
+      people.get(key).tasks.push(task);
+    }));
+    const isOpen = task => OPEN_STATUS.includes(task.ID_Status);
+    const list = [...people].map(([key, person]) => Object.assign(person, { key, open: person.tasks.filter(isOpen).length }))
+      .filter(person => !person.old || person.open);
+    const former = list.filter(person => person.old).length;
+    if (!former) T.set = 'now';
+    const old = T.set === 'old';
+    const rows = list.filter(person => person.old === old)
+      .sort((a, b) => !staffId(a) - !staffId(b) || staffId(a).localeCompare(staffId(b), 'en', { numeric: true }) ||
+        nameOf(a.value).localeCompare(nameOf(b.value)));
+
+    const seen = new Set();
+    const html = rows.map(person => {
+      const info = personInfo(person.value);
+      const projects = projectsOf(person.tasks);
+      projects.forEach(project => seen.add(project.ID_Project));
+      const count = id => person.tasks.filter(task => task.ID_Status === id).length;
+      const box = (n, label, color, title) => `<span class="${n ? '' : 'is-zero'}" style="--g:${color}"${title ? ` title="${esc(title)}"` : ''}><strong>${n}</strong>${esc(label)}</span>`;
+      return `<button type="button" class="c-ft-row" data-ft-person="${esc(person.key)}">
+        ${avatarHtml(person.value, 42, nameOf(person.value))}
+        <span class="c-ft-who"><b>${esc(nameOf(person.value))}</b><small>${esc(info && info.position ? info.position : '')}</small></span>
+        <span class="c-ft-projects">${projects.slice(0, 2).map(project => projectHtml(project)).join('') || `<span class="c-ft-none">${esc(tx('noProjects'))}</span>`}
+          ${projects.length > 2 ? `<span class="c-ft-more">${esc(tx('more', { n: projects.length - 2 }))}</span>` : ''}</span>
+        <span class="c-ft-counts">${box(count('S01'), t('S01'), '#475569')}${box(count('S02'), t('S02'), '#3653d1')}${box(count('S05'), t('S05'), '#b45309')}
+          ${box(count('S04'), t('S04'), '#1f7a4a', tx(T.all ? 'doneAll' : 'done30'))}${box(person.tasks.filter(task => isOpen(task) && kanbanIsLate(task)).length, tx('late'), '#b42318')}</span>
+        <span class="c-ft-go" aria-hidden="true">›</span>
+      </button>`;
+    }).join('');
+    const set = (value, label, n) => `<button type="button" data-ft-set="${value}" class="${T.set === value ? 'active' : ''}" aria-pressed="${T.set === value}">${esc(label)}${n ? ` <span class="c-group-count">${n}</span>` : ''}</button>`;
+    put(`<section class="c-ft-head"><h1>${esc(tx('title'))}</h1><span>${esc(tx('sub', { n: rows.length, p: seen.size }))}</span>
+        ${former ? `<div class="c-viewswitch" role="group">${set('now', tx('now'))}${set('old', tx('old'), former)}</div>` : ''}</section>
+      ${html ? `<section class="c-ft-list">${html}</section>` : `<p class="muted">${esc(tx('none'))}</p>`}`);
+  }
+
+  // ---------- one person's kanban ----------
+  function drawBoard(key) {
+    const tasks = tasksOf(key);
+    const value = tasks.length ? peopleOf(tasks[0]).find(item => personKey(item) === key) : key;
+    const info = personInfo(value);
+    const projects = projectsOf(tasks);
+    // "On hold" only when there is something in it
+    const columns = ['S01', 'S02', 'S05', 'S03', 'S04'].filter(id => id !== 'S03' || tasks.some(task => task.ID_Status === id));
+    const shown = tasks.filter(task => columns.includes(task.ID_Status));
+    const scroll = {};
+    document.querySelectorAll('#teamBoard .kanban-column').forEach(node => { scroll[node.dataset.status] = node.querySelector('.kanban-cards').scrollTop; });
+    const strip = document.querySelector('.c-ft-strip');
+    const left = strip ? strip.scrollLeft : 0;
+    const range = (all, label) => `<button type="button" data-ft-all="${all ? 1 : ''}" class="${T.all === all ? 'active' : ''}" aria-pressed="${T.all === all}">${esc(label)}</button>`;
+    put(`<section class="c-ft-head">
+        ${mine() ? '' : `<button type="button" class="c-ft-back" data-ft-back>‹ ${esc(tx('title'))}</button>`}
+        ${avatarHtml(value, 44, nameOf(value))}
+        <div><h1>${esc(nameOf(value))}</h1><small>${esc([info && info.position, tx('all', { n: shown.length })].filter(Boolean).join(' · '))}</small></div>
+        <div class="c-viewswitch" role="group">${range(false, tx('done30'))}${range(true, tx('doneAll'))}</div>
+      </section>
+      ${projects.length ? `<div class="c-ft-strip">${projects.map(project => projectHtml(project, true)).join('')}</div>` : ''}
+      <div id="teamBoard" class="kanban-board">${columns.map(id => {
+        const cards = kanbanColumnTasks(id, shown);
+        return `<article class="kanban-column status-${id}" data-status="${id}">
+          <header class="kanban-column-header"><div class="kanban-column-title"><strong>${esc(t(id))}</strong></div><span class="kanban-count">${cards.length}</span></header>
+          <div class="kanban-cards">${cards.map(task => renderKanbanCard(task, true)).join('')}</div></article>`;
+      }).join('')}</div>`, true);
+    document.querySelectorAll('#teamBoard .kanban-column').forEach(node => { node.querySelector('.kanban-cards').scrollTop = scroll[node.dataset.status] || 0; });
+    if (left) document.querySelector('.c-ft-strip') && (document.querySelector('.c-ft-strip').scrollLeft = left);
+  }
+
+  document.addEventListener('click', event => {
+    const hit = name => event.target.closest('#viewTeam [data-ft-' + name + ']');
+    const person = hit('person');
+    if (person) { T.person = person.dataset.ftPerson; draw(); window.scrollTo(0, 0); return; }
+    if (hit('back')) { T.person = ''; draw(); window.scrollTo(0, 0); return; }
+    const set = hit('set');
+    if (set) { T.set = set.dataset.ftSet; draw(); return; }
+    const all = hit('all');
+    if (all && T.all !== Boolean(all.dataset.ftAll)) { T.all = !T.all; load(); }
+  });
+
+  // The menu always opens the list
+  function reset() { T.person = ''; }
+
+  // Another account signed in on this page
+  function clear() { Object.assign(T, { rows: null, all: false, person: '', set: 'now', projects: {}, progress: false }); }
+
+  return { load, draw, reset, clear };
+})();
+</script>
