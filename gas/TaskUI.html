@@ -802,20 +802,23 @@
   background: #f9f9fb; border: 1px solid #e5e5ea; border-radius: 14px;
 }
 .c-pc-tasks-head { position: relative; display: flex; align-items: center; gap: 8px; font-size: 14px; }
-.c-pc-badge { padding: 2px 8px; color: #ffffff; background: var(--primary); border-radius: 999px; font-size: 11px; font-weight: 700; }
 .c-pc-task {
   display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 6px 4px 10px;
   background: #ffffff; border: 1px solid #e5e5ea; border-radius: 10px;
 }
-.c-pc-heads { display: flex; flex-direction: column; gap: 10px; }
+.c-pc-heads { display: flex; flex-direction: column; gap: 14px; }
 .c-pc-heads:empty { display: none; }
-.c-pc-head { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 12px; background: #ffffff; border: 1px solid #d9dce3; border-radius: 12px; }
-.c-pc-head-top { display: flex; align-items: center; gap: 9px; }
-.c-pc-head-top i { flex: none; width: 9px; height: 9px; background: var(--primary); border-radius: 50%; }
-.c-pc-head-top small { color: #636366; font-size: 12.5px; font-weight: 600; }
-.mt-dialog .c-pc-head-top input { flex: 1; min-width: 0; height: 36px; min-height: 0; margin: 0; padding: 0 8px; background: none; border-color: transparent; font-size: 14.5px; font-weight: 700; }
-.mt-dialog .c-pc-head-top input:hover { border-color: #d1d1d6; }
-.mt-dialog .c-pc-head-top input:focus { background: #ffffff; border-color: var(--primary); }
+/* A heading is a blue bar; its tasks are indented under it. The box for a new heading is a bar too */
+.c-pc-head-top, .c-pc-newhead { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 8px 0 14px; background: #e3efff; border-radius: 12px; }
+.c-pc-head-top i, .c-pc-newhead i { flex: none; width: 11px; height: 11px; background: var(--primary); border-radius: 50%; }
+.c-pc-head-top small { color: #3a5a86; font-size: 13px; font-weight: 700; }
+#createProjectDialog .c-pc-head-top input, #createProjectDialog .c-pc-newhead input { flex: 1; min-width: 0; height: 36px; min-height: 0; margin: 0; padding: 0 8px; color: #0b3f86; background: none; border: 1px solid transparent; border-radius: 9px; box-shadow: none; font-size: 15.5px; font-weight: 700; }
+#createProjectDialog .c-pc-head-top input:hover, #createProjectDialog .c-pc-newhead input:hover { border-color: #a9c8f2; }
+#createProjectDialog .c-pc-head-top input:focus, #createProjectDialog .c-pc-newhead input:focus { background: #ffffff; border-color: var(--primary); }
+.c-pc-newhead { margin-top: 6px; background: #f1f7ff; box-shadow: inset 0 0 0 1.5px #a9c8f2; }
+.c-pc-newhead i { background: #ffffff; box-shadow: inset 0 0 0 2.5px var(--primary); }
+#createProjectDialog .c-pc-newhead input::placeholder { color: #2f6fc4; font-weight: 700; opacity: 1; }
+.c-pc-subs { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 0 19px; padding-left: 22px; border-left: 2px solid #c9dcf5; }
 .mt-dialog .c-sub-remove.is-sure { width: auto; padding: 0 10px; color: #b42318; background: #fdeceb; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
 .c-pc-task-name { flex: 1; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mt-dialog .c-pc-task-person {
@@ -829,7 +832,6 @@
 .c-pc-pct:empty { display: none; }
 .c-pc-bar { flex: 1; height: 8px; background: #e5e5ea; border-radius: 999px; }
 .c-pc-tasks .c-help { margin: 0; }
-.c-pc-note { margin: 0 0 6px; padding: 10px 12px; color: #636366; background: #f2f2f7; border-radius: 10px; font-size: 12px; line-height: 1.5; }
 .c-pcreate .c-create-foot > .c-help { margin-right: auto; }
 .c-create .c-create-foot #pcSave { display: inline-flex; align-items: center; gap: 6px; }
 @media (max-width: 560px) {
@@ -1355,20 +1357,18 @@
       <section class="c-pc-tasks" aria-labelledby="pcTasksTitle">
         <div class="c-pc-tasks-head">
           <b id="pcTasksTitle" data-mt="pcTasks">หัวข้อและงานในโปรเจกต์</b>
-          <span class="c-pc-badge" data-mt="pcUsedForPct">ใช้คิด %</span>
           <button type="button" class="c-tip" data-tip aria-label="ไม่บังคับ · เพิ่มหัวข้อใหญ่ก่อน แล้วใส่งานในหัวข้อนั้น · แตะรูปเพื่อเปลี่ยนผู้รับผิดชอบงาน · เพิ่มทีหลังได้" data-mt-aria="pcTasksHelp"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="pcTasksHelp">ไม่บังคับ · ผู้รับผิดชอบงานเริ่มต้นเป็นคนเดียวกับโปรเจกต์ (แตะรูปเพื่อเปลี่ยน) · เพิ่มงานทีหลังได้ในหน้ารายละเอียดโปรเจกต์</span></button>
         </div>
         <!-- Headings (Data, Workflow, …) with the tasks inside them: renderPcTasks -->
         <div id="pcTaskList" class="c-pc-heads"></div>
-        <div class="c-add-inline">
-          <input id="pcHeadInput" class="c-dashed-input" maxlength="100" autocomplete="off"
-            data-mt-placeholder="pcAddHead" placeholder="+ เพิ่มหัวข้อใหญ่ เช่น Data, Workflow (พิมพ์แล้วกด Enter)">
+        <div class="c-pc-newhead">
+          <i aria-hidden="true"></i><input id="pcHeadInput" maxlength="100" autocomplete="off"
+            data-mt-placeholder="pcAddHead" placeholder="เพิ่มหัวข้อใหญ่ เช่น Data, Workflow">
           <button type="button" class="c-add-go" data-add-for="pcHeadInput" data-mt-aria="addIt" data-mt-title="addIt" aria-label="เพิ่ม" title="เพิ่ม"><svg class="c-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
         </div>
         <div class="c-pc-pct" id="pcPct"></div>
       </section>
 
-      <p class="c-pc-note" data-mt="pcStatusNote"></p>
 
     </fieldset>
 
@@ -1798,8 +1798,7 @@
     pcHelpWatchers: ['ไม่บังคับ · ดูโปรเจกต์ได้ แต่แก้ไขไม่ได้', 'Optional · they can see the project, not edit it', '任意・閲覧のみ（編集不可）'],
     pcHelpDue: ['ต้องไม่ก่อนวันที่เริ่ม', 'Can’t be before the start date', '開始日より前は不可'],
     pcTasks: ['หัวข้อและงานในโปรเจกต์', 'Headings And Tasks', '項目とタスク'],
-    pcUsedForPct: ['ใช้คิด %', 'Makes The %', '％の計算に使用'],
-    pcAddHead: ['+ เพิ่มหัวข้อใหญ่ เช่น Data, Workflow (พิมพ์แล้วกด Enter)', '+ Add a heading, e.g. Data, Workflow (type, then Enter)', '+ 項目を追加（例：Data、Workflow）Enter で確定'],
+    pcAddHead: ['เพิ่มหัวข้อใหญ่ เช่น Data, Workflow', 'Add a heading, e.g. Data, Workflow', '項目を追加（例：Data、Workflow）'],
     pcAddTaskIn: ['+ เพิ่มงานใน {h} (พิมพ์แล้วกด Enter)', '+ Add a task to {h} (type, then Enter)', '+ {h} にタスクを追加（入力して Enter）'],
     pcHeadName: ['ชื่อหัวข้อ', 'Heading name', '項目名'],
     pcHeadTaken: ['มีหัวข้อชื่อ “{h}” แล้ว', 'There is a heading “{h}” already', '「{h}」という項目は既にあります'],
@@ -1812,7 +1811,6 @@
     pcTaskPerson: ['ผู้รับผิดชอบงานนี้', 'Person For This Task', 'このタスクの担当者'],
     pcTaskDue: ['กำหนดส่งของงานนี้', 'Due date for this task', 'このタスクの期限'],
     pcTooManyTasks: ['เพิ่มได้สูงสุด 30 งาน', 'Up To 30 Tasks', '最大30件まで'],
-    pcStatusNote: ['ไม่ต้องเลือกสถานะ: โปรเจกต์เริ่มที่ “ยังไม่เริ่ม” · % คิดจากงานในโปรเจกต์ (งานที่เสร็จ ÷ งานทั้งหมด) · การเปลี่ยนสถานะโปรเจกต์ยังทำในแอปนี้ไม่ได้ จะเพิ่มในขั้นถัดไป', 'No status to pick: the project starts as “Not started” · % comes from its tasks (done ÷ all) · changing a project’s status is not in this app yet; it comes next', '状態の選択は不要：プロジェクトは「未着手」で始まります・％はタスクから計算（完了÷全体）・プロジェクトの状態変更はまだこのアプリではできません（次の段階で追加）'],
     pcCreate: ['สร้างโปรเจกต์', 'Create Project', 'プロジェクト作成'],
     pcNeedName: ['ใส่ชื่อโปรเจกต์', 'Enter The Project Name', 'プロジェクト名を入力してください'],
     pcNeedType: ['เลือกประเภทโปรเจกต์', 'Pick A Project Type', '種類を選んでください'],
@@ -3081,8 +3079,8 @@
         <div class="c-pc-head-top"><i></i><input data-pc-head="${at}" maxlength="100" autocomplete="off" value="${esc(head.name)}" aria-label="${esc(mt('pcHeadName'))}">
           ${mine.length ? `<small>${mine.length}</small>` : ''}
           <button type="button" class="c-sub-remove${sure ? ' is-sure' : ''}" data-remove-head="${at}" aria-label="${esc(mt('remove') + ' ' + head.name)}">${sure ? esc(mt('pcHeadSure').replace('{n}', mine.length)) : icon('x', 13)}</button></div>
-        ${mine.map(task => row(task, PC.tasks.indexOf(task))).join('')}
-        <div class="c-add-inline"><input id="pcTaskIn${at}" data-pc-task="${at}" class="c-dashed-input" maxlength="300" autocomplete="off" placeholder="${esc(add)}" aria-label="${esc(add)}">${plus('pcTaskIn' + at)}</div>
+        <div class="c-pc-subs">${mine.map(task => row(task, PC.tasks.indexOf(task))).join('')}
+        <div class="c-add-inline"><input id="pcTaskIn${at}" data-pc-task="${at}" class="c-dashed-input" maxlength="300" autocomplete="off" placeholder="${esc(add)}" aria-label="${esc(add)}">${plus('pcTaskIn' + at)}</div></div>
       </section>`;
     }).join('');
     const total = PC.tasks.length;
