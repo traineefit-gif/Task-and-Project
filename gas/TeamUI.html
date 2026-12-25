@@ -1,6 +1,6 @@
 <!-- "Fit Thai Team" (Admin / Owner): everyone with their projects and task numbers; a click on a
      person shows all of that person's tasks as a kanban board.
-     window.MyTaskTeam { load, draw, reset } is used by PagesUI.html and JavaScript.html. -->
+     window.MyTaskTeam { load, draw, reset, freshProjects, card } is used by PagesUI.html and JavaScript.html. -->
 <style>
 .c-ft-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 14px; }
 .c-ft-head h1 { margin: 0; font-size: 26px; letter-spacing: -.01em; }
@@ -81,7 +81,7 @@ window.MyTaskTeam = (() => {
     L[key][{ TH: 0, EN: 1, JP: 2 }[App.language] || 0]);
   const esc = escapeHtml;
   // person: whose board is open ('' = the list); all: every finished task, not only the last 30 days
-  const T = { rows: null, all: false, person: '', set: 'now', projects: {}, progress: false, ticket: 0, failed: false };
+  const T = { rows: null, all: false, person: '', set: 'now', projects: {}, readAt: 0, progress: false, ticket: 0, failed: false };
 
   const params = () => Object.assign({ scope: 'all', status: '', priority: '', search: '' }, T.all ? {} : { openOnly: true, doneDays: 30 });
   const peopleOf = task => textValue(task.Person_In_Charge).split(',').map(value => value.trim()).filter(Boolean);
@@ -107,6 +107,11 @@ window.MyTaskTeam = (() => {
     }
     T.projects = found;
     T.progress = progress;
+    T.readAt = Date.now();
+  }
+
+  async function freshProjects(age) {
+    if (!T.readAt || Date.now() - T.readAt >= age) await readProjects();
   }
 
   async function load() {
@@ -163,14 +168,15 @@ window.MyTaskTeam = (() => {
     return Number(project.progress && project.progress.late) || 0;
   }
 
-  function projectHtml(project, link) {
+  // note: one more line at the bottom (the daily report)
+  function projectHtml(project, link, note) {
     const p = T.progress && project.progress;
     const name = localizedName(project, 'Project_Name') || project.ID_Project;
     const tag = link ? 'button' : 'span';
     return `<${tag} class="c-ft-project" title="${esc(name)}"${link ? ` type="button" data-open-project="${esc(project.ID_Project)}"` : ''}>
       <span class="c-ft-line"><b>${esc(name)}</b>${p ? `<strong>${projectPercent(p) || 0}%</strong>` : ''}</span>
       ${p ? `<span class="c-pbar"><span style="flex:${p.done};background:${STATUS_COLOR.S04}"></span><span style="flex:${p.doing};background:${STATUS_COLOR.S02}"></span><span style="flex:${Math.max(0, p.total - p.done - p.doing)}"></span></span>
-      <span class="c-ft-line"><small>${esc(tx('doneOf', { d: p.done, t: p.total }))}</small>${p.late ? `<em>${esc(tx('lateN', { n: p.late }))}</em>` : ''}</span>` : ''}
+      <span class="c-ft-line"><small>${esc(tx('doneOf', { d: p.done, t: p.total }))}</small>${p.late ? `<em>${esc(tx('lateN', { n: p.late }))}</em>` : ''}</span>` : ''}${note || ''}
     </${tag}>`;
   }
 
@@ -278,8 +284,13 @@ window.MyTaskTeam = (() => {
   function reset() { T.person = ''; }
 
   // Another account signed in on this page
-  function clear() { Object.assign(T, { rows: null, all: false, person: '', set: 'now', projects: {}, progress: false }); }
+  function clear() { Object.assign(T, { rows: null, all: false, person: '', set: 'now', projects: {}, readAt: 0, progress: false }); }
 
-  return { load, draw, reset, clear };
+  // For the daily report: the card of a project, once the projects are read
+  function card(id, note) {
+    return T.projects[id] ? projectHtml(T.projects[id], true, note) : '';
+  }
+
+  return { load, draw, reset, clear, freshProjects, card };
 })();
 </script>

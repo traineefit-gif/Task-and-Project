@@ -31,6 +31,13 @@
 .c-day-tile { padding: 14px 18px; background: #ffffff; border-radius: 16px; }
 .c-day-tile span { color: #636366; font-size: 12.5px; font-weight: 600; }
 .c-day-tile b { display: block; margin-top: 2px; color: var(--g); font-size: 28px; line-height: 1.25; }
+.c-day-projects { margin: 0 0 14px; }
+.c-day-projects h2 { margin: 0 0 8px 2px; font-size: 15px; }
+.c-day-projects h2 small { margin-left: 4px; color: #8e8e93; font-size: 13px; }
+.c-day-projects .c-ft-strip { grid-auto-columns: minmax(270px, 344px); margin: 0; }
+.c-day-pj { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #ebebf0; font-size: 12px; font-weight: 600; }
+.c-day-pj > span { display: flex; align-items: center; gap: 6px; }
+.c-day-pj i { width: 8px; height: 8px; background: var(--g); border-radius: 50%; }
 .c-day-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
 .c-day-box { padding: 16px 18px 8px; background: #ffffff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
 .c-day-box h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 15px; }
@@ -439,6 +446,11 @@
     slideNext: ['ถัดไป', 'Next', '次へ'],
     dayWaiting: ['ติดปัญหา / รอ', 'Blocked / Waiting', '待ち・問題'],
     dayPlan: ['วันนี้จะทำ', 'Plan For Today', '今日の予定'],
+    dayProjects: ['โปรเจกต์', 'Projects', 'プロジェクト'],
+    dayPjDone: ['เสร็จ {n}', '{n} done', '完了 {n}'],
+    dayPjWorked: ['ยังไม่เสร็จ {n}', '{n} not finished', '未完了 {n}'],
+    dayPjWaiting: ['รอ {n}', '{n} waiting', '待ち {n}'],
+    dayPjPlan: ['วันนี้จะทำ {n}', '{n} planned today', '本日の予定 {n}'],
     dayNone: ['ไม่มีงาน', 'Nothing Here', 'なし'],
     dayDoneAt: ['เสร็จ {t}', 'done {t}', '{t} 完了'],
     dayAt: ['อัปเดต {t}', 'updated {t}', '{t} 更新'],
@@ -1658,6 +1670,10 @@
     S.dayBusy = !known;
     if (known) renderYesterday();
     else showDay(null);
+    // Another day: the projects read a moment ago are good enough
+    window.MyTaskTeam.freshProjects(known ? 0 : 60000).catch(error => console.error(error)).then(() => {
+      if (App.view === 'yesterday' && S.daily && S.dailyKey === dayKey()) renderYesterday(true);
+    });
     try {
       const options = S.daySpan ? { span: true } : S.day ? { date: S.day } : {};
       const result = requireSuccess(await callServer(inOffice() ? 'getMyTaskTeamDailySummary' : 'getMyTaskDailySummary', options));
@@ -1919,11 +1935,31 @@
     if (box.open) { box.tabIndex = -1; box.focus(); }
   }
 
+  // The projects of the tasks shown: progress now, and what was done in each of them
+  function dayProjects(data) {
+    const found = {};
+    const boxes = dayBoxes(S.daily);
+    boxes.forEach(box => data[box.key].forEach(item => {
+      const id = textValue(item.task.ID_Project);
+      if (!id) return;
+      if (!found[id]) found[id] = {};
+      (found[id][box.key] = found[id][box.key] || []).push(item);
+    }));
+    const n = (id, key) => (found[id][key] || []).length;
+    const words = { done: 'dayPjDone', worked: 'dayPjWorked', waiting: 'dayPjWaiting', plan: 'dayPjPlan' };
+    return Object.keys(found)
+      .sort((a, b) => n(b, 'done') - n(a, 'done') || n(b, 'worked') - n(a, 'worked') || a.localeCompare(b))
+      .map(id => window.MyTaskTeam.card(id, `<span class="c-day-pj">${boxes.filter(box => n(id, box.key)).map(box =>
+        `<span style="--g:${box.color}"><i></i>${esc(ptf(words[box.key], { n: n(id, box.key) }))}</span>`).join('')}</span>`))
+      .filter(Boolean);
+  }
+
   // behind: called by the presentation, which is drawn already
   function renderYesterday(behind) {
     const data = inOffice() ? shownPerson() : S.daily;
     if (!data) { showDay(`<p class="muted">${esc(pt('dayNobody'))}</p>`); return; }
     const boxes = dayBoxes(S.daily);
+    const projects = dayProjects(data);
     const row = (item, key) => {
       const time = key === 'done' && item.doneAt ? ptf('dayDoneAt', { t: item.doneAt })
         : key === 'worked' && item.at && !S.daily.span ? ptf('dayAt', { t: item.at }) : '';
@@ -1936,6 +1972,7 @@
     showDay(
       `<div class="c-day-tiles">${boxes.map(box =>
         `<div class="c-day-tile" style="--g:${box.color}"><span>${esc(pt(box.title))}</span><b>${data[box.key].length}</b></div>`).join('')}</div>
+      ${projects.length ? `<section class="c-day-projects"><h2>${esc(pt('dayProjects'))} <small>${projects.length}</small></h2><div class="c-ft-strip">${projects.join('')}</div></section>` : ''}
       <div class="c-day-grid">${boxes.map(box => `
         <section class="c-day-box" style="--g:${box.color}"><h2><i></i>${esc(pt(box.title))} <small>${data[box.key].length}</small></h2>
           ${dayListHtml(data[box.key], box.key, item => row(item, box.key), html => html) || `<p class="c-day-none">${esc(pt('dayNone'))}</p>`}</section>`).join('')}</div>`);

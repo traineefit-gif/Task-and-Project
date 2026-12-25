@@ -55,6 +55,9 @@
 </style>
 <script>
 window.MyTaskPhotos = (() => {
+  // Adding pictures (task window and "task done" window). true = on again.
+  // Off: pictures added before are still shown, and can be opened and deleted.
+  const ADDING = false;
   const TEXT = {
     title: ['รูปภาพงาน', 'Pictures', '写真'],
     doneTitle: ['รูปผลงาน', 'Pictures of the result', '完了の写真'],
@@ -110,7 +113,7 @@ window.MyTaskPhotos = (() => {
 
   function take(taskId, result) {
     if (!result || result.success !== true || !now || now.id !== taskId) return;
-    now = { id: taskId, max: result.max, canAdd: result.canAdd === true, photos: result.photos || [] };
+    now = { id: taskId, max: result.max, canAdd: ADDING && result.canAdd === true, photos: result.photos || [] };
     draw();
   }
 
@@ -127,7 +130,7 @@ window.MyTaskPhotos = (() => {
     box.hidden = !ready || (!total && !now.canAdd);
     if (box.hidden) { box.innerHTML = ''; return; }
     const room = now.canAdd && total < now.max;
-    box.innerHTML = `<h3>${esc(tx('title'))} <small>${total}/${now.max}</small></h3>
+    box.innerHTML = `<h3>${esc(tx('title'))} <small>${total}${ADDING ? '/' + now.max : ''}</small></h3>
       <div class="c-photo-row">${now.photos.map((photo, index) =>
         `<button type="button" class="c-photo" data-photo-open="${index}" aria-label="${esc(tx('open', index + 1))}"><img src="${esc(photo.thumb)}" alt=""></button>`).join('')}
         ${busy.map(item => `<div class="c-photo is-busy"><img src="${item.thumb}" alt=""></div>`).join('')}
@@ -236,7 +239,7 @@ window.MyTaskPhotos = (() => {
   let finish = null;             // { id, max, canAdd, photos, picks, working }
 
   async function doneOpen(taskId) {
-    finish = taskId && !missing ? { id: taskId, max: 5, canAdd: true, photos: [], picks: [], working: Promise.resolve() } : null;
+    finish = ADDING && taskId && !missing ? { id: taskId, max: 5, canAdd: true, photos: [], picks: [], working: Promise.resolve() } : null;
     drawDone();
     if (!finish) return;
     const mineNow = finish;
