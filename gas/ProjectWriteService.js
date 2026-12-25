@@ -387,6 +387,11 @@ function createMyTaskProject(input) {
     return { success: false, error: 'PROJECT_CREATE_LEADERS_ONLY' };
   }
 
+  // With headings (SQL 027): each task is under one of them. HeadingService.js
+  if (input && Array.isArray(input.headings) && input.headings.length) {
+    return myTaskCreateProjectWithHeadings_(input, user);
+  }
+
   // SQL 007: the form with an editable ID, company, watchers and tasks
   return myTaskExecuteProjectCreateV3_(
 

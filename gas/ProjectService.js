@@ -760,7 +760,8 @@ function getMyTaskProjectDetail(
         'Waiting_Reason',
         'Start_Date',
         'Due_Date',
-        'Completed_Date'
+        'Completed_Date',
+        'Created_Date'
 
       ].join(','),
 

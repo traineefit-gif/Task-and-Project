@@ -1,0 +1,396 @@
+<!-- Headings inside a project (SQL 026): the template card, the choice in the new-task window,
+     the project window by heading, and the heading of a task. Server: HeadingService.js
+     window.MyTaskHeads is used by TaskUI.html and PagesUI.html. -->
+<style>
+.c-hd-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.mt-dialog .c-hd-chips button { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; margin: 0; padding: 0 15px; color: #1c1c1e; background: #ffffff; border: 1px solid #d1d1d6; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.c-hd-chips small { color: #636366; font-size: 12px; }
+.mt-dialog .c-hd-chips button[aria-pressed="true"] { padding: 0 14px; color: #0062cc; background: #e8f2ff; border: 2px solid var(--primary); }
+.c-hd-chips [aria-pressed="true"] small { color: #0062cc; }
+.mt-dialog .c-hd-chips button.is-new { color: var(--primary); border-style: dashed; }
+.mt-dialog .c-hd-chips input { width: 210px; height: 42px; margin: 0; }
+#entityDetailDialog #dtHeading { line-height: 1.5; padding-top: 0; padding-bottom: 0; }
+#entityDetailDialog .c-hd { margin: 0 0 8px; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 14px; }
+.c-hd-top { display: flex; align-items: center; gap: 4px; padding-right: 8px; }
+#entityDetailDialog .c-hd-open { display: flex; flex: 1; align-items: center; gap: 11px; min-width: 0; min-height: 46px; margin: 0; padding: 6px 6px 6px 14px; color: #1c1c1e; background: none; border: 0; border-radius: 14px; font: inherit; font-size: 14.5px; font-weight: 700; text-align: left; cursor: pointer; }
+.c-hd-open > i { flex: none; width: 9px; height: 9px; background: var(--g); border-radius: 50%; }
+.c-hd-open > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.c-hd-open > u { flex: 0 1 130px; height: 6px; overflow: hidden; background: #ececf1; border-radius: 3px; text-decoration: none; }
+.c-hd-open > u s { display: block; height: 6px; background: #1f7a4a; }
+.c-hd-open > small { min-width: 66px; color: #636366; font-size: 12.5px; font-weight: 600; text-align: right; white-space: nowrap; }
+.c-hd-open .c-ic { flex: none; color: #8e8e93; transition: transform .15s; }
+.c-hd-open[aria-expanded="true"] .c-ic { transform: rotate(180deg); }
+#entityDetailDialog .c-hd-tool { flex: none; display: grid; place-items: center; width: 32px; min-height: 32px; margin: 0; padding: 0; color: #636366; background: none; border: 0; border-radius: 8px; cursor: pointer; }
+#entityDetailDialog .c-hd-tool:hover { color: var(--primary); background: #eef4ff; }
+#entityDetailDialog .c-hd-tool.is-del:hover, #entityDetailDialog .c-hd-tool.is-sure { color: #b42318; background: #fdeceb; }
+#entityDetailDialog .c-hd-tool.is-sure { width: auto; padding: 0 10px; font-size: 12.5px; font-weight: 700; }
+#entityDetailDialog .c-hd-top input { flex: 1; height: 38px; margin: 4px 0 4px 10px; }
+.c-hd-body { padding: 0 14px 10px; }
+.c-hd-row { display: flex; align-items: center; gap: 11px; border-top: 1px solid #ebebf0; }
+#entityDetailDialog .c-hd-tick { flex: none; display: grid; place-items: center; width: 21px; height: 21px; min-height: 0; margin: 0; padding: 0; color: #ffffff; background: #ffffff; border: 2px solid #c7c7cc; border-radius: 50%; }
+#entityDetailDialog button.c-hd-tick { cursor: pointer; }
+#entityDetailDialog button.c-hd-tick:hover { border-color: var(--primary); }
+#entityDetailDialog .c-hd-tick.is-done { background: var(--primary); border-color: var(--primary); }
+#entityDetailDialog .c-hd-task { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; min-height: 42px; margin: 0; padding: 5px 0; color: #1c1c1e; background: none; border: 0; border-radius: 0; font: inherit; font-size: 13.5px; font-weight: 500; text-align: left; }
+#entityDetailDialog button.c-hd-task { cursor: pointer; }
+#entityDetailDialog button.c-hd-task:hover span { color: var(--primary); }
+.c-hd-task span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.c-hd-task.is-done span { color: #8e8e93; text-decoration: line-through; }
+.c-hd-task small { flex: none; color: #636366; font-size: 12px; }
+.c-hd-task small.is-over { color: #b42318; font-weight: 700; }
+.c-hd-add { display: flex; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid #ebebf0; }
+#entityDetailDialog .c-hd-add input { flex: 1; min-width: 0; height: 40px; margin: 0; border-style: dashed; }
+#entityDetailDialog .c-hd-add button { flex: none; min-height: 0; margin: 0; padding: 0; background: none; border: 0; border-radius: 50%; cursor: pointer; }
+#entityDetailDialog .c-hd-new { width: 100%; min-height: 42px; margin: 0; color: var(--primary); background: none; border: 1px dashed #b9c7dc; border-radius: 12px; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+#entityDetailDialog input.c-hd-new { padding: 0 14px; color: #1c1c1e; background: #ffffff; font-weight: 500; }
+@media (max-width: 560px) {
+  .c-hd-open > u { display: none; }
+  #entityDetailDialog .c-hd-task { flex-wrap: wrap; gap: 0 10px; }
+  .c-hd-task span { flex-basis: 100%; }
+}
+</style>
+<script>
+window.MyTaskHeads = (() => {
+  const TEXT = {
+    meta: ['{n} หัวข้อ · {l}', '{n} headings · {l}', '{n} 項目・{l}'],
+    make: ['สร้างโปรเจกต์', 'Create a project', 'プロジェクトを作成'],
+    none: ['ไม่ใส่หัวข้อ', 'No heading', '項目なし'],
+    add: ['+ หัวข้อใหม่', '+ New heading', '+ 新しい項目'],
+    addHere: ['+ เพิ่มหัวข้อ', '+ Add a heading', '+ 項目を追加'],
+    newName: ['ชื่อหัวข้อ แล้วกด Enter', 'Heading name, then Enter', '項目名を入力して Enter'],
+    heads: ['หัวข้อ', 'Headings', '項目'],
+    doneOf: ['{d}/{t} เสร็จ', '{d}/{t} done', '{d}/{t} 完了'],
+    empty: ['ยังไม่มีงาน', 'No tasks yet', 'タスクなし'],
+    others: ['งานที่ไม่ได้อยู่ในหัวข้อ', 'Tasks without a heading', '項目のないタスク'],
+    addTask: ['+ เพิ่มงานใน {h} (พิมพ์แล้วกด Enter)', '+ Add a task to {h} (type, then Enter)', '+ {h} にタスクを追加（入力して Enter）'],
+    who: ['ผู้รับผิดชอบงานใหม่: {p}', 'Assignee of the new task: {p}', '新しいタスクの担当者：{p}'],
+    tick: ['ทำเสร็จ: {t}', 'Done: {t}', '完了：{t}'],
+    rename: ['แก้ชื่อหัวข้อ', 'Rename the heading', '項目名を変更'],
+    del: ['ลบหัวข้อ', 'Delete the heading', '項目を削除'],
+    sure: ['ยืนยันลบ', 'Confirm delete', '削除を確定'],
+    taken: ['มีหัวข้อชื่อนี้แล้ว', 'This heading is there already', '同じ名前の項目があります'],
+    hasTasks: ['ในหัวข้อนี้มีงานอยู่ ย้ายหรือลบงานก่อน', 'This heading has tasks. Move or delete them first', 'タスクがある項目は削除できません'],
+    tooMany: ['ใส่ได้ไม่เกิน 30 หัวข้อ', 'At most 30 headings', '項目は 30 件までです'],
+    denied: ['แก้หัวข้อได้เฉพาะคนที่อยู่ในโปรเจกต์', 'Only the project’s own people can change its headings', '項目を変更できるのはプロジェクトの関係者だけです'],
+    failed: ['บันทึกไม่สำเร็จ ลองอีกครั้ง', 'Not saved. Try again.', '保存できませんでした。もう一度お試しください。'],
+    notInstalled: ['ยังใช้ไม่ได้ ผู้ดูแลต้องรัน SQL 026 ก่อน', 'Not available yet: SQL 026 must be run first', 'まだ使えません。先に SQL 026 の実行が必要です'],
+    left: ['งานนี้ยังมีงานย่อยค้าง {n} งาน ติ๊กให้ครบก่อน', 'This task still has {n} open subtasks. Finish them first', 'サブタスクが {n} 件残っています。先に完了してください'],
+    cannot: ['ติ๊กได้เฉพาะงานที่คุณแก้ไขได้', 'You can only finish tasks you may edit', '編集できるタスクだけ完了にできます'],
+    added: ['เพิ่มงานใน {h} แล้ว', 'Task added to {h}', '{h} にタスクを追加しました'],
+    notPlaced: ['สร้างงานแล้ว แต่ใส่หัวข้อไม่สำเร็จ', 'The task was created, but not put under the heading', 'タスクは作成されましたが、項目に入れられませんでした']
+  };
+  const tx = (key, values) => Object.entries(values || {}).reduce((text, [name, value]) => text.split('{' + name + '}').join(value),
+    TEXT[key][{ TH: 0, EN: 1, JP: 2 }[App.language] || 0]);
+  const esc = escapeHtml;
+  const byId = id => document.getElementById(id);
+  const nameOf = item => (item.names && item.names[App.language]) || item.name;
+  const errorText = result => tx({ HEADING_NAME_TAKEN: 'taken', HEADING_HAS_TASKS: 'hasTasks', TOO_MANY_HEADINGS: 'tooMany',
+    ACCESS_DENIED: 'denied', HEADINGS_NOT_INSTALLED: 'notInstalled' }[result && result.error] || 'failed');
+
+  // The headings of a project, kept until something changes
+  const known = new Map();
+  async function read(projectId, again) {
+    if (!projectId) return null;
+    if (again || !known.has(projectId)) {
+      const asked = callServer('getMyTaskProjectHeadings', projectId).then(requireSuccess);
+      known.set(projectId, asked);
+      asked.catch(() => { if (known.get(projectId) === asked) known.delete(projectId); });
+    }
+    return known.get(projectId);
+  }
+  // Tasks change outside this file too
+  const forget = projectId => { if (projectId) known.delete(projectId); else known.clear(); };
+
+  async function save(change) {
+    try {
+      const result = await callServer('saveMyTaskProjectHeading', change);
+      if (result && result.success === true) { forget(result.projectId); return result; }
+      notify(errorText(result), 'error');
+    } catch (error) {
+      console.error(error);
+      notify(tx('failed'), 'error');
+    }
+    return null;
+  }
+
+  // ---------- Templates page ----------
+  let templates = [];
+
+  function find(all, search) {
+    templates = all;
+    const query = String(search || '').trim().toLowerCase();
+    return all.filter(item => !query || [item.name].concat(Object.values(item.names || {}), item.headings.map(row => row.TH + ' ' + row.EN)).join(' ').toLowerCase().includes(query));
+  }
+
+  const rowName = row => row[App.language] || row.TH;
+
+  function card(item, star) {
+    const open = `data-head-make="${esc(item.id)}"`;
+    return `<div class="c-tpl-quick">${star}<button type="button" class="c-tpl-card" ${open}>
+        <span class="c-tpl-icon" style="background:#0f766e">${icon('folder', 16)}</span>
+        <b>${esc(nameOf(item))}</b><small>${esc(tx('meta', { n: item.headings.length, l: item.headings.map(rowName).join(', ') }))}</small></button>
+      <button type="button" class="c-tpl-usecheck" ${open}>${esc(tx('make'))}</button></div>`;
+  }
+
+  // ---------- the new-task window ----------
+  const P = { project: '', data: null, chosen: '', adding: false };
+
+  // Called each time the project of the new task is drawn ('' = none)
+  async function pickFor(projectId) {
+    if (P.project === (projectId || '')) { drawPick(); return; }
+    Object.assign(P, { project: projectId || '', data: null, chosen: '', adding: false });
+    drawPick();
+    if (!P.project) return;
+    try {
+      const data = await read(P.project, true);
+      if (P.project !== projectId) return;
+      P.data = data;
+      drawPick();
+    } catch (error) {
+      console.warn('Headings not loaded', error);
+    }
+  }
+
+  function drawPick() {
+    const field = byId('ctHeadingField');
+    const heads = (P.data && P.data.headings) || [];
+    field.hidden = !heads.length;
+    if (field.hidden) { byId('ctHeadings').innerHTML = ''; return; }
+    field.querySelector('label').textContent = tx('heads');
+    const count = id => Object.values(P.data.tasks).filter(value => value === id).length;
+    const chip = (id, name, n) => `<button type="button" data-head-pick="${esc(id)}" aria-pressed="${P.chosen === id}">${esc(name)}${n ? ` <small>${n}</small>` : ''}</button>`;
+    byId('ctHeadings').innerHTML = heads.map(head => chip(head.id, nameOf(head), count(head.id))).join('') + chip('', tx('none')) +
+      (!P.data.canEdit ? '' : P.adding ? `<input id="ctHeadingNew" maxlength="100" autocomplete="off" placeholder="${esc(tx('newName'))}" aria-label="${esc(tx('newName'))}">`
+        : `<button type="button" class="is-new" data-head-new>${esc(tx('add'))}</button>`);
+  }
+
+  async function addFromPick(input) {
+    const name = input.value.trim();
+    if (!name) { P.adding = false; drawPick(); return; }
+    const project = P.project;
+    input.disabled = true;
+    const result = await save({ projectId: project, name });
+    if (P.project !== project) return;
+    if (!result) { input.disabled = false; input.focus(); return; }
+    P.data = await read(project).catch(() => P.data);
+    P.chosen = result.id;
+    P.adding = false;
+    drawPick();
+  }
+
+  // ---------- the project window ----------
+  // open: the headings shown open; people: who gets the next task typed under a heading
+  const V = { project: '', open: new Set(), people: {}, rename: '', adding: false, sure: '' };
+
+  function groupsOf(detail) {
+    const heads = detail.heads.headings;
+    const at = detail.heads.tasks;
+    const real = new Set(heads.map(head => head.id));
+    const tasks = (detail.tasks || []).filter(task => !task.Parent_Task_ID && task.ID_Status !== STATUS.CANCEL)
+      // In the order they were added
+      .sort((a, b) => textValue(a.Created_Date).replace(/-/g, '/').localeCompare(textValue(b.Created_Date).replace(/-/g, '/')) || a.ID_Task.localeCompare(b.ID_Task));
+    const groups = heads.map(head => ({ id: head.id, name: nameOf(head), tasks: tasks.filter(task => at[task.ID_Task] === head.id) }));
+    const rest = tasks.filter(task => !real.has(at[task.ID_Task]));
+    return rest.length ? groups.concat({ id: '', name: tx('others'), tasks: rest }) : groups;
+  }
+
+  function projectHtml(detail) {
+    const id = detail.project.ID_Project;
+    const groups = groupsOf(detail);
+    if (V.project !== id) {
+      // First look: the headings being worked on are open
+      const doing = groups.filter(group => group.tasks.some(task => task.ID_Status !== STATUS.COMPLETED));
+      Object.assign(V, { project: id, open: new Set((doing.length ? doing.slice(0, 1) : []).map(group => group.id)), people: {}, rename: '', adding: false, sure: '' });
+    }
+    const closed = [STATUS.COMPLETED, STATUS.CANCEL].includes(detail.project.ID_Status);
+    const can = detail.heads.canEdit;
+    return `<h3>${esc(tx('heads'))}<small>${detail.heads.headings.length}</small></h3>` + groups.map(group => {
+      const done = group.tasks.filter(task => task.ID_Status === STATUS.COMPLETED).length;
+      const total = group.tasks.length;
+      const open = V.open.has(group.id);
+      const color = total && done === total ? '#1f7a4a' : group.tasks.some(task => task.ID_Status !== STATUS.NOT_START) ? '#3653d1' : '#aeaeb2';
+      const tools = !can || !group.id ? '' : `<button type="button" class="c-hd-tool" data-head-rename="${esc(group.id)}" title="${esc(tx('rename'))}" aria-label="${esc(tx('rename') + ' ' + group.name)}">${icon('edit', 14)}</button>
+        ${total ? '' : `<button type="button" class="c-hd-tool is-del${V.sure === group.id ? ' is-sure' : ''}" data-head-del="${esc(group.id)}" title="${esc(tx('del'))}" aria-label="${esc(tx('del') + ' ' + group.name)}">${V.sure === group.id ? esc(tx('sure')) : icon('trash', 14)}</button>`}`;
+      return `<section class="c-hd"><div class="c-hd-top">${group.id && V.rename === group.id
+        ? `<input id="hdRename" data-head-name="${esc(group.id)}" maxlength="100" autocomplete="off" value="${esc(group.name)}" aria-label="${esc(tx('rename'))}">`
+        : `<button type="button" class="c-hd-open" data-head-open="${esc(group.id)}" aria-expanded="${open}" style="--g:${color}"><i></i><span>${esc(group.name)}</span>
+            <u><s style="width:${total ? done * 100 / total : 0}%"></s></u><small>${esc(total ? tx('doneOf', { d: done, t: total }) : tx('empty'))}</small>${icon('chev', 14)}</button>${tools}`}</div>
+        ${!open ? '' : `<div class="c-hd-body">${group.tasks.map(taskHtml).join('')}${closed || !group.id ? '' : addHtml(group)}</div>`}</section>`;
+    }).join('') + (!can || closed ? '' : V.adding
+      ? `<input id="hdNew" class="c-hd-new" maxlength="100" autocomplete="off" placeholder="${esc(tx('newName'))}" aria-label="${esc(tx('newName'))}">`
+      : `<button type="button" class="c-hd-new" data-head-add>${esc(tx('addHere'))}</button>`);
+  }
+
+  function taskHtml(task) {
+    const name = localizedName(task, 'Task_Name');
+    const done = task.ID_Status === STATUS.COMPLETED;
+    const mine = !task.locked && !done && (isPrivileged() || personKey(textValue(task.Person_In_Charge).split(',')[0].trim()) === personKey(App.user.email));
+    const due = normalizeDate(task.Due_Date);
+    const over = !done && due && due < todayDate();
+    const tick = done ? `<span class="c-hd-tick is-done">${icon('check', 11)}</span>`
+      : mine ? `<button type="button" class="c-hd-tick" data-head-tick="${esc(task.ID_Task)}" aria-label="${esc(tx('tick', { t: name }))}" title="${esc(tx('tick', { t: name }))}"></button>` : '<span class="c-hd-tick"></span>';
+    const meta = [task.ID_Status === STATUS.WAITING ? t('S05') : '', personName(textValue(task.Person_In_Charge).split(',')[0].trim()), !done && due ? shortDate(due) : ''].filter(Boolean).join(' · ');
+    const tag = task.locked ? 'div' : 'button';
+    return `<div class="c-hd-row">${tick}<${tag} class="c-hd-task${done ? ' is-done' : ''}"${task.locked ? '' : ` type="button" data-mt-open-task="${esc(task.ID_Task)}"`}><span>${esc(name)}</span><small class="${over ? 'is-over' : ''}">${esc(meta)}</small></${tag}></div>`;
+  }
+
+  function addHtml(group) {
+    const person = V.people[group.id] || App.user.email;
+    const who = tx('who', { p: personName(person) });
+    return `<div class="c-hd-add"><button type="button" id="hdWho-${esc(group.id)}" data-head-who="${esc(group.id)}" aria-haspopup="listbox" title="${esc(who)}" aria-label="${esc(who)}">${avatarHtml(person, 30)}</button>
+      <input id="hdAdd-${esc(group.id)}" data-head-task="${esc(group.id)}" maxlength="300" autocomplete="off" placeholder="${esc(tx('addTask', { h: group.name }))}" aria-label="${esc(tx('addTask', { h: group.name }))}"></div>`;
+  }
+
+  const redraw = () => MyTaskDetailNow.drawProject();
+
+  async function addTask(input) {
+    const name = input.value.trim();
+    const detail = MyTaskDetailNow.project();
+    const head = input.dataset.headTask;
+    if (!name || !detail || input.disabled) return;
+    input.disabled = true;
+    const person = V.people[head] || '';
+    try {
+      const result = requireSuccess(await callServer('createMyTask', {
+        taskName: name, taskDetail: '', categoryId: 'C03', priorityId: 'P02', startDate: '', dueDate: '',
+        projectId: detail.project.ID_Project, headingId: head, assignee: person
+      }));
+      if (result.projectSaved === false || result.headingSaved === false) notify(tx('notPlaced'), 'warning');
+      input.value = '';
+      await MyTaskDetailNow.reloadProject();
+      refreshAll();
+    } catch (error) {
+      console.error(error);
+      notify(tx('failed'), 'error');
+    }
+    const again = byId('hdAdd-' + head);
+    if (again) { again.disabled = false; if (input !== again && input.value) again.value = input.value; again.focus(); }
+  }
+
+  let ticking = false;
+  async function tick(id) {
+    if (ticking) return;
+    ticking = true;
+    try {
+      // Read first: open subtasks, and whether this user may change it
+      const detail = requireSuccess(await callServer('getMyTaskDetail', id));
+      if (!detail.permissions || detail.permissions.canEdit !== true) { notify(tx('cannot'), 'error'); return; }
+      const left = (detail.subtasks || []).filter(sub => ![STATUS.COMPLETED, STATUS.CANCEL].includes(sub.ID_Status)).length;
+      if (left) { notify(tx('left', { n: left }), 'error'); return; }
+      const minutes = await window.requestDoneTime(detail.task, detail.extra);
+      if (minutes === false) return;
+      requireSuccess(await callServer('updateMyTaskStatus', id, STATUS.COMPLETED));
+      if (Number(minutes) > 0) await callServer('updateMyTaskExtra', id, { actualMinutes: Number(minutes) }).catch(error => console.warn(error));
+      syncTaskStatusUI(id, STATUS.COMPLETED, '');
+      await MyTaskDetailNow.reloadProject();
+      refreshAll();
+    } catch (error) {
+      console.error(error);
+      notify(tx('failed'), 'error');
+    } finally {
+      ticking = false;
+    }
+  }
+
+  async function changeHead(change, input) {
+    if (input) input.disabled = true;
+    const result = await save(change);
+    if (!result) { if (input) { input.disabled = false; input.focus(); } return; }
+    Object.assign(V, { rename: '', adding: false, sure: '' });
+    if (!change.id) V.open.add(result.id);
+    await MyTaskDetailNow.reloadProject();
+  }
+
+  // ---------- the heading of an open task ----------
+  function drawTask(task, editable) {
+    const field = byId('dtHeadingField');
+    const projectId = textValue(task.ID_Project);
+    if (!field || !projectId || textValue(task.Parent_Task_ID)) return;
+    read(projectId).then(data => {
+      const box = byId('dtHeadingField');
+      const now = MyTaskDetailNow.get();
+      if (!box || !now || now.task.ID_Task !== task.ID_Task || !data.headings.length) return;
+      const at = data.tasks[task.ID_Task] || '';
+      box.hidden = false;
+      box.innerHTML = `<label for="dtHeading">${esc(tx('heads'))}</label><select id="dtHeading" ${editable ? '' : 'disabled'}>
+        <option value="">${esc(tx('none'))}</option>${data.headings.map(head => `<option value="${esc(head.id)}" ${head.id === at ? 'selected' : ''}>${esc(nameOf(head))}</option>`).join('')}</select>`;
+      byId('dtHeading').addEventListener('change', async event => {
+        MyTaskDetailNow.state('saving');
+        let ok = false;
+        try {
+          const result = await callServer('setMyTaskTaskHeading', task.ID_Task, event.target.value);
+          ok = Boolean(result && result.success === true);
+        } catch (error) { console.error(error); }
+        forget(projectId);
+        MyTaskDetailNow.state(ok ? 'saved' : 'error');
+        if (!ok) { notify(tx('failed'), 'error'); drawTask(task, editable); }
+      });
+    }).catch(error => console.warn('Headings not loaded', error));
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', event => {
+    const hit = name => event.target.closest('[data-head-' + name + ']');
+    const make = hit('make');
+    if (make) { const item = templates.find(row => row.id === make.dataset.headMake); if (item) window.openCreateProject(item); return; }
+    const pick = hit('pick');
+    if (pick) { P.chosen = pick.dataset.headPick; P.adding = false; drawPick(); return; }
+    if (hit('new')) { P.adding = true; drawPick(); byId('ctHeadingNew').focus(); return; }
+    const open = hit('open');
+    if (open) {
+      const id = open.dataset.headOpen;
+      if (V.open.has(id)) V.open.delete(id); else V.open.add(id);
+      V.sure = '';
+      redraw();
+      const button = document.querySelector('#entityContent [data-head-open="' + CSS.escape(id) + '"]');
+      if (button) button.focus();
+      return;
+    }
+    const ticked = hit('tick');
+    if (ticked) { tick(ticked.dataset.headTick); return; }
+    const who = hit('who');
+    if (who) {
+      const id = who.dataset.headWho;
+      window.MyTaskPickers.person(who, { selected: [V.people[id] || App.user.email], onDone: chosen => {
+        if (!chosen[0]) return;
+        const typed = byId('hdAdd-' + id) ? byId('hdAdd-' + id).value : '';
+        V.people[id] = chosen[0];
+        redraw();
+        if (byId('hdAdd-' + id)) { byId('hdAdd-' + id).value = typed; byId('hdAdd-' + id).focus(); }
+      } });
+      return;
+    }
+    const rename = hit('rename');
+    if (rename) { V.rename = rename.dataset.headRename; redraw(); byId('hdRename').focus(); byId('hdRename').select(); return; }
+    const del = hit('del');
+    if (del) {
+      if (V.sure === del.dataset.headDel) changeHead({ id: V.sure, remove: true });
+      else { V.sure = del.dataset.headDel; redraw(); }
+      return;
+    }
+    if (hit('add')) { V.adding = true; redraw(); byId('hdNew').focus(); }
+  });
+
+  document.addEventListener('keydown', event => {
+    const input = event.target;
+    if (!input || !input.matches || !input.matches('#ctHeadingNew, #hdNew, #hdRename, [data-head-task]')) return;
+    if (event.key === 'Escape' && !input.dataset.headTask) {
+      event.preventDefault(); // the window stays open
+      if (input.id === 'ctHeadingNew') { P.adding = false; drawPick(); } else { V.rename = ''; V.adding = false; redraw(); }
+      return;
+    }
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    if (input.disabled) return;
+    const name = input.value.trim();
+    if (input.id === 'ctHeadingNew') addFromPick(input);
+    else if (input.dataset.headTask) addTask(input);
+    else if (!name) { V.rename = ''; V.adding = false; redraw(); }
+    else if (input.id === 'hdNew') changeHead({ projectId: V.project, name }, input);
+    else changeHead({ id: input.dataset.headName, name }, input);
+  });
+
+  return { find, card, nameOf, pickFor, chosen: () => (P.data ? P.chosen : ''), read, forget, projectHtml, drawTask,
+    has: detail => Boolean(detail.heads && detail.heads.headings.length), reset: () => { V.project = ''; }, notPlaced: () => tx('notPlaced') };
+})();
+</script>

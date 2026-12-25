@@ -788,9 +788,7 @@
 .mt-dialog .c-pc-code { width: 170px; min-height: 36px; padding: 0 10px; font-weight: 700; letter-spacing: .02em; }
 .c-pc-types { display: flex; flex-wrap: wrap; gap: 8px; }
 /* Create-task popup: project types narrow the project list */
-.c-ct-types { gap: 8px; }
-.c-ct-types:empty { display: none; }
-.mt-dialog .c-ct-types .c-pc-type[aria-pressed="true"] { padding: 0 13px; color: var(--primary); background: rgba(var(--primary-rgb), .10); border: 2px solid var(--primary); font-weight: 700; }
+
 .mt-dialog .c-pc-type {
   display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px;
   color: #1c1c1e; background: #ffffff; border: 1px solid #d1d1d6; border-radius: 10px;
@@ -805,13 +803,20 @@
 }
 .c-pc-tasks-head { position: relative; display: flex; align-items: center; gap: 8px; font-size: 14px; }
 .c-pc-badge { padding: 2px 8px; color: #ffffff; background: var(--primary); border-radius: 999px; font-size: 11px; font-weight: 700; }
-.c-pc-task-list { display: flex; flex-direction: column; gap: 6px; }
-.c-pc-task-list:empty { display: none; }
 .c-pc-task {
   display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 6px 4px 10px;
   background: #ffffff; border: 1px solid #e5e5ea; border-radius: 10px;
 }
-.c-pc-num { flex: none; min-width: 14px; color: #aeaeb2; font-size: 12px; font-weight: 700; }
+.c-pc-heads { display: flex; flex-direction: column; gap: 10px; }
+.c-pc-heads:empty { display: none; }
+.c-pc-head { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 12px; background: #ffffff; border: 1px solid #d9dce3; border-radius: 12px; }
+.c-pc-head-top { display: flex; align-items: center; gap: 9px; }
+.c-pc-head-top i { flex: none; width: 9px; height: 9px; background: var(--primary); border-radius: 50%; }
+.c-pc-head-top small { color: #636366; font-size: 12.5px; font-weight: 600; }
+.mt-dialog .c-pc-head-top input { flex: 1; min-width: 0; height: 36px; min-height: 0; margin: 0; padding: 0 8px; background: none; border-color: transparent; font-size: 14.5px; font-weight: 700; }
+.mt-dialog .c-pc-head-top input:hover { border-color: #d1d1d6; }
+.mt-dialog .c-pc-head-top input:focus { background: #ffffff; border-color: var(--primary); }
+.mt-dialog .c-sub-remove.is-sure { width: auto; padding: 0 10px; color: #b42318; background: #fdeceb; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
 .c-pc-task-name { flex: 1; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mt-dialog .c-pc-task-person {
   display: grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0;
@@ -885,9 +890,18 @@
         <textarea id="ctTaskDetail" maxlength="10000"></textarea>
       </div>
 
-      <div class="mt-field" id="ctProjectTypeField" hidden>
-        <label><span data-mt="pcType">ประเภทโปรเจกต์</span><button type="button" class="c-tip" data-tip aria-label="กดประเภทเพื่อให้ช่อง “โปรเจกต์” ด้านล่างเหลือเฉพาะประเภทนั้น · กดซ้ำเพื่อยกเลิก" data-mt-aria="helpProjectType"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpProjectType">กดประเภทเพื่อให้ช่อง “โปรเจกต์” ด้านล่างเหลือเฉพาะประเภทนั้น · กดซ้ำเพื่อยกเลิก</span></button></label>
-        <div id="ctProjectTypes" class="c-pc-types c-ct-types" role="group" data-mt-aria="pcType" aria-label="ประเภทโปรเจกต์"></div>
+      <div class="mt-field">
+        <label><span data-mt="project">โปรเจกต์</span><span class="c-req">*</span><button type="button" class="c-tip" data-tip aria-label="ต้องเลือกทุกงาน · งานที่ไม่ใช่ของโปรเจกต์ไหน ให้เลือก “ไม่อยู่ในโปรเจกต์” · พิมพ์ค้นหาได้" data-mt-aria="helpProject"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpProject">ต้องเลือกทุกงาน · งานที่ไม่ใช่ของโปรเจกต์ไหน ให้เลือก “ไม่อยู่ในโปรเจกต์” · พิมพ์ค้นหาได้</span></button></label>
+        <button type="button" class="c-fake-select c-person-btn" id="ctProjectBtn" aria-haspopup="listbox">
+          <span id="ctProjectName" class="c-pick-name">เลือกโปรเจกต์</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+      </div>
+
+      <!-- Headings of the chosen project (SQL 026): HeadUI.html -->
+      <div class="mt-field" id="ctHeadingField" hidden>
+        <label></label>
+        <div id="ctHeadings" class="c-hd-chips"></div>
       </div>
 
       <div class="mt-grid c-create-grid">
@@ -946,12 +960,7 @@
         </div>
 
         <div class="mt-field">
-          <label><span data-mt="project">โปรเจกต์</span><span class="c-req">*</span><button type="button" class="c-tip" data-tip aria-label="ต้องเลือกทุกงาน · งานที่ไม่ใช่ของโปรเจกต์ไหน ให้เลือก “ไม่อยู่ในโปรเจกต์” · พิมพ์ค้นหาได้" data-mt-aria="helpProject"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpProject">ต้องเลือกทุกงาน · งานที่ไม่ใช่ของโปรเจกต์ไหน ให้เลือก “ไม่อยู่ในโปรเจกต์” · พิมพ์ค้นหาได้</span></button></label>
-          <button type="button" class="c-fake-select c-person-btn" id="ctProjectBtn" aria-haspopup="listbox">
-            <span id="ctProjectName" class="c-pick-name">เลือกโปรเจกต์</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-          </button>
-          <label for="ctCategory" data-mt="category" class="c-sub-label">ประเภทงาน</label>
+          <label for="ctCategory" data-mt="category">ประเภทงาน</label>
           <select id="ctCategory"></select>
         </div>
 
@@ -1345,15 +1354,16 @@
 
       <section class="c-pc-tasks" aria-labelledby="pcTasksTitle">
         <div class="c-pc-tasks-head">
-          <b id="pcTasksTitle" data-mt="pcTasks">งานในโปรเจกต์</b>
+          <b id="pcTasksTitle" data-mt="pcTasks">หัวข้อและงานในโปรเจกต์</b>
           <span class="c-pc-badge" data-mt="pcUsedForPct">ใช้คิด %</span>
-          <button type="button" class="c-tip" data-tip aria-label="ไม่บังคับ · ผู้รับผิดชอบงานเริ่มต้นเป็นคนเดียวกับโปรเจกต์ (แตะรูปเพื่อเปลี่ยน) · เพิ่มงานทีหลังได้ในหน้ารายละเอียดโปรเจกต์" data-mt-aria="pcTasksHelp"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="pcTasksHelp">ไม่บังคับ · ผู้รับผิดชอบงานเริ่มต้นเป็นคนเดียวกับโปรเจกต์ (แตะรูปเพื่อเปลี่ยน) · เพิ่มงานทีหลังได้ในหน้ารายละเอียดโปรเจกต์</span></button>
+          <button type="button" class="c-tip" data-tip aria-label="ไม่บังคับ · เพิ่มหัวข้อใหญ่ก่อน แล้วใส่งานในหัวข้อนั้น · แตะรูปเพื่อเปลี่ยนผู้รับผิดชอบงาน · เพิ่มทีหลังได้" data-mt-aria="pcTasksHelp"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="pcTasksHelp">ไม่บังคับ · ผู้รับผิดชอบงานเริ่มต้นเป็นคนเดียวกับโปรเจกต์ (แตะรูปเพื่อเปลี่ยน) · เพิ่มงานทีหลังได้ในหน้ารายละเอียดโปรเจกต์</span></button>
         </div>
-        <div id="pcTaskList" class="c-pc-task-list"></div>
+        <!-- Headings (Data, Workflow, …) with the tasks inside them: renderPcTasks -->
+        <div id="pcTaskList" class="c-pc-heads"></div>
         <div class="c-add-inline">
-          <input id="pcTaskInput" class="c-dashed-input" maxlength="300" autocomplete="off"
-            data-mt-placeholder="pcAddTask" placeholder="+ พิมพ์ชื่องานแล้วกด Enter">
-          <button type="button" class="c-add-go" data-add-for="pcTaskInput" data-mt-aria="addIt" data-mt-title="addIt" aria-label="เพิ่ม" title="เพิ่ม"><svg class="c-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <input id="pcHeadInput" class="c-dashed-input" maxlength="100" autocomplete="off"
+            data-mt-placeholder="pcAddHead" placeholder="+ เพิ่มหัวข้อใหญ่ เช่น Data, Workflow (พิมพ์แล้วกด Enter)">
+          <button type="button" class="c-add-go" data-add-for="pcHeadInput" data-mt-aria="addIt" data-mt-title="addIt" aria-label="เพิ่ม" title="เพิ่ม"><svg class="c-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
         </div>
         <div class="c-pc-pct" id="pcPct"></div>
       </section>
@@ -1744,8 +1754,7 @@
     helpDetail: ['ไม่บังคับ · แปลอัตโนมัติเหมือนชื่องาน', 'Optional · translated automatically like the name', '任意・タスク名と同様に自動翻訳'],
     helpWatchers: ['ไม่บังคับ · เพิ่มได้หลายคน · ดูงานได้ แต่แก้ไขไม่ได้', 'Optional · add several people · they can see the task, not edit it', '任意・複数人を追加・閲覧のみ（編集不可）'],
     addWatchers: ['เพิ่มหรือเอาผู้เกี่ยวข้องออก', 'Add Or Remove Watchers', '関係者を追加・削除'],
-    helpProjectType: ['กดประเภทเพื่อให้ช่อง “โปรเจกต์” ด้านล่างเหลือเฉพาะประเภทนั้น · กดซ้ำเพื่อยกเลิก', 'Press a type so the “Project” box below lists only that type · press again to clear', '種類を押すと下の「プロジェクト」がその種類だけになります・もう一度押すと解除'],
-    noProjectOfType: ['ยังไม่มีโปรเจกต์ประเภทนี้ให้เลือก', 'No open project of this type', 'この種類のプロジェクトはありません'],
+
     addIt: ['เพิ่ม', 'Add', '追加'],
     subtaskNotStarted: ['เพิ่มงานย่อยแล้ว แต่เปลี่ยนเป็น “กำลังทำ” ไม่สำเร็จ', 'Subtask added, but it could not be set to “In progress”', 'サブタスクは追加されましたが「進行中」にできませんでした'],
     searchProject: ['ค้นหาชื่อหรือรหัสโปรเจกต์', 'Search Project', 'プロジェクトを検索'],
@@ -1788,10 +1797,16 @@
     pcHelpCompany: ['ไม่บังคับ · ใช้กับเคสซื้อ / ขาย', 'Optional · for buying / selling cases', '任意・買取／販売案件用'],
     pcHelpWatchers: ['ไม่บังคับ · ดูโปรเจกต์ได้ แต่แก้ไขไม่ได้', 'Optional · they can see the project, not edit it', '任意・閲覧のみ（編集不可）'],
     pcHelpDue: ['ต้องไม่ก่อนวันที่เริ่ม', 'Can’t be before the start date', '開始日より前は不可'],
-    pcTasks: ['งานในโปรเจกต์', 'Tasks In This Project', 'プロジェクトのタスク'],
+    pcTasks: ['หัวข้อและงานในโปรเจกต์', 'Headings And Tasks', '項目とタスク'],
     pcUsedForPct: ['ใช้คิด %', 'Makes The %', '％の計算に使用'],
-    pcAddTask: ['+ พิมพ์ชื่องานแล้วกด Enter', '+ Type a task name, then Enter', '+ タスク名を入力してEnter'],
-    pcTasksHelp: ['ไม่บังคับ · ผู้รับผิดชอบงานเริ่มต้นเป็นคนเดียวกับโปรเจกต์ (แตะรูปเพื่อเปลี่ยน) · เพิ่มงานทีหลังได้ในหน้ารายละเอียดโปรเจกต์', 'Optional · each task starts with the project’s person in charge (tap the picture to change) · add more later in the project details', '任意・担当者は初期値でプロジェクトと同じ（写真をタップで変更）・後からプロジェクト詳細で追加可'],
+    pcAddHead: ['+ เพิ่มหัวข้อใหญ่ เช่น Data, Workflow (พิมพ์แล้วกด Enter)', '+ Add a heading, e.g. Data, Workflow (type, then Enter)', '+ 項目を追加（例：Data、Workflow）Enter で確定'],
+    pcAddTaskIn: ['+ เพิ่มงานใน {h} (พิมพ์แล้วกด Enter)', '+ Add a task to {h} (type, then Enter)', '+ {h} にタスクを追加（入力して Enter）'],
+    pcHeadName: ['ชื่อหัวข้อ', 'Heading name', '項目名'],
+    pcHeadTaken: ['มีหัวข้อชื่อ “{h}” แล้ว', 'There is a heading “{h}” already', '「{h}」という項目は既にあります'],
+    pcHeadSure: ['ลบพร้อมงาน {n} งาน', 'Delete with {n} tasks', 'タスク {n} 件と一緒に削除'],
+    pcTooManyHeads: ['เพิ่มได้สูงสุด 30 หัวข้อ', 'Up To 30 Headings', '項目は最大30件まで'],
+    pcHeadsNotInstalled: ['ยังใช้หัวข้อไม่ได้ ผู้ดูแลต้องรัน SQL 027 ก่อน', 'Headings are not available yet: SQL 027 must be run first', '項目はまだ使えません。先に SQL 027 の実行が必要です'],
+    pcTasksHelp: ['ไม่บังคับ · เพิ่มหัวข้อใหญ่ก่อน แล้วใส่งานในหัวข้อนั้น · แตะรูปเพื่อเปลี่ยนผู้รับผิดชอบงาน · เพิ่มทีหลังได้', 'Optional · Add a heading first, then the tasks inside it · Tap the picture to change a task’s person · You can add more later', '任意・先に項目を追加し、その中にタスクを入れます・写真をタップすると担当者を変更できます・後からも追加できます'],
     pcPctLine: ['เสร็จ {d}/{n} งาน', '{d}/{n} Tasks Done', '{d}/{n} 件完了'],
     pcNoTasks: ['ยังไม่มีงาน · % เริ่มนับเมื่อมีงาน', 'No tasks yet · % starts once there are tasks', 'タスクなし・タスクができると％を計算'],
     pcTaskPerson: ['ผู้รับผิดชอบงานนี้', 'Person For This Task', 'このタスクの担当者'],
@@ -2341,8 +2356,6 @@
     // null = not chosen yet (it must be chosen), '' = not in a project
     el('ctProjectBtn').disabled = subtask;
     UI.newProject = null;
-    UI.newProjectType = '';
-    el('ctProjectTypeField').hidden = subtask || !(UI.projectTypes || []).length;
     renderCreateProject();
     if (!subtask) loadCreateProjects();
 
@@ -2719,7 +2732,10 @@
         UI.standardMinutes,
 
       projectId:
-        UI.parentId ? '' : (UI.newProject || '')
+        UI.parentId ? '' : (UI.newProject || ''),
+
+      headingId:
+        UI.parentId ? '' : window.MyTaskHeads.chosen()
 
     };
 
@@ -2901,6 +2917,8 @@
         notify(mt(result.projectError === 'PROJECT_LINK_NOT_INSTALLED' ? 'projectNotInstalled'
           : result.projectError === 'PROJECT_CLOSED' ? 'projectClosed' : 'projectNotSaved'), 'warning');
       }
+      if (result && result.headingSaved === false) notify(window.MyTaskHeads.notPlaced(), 'warning');
+      window.MyTaskHeads.forget(input.projectId);
 
       if (fromTemplate && fromTemplate.failed !== 0) {
         notify(mt('templateSubtasksFailed'), 'warning');
@@ -2942,9 +2960,10 @@
 
   // One colour per project type, in the order the types come
   const PROJECT_TYPE_COLORS = ['#c8102e', '#e0157a', '#0aa6a0', '#1f9d3a', '#e07b00', '#1a73e8', '#b8a100', '#8a2be2'];
-  const PC = { master: null, typeId: '', priorityId: 'P02', assignee: '', watchers: [], tasks: [], suggestedCode: '' };
+  const PC = { master: null, typeId: '', priorityId: 'P02', assignee: '', watchers: [], heads: [], tasks: [], sure: null, suggestedCode: '' };
 
-  window.openCreateProject = async function() {
+  // template: a project template with headings (SQL 026), or nothing
+  window.openCreateProject = async function(template) {
 
     if (!App.user || UI.busy || App.saving) return;
 
@@ -2957,7 +2976,10 @@
     PC.typeId = '';
     PC.assignee = App.user.email;
     PC.watchers = [];
+    // Each task has its heading (task.head = one of PC.heads); a template fills in the headings
+    PC.heads = ((template && template.headings) || []).map(names => ({ name: names[App.language] || names.TH, names }));
     PC.tasks = [];
+    PC.sure = null;
     setChoiceTiles('pcPriorityTiles', 'priorityTile', 'P02');
     renderPcTypes();
     renderPcCompanies();
@@ -3035,13 +3057,13 @@
     el('pcWatchers').innerHTML = watchersHtml(PC.watchers, 'pcWatchersAdd', true);
   }
 
-  // A task with no person of its own follows the project's person in charge
+  // The headings, each with its tasks. A task with no person of its own follows the project's person in charge
   function renderPcTasks() {
-    el('pcTaskList').innerHTML = PC.tasks.map((task, index) => {
+    const plus = id => `<button type="button" class="c-add-go" data-add-for="${id}" aria-label="${esc(mt('addIt'))}" title="${esc(mt('addIt'))}">${icon('plus', 16)}</button>`;
+    const row = (task, index) => {
       const person = task.person || PC.assignee;
       const who = mt('pcTaskPerson') + ': ' + personName(person);
       return `<div class="c-pc-task">
-        <span class="c-pc-num">${index + 1}</span>
         <span class="c-pc-task-name" title="${esc(task.name)}">${esc(task.name)}</span>
         <button type="button" class="c-pc-task-person" id="pcTaskPerson${index}" data-task-person="${index}"
           aria-haspopup="listbox" title="${esc(who)}" aria-label="${esc(who)}">${avatarHtml(person, 26)}</button>
@@ -3050,6 +3072,18 @@
         <button type="button" class="c-sub-remove" data-remove-task="${index}"
           aria-label="${esc(mt('remove'))}">${icon('x', 13)}</button>
       </div>`;
+    };
+    el('pcTaskList').innerHTML = PC.heads.map((head, at) => {
+      const mine = PC.tasks.filter(task => task.head === head);
+      const sure = PC.sure === head;
+      const add = mt('pcAddTaskIn').replace('{h}', head.name);
+      return `<section class="c-pc-head">
+        <div class="c-pc-head-top"><i></i><input data-pc-head="${at}" maxlength="100" autocomplete="off" value="${esc(head.name)}" aria-label="${esc(mt('pcHeadName'))}">
+          ${mine.length ? `<small>${mine.length}</small>` : ''}
+          <button type="button" class="c-sub-remove${sure ? ' is-sure' : ''}" data-remove-head="${at}" aria-label="${esc(mt('remove') + ' ' + head.name)}">${sure ? esc(mt('pcHeadSure').replace('{n}', mine.length)) : icon('x', 13)}</button></div>
+        ${mine.map(task => row(task, PC.tasks.indexOf(task))).join('')}
+        <div class="c-add-inline"><input id="pcTaskIn${at}" data-pc-task="${at}" class="c-dashed-input" maxlength="300" autocomplete="off" placeholder="${esc(add)}" aria-label="${esc(add)}">${plus('pcTaskIn' + at)}</div>
+      </section>`;
     }).join('');
     const total = PC.tasks.length;
     el('pcPct').innerHTML = total
@@ -3057,15 +3091,44 @@
       : '';
   }
 
-  function addPcTask(name) {
+  // The same name twice is not allowed (also checked by the database)
+  function pcHeadTaken(name, own) {
+    const same = value => String(value || '').trim().toLowerCase() === name.toLowerCase();
+    if (!PC.heads.some(head => head !== own && (same(head.name) || Object.values(head.names || {}).some(same)))) return false;
+    message('createProjectMessage', mt('pcHeadTaken').replace('{h}', name), 'error');
+    return true;
+  }
+
+  // What is typed under a heading stays when the list is drawn again
+  function keepPcTyped(render) {
+    const typed = new Map([...document.querySelectorAll('#pcTaskList [data-pc-task]')].map(input => [PC.heads[Number(input.dataset.pcTask)], input.value]));
+    render();
+    PC.heads.forEach((head, at) => { if (typed.get(head)) el('pcTaskIn' + at).value = typed.get(head); });
+  }
+
+  function addPcHead(name) {
     name = String(name || '').trim();
-    if (!name || name.length > 300) return false;
+    if (!name || pcHeadTaken(name, null)) return false;
+    if (PC.heads.length >= 30) {
+      message('createProjectMessage', mt('pcTooManyHeads'), 'error');
+      return false;
+    }
+    message('createProjectMessage', '');
+    keepPcTyped(() => { PC.heads.push({ name }); renderPcTasks(); });
+    return true;
+  }
+
+  function addPcTask(name, head) {
+    name = String(name || '').trim();
+    if (!name || name.length > 300 || !head) return false;
     if (PC.tasks.length >= 30) {
       message('createProjectMessage', mt('pcTooManyTasks'), 'error');
       return false;
     }
-    PC.tasks.push({ name, person: '', due: '' });
-    renderPcTasks();
+    PC.tasks.push({ name, person: '', due: '', head });
+    const box = el('pcTaskIn' + PC.heads.indexOf(head));
+    if (box) box.value = '';
+    keepPcTyped(renderPcTasks);
     return true;
   }
 
@@ -3080,7 +3143,7 @@
         // Tasks that had the old person (the default) follow the new one
         PC.tasks.forEach(task => { if (samePerson(task.person, before)) task.person = ''; });
         renderPcPeople();
-        renderPcTasks();
+        keepPcTyped(renderPcTasks);
       }
     });
   }
@@ -3105,7 +3168,7 @@
       onDone: chosen => {
         if (!chosen[0] || !PC.tasks[index]) return;
         PC.tasks[index].person = samePerson(chosen[0], PC.assignee) ? '' : chosen[0];
-        renderPcTasks();
+        keepPcTyped(renderPcTasks);
       }
     });
   }
@@ -3116,9 +3179,15 @@
 
     if (UI.busy) return;
 
-    // A name typed in the task box but not yet added with Enter is kept
-    const typed = el('pcTaskInput').value.trim();
-    if (typed && addPcTask(typed)) el('pcTaskInput').value = '';
+    // Names typed but not yet added with Enter are kept
+    const typedTasks = [...document.querySelectorAll('#pcTaskList [data-pc-task]')]
+      .map(input => ({ name: input.value.trim(), head: PC.heads[Number(input.dataset.pcTask)] })).filter(item => item.name);
+    for (const item of typedTasks) if (!addPcTask(item.name, item.head)) return;
+    const typedHead = el('pcHeadInput').value.trim();
+    if (typedHead) {
+      if (!addPcHead(typedHead)) return;
+      el('pcHeadInput').value = '';
+    }
 
     const input = {
       projectCode: el('pcCode').value.trim() || PC.suggestedCode,
@@ -3134,8 +3203,11 @@
       tasks: PC.tasks.map(task => ({
         taskName: task.name,
         assignee: task.person || PC.assignee,
-        dueDate: task.due || ''
-      }))
+        dueDate: task.due || '',
+        heading: PC.heads.indexOf(task.head)
+      })),
+      headings: PC.heads.map(head => head.names && head.names[App.language] === head.name
+        ? head.names : { TH: head.name })
     };
 
     if (input.projectCode && !/^[A-Za-z0-9][A-Za-z0-9_-]{0,29}$/.test(input.projectCode)) {
@@ -3173,7 +3245,7 @@
       result = requireSuccess(await callServer('createMyTaskProject', input));
     } catch (error) {
       const code = String(error && error.message);
-      const known = [['PROJECT_FORM_NOT_INSTALLED', 'pcNotInstalled'], ['INVALID_ASSIGNEE', 'pcBadPerson'], ['INVALID_WATCHERS', 'pcBadPerson'],
+      const known = [['HEADINGS_NOT_INSTALLED', 'pcHeadsNotInstalled'], ['PROJECT_FORM_NOT_INSTALLED', 'pcNotInstalled'], ['INVALID_ASSIGNEE', 'pcBadPerson'], ['INVALID_WATCHERS', 'pcBadPerson'],
         ['INVALID_COMPANY', 'pcBadCompany'], ['INVALID_PROJECT_TYPE', 'pcBadType'], ['INVALID_PROJECT_ID', 'pcIdBad'],
         ['PROJECT_CREATE_LEADERS_ONLY', 'pcLeadersOnly']]
         .find(item => code.includes(item[0]));
@@ -3575,25 +3647,7 @@
     if (UI.newProject && UI.projectOptions && !project) UI.newProject = null;
     el('ctProjectName').textContent = project ? createProjectLabel(project)
       : mt(UI.parentId || UI.newProject === '' ? 'noProject' : 'chooseProject');
-    renderCreateProjectTypes();
-  }
-
-  // Type chips above the project box: one type on = only projects of that type are listed
-  function renderCreateProjectTypes() {
-    el('ctProjectTypeField').hidden = !!UI.parentId || !(UI.projectTypes || []).length;
-    el('ctProjectTypes').innerHTML = (UI.projectTypes || []).map((type, index) => {
-      const id = String(type.ID_ProjectType || '');
-      const on = id === UI.newProjectType;
-      return `<button type="button" class="c-pc-type" data-ct-type="${esc(id)}" aria-pressed="${on}"><i style="background:${PROJECT_TYPE_COLORS[index % PROJECT_TYPE_COLORS.length]}"></i>${esc(type.Type_Name || id)}</button>`;
-    }).join('');
-  }
-
-  function pickCreateProjectType(id) {
-    UI.newProjectType = UI.newProjectType === id ? '' : id;
-    const project = (UI.projectOptions || []).find(item => item.ID_Project === UI.newProject);
-    if (project && UI.newProjectType && String(project.ID_ProjectType || '') !== UI.newProjectType) UI.newProject = null;
-    closePersonPicker(false);
-    renderCreateProject();
+    window.MyTaskHeads.pickFor(UI.parentId ? '' : UI.newProject);
   }
 
   // Open projects from the database (read again each time the popup opens)
@@ -3602,7 +3656,6 @@
     try {
       const result = requireSuccess(await callServer('getMyTaskProjectOptions'));
       UI.projectOptions = Array.isArray(result.projects) ? result.projects : [];
-      UI.projectTypes = Array.isArray(result.types) ? result.types : [];
     } catch (error) {
       console.error(error);
       UI.projectOptions = UI.projectOptions || [];
@@ -3620,14 +3673,10 @@
       label: mt('project'),
       search: mt('searchProject'),
       empty: mt('noProjectFound'),
-      note: UI.newProjectType && !(UI.projectOptions || []).some(project => String(project.ID_ProjectType || '') === UI.newProjectType)
-        ? mt('noProjectOfType') : '',
       loading: () => UI.projectLoading && !(UI.projectOptions || []).length,
       rows: query => {
         const text = query.trim().toLowerCase();
-        const rows = (UI.projectOptions || [])
-          .filter(project => !UI.newProjectType || String(project.ID_ProjectType || '') === UI.newProjectType)
-          .map(project => ({
+        const rows = (UI.projectOptions || []).map(project => ({
           value: project.ID_Project,
           name: localizedName(project, 'Project_Name') || project.ID_Project,
           // Busiest first (the server sorts): show how many tasks are still open
@@ -3799,6 +3848,8 @@
     if (type === 'task') loadFeed(1);
     window.MyTaskPhotos.open(type === 'task' ? id : '');
     window.MyTaskChecks.openProject(type === 'project' ? id : '');
+    window.MyTaskHeads.reset();
+    const heads = type === 'project' ? readHeads(id) : null;
 
     try {
 
@@ -3813,11 +3864,10 @@
 
       if (requestId !== UI.requestId) return;
 
-      // A project with many tasks comes in pages: all of them are listed
-      for (let page = 2; type === 'project' && page <= Math.min(result.totalPages || 1, 10); page++) {
-        const next = requireSuccess(await callServer('getMyTaskProjectDetail', id, { page }));
+      if (type === 'project') {
+        await readProjectPages(id, result, requestId);
+        result.heads = await heads;
         if (requestId !== UI.requestId) return;
-        result.tasks = result.tasks.concat(next.tasks || []);
       }
 
       UI.detail = result;
@@ -4130,6 +4180,7 @@
           <label for="dtPriority">${esc(mt('priority'))}</label>
           <select id="dtPriority" ${lockDis}>${optionsHtml(['P01', 'P02', 'P03'], task.ID_Priority)}</select>
         </div>
+        <div class="mt-field" id="dtHeadingField" hidden></div>
       </div>
 
       ${tiles}
@@ -4169,6 +4220,7 @@
     `;
 
     bindTaskDetail(task, extra, editable);
+    window.MyTaskHeads.drawTask(task, editable && !closed);
     window.MyTaskPhotos.draw();
 
     // Subtask times come from the extras API (not in the detail payload)
@@ -4217,12 +4269,38 @@
   // Re-render without losing the scroll position or the focused field
   function keepPlace(render) {
     const dialog = el('entityDetailDialog');
-    const parts = () => [...dialog.querySelectorAll('.c-w, .c-w-col, .c-feed')];
+    const parts = () => [...dialog.querySelectorAll('.c-w, .c-w-col, .c-feed, .c-p-about, .c-p-tasks')];
     const scroll = parts().map(part => part.scrollTop);
     const focusId = document.activeElement && document.activeElement.id;
     render();
     parts().forEach((part, index) => { part.scrollTop = scroll[index] || 0; });
     if (focusId && el(focusId) && dialog.contains(el(focusId))) el(focusId).focus();
+  }
+
+  // A project with many tasks comes in pages: all of them are listed
+  async function readProjectPages(id, result, requestId) {
+    for (let page = 2; page <= Math.min(result.totalPages || 1, 10); page++) {
+      const next = requireSuccess(await callServer('getMyTaskProjectDetail', id, { page }));
+      if (requestId !== UI.requestId) return;
+      result.tasks = result.tasks.concat(next.tasks || []);
+    }
+  }
+
+  // The headings of the project (SQL 026); without them the tasks are one list
+  function readHeads(id) {
+    return window.MyTaskHeads.read(id, true).catch(error => { console.warn('Headings not loaded', error); return null; });
+  }
+
+  async function reloadProject() {
+    const id = UI.entityId;
+    const requestId = UI.requestId;
+    if (UI.entityType !== 'project' || !id) return;
+    const [result, heads] = await Promise.all([callServer('getMyTaskProjectDetail', id).then(requireSuccess), readHeads(id)]);
+    await readProjectPages(id, result, requestId);
+    if (requestId !== UI.requestId) return;
+    result.heads = heads;
+    UI.detail = result;
+    keepPlace(() => renderProjectDetail(result));
   }
 
   async function reloadDetail() {
@@ -4522,6 +4600,10 @@
     get: () => (UI.entityType === 'task' && el('entityDetailDialog').open ? UI.detail : null),
     draw: () => { if (UI.detail) keepPlace(() => renderTaskDetail(UI.detail)); },
     reload: () => reloadDetail(),
+    // HeadUI.html: the open project
+    project: () => (UI.entityType === 'project' && el('entityDetailDialog').open ? UI.detail : null),
+    drawProject: () => { if (UI.entityType === 'project' && UI.detail) keepPlace(() => renderProjectDetail(UI.detail)); },
+    reloadProject: () => reloadProject(),
     state: value => setSaveState(value)
   };
 
@@ -4625,8 +4707,8 @@
       </div>
 
       <div class="c-p-tasks">
-        <h3>${esc(mt('tasks'))}<small>${tasks.length}</small></h3>
-        ${tasks.map(taskRow).join('') || `<p class="mt-muted">${esc(mt('empty'))}</p>`}
+        ${window.MyTaskHeads.has(result) ? window.MyTaskHeads.projectHtml(result) : `<h3>${esc(mt('tasks'))}<small>${tasks.length}</small></h3>
+        ${tasks.map(taskRow).join('') || `<p class="mt-muted">${esc(mt('empty'))}</p>`}`}
       </div>
 
       ${App.user && App.user.role === 'Admin' ? `
@@ -5185,10 +5267,6 @@
       // Assignee / watchers lists (SQL 005)
       el('ctAssigneeBtn').addEventListener('click', () => { if (!UI.busy) pickCreateAssignee(); });
       el('ctProjectBtn').addEventListener('click', () => { if (!UI.busy) pickCreateProject(); });
-      el('ctProjectTypes').addEventListener('click', event => {
-        const chip = event.target.closest('[data-ct-type]');
-        if (chip && !chip.disabled && !UI.busy) pickCreateProjectType(chip.dataset.ctType);
-      });
       el('ctWatchers').addEventListener('click', event => {
         if (event.target.closest('#ctWatchersAdd') && !UI.busy) pickCreateWatchers();
       });
@@ -5216,24 +5294,52 @@
       el('pcWatchers').addEventListener('click', event => {
         if (event.target.closest('#pcWatchersAdd') && !UI.busy) pickPcWatchers();
       });
-      el('pcTaskInput').addEventListener('keydown', event => {
-        if (event.key !== 'Enter') return;
+      el('pcHeadInput').addEventListener('keydown', event => {
+        if (event.key !== 'Enter' || event.isComposing) return;
         event.preventDefault();
-        if (addPcTask(event.target.value)) event.target.value = '';
+        if (UI.busy || !addPcHead(event.target.value)) return;
+        event.target.value = '';
+        // On to its first task
+        el('pcTaskIn' + (PC.heads.length - 1)).focus();
+      });
+      el('pcTaskList').addEventListener('keydown', event => {
+        if (event.key !== 'Enter' || event.isComposing) return;
+        const input = event.target;
+        if (input.dataset.pcHead !== undefined) { event.preventDefault(); input.blur(); return; }
+        if (input.dataset.pcTask === undefined) return;
+        event.preventDefault();
+        const at = input.dataset.pcTask;
+        if (!UI.busy && addPcTask(input.value, PC.heads[Number(at)])) el('pcTaskIn' + at).focus();
       });
       el('pcTaskList').addEventListener('click', event => {
         if (UI.busy) return;
         const remove = event.target.closest('[data-remove-task]');
         if (remove) {
           PC.tasks.splice(Number(remove.dataset.removeTask), 1);
-          renderPcTasks();
-          el('pcTaskInput').focus();
+          keepPcTyped(renderPcTasks);
+          return;
+        }
+        const removeHead = event.target.closest('[data-remove-head]');
+        if (removeHead) {
+          const head = PC.heads[Number(removeHead.dataset.removeHead)];
+          // With tasks inside: press twice
+          if (PC.tasks.some(task => task.head === head) && PC.sure !== head) { PC.sure = head; keepPcTyped(renderPcTasks); return; }
+          PC.sure = null;
+          PC.tasks = PC.tasks.filter(task => task.head !== head);
+          keepPcTyped(() => { PC.heads = PC.heads.filter(item => item !== head); renderPcTasks(); });
           return;
         }
         const person = event.target.closest('[data-task-person]');
         if (person) pickPcTaskPerson(Number(person.dataset.taskPerson));
       });
       el('pcTaskList').addEventListener('change', event => {
+        const head = PC.heads[event.target.dataset.pcHead];
+        if (head) {
+          const name = event.target.value.trim();
+          if (name && name !== head.name && !pcHeadTaken(name, head)) { head.name = name; message('createProjectMessage', ''); }
+          keepPcTyped(renderPcTasks);
+          return;
+        }
         const due = event.target.closest('[data-task-due]');
         if (due && PC.tasks[Number(due.dataset.taskDue)]) PC.tasks[Number(due.dataset.taskDue)].due = due.value;
       });

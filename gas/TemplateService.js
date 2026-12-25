@@ -286,6 +286,7 @@ function listMyTaskTemplates() {
   let items;
   let projectReads;
   let groupReads;
+  let headingReads;
 
   try {
 
@@ -304,10 +305,11 @@ function listMyTaskTemplates() {
     const reads = myTaskSupabaseParallel_([
       { table: 'MD_TaskTemplate', query: Object.assign({}, templateQuery, { limit: 1000, offset: 0 }) },
       { table: 'MD_TaskTemplateItem', query: Object.assign({}, itemQuery, { limit: 1000, offset: 0 }) }
-    ].concat(myTaskProjectTemplateReads_(), myTaskTemplateGroupReads_(user)));
+    ].concat(myTaskProjectTemplateReads_(), myTaskTemplateGroupReads_(user), myTaskHeadingTemplateReads_()));
 
     projectReads = reads.slice(2, 4);
-    groupReads = reads.slice(4);
+    groupReads = reads.slice(4, 7);
+    headingReads = reads.slice(7);
 
     templates = myTaskTemplateRows_('MD_TaskTemplate', templateQuery, myTaskParallelValue_(reads[0]));
 
@@ -367,11 +369,14 @@ function listMyTaskTemplates() {
 
   // SQL 021: the parts of a project template are not ordinary templates
   const views = myTaskProjectTemplateViews_(projectReads, result);
+  // SQL 026: project templates with headings
+  views.headingTemplates = myTaskHeadingTemplateViews_(headingReads);
 
   return {
     success: true,
     templates: views.templates,
     projectTemplates: views.projectTemplates,
+    headingTemplates: views.headingTemplates,
     // SQL 024: the categories; null = not installed
     groups: myTaskTemplateGroupViews_(groupReads, views),
     canManage: myTaskCanManageTemplates_(user)
@@ -604,7 +609,7 @@ function myTaskTemplateGroupViews_(reads, views) {
     item.starred = stars[key] === true;
   };
   views.templates.forEach(function(item) { mark(item, 'T:' + item.templateId); });
-  views.projectTemplates.forEach(function(item) { mark(item, 'P:' + item.id); });
+  views.projectTemplates.concat(views.headingTemplates || []).forEach(function(item) { mark(item, 'P:' + item.id); });
 
   return reads[0].value.map(function(row) {
     return { id: row.ID_Group, names: { TH: row.Name_TH, EN: row.Name_EN, JP: row.Name_JP }, color: row.Color };

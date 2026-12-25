@@ -308,6 +308,9 @@ function createMyTask(input) {
     user
   );
 
+  // Optional heading of that project (SQL 026)
+  myTaskApplyHeading_(result, input && input.headingId, user);
+
   myTaskApplyStandardTime_(
     result,
     standardMinutes,

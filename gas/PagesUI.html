@@ -62,11 +62,21 @@
 .c-day-head { display: flex; align-items: center; gap: 13px; min-width: 0; }
 .c-day-head h1 { margin: 0; font-size: 25px; }
 .c-day-head p { margin: 1px 0 0; color: #636366; font-size: 13px; }
-.c-day-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
-.c-day-chips > button, .c-day-chips .c-day-label { display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 40px; padding: 0 16px; color: #1c1c1e; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; }
-.c-day-chips small { color: #636366; font-size: 12px; font-weight: 600; }
-.c-day-chips > [aria-pressed="true"], .c-day-pick.is-on .c-day-label { color: #ffffff; background: var(--primary); border-color: var(--primary); }
-.c-day-chips > [aria-pressed="true"] small { color: #ffffff; }
+.c-day-bar { position: relative; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 8px; margin-bottom: 14px; }
+.c-day-top { flex: 1 1 260px; min-width: 0; }
+.c-day-bar .c-page-head { margin: 0; }
+.c-day-when { position: relative; }
+.c-day-when > button { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; color: #1c1c1e; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 10px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.c-day-when > button > .c-ic:first-child { color: var(--primary); }
+.c-day-when > button:hover, .c-day-when > button[aria-expanded="true"] { border-color: var(--primary); }
+.c-day-when small { color: #636366; font-size: 12px; font-weight: 600; }
+.c-day-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; width: 250px; padding: 6px; background: #ffffff; border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .2); }
+.c-day-menu > button, .c-day-menu .c-day-label { display: flex; align-items: center; gap: 8px; width: 100%; height: auto; min-height: 42px; padding: 0 12px; color: #1c1c1e; background: none; border: 0; border-radius: 9px; font-size: 14px; font-weight: 600; text-align: left; white-space: nowrap; }
+.c-day-menu small { margin-left: auto; }
+.c-day-menu > button:hover, .c-day-menu > button:focus-visible, .c-day-menu .c-day-pick:hover .c-day-label { background: #eef4ff; outline: 0; }
+.c-day-menu > .is-on, .c-day-menu .is-on .c-day-label { color: var(--primary); background: rgba(var(--primary-rgb), .1); }
+.c-day-menu .c-day-pick { display: block; margin-top: 4px; padding-top: 4px; border-top: 1px solid #ebebf0; }
+.c-day-menu .c-day-label .c-ic { margin-left: auto; }
 .c-day-box h3 { margin: 10px 0 7px; color: var(--primary); font-size: 12.5px; }
 /* The circles stay at the bottom of the window */
 #viewYesterday.has-dock:not([hidden]) { display: flex; flex-direction: column; min-height: calc(100vh - 32px); min-height: calc(100dvh - 32px); }
@@ -380,6 +390,9 @@
 }
 @media (max-width: 760px) {
   .c-page-head { flex-direction: column; align-items: stretch; padding-right: 0; }
+  .c-day-top, .c-day-when { flex: 1 1 100%; }
+  .c-day-when > button, .c-day-menu { width: 100%; }
+  .c-day-when > button > .c-ic:last-child { margin-left: auto; }
   .c-pick-form, .c-edit-names, .c-edit-row3, .c-edit-row2, .c-edit-row2.has-owner { grid-template-columns: minmax(0, 1fr); }
   .c-tree { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .c-tree-line { display: none; }
@@ -612,7 +625,7 @@
     groups: null, group: '', groupOpen: false, groupMore: new Set(),
     late: null, lateType: 'over', latePerson: '',
     editId: null, draft: null, dragIndex: null,
-    daily: null, dailyKey: '', day: '', daySpan: false, dayPerson: ''
+    daily: null, dailyKey: '', day: '', daySpan: false, dayMenu: false, dayPerson: ''
   };
 
   // Category look (design: Project / Case / Routine / Issue)
@@ -751,6 +764,7 @@
       const result = requireSuccess(await callServer('listMyTaskTemplates'));
       S.templates = result.templates || [];
       S.projectTemplates = result.projectTemplates || [];
+      S.headingTemplates = result.headingTemplates || [];
       S.canManage = result.canManage === true;
       S.groups = Array.isArray(result.groups) && result.groups.length ? result.groups : null;
       if (S.group && !groupById(S.group)) S.group = '';
@@ -867,9 +881,14 @@
     return App.view === 'templates' && !S.tplOnlyMine ? S.projectTemplates || [] : [];
   }
 
+  // Project templates with headings (SQL 026): the same page only
+  function shownHeads() {
+    return App.view === 'templates' && !S.tplOnlyMine ? S.headingTemplates || [] : [];
+  }
+
   // Drop-down of the categories + "mine"
   function groupFilter() {
-    const items = (S.templates || []).filter(tpl => !S.tplOnlyMine || tplIsMine(tpl)).concat(shownChecklists());
+    const items = (S.templates || []).filter(tpl => !S.tplOnlyMine || tplIsMine(tpl)).concat(shownChecklists(), shownHeads());
     const now = groupById(S.group);
     const option = (id, label, n, color) => `<button type="button" role="option" data-group-pick="${esc(id)}" aria-selected="${S.group === id}">${color ? `<i class="c-tpl-dot" style="--g:${color}"></i>` : ''}<span>${esc(label)}</span><small>${n}</small></button>`;
     return `<div class="c-tpl-filter">
@@ -893,10 +912,11 @@
   function groupedTemplates(attr) {
     const list = (S.templates || []).filter(tpl => (!S.tplOnlyMine || tplIsMine(tpl)) && (!S.group || tpl.groupId === S.group) && tplMatches(tpl));
     const checks = window.MyTaskChecks.find(shownChecklists().filter(item => !S.group || item.groupId === S.group), S.pickSearch);
+    const heads = window.MyTaskHeads.find(shownHeads().filter(item => !S.group || item.groupId === S.group), S.pickSearch);
     const card = item => `<div class="c-tpl-quick">${starButton('T:' + item.templateId, item.starred, tplName(item))}${tplCard(item, false, attr, false)}<button type="button" data-quick-id="${esc(item.templateId)}" aria-label="${esc(pt('quickCreate') + ' · ' + tplName(item))}">${icon('plus', 13)} ${esc(pt('quickCreate'))}</button></div>`;
-    const section = (key, head, tpls, lists, all) => {
-      const total = tpls.length + lists.length;
-      const cards = lists.map(item => window.MyTaskChecks.card(item, key, starButton('P:' + item.id, item.starred, window.MyTaskChecks.nameOf(item)))).concat(tpls.map(card));
+    const section = (key, head, tpls, lists, all, tops) => {
+      const total = tpls.length + lists.length + tops.length;
+      const cards = tops.map(item => window.MyTaskHeads.card(item, starButton('P:' + item.id, item.starred, window.MyTaskHeads.nameOf(item)))).concat(lists.map(item => window.MyTaskChecks.card(item, key, starButton('P:' + item.id, item.starred, window.MyTaskChecks.nameOf(item)))), tpls.map(card));
       const more = !all && total > GROUP_FIRST;
       const open = S.groupMore.has(key);
       return `<section class="c-tpl-sec${key === '*' ? ' is-star' : ''}"><h2 class="c-tpl-group">${head}<small>${total}</small>
@@ -906,15 +926,16 @@
     };
     const starred = item => item.starred;
     let html = '';
-    if (list.some(starred) || checks.some(starred)) {
-      html += section('*', `<i aria-hidden="true">★</i>${esc(pt('starred'))}`, list.filter(starred), checks.filter(starred), true);
+    if (list.some(starred) || checks.some(starred) || heads.some(starred)) {
+      html += section('*', `<i aria-hidden="true">★</i>${esc(pt('starred'))}`, list.filter(starred), checks.filter(starred), true, heads.filter(starred));
     }
     // A chosen category, or a search: everything found is shown
     const all = Boolean(S.group || S.pickSearch.trim());
     S.groups.forEach(group => {
       const tpls = list.filter(tpl => tpl.groupId === group.id);
       const lists = checks.filter(item => item.groupId === group.id);
-      if (tpls.length || lists.length) html += section(group.id, `<i class="c-tpl-dot" style="--g:${group.color}"></i>${esc(groupName(group))}`, tpls, lists, all);
+      const tops = heads.filter(item => item.groupId === group.id);
+      if (tpls.length || lists.length || tops.length) html += section(group.id, `<i class="c-tpl-dot" style="--g:${group.color}"></i>${esc(groupName(group))}`, tpls, lists, all, tops);
     });
     const none = S.pickSearch.trim() ? 'tplNotFound' : S.tplOnlyMine && !S.group ? 'tplMineNone' : S.group ? 'catEmpty' : 'tplNotFound';
     return groupFilter() + (html || `<p class="c-tpl-none">${esc(pt(none))}</p>`);
@@ -926,7 +947,7 @@
   async function toggleStar(key) {
     if (starBusy.has(key)) return;
     const find = () => key.startsWith('P:')
-      ? (S.projectTemplates || []).find(item => 'P:' + item.id === key)
+      ? (S.projectTemplates || []).concat(S.headingTemplates || []).find(item => 'P:' + item.id === key)
       : (S.templates || []).find(item => 'T:' + item.templateId === key);
     const item = find();
     if (!item) return;
@@ -1375,7 +1396,7 @@
 
   async function loadTemplatesPage() {
     // Speed: show the templates already loaded, then refresh quietly
-    const known = () => JSON.stringify([S.templates, S.projectTemplates, S.groups]);
+    const known = () => JSON.stringify([S.templates, S.projectTemplates, S.headingTemplates, S.groups]);
     const before = S.templates ? known() : null;
     if (before) renderTemplates();
     else show('viewTemplates', pageHead(pt('tplTitle'), pt('tplSub')) + `<p class="muted">${esc(pt('loading'))}</p>`);
@@ -1703,7 +1724,7 @@
     if (!node) return;
     let box = node.querySelector('.c-day-body');
     if (!box) {
-      node.innerHTML = '<div class="c-day-top"></div><div class="c-day-chips" role="group"></div><div class="c-day-body"></div><div class="c-dock c-day-dock" role="group"></div>';
+      node.innerHTML = '<div class="c-day-bar"><div class="c-day-top"></div><div class="c-day-when"></div><div class="c-day-tools"></div></div><div class="c-day-body"></div><div class="c-dock c-day-dock" role="group"></div>';
       box = node.querySelector('.c-day-body');
     }
     const people = inOffice() ? dayPeople() : [];
@@ -1712,9 +1733,10 @@
       <button type="button" class="secondary" id="dayCopy">${icon('copy', 14)} ${esc(pt('dayCopy'))}</button>
       <button type="button" class="primary" id="dayPresent">${icon('play', 13)} ${esc(pt('present'))}</button></div>`;
     setPart(node.querySelector('.c-day-top'), person
-      ? `<section class="c-page-head"><div class="c-day-head">${avatarHtml(person.email || person.staffId, 48)}<div><h1>${esc(teamName(person))}</h1><p>${esc([person.jobTitle, dayRange()].filter(Boolean).join(' · '))}</p></div></div><div class="c-page-tools">${tools}</div></section>`
-      : pageHead(pt('dayTitle'), pt('daySub'), tools));
-    setPart(node.querySelector('.c-day-chips'), dayChips());
+      ? `<section class="c-page-head"><div class="c-day-head">${avatarHtml(person.email || person.staffId, 48)}<div><h1>${esc(teamName(person))}</h1><p>${esc([person.jobTitle, dayRange()].filter(Boolean).join(' · '))}</p></div></div></section>`
+      : pageHead(pt('dayTitle'), pt('daySub'), ''));
+    drawDayMenu();
+    setPart(node.querySelector('.c-day-tools'), tools);
     node.classList.toggle('has-dock', people.length > 0);
     const dock = node.querySelector('.c-day-dock');
     dock.hidden = !people.length;
@@ -1727,19 +1749,30 @@
     else if (!box.childElementCount) box.innerHTML = `<p class="muted">${esc(pt('loading'))}</p>`;
   }
 
-  // Yesterday · 2 days ago · 3 days ago · these 3 days · a date
-  function dayChips() {
+  // The list of days: yesterday · 2 days ago · 3 days ago · these 3 days · a date
+  function dayMenu() {
     const today = S.daily ? S.daily.today : todayDate();
     const b1 = workdayBefore(today);
     const b2 = workdayBefore(b1);
     const b3 = workdayBefore(b2);
     const on = S.daySpan ? 'span' : S.day || b1;
-    const other = ![b1, b2, b3, 'span'].includes(on);
-    const chip = (date, value, key) => `<button type="button" data-day-go="${value}" aria-pressed="${on === date}">${esc(pt(key))} <small>${esc(shortDate(date))}</small></button>`;
-    return chip(b1, 'last', 'dayB1') + chip(b2, b2, 'dayB2') + chip(b3, b3, 'dayB3') +
-      `<button type="button" data-day-go="span" aria-pressed="${on === 'span'}">${esc(pt('daySpan'))} <small>${esc(shortDate(b2) + ' – ' + shortDate(today))}</small></button>
-      <label class="c-day-pick${other ? ' is-on' : ''}"><span class="c-day-label">${esc(other ? dayText(on) : pt('dayPick'))} ${icon('chev', 13)}</span><input type="date" id="dayPick" class="c-day-date"
-        value="${esc(on === 'span' ? '' : on)}" max="${esc(addDaysTo(today, -1))}" min="${esc(addDaysTo(today, -366))}" aria-label="${esc(pt('dayPick'))}"></label>`;
+    const days = [
+      [b1, 'last', 'dayB1', shortDate(b1)], [b2, b2, 'dayB2', shortDate(b2)], [b3, b3, 'dayB3', shortDate(b3)],
+      ['span', 'span', 'daySpan', shortDate(b2) + ' – ' + shortDate(today)]
+    ];
+    const shown = days.find(item => item[0] === on);
+    const button = `<button type="button" data-day-menu aria-haspopup="true" aria-expanded="${S.dayMenu}">${icon('calendar', 14)}
+      ${shown ? `${esc(pt(shown[2]))} <small>${esc(shown[3])}</small>` : esc(shortDate(on))} ${icon('chev', 13)}</button>`;
+    if (!S.dayMenu) return button;
+    return button + `<div class="c-day-menu" role="group">${days.map(([date, value, key, text]) =>
+      `<button type="button" data-day-go="${value}" class="${on === date ? 'is-on' : ''}" aria-pressed="${on === date}">${esc(pt(key))} <small>${esc(text)}</small></button>`).join('')}
+      <label class="c-day-pick${shown ? '' : ' is-on'}"><span class="c-day-label">${esc(pt('dayPick'))}${shown ? '' : ` <small>${esc(shortDate(on))}</small>`} ${shown ? icon('calendar', 14) : ''}</span><input type="date" id="dayPick" class="c-day-date"
+        value="${esc(on === 'span' ? '' : on)}" max="${esc(addDaysTo(today, -1))}" min="${esc(addDaysTo(today, -366))}" aria-label="${esc(pt('dayPick'))}"></label></div>`;
+  }
+
+  function drawDayMenu() {
+    const box = document.querySelector('#viewYesterday .c-day-when');
+    if (box) setPart(box, dayMenu());
   }
 
   // The day (or days) shown, as text
@@ -2024,6 +2057,7 @@
     if (!date) return;
     const today = S.daily ? S.daily.today : todayDate();
     S.daySpan = date === 'span';
+    S.dayMenu = false;
     S.day = ['span', 'last', workdayBefore(today)].includes(date) ? '' : date;
     loadYesterday();
   }
@@ -2091,10 +2125,26 @@
   // 8. EVENTS (one delegated listener per page)
   // ==========================================
 
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !S.dayMenu) return;
+    S.dayMenu = false;
+    drawDayMenu();
+    const button = document.querySelector('[data-day-menu]');
+    if (button) button.focus();
+  });
+
   document.addEventListener('click', event => {
     const target = event.target;
 
     // My work of the last working day
+    if (target.closest('[data-day-menu]')) {
+      S.dayMenu = !S.dayMenu;
+      drawDayMenu();
+      const button = document.querySelector('[data-day-menu]');
+      if (button) button.focus();
+      return;
+    }
+    if (S.dayMenu && !target.closest('.c-day-menu')) { S.dayMenu = false; drawDayMenu(); }
     const dayGo = target.closest('[data-day-go]');
     if (dayGo) { goDay(dayGo.dataset.dayGo); return; }
     if (target.closest('#dayCopy')) { if (!S.dayBusy) copyDay(); return; }
