@@ -15,13 +15,47 @@
 @media (min-width: 761px) and (max-height: 720px) {
   .nav-links.is-leader .nav-item { min-height: 35px; }
 }
+
+/* The menu is a strip of icons; with the mouse on it, it slides out over the page
+   (the page behind does not move). The button next to the name keeps it open.
+   Not on phones (the menu is on top there).
+   is-folded = strip, is-peek = slid out for now */
+.c-fold { display: none; }
+@media (min-width: 761px) {
+  .sidebar { z-index: 50; overflow-x: hidden; }
+  .brand { height: 36px; padding: 0 0 0 4px; }
+  .brand-name { flex: 1 1 0; min-width: 0; font-size: 17px; line-height: 1.1; }
+  .c-fold { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0; color: #636366; background: transparent; border: 0; border-radius: 8px; cursor: pointer; }
+  .c-fold:hover, .c-fold:focus-visible { color: #1c1c1e; background: rgba(120,120,128,.12); }
+  .c-fold[aria-pressed="true"] { color: var(--primary); }
+  .c-userbox { min-height: 40px; }
+
+  .is-folded .app { grid-template-columns: 67px minmax(0, 1fr); }
+  .is-folded .sidebar { width: 67px; padding-left: 12px; padding-right: 12px; transition: width .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s; }
+  .is-folded.is-peek .sidebar { width: 240px; background: #f9f9fb; box-shadow: 8px 0 28px rgba(0,0,0,.14); }
+  .is-folded .nav-item, .is-folded .brand-name { white-space: nowrap; }
+  .is-folded .nav-item { position: relative; overflow: hidden; }
+  .is-folded .nav-item > [data-i18n], .is-folded .brand-name { transition: opacity .15s; }
+
+  .is-folded:not(.is-peek) .nav-item > [data-i18n], .is-folded:not(.is-peek) .brand-name { opacity: 0; }
+  .is-folded:not(.is-peek) .brand { overflow: hidden; }
+  .is-folded:not(.is-peek) .c-fold { visibility: hidden; }
+  .is-folded:not(.is-peek) .nav-badge { position: absolute; top: 1px; right: 1px; min-width: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; }
+  .is-folded:not(.is-peek) .c-me { min-width: 0; width: 42px; padding: 0; font-size: 12px; }
+  .is-folded:not(.is-peek) .language-switch button:not(.active) { display: none; }
+  .is-folded:not(.is-peek) .language-switch button { padding: 0; font-size: 11px; }
+  .is-folded:not(.is-peek) .c-userbox { justify-content: center; padding: 0; background: none; }
+  .is-folded:not(.is-peek) .c-userbox > :not(.avatar) { display: none; }
+  .is-folded:not(.is-peek) .c-userbox .avatar { display: grid; place-items: center; }
+}
+@media (prefers-reduced-motion: reduce) { .is-folded .sidebar { transition: none; } }
 </style>
 <script>
 window.MyTaskOffice = (() => {
-  const WORK = ['today', 'yesterday', 'dashboard', 'projects', 'late', 'templates', 'settings'];
+  const WORK = ['today', 'dashboard', 'yesterday', 'projects', 'late', 'templates', 'settings'];
   // [page, name]; no late page: the board has a "late" filter
   const LEADER = [
-    ['today'], ['yesterday'], ['dashboard'], ['projects'], ['templates'],
+    ['today'], ['dashboard'], ['yesterday'], ['projects'], ['templates'],
     ['team', 'officeToday'], ['teamOverview'], ['settings'], ['admin']
   ];
 
@@ -89,5 +123,56 @@ window.MyTaskOffice = (() => {
   });
 
   return { drawMenu, markCurrent, setMine, savedMine, openPerson };
+})();
+
+// The menu on the left: a strip of icons that slides out under the mouse.
+// The button next to the name keeps it open; each browser remembers that.
+(() => {
+  const KEY = 'mytask.menuPinned';
+  const NAMES = {
+    pin: { TH: 'เปิดเมนูค้างไว้', EN: 'Keep menu open', JP: 'メニューを開いたままにする' },
+    fold: { TH: 'เก็บเมนูไปทางซ้าย', EN: 'Tuck menu away', JP: 'メニューを左にしまう' }
+  };
+  const root = document.documentElement;
+  const button = document.getElementById('foldButton');
+  const side = document.querySelector('.sidebar');
+  let timer = 0;
+
+  function name() {
+    const pinned = !root.classList.contains('is-folded');
+    const text = NAMES[pinned ? 'fold' : 'pin'];
+    button.setAttribute('aria-pressed', String(pinned));
+    button.title = text[App.language] || text.TH;
+    button.setAttribute('aria-label', button.title);
+  }
+
+  // A short wait: the mouse only passing by does not open the menu
+  function peek(on, wait) {
+    clearTimeout(timer);
+    timer = setTimeout(() => root.classList.toggle('is-peek', on), wait);
+  }
+
+  button.addEventListener('click', () => {
+    const pinned = root.classList.toggle('is-folded') === false;
+    try { localStorage.setItem(KEY, pinned ? '1' : ''); } catch (error) { /* storage blocked */ }
+    name();
+  });
+  side.addEventListener('mouseenter', () => peek(true, 90));
+  side.addEventListener('mouseleave', () => peek(false, 180));
+  // Keyboard: the menu is out while the focus is in it
+  side.addEventListener('focusin', event => { if (event.target.matches(':focus-visible')) peek(true, 0); });
+  side.addEventListener('focusout', event => {
+    if (!side.contains(event.relatedTarget) && !side.matches(':hover')) peek(false, 0);
+  });
+  // Touch: a tap on a page closes the menu again
+  side.addEventListener('click', event => {
+    if (event.pointerType === 'touch' && event.target.closest('.nav-item')) peek(false, 250);
+  });
+  document.addEventListener('mytask:languagechange', name);
+
+  let pinned = false;
+  try { pinned = localStorage.getItem(KEY) === '1'; } catch (error) { /* storage blocked */ }
+  root.classList.toggle('is-folded', !pinned);
+  name();
 })();
 </script>

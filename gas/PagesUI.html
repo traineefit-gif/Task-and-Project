@@ -27,43 +27,38 @@
 .c-day-pick .c-ymd { position: absolute; inset: 0; width: 100%; }
 .c-day-pick .c-ymd-text { display: none; }
 .c-day-pick:focus-within .c-day-label { border-color: var(--primary); }
-.c-day-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 14px 0; }
-.c-day-tile { padding: 14px 18px; background: #ffffff; border-radius: 16px; }
-.c-day-tile span { color: #636366; font-size: 12.5px; font-weight: 600; }
-.c-day-tile b { display: block; margin-top: 2px; color: var(--g); font-size: 28px; line-height: 1.25; }
-.c-day-projects { margin: 0 0 14px; }
-.c-day-projects h2 { margin: 0 0 8px 2px; font-size: 15px; }
-.c-day-projects h2 small { margin-left: 4px; color: #8e8e93; font-size: 13px; }
-.c-day-projects .c-ft-strip { grid-auto-columns: minmax(270px, 344px); margin: 0; }
-.c-day-pj { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #ebebf0; font-size: 12px; font-weight: 600; }
+.c-day-projects { flex: 1 1 260px; min-width: 0; }
+.c-day-projects .c-ft-strip { grid-auto-columns: minmax(250px, 330px); margin: 0; padding: 1px 1px 3px; }
+.c-day-projects .c-ft-strip .c-ft-project { padding: 8px 14px; }
+.c-day-pj { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 5px; padding-top: 5px; border-top: 1px solid #ebebf0; font-size: 12px; font-weight: 600; }
 .c-day-pj > span { display: flex; align-items: center; gap: 6px; }
 .c-day-pj i { width: 8px; height: 8px; background: var(--g); border-radius: 50%; }
-.c-day-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
-.c-day-box { padding: 16px 18px 8px; background: #ffffff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
-.c-day-box h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 15px; }
-.c-day-box h2 i { width: 9px; height: 9px; background: var(--g); border-radius: 50%; }
-.c-day-box h2 small { color: #8e8e93; font-size: 13px; }
-.c-day-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 0; color: inherit; background: none; border: 0; border-top: 1px solid #ebebf0; border-radius: 0; font: inherit; text-align: left; cursor: pointer; }
+.c-day-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; flex: 1; gap: 14px; }
+.c-day-box { padding: 16px 22px 14px; background: #ffffff; border-radius: 20px; }
+.c-day-box h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; color: var(--g); font-size: 19px; }
+.c-day-box h2 i { width: 12px; height: 12px; background: var(--g); border-radius: 50%; }
+.c-day-box h2 small { color: #8e8e93; font-size: 17px; }
+.c-day-row { display: block; width: 100%; min-height: 0; padding: 5px 0; color: inherit; background: none; border: 0; border-radius: 0; font: inherit; text-align: left; cursor: pointer; }
 .c-day-row:hover b { color: var(--primary); }
-.c-day-row > span:first-child { flex: 1; min-width: 0; }
-.c-day-row b { display: block; font-size: 13.5px; overflow-wrap: anywhere; }
-.c-day-row small { display: block; margin-top: 2px; color: #636366; font-size: 12px; font-weight: 400; overflow-wrap: anywhere; }
-.c-day-tag { flex: none; padding: 3px 9px; color: #1c1c1e; background: #f2f2f7; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
-.c-day-tag.is-over { color: #b42318; background: #fdeceb; }
-.c-day-tag.is-today { color: #9a4a06; background: #fff4e0; }
-.c-day-tag.is-done { color: #1f7a4a; background: #e8f6ee; }
-.c-day-none { margin: 0; padding: 12px 0; color: #8e8e93; border-top: 1px solid #ebebf0; font-size: 13px; }
-@media (max-width: 860px) { .c-day-grid { grid-template-columns: minmax(0, 1fr); } }
+.c-day-row b { font-size: 18px; line-height: 1.35; overflow-wrap: anywhere; }
+.c-day-row small { margin-left: 8px; color: #636366; font-size: 14px; font-weight: 500; }
+.c-day-row em { font-style: normal; font-weight: 700; }
+.c-day-row em.is-over { color: #b42318; }
+.c-day-row em.is-today { color: #9a4a06; }
+.c-day-none { margin: 0; padding: 5px 0; color: #8e8e93; font-size: 16px; }
+@media (max-width: 860px) { .c-day-grid { flex: none; grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; } .c-day-row b { font-size: 16px; } }
 
 /* Another day is loading: the bar stays, the old lists fade only when it takes a while */
 .c-day-body.is-busy { pointer-events: none; opacity: .45; transition: opacity .2s ease .35s; }
 
 /* ---------- which day, whose day ---------- */
 .c-day-head { display: flex; align-items: center; gap: 13px; min-width: 0; }
-.c-day-head h1 { margin: 0; font-size: 25px; }
-.c-day-head p { margin: 1px 0 0; color: #636366; font-size: 13px; }
+.c-day-head h1 { margin: 0; font-size: 28px; line-height: 1.2; }
+.c-day-head p { margin: 1px 0 0; color: #636366; font-size: 14px; line-height: 1.4; }
+.c-day-head p span { display: block; }
 .c-day-bar { position: relative; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 8px; margin-bottom: 14px; }
-.c-day-top { flex: 1 1 260px; min-width: 0; }
+.c-day-top { flex: 0 1 auto; min-width: 0; max-width: 100%; margin-right: 10px; }
+.c-day-projects[hidden] { display: block; }
 .c-day-bar .c-page-head { margin: 0; }
 .c-day-when { position: relative; }
 .c-day-when > button { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; color: #1c1c1e; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 10px; font-size: 13px; font-weight: 700; white-space: nowrap; }
@@ -77,9 +72,10 @@
 .c-day-menu > .is-on, .c-day-menu .is-on .c-day-label { color: var(--primary); background: rgba(var(--primary-rgb), .1); }
 .c-day-menu .c-day-pick { display: block; margin-top: 4px; padding-top: 4px; border-top: 1px solid #ebebf0; }
 .c-day-menu .c-day-label .c-ic { margin-left: auto; }
-.c-day-box h3 { margin: 10px 0 7px; color: var(--primary); font-size: 12.5px; }
-/* The circles stay at the bottom of the window */
-#viewYesterday.has-dock:not([hidden]) { display: flex; flex-direction: column; min-height: calc(100vh - 32px); min-height: calc(100dvh - 32px); }
+.c-day-box h3 { margin: 10px 0 4px; color: var(--primary); font-size: 14.5px; }
+/* The four boxes fill the window; the circles stay at the bottom of it */
+.c-day-body { display: flex; flex: 1; flex-direction: column; }
+#viewYesterday:not([hidden]) { display: flex; flex-direction: column; min-height: calc(100vh - 32px); min-height: calc(100dvh - 32px); }
 #viewYesterday.has-dock .c-day-body { padding-bottom: 18px; }
 .c-dock { display: flex; gap: 6px; max-width: 100%; overflow-x: auto; }
 .c-day-dock { position: sticky; bottom: 14px; z-index: 20; align-self: center; margin-top: auto; padding: 10px 14px 7px; background: rgba(255,255,255,.96); border-radius: 26px; box-shadow: 0 8px 32px rgba(0,0,0,.2); }
@@ -90,50 +86,10 @@
 .c-dock button[aria-current="true"] { color: var(--primary); font-weight: 800; }
 .c-dock button[aria-current="true"] .c-avatar { box-shadow: 0 0 0 2px #ffffff, 0 0 0 5px var(--primary); }
 .c-dock i { position: absolute; top: 3px; left: 50%; z-index: 1; width: 14px; height: 14px; margin-left: 13px; background: #d92d20; border: 2px solid #ffffff; border-radius: 50%; }
-.c-pt-dot { flex: none; width: 9px; height: 9px; background: var(--g); border-radius: 50%; }
-.c-slide-list small { color: #636366; font-weight: 500; }
-.c-slide-list em { font-style: normal; font-weight: 700; }
-.c-slide-list em.is-over { color: #b42318; }
-.c-slide-list em.is-today { color: #9a4a06; }
-.c-pt-empty { color: #c7c7cc; }
 
 /* what the person typed about the problem */
 .c-day-problem { display: block; margin: 5px 0 2px; padding: 6px 9px; color: #1c1c1e; background: #ffffff; border-left: 3px solid #b42318; font-size: 12.5px; font-weight: 400; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
 .c-day-row .c-day-problem { background: #fff6f5; }
-.c-slide-list .c-day-problem { margin-top: 8px; padding: 2px 0 2px 14px; font-size: 18px; }
-
-/* ---------- presenting: one person on the whole screen ---------- */
-.c-slide { width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 0; background: #f2f2f7; border: 0; border-radius: 0 !important; }
-.c-slide[open] { display: flex; flex-direction: column; }
-.c-slide-in { display: flex; flex: 1; flex-direction: column; min-height: 0; padding: 30px 44px 18px; }
-.c-slide-top { display: flex; align-items: center; gap: 20px; }
-.c-slide-top h1 { margin: 0; font-size: 36px; line-height: 1.2; }
-.c-slide-top p { margin: 2px 0 0; color: #636366; font-size: 17px; }
-.c-slide-date { margin-left: auto; font-size: 17px; font-weight: 700; text-align: right; }
-.c-slide-grid { display: grid; flex: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 16px; min-height: 0; margin: 20px 0 14px; }
-.c-slide-grid section { overflow: auto; padding: 18px 24px; background: #ffffff; border-radius: 20px; }
-.c-slide-grid h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; color: var(--g); font-size: 21px; }
-.c-slide-grid h2 .c-pt-dot { width: 13px; height: 13px; }
-.c-slide-grid h2 small { color: #8e8e93; font-size: 19px; }
-.c-slide-grid h3 { margin: 14px 0 8px; color: var(--primary); font-size: 16px; }
-.c-slide-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.c-slide-list b { font-size: 20px; line-height: 1.35; overflow-wrap: anywhere; }
-.c-slide-list small { margin-left: 8px; font-size: 15px; }
-.c-slide-list .c-pt-empty { color: #8e8e93; font-size: 18px; }
-.c-slide-foot { display: flex; align-items: center; gap: 14px; }
-.c-slide-foot .c-dock { flex: 1; min-width: 0; }
-.c-slide-foot .c-dock button { padding-top: 6px; }
-.c-slide-nav { display: flex; flex: none; align-items: center; gap: 8px; color: #636366; font-weight: 700; }
-.c-slide-nav button { min-height: 42px; padding: 0 16px; border-radius: 12px; }
-@media (max-width: 760px) {
-  .c-slide-in { padding: 16px 14px 12px; overflow: auto; }
-  .c-slide-top h1 { font-size: 24px; }
-  .c-slide-top p, .c-slide-date { font-size: 13px; }
-  .c-slide-grid { flex: none; grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
-  .c-slide-list b { font-size: 16px; }
-  .c-slide-foot { flex-wrap: wrap; }
-  .c-slide-foot .c-dock { flex-basis: 100%; }
-}
 
 /* ---------- template cards ---------- */
 .c-tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 12px 0; }
@@ -390,7 +346,8 @@
 }
 @media (max-width: 760px) {
   .c-page-head { flex-direction: column; align-items: stretch; padding-right: 0; }
-  .c-day-top, .c-day-when { flex: 1 1 100%; }
+  .c-day-top, .c-day-when, .c-day-projects:not([hidden]) { flex: 1 1 100%; }
+  .c-day-projects[hidden] { display: none; }
   .c-day-when > button, .c-day-menu { width: 100%; }
   .c-day-when > button > .c-ic:last-child { margin-left: auto; }
   .c-pick-form, .c-edit-names, .c-edit-row3, .c-edit-row2, .c-edit-row2.has-owner { grid-template-columns: minmax(0, 1fr); }
@@ -438,6 +395,12 @@
     daySub: ['งานของคุณในแต่ละวัน · นับเฉพาะวันทำงาน เช่น วันจันทร์ “เมื่อวาน” คือวันศุกร์', 'Your tasks day by day · working days only: on Monday, “yesterday” is Friday', '日ごとのあなたのタスク・営業日のみ：月曜日の「昨日」は金曜日'],
     dayDone: ['เสร็จเมื่อวาน', 'Done', '完了'],
     dayDoneOld: ['เสร็จวันนั้น', 'Done', '完了'],
+    dayDoneNow: ['เสร็จวันนี้', 'Done Today', '本日完了'],
+    dayDoing: ['กำลังทำ', 'In Progress', '進行中'],
+    dayToStart: ['ยังไม่เริ่ม', 'Not Started', '未着手'],
+    dayDidNow: ['ทำวันนี้', 'worked on today', '今日作業'],
+    dayPjDoing: ['กำลังทำ {n}', '{n} in progress', '進行中 {n}'],
+    dayPjToStart: ['ยังไม่เริ่ม {n}', '{n} not started', '未着手 {n}'],
     dayWorked: ['ยังไม่เสร็จ', 'Not Finished', '未完了'],
     dayDone3: ['เสร็จใน 3 วัน', 'Done In 3 Days', '3日間の完了'],
     dayDid3: ['ทำใน 3 วันนี้', 'worked on in these 3 days', 'この3日間に作業'],
@@ -454,9 +417,6 @@
     dayNotStarted: ['ยังไม่เริ่ม', 'not started', '未着手'],
     dayProblem: ['ปัญหา', 'Problem', '問題'],
     dayWaited: ['รอมา {n} วัน', 'waiting {n} days', '{n}日待ち'],
-    present: ['นำเสนอ', 'Present', '発表'],
-    slidePrev: ['ก่อนหน้า', 'Previous', '前へ'],
-    slideNext: ['ถัดไป', 'Next', '次へ'],
     dayWaiting: ['ติดปัญหา / รอ', 'Blocked / Waiting', '待ち・問題'],
     dayPlan: ['วันนี้จะทำ', 'Plan For Today', '今日の予定'],
     dayProjects: ['โปรเจกต์', 'Projects', 'プロジェクト'],
@@ -477,7 +437,7 @@
     dayCopy: ['คัดลอกสรุป', 'Copy Summary', 'まとめをコピー'],
     dayCopied: ['คัดลอกแล้ว วางในแชตได้เลย', 'Copied · paste it in a chat', 'コピーしました'],
     dayCopyFailed: ['คัดลอกไม่ได้', 'Couldn’t copy', 'コピーできませんでした'],
-    dayPick: ['เลือกวันที่', 'Pick a date', '日付を選択'],
+    dayPick: ['เลือกวันเอง', 'Pick A Date', '日付を選択'],
     catLabel: ['หมวดหมู่', 'Category', 'カテゴリー'],
     catManage: ['จัดการหมวดหมู่', 'Manage Categories', 'カテゴリーを管理'],
     catSave: ['บันทึกชื่อ', 'Save Name', '名前を保存'],
@@ -1693,7 +1653,7 @@
     else showDay(null);
     // Another day: the projects read a moment ago are good enough
     window.MyTaskTeam.freshProjects(known ? 0 : 60000).catch(error => console.error(error)).then(() => {
-      if (App.view === 'yesterday' && S.daily && S.dailyKey === dayKey()) renderYesterday(true);
+      if (App.view === 'yesterday' && S.daily && S.dailyKey === dayKey()) renderYesterday();
     });
     try {
       const options = S.daySpan ? { span: true } : S.day ? { date: S.day } : {};
@@ -1718,23 +1678,30 @@
     node.innerHTML = html;
   }
 
-  // body: null = still loading (the old lists stay, faded)
-  function showDay(body) {
+  // body: null = still loading (the old lists stay, faded) · projects: cards next to the name
+  function showDay(body, projects) {
     const node = $p('viewYesterday');
     if (!node) return;
     let box = node.querySelector('.c-day-body');
     if (!box) {
-      node.innerHTML = '<div class="c-day-bar"><div class="c-day-top"></div><div class="c-day-when"></div><div class="c-day-tools"></div></div><div class="c-day-body"></div><div class="c-dock c-day-dock" role="group"></div>';
+      node.innerHTML = '<div class="c-day-bar"><div class="c-day-top"></div><div class="c-day-projects"></div><div class="c-day-when"></div><div class="c-day-tools"></div></div><div class="c-day-body"></div><div class="c-dock c-day-dock" role="group"></div>';
       box = node.querySelector('.c-day-body');
     }
     const people = inOffice() ? dayPeople() : [];
     const person = inOffice() ? shownPerson() : null;
+    const face = person || (S.daily && !inOffice() ? dayRows()[0] : null);
     const tools = `<div class="c-day-nav">
-      <button type="button" class="secondary" id="dayCopy">${icon('copy', 14)} ${esc(pt('dayCopy'))}</button>
-      <button type="button" class="primary" id="dayPresent">${icon('play', 13)} ${esc(pt('present'))}</button></div>`;
-    setPart(node.querySelector('.c-day-top'), person
-      ? `<section class="c-page-head"><div class="c-day-head">${avatarHtml(person.email || person.staffId, 48)}<div><h1>${esc(teamName(person))}</h1><p>${esc([person.jobTitle, dayRange()].filter(Boolean).join(' · '))}</p></div></div></section>`
+      <button type="button" class="secondary" id="dayCopy">${icon('copy', 14)} ${esc(pt('dayCopy'))}</button></div>`;
+    setPart(node.querySelector('.c-day-top'), face
+      ? `<section class="c-page-head"><div class="c-day-head">${avatarHtml(face.email || face.staffId, 60)}<div><h1>${esc(teamName(face))}</h1><p>${[face.jobTitle, dayRange()].filter(Boolean).map(text => `<span>${esc(text)}</span>`).join('')}</p></div></div></section>`
       : pageHead(pt('dayTitle'), pt('daySub'), ''));
+    if (body !== null) {
+      const cards = projects || [];
+      const strip = node.querySelector('.c-day-projects');
+      strip.hidden = !cards.length;
+      strip.setAttribute('aria-label', pt('dayProjects'));
+      setPart(strip, cards.length ? `<div class="c-ft-strip">${cards.join('')}</div>` : '');
+    }
     drawDayMenu();
     setPart(node.querySelector('.c-day-tools'), tools);
     node.classList.toggle('has-dock', people.length > 0);
@@ -1749,7 +1716,7 @@
     else if (!box.childElementCount) box.innerHTML = `<p class="muted">${esc(pt('loading'))}</p>`;
   }
 
-  // The list of days: yesterday · 2 days ago · 3 days ago · these 3 days · a date
+  // The list of days: today · yesterday · 2 days ago · 3 days ago · these 3 days · a date
   function dayMenu() {
     const today = S.daily ? S.daily.today : todayDate();
     const b1 = workdayBefore(today);
@@ -1757,6 +1724,7 @@
     const b3 = workdayBefore(b2);
     const on = S.daySpan ? 'span' : S.day || b1;
     const days = [
+      [today, today, 'dayToday', shortDate(today)],
       [b1, 'last', 'dayB1', shortDate(b1)], [b2, b2, 'dayB2', shortDate(b2)], [b3, b3, 'dayB3', shortDate(b3)],
       ['span', 'span', 'daySpan', shortDate(b2) + ' – ' + shortDate(today)]
     ];
@@ -1767,7 +1735,7 @@
     return button + `<div class="c-day-menu" role="group">${days.map(([date, value, key, text]) =>
       `<button type="button" data-day-go="${value}" class="${on === date ? 'is-on' : ''}" aria-pressed="${on === date}">${esc(pt(key))} <small>${esc(text)}</small></button>`).join('')}
       <label class="c-day-pick${shown ? '' : ' is-on'}"><span class="c-day-label">${esc(pt('dayPick'))}${shown ? '' : ` <small>${esc(shortDate(on))}</small>`} ${shown ? icon('calendar', 14) : ''}</span><input type="date" id="dayPick" class="c-day-date"
-        value="${esc(on === 'span' ? '' : on)}" max="${esc(addDaysTo(today, -1))}" min="${esc(addDaysTo(today, -366))}" aria-label="${esc(pt('dayPick'))}"></label></div>`;
+        value="${esc(on === 'span' ? '' : on)}" max="${esc(today)}" min="${esc(addDaysTo(today, -366))}" aria-label="${esc(pt('dayPick'))}"></label></div>`;
   }
 
   function drawDayMenu() {
@@ -1788,7 +1756,18 @@
       .format(new Date(date + 'T00:00:00Z'));
   }
 
+  // Today is shown as it stands now: each task in one box
+  function dayIsToday(data) {
+    return !data.span && data.date === data.today;
+  }
+
   function dayBoxes(data) {
+    if (dayIsToday(data)) return [
+      { key: 'done', title: 'dayDoneNow', color: '#1f7a4a' },
+      { key: 'worked', title: 'dayDoing', color: '#3653d1' },
+      { key: 'waiting', title: 'dayWaiting', color: '#b42318' },
+      { key: 'plan', title: 'dayToStart', color: '#64748b' }
+    ];
     return [
       { key: 'done', title: data.span ? 'dayDone3' : data.latest ? 'dayDone' : 'dayDoneOld', color: '#1f7a4a' },
       { key: 'worked', title: 'dayWorked', color: '#3653d1' },
@@ -1807,7 +1786,7 @@
       if (days > 0) parts.push(ptf('dayWaited', { n: days }));
     }
     if (key === 'worked') {
-      if (row.worked) parts.push(pt(S.daily.span ? 'dayDid3' : S.daily.latest ? 'dayDid' : 'dayDidOld'));
+      if (row.worked) parts.push(pt(S.daily.span ? 'dayDid3' : dayIsToday(S.daily) ? 'dayDidNow' : S.daily.latest ? 'dayDid' : 'dayDidOld'));
       else if (row.task.ID_Status === STATUS.NOT_START) parts.push(pt('dayNotStarted'));
     }
     if (row.subs && key !== 'done') parts.push(ptf('daySubs', { d: row.subs.done, n: row.subs.total }));
@@ -1848,12 +1827,12 @@
   function dockHtml(people, current, attr) {
     return people.map((person, index) => {
       const stuck = person.waiting.length > 0;
-      return `<button type="button" ${attr}="${attr === 'data-slide' ? index : esc(person.staffId)}" aria-current="${index === current}" title="${esc(teamName(person) + (stuck ? ' · ' + pt('dayStuck') : ''))}">${stuck ? '<i aria-hidden="true"></i>' : ''}${avatarHtml(person.email || person.staffId, 48)}<span>${esc(teamName(person))}</span></button>`;
+      return `<button type="button" ${attr}="${esc(person.staffId)}" aria-current="${index === current}" title="${esc(teamName(person) + (stuck ? ' · ' + pt('dayStuck') : ''))}">${stuck ? '<i aria-hidden="true"></i>' : ''}${avatarHtml(person.email || person.staffId, 48)}<span>${esc(teamName(person))}</span></button>`;
     }).join('');
   }
 
-  // Who is presented: everyone, or only the user (staff, or "Me" is on)
-  function slideRows() {
+  // Whose day is shown: everyone, or only the user (staff, or "Me" is on)
+  function dayRows() {
     if (Array.isArray(S.daily.people)) return dayPeople();
     const user = App.user || {};
     const info = personInfo(user.email || user.staffId);
@@ -1903,71 +1882,6 @@
     return text ? `<span class="c-day-problem">${esc(text)}</span>` : '';
   }
 
-  // ---------- presenting ----------
-  function shownInSlides() {
-    const person = inOffice() ? shownPerson() : null;
-    return slideRows().find(row => person && row.staffId === person.staffId);
-  }
-
-  function openSlides() {
-    let box = $p('daySlide');
-    if (!box) {
-      box = document.createElement('dialog');
-      box.id = 'daySlide';
-      box.className = 'c-slide';
-      box.addEventListener('close', () => {
-        box.innerHTML = '';
-        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
-      });
-      box.addEventListener('keydown', event => {
-        if (['ArrowRight', 'PageDown'].includes(event.key)) { event.preventDefault(); goSlide(S.slide + 1); }
-        if (['ArrowLeft', 'PageUp'].includes(event.key)) { event.preventDefault(); goSlide(S.slide - 1); }
-      });
-      document.body.appendChild(box);
-    }
-    if (!S.daily || !slideRows().length) { notify(pt('dayNone')); return; }
-    S.slide = Math.max(0, slideRows().findIndex(row => row.staffId === (shownInSlides() || {}).staffId));
-    renderSlide();
-    if (!box.open) box.showModal();
-    // The whole screen where the browser allows it; otherwise the whole window
-    if (box.requestFullscreen) box.requestFullscreen().catch(() => {});
-  }
-
-  function goSlide(index) {
-    const last = slideRows().length - 1;
-    const next = Math.max(0, Math.min(last, index));
-    if (next === S.slide) return;
-    S.slide = next;
-    renderSlide();
-    // The page behind shows the same person
-    if (inOffice()) { S.dayPerson = slideRows()[next].staffId; renderYesterday(true); }
-  }
-
-  function renderSlide() {
-    const box = $p('daySlide');
-    const rows = slideRows();
-    if (!box) return;
-    if (!rows.length) { if (box.open) box.close(); return; }
-    S.slide = Math.min(S.slide || 0, rows.length - 1);
-    const person = rows[S.slide];
-    box.innerHTML = `<div class="c-slide-in">
-      <div class="c-slide-top">${avatarHtml(person.email || person.staffId, 72)}<div><h1>${esc(teamName(person))}</h1><p>${esc(person.jobTitle)}</p></div>
-        <div class="c-slide-date">${esc(dayRange())}</div></div>
-      <div class="c-slide-grid">${dayBoxes(S.daily).map(part => `<section style="--g:${part.color}"><h2><i class="c-pt-dot"></i>${esc(pt(part.title))} <small>${person[part.key].length}</small></h2>
-        ${dayListHtml(person[part.key], part.key, item => {
-          const line = dayLineHtml(item, part.key);
-          return `<li><b>${esc(localizedName(item.task, 'Task_Name'))}</b>${line ? `<small>${line}</small>` : ''}${dayProblemHtml(item, part.key)}${window.MyTaskPhotos.strip(item.photos, true)}</li>`;
-        }, html => `<ul class="c-slide-list">${html}</ul>`) || `<ul class="c-slide-list"><li class="c-pt-empty">${esc(pt('dayNone'))}</li></ul>`}</section>`).join('')}</div>
-      <div class="c-slide-foot">${rows.length < 2 ? '<span style="flex:1"></span>' : `<div class="c-dock" role="group" aria-label="${esc(pt('dayWho'))}">${dockHtml(rows, S.slide, 'data-slide')}</div>`}
-        <div class="c-slide-nav">${rows.length < 2 ? '' : `<span>${S.slide + 1} / ${rows.length}</span>
-          <button type="button" class="secondary" data-slide="${S.slide - 1}" ${S.slide ? '' : 'disabled'}>◀ ${esc(pt('slidePrev'))}</button>
-          <button type="button" class="primary" data-slide="${S.slide + 1}" ${S.slide < rows.length - 1 ? '' : 'disabled'}>${esc(pt('slideNext'))} ▶</button>`}
-          <button type="button" class="secondary" data-slide-close>✕ ${esc(pt('tplClose'))}</button></div></div></div>`;
-    const on = box.querySelector('.c-dock [aria-current="true"]');
-    if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    if (box.open) { box.tabIndex = -1; box.focus(); }
-  }
-
   // The projects of the tasks shown: progress now, and what was done in each of them
   function dayProjects(data) {
     const found = {};
@@ -1979,7 +1893,8 @@
       (found[id][box.key] = found[id][box.key] || []).push(item);
     }));
     const n = (id, key) => (found[id][key] || []).length;
-    const words = { done: 'dayPjDone', worked: 'dayPjWorked', waiting: 'dayPjWaiting', plan: 'dayPjPlan' };
+    const now = dayIsToday(S.daily);
+    const words = { done: 'dayPjDone', worked: now ? 'dayPjDoing' : 'dayPjWorked', waiting: 'dayPjWaiting', plan: now ? 'dayPjToStart' : 'dayPjPlan' };
     return Object.keys(found)
       .sort((a, b) => n(b, 'done') - n(a, 'done') || n(b, 'worked') - n(a, 'worked') || a.localeCompare(b))
       .map(id => window.MyTaskTeam.card(id, `<span class="c-day-pj">${boxes.filter(box => n(id, box.key)).map(box =>
@@ -1987,29 +1902,20 @@
       .filter(Boolean);
   }
 
-  // behind: called by the presentation, which is drawn already
-  function renderYesterday(behind) {
+  function renderYesterday() {
     const data = inOffice() ? shownPerson() : S.daily;
     if (!data) { showDay(`<p class="muted">${esc(pt('dayNobody'))}</p>`); return; }
     const boxes = dayBoxes(S.daily);
     const projects = dayProjects(data);
     const row = (item, key) => {
-      const time = key === 'done' && item.doneAt ? ptf('dayDoneAt', { t: item.doneAt })
-        : key === 'worked' && item.at && !S.daily.span ? ptf('dayAt', { t: item.at }) : '';
-      const meta = dayMeta(item, key).concat(time || []).join(' · ');
-      const tag = dayTag(item, key);
-      return `<button type="button" class="c-day-row" data-open-task="${esc(item.task.ID_Task)}">
-        <span><b>${esc(localizedName(item.task, 'Task_Name'))}</b>${meta ? `<small>${esc(meta)}</small>` : ''}${dayProblemHtml(item, key)}${window.MyTaskPhotos.strip(item.photos)}</span>
-        ${tag ? `<span class="c-day-tag ${tag.kind}">${esc(tag.text)}</span>` : ''}</button>`;
+      const line = dayLineHtml(item, key);
+      return `<button type="button" class="c-day-row" data-open-task="${esc(item.task.ID_Task)}"><b>${esc(localizedName(item.task, 'Task_Name'))}</b>${line ? `<small>${line}</small>` : ''}${dayProblemHtml(item, key)}${window.MyTaskPhotos.strip(item.photos)}</button>`;
     };
+    // Four boxes; the projects are next to the name
     showDay(
-      `<div class="c-day-tiles">${boxes.map(box =>
-        `<div class="c-day-tile" style="--g:${box.color}"><span>${esc(pt(box.title))}</span><b>${data[box.key].length}</b></div>`).join('')}</div>
-      ${projects.length ? `<section class="c-day-projects"><h2>${esc(pt('dayProjects'))} <small>${projects.length}</small></h2><div class="c-ft-strip">${projects.join('')}</div></section>` : ''}
-      <div class="c-day-grid">${boxes.map(box => `
+      `<div class="c-day-grid">${boxes.map(box => `
         <section class="c-day-box" style="--g:${box.color}"><h2><i></i>${esc(pt(box.title))} <small>${data[box.key].length}</small></h2>
-          ${dayListHtml(data[box.key], box.key, item => row(item, box.key), html => html) || `<p class="c-day-none">${esc(pt('dayNone'))}</p>`}</section>`).join('')}</div>`);
-    if (!behind && $p('daySlide') && $p('daySlide').open) renderSlide();
+          ${dayListHtml(data[box.key], box.key, item => row(item, box.key), html => html) || `<p class="c-day-none">${esc(pt('dayNone'))}</p>`}</section>`).join('')}</div>`, projects);
   }
 
   // Copies what is on the page: one person
@@ -2148,10 +2054,6 @@
     const dayGo = target.closest('[data-day-go]');
     if (dayGo) { goDay(dayGo.dataset.dayGo); return; }
     if (target.closest('#dayCopy')) { if (!S.dayBusy) copyDay(); return; }
-    if (target.closest('#dayPresent')) { if (!S.dayBusy) openSlides(); return; }
-    const slide = target.closest('[data-slide]');
-    if (slide) { goSlide(Number(slide.dataset.slide)); return; }
-    if (target.closest('[data-slide-close]')) { $p('daySlide').close(); return; }
     const dayPerson = target.closest('[data-day-person]');
     if (dayPerson) {
       S.dayPerson = dayPerson.dataset.dayPerson;

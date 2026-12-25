@@ -333,6 +333,31 @@
 .c-tip:hover .c-tip-pop, .c-tip:focus-visible .c-tip-pop, .c-tip.is-open .c-tip-pop { display: block; }
 .c-create #ctTaskName { border: 2px solid var(--primary); box-shadow: 0 0 0 4px #e5e5ea; font-weight: 600; }
 .c-create textarea { min-height: 70px; }
+/* New task: fields side by side */
+.c-ct-row { display: flex; flex-wrap: wrap; }
+.c-ct-row > .mt-field { flex: 1 1 0; min-width: 0; }
+.c-ct-row > .c-ct-name { flex-grow: 1.6; }
+.c-ct-row > .c-ct-project { flex-grow: 1.9; }
+#createTaskDialog.c-create form { padding-top: 16px; }
+#createTaskDialog .mt-field { margin-bottom: 10px; }
+#createTaskDialog .mt-field > label { margin-bottom: 5px; }
+#createTaskDialog .mt-grid { gap: 0 18px; }
+#createTaskDialog #ctTaskDetail { display: block; min-height: 58px; height: 58px; }
+#createTaskDialog .mt-field :is(.c-fake-select, select, input[type="date"], #ctTaskName) { height: 42px; min-height: 0; }
+#createTaskDialog .c-watchers { min-height: 42px; flex-wrap: wrap; }
+.c-ct-row { gap: 0 18px; }
+.c-ct-date { display: flex; gap: 8px; }
+.c-ct-date > select { flex: 0 0 44%; min-width: 0; }
+.c-ct-date > .c-ymd, .c-ct-date > input { flex: 1; min-width: 0; }
+.c-ct-wide { grid-column: 1 / -1; }
+.mt-dialog .c-ct-row select, .mt-dialog .c-ct-wide select, .mt-dialog .c-ct-date select {
+  appearance: none; padding-right: 36px; font-size: 13px; font-weight: 600; cursor: pointer;
+  background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;
+}
+@media (max-width: 760px) {
+  .c-ct-row > .mt-field { flex-basis: 40%; }
+  .c-ct-row > .c-ct-name, .c-ct-row > .c-ct-project { flex-basis: 100%; }
+}
 .c-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .mt-dialog .c-quick button { padding: 4px 12px; border-radius: 999px; font-size: 12px; }
 .c-create .c-create-foot {
@@ -877,7 +902,10 @@
         <div class="c-help" id="ctTemplateHelp"></div>
       </div>
 
-      <div class="mt-field">
+      <!-- One row: name, person in charge, people related -->
+      <div class="c-ct-row c-ct-top">
+
+      <div class="mt-field c-ct-name">
         <label for="ctTaskName">
           <span data-mt="nameLabel">ชื่องาน</span><span class="c-req">*</span>
         <button type="button" class="c-tip" data-tip aria-label="พิมพ์ได้ทุกภาษา ระบบแปลชื่องานให้อัตโนมัติ" data-mt-aria="helpName"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpName">พิมพ์ได้ทุกภาษา ระบบแปลชื่องานให้อัตโนมัติ</span></button></label>
@@ -886,27 +914,6 @@
           <span id="ctNameCount" class="c-count">0/300</span>
         </div>
       </div>
-
-      <div class="mt-field">
-        <label for="ctTaskDetail"><span data-mt="detail">รายละเอียด</span><button type="button" class="c-tip" data-tip aria-label="ไม่บังคับ · แปลอัตโนมัติเหมือนชื่องาน" data-mt-aria="helpDetail"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpDetail">ไม่บังคับ · แปลอัตโนมัติเหมือนชื่องาน</span></button></label>
-        <textarea id="ctTaskDetail" maxlength="10000"></textarea>
-      </div>
-
-      <div class="mt-field">
-        <label><span data-mt="project">โปรเจกต์</span><span class="c-req">*</span><button type="button" class="c-tip" data-tip aria-label="ต้องเลือกทุกงาน · งานที่ไม่ใช่ของโปรเจกต์ไหน ให้เลือก “ไม่อยู่ในโปรเจกต์” · พิมพ์ค้นหาได้" data-mt-aria="helpProject"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpProject">ต้องเลือกทุกงาน · งานที่ไม่ใช่ของโปรเจกต์ไหน ให้เลือก “ไม่อยู่ในโปรเจกต์” · พิมพ์ค้นหาได้</span></button></label>
-        <button type="button" class="c-fake-select c-person-btn" id="ctProjectBtn" aria-haspopup="listbox">
-          <span id="ctProjectName" class="c-pick-name">เลือกโปรเจกต์</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
-      </div>
-
-      <!-- Headings of the chosen project (SQL 026): HeadUI.html -->
-      <div class="mt-field" id="ctHeadingField" hidden>
-        <label></label>
-        <div id="ctHeadings" class="c-hd-chips"></div>
-      </div>
-
-      <div class="mt-grid c-create-grid">
 
         <div class="mt-field">
           <label for="ctAssigneeBtn"><span data-mt="assignee">ผู้รับผิดชอบ</span><button type="button" class="c-tip" data-tip aria-label="ค่าเริ่มต้น: คุณ · เลือกได้ 1 คน" data-mt-aria="helpAssignee"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpAssignee">ค่าเริ่มต้น: คุณ · เลือกได้ 1 คน</span></button></label>
@@ -922,62 +929,69 @@
           <div class="c-watchers" id="ctWatchers"></div>
         </div>
 
+      </div>
+
+      <div class="mt-field">
+        <label for="ctTaskDetail"><span data-mt="detail">รายละเอียด</span><button type="button" class="c-tip" data-tip aria-label="ไม่บังคับ · แปลอัตโนมัติเหมือนชื่องาน" data-mt-aria="helpDetail"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpDetail">ไม่บังคับ · แปลอัตโนมัติเหมือนชื่องาน</span></button></label>
+        <textarea id="ctTaskDetail" maxlength="10000"></textarea>
+      </div>
+
+      <!-- One row: project, then the dropdowns status, priority, standard time -->
+      <div class="c-ct-row">
+
+      <div class="mt-field c-ct-project">
+        <label><span data-mt="project">โปรเจกต์</span><span class="c-req">*</span><button type="button" class="c-tip" data-tip aria-label="ต้องเลือกทุกงาน · งานที่ไม่ใช่ของโปรเจกต์ไหน ให้เลือก “ไม่อยู่ในโปรเจกต์” · พิมพ์ค้นหาได้" data-mt-aria="helpProject"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpProject">ต้องเลือกทุกงาน · งานที่ไม่ใช่ของโปรเจกต์ไหน ให้เลือก “ไม่อยู่ในโปรเจกต์” · พิมพ์ค้นหาได้</span></button></label>
+        <button type="button" class="c-fake-select c-person-btn" id="ctProjectBtn" aria-haspopup="listbox">
+          <span id="ctProjectName" class="c-pick-name">เลือกโปรเจกต์</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+      </div>
+
         <div class="mt-field" id="ctStatusField">
-          <label id="ctStatusLabel"><span data-mt="status">สถานะ</span><button type="button" class="c-tip" data-tip aria-label="ค่าเริ่มต้น: กำลังทำ · “รอ” ต้องระบุเหตุผล" data-mt-aria="helpStatus"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpStatus">ค่าเริ่มต้น: กำลังทำ · “รอ” ต้องระบุเหตุผล</span></button></label>
-          <div class="c-seg" id="ctStatusTiles" role="radiogroup" aria-labelledby="ctStatusLabel">
-            <button type="button" role="radio" data-status-tile="S01" data-mt="S01">ยังไม่เริ่ม</button>
-            <button type="button" role="radio" data-status-tile="S02" data-mt="S02">กำลังทำ</button>
-            <button type="button" role="radio" data-status-tile="S05" data-mt="S05">รอ</button>
-          </div>
+          <label for="ctStatus"><span data-mt="status">สถานะ</span><button type="button" class="c-tip" data-tip aria-label="ค่าเริ่มต้น: กำลังทำ · “รอ” ต้องระบุเหตุผล" data-mt-aria="helpStatus"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpStatus">ค่าเริ่มต้น: กำลังทำ · “รอ” ต้องระบุเหตุผล</span></button></label>
+          <select id="ctStatus"></select>
         </div>
 
         <div class="mt-field">
-          <label id="ctPriorityLabel"><span data-mt="priority">ความสำคัญ</span><button type="button" class="c-tip" data-tip aria-label="เลือก สูง ปานกลาง หรือ ต่ำ" data-mt-aria="helpPriority"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpPriority">เลือก สูง ปานกลาง หรือ ต่ำ</span></button></label>
-          <div class="c-seg" id="ctPriorityTiles" role="radiogroup" aria-labelledby="ctPriorityLabel">
-            <button type="button" role="radio" data-priority-tile="P01" data-mt="P01">สูง</button>
-            <button type="button" role="radio" data-priority-tile="P02" data-mt="P02">ปานกลาง</button>
-            <button type="button" role="radio" data-priority-tile="P03" data-mt="P03">ต่ำ</button>
-          </div>
-          <select id="ctPriority" hidden></select>
+          <label for="ctPriority"><span data-mt="priority">ความสำคัญ</span><button type="button" class="c-tip" data-tip aria-label="เลือก สูง ปานกลาง หรือ ต่ำ" data-mt-aria="helpPriority"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpPriority">เลือก สูง ปานกลาง หรือ ต่ำ</span></button></label>
+          <select id="ctPriority"></select>
         </div>
+
+        <!-- Design C: standard time (TD_Task.Std_Minutes) -->
+        <div class="mt-field" id="ctStandardField">
+          <label for="ctStandard"><span data-mt="standardTime">ใช้เวลาประมาณ</span><button type="button" class="c-tip" data-tip aria-label="มาจากเทมเพลตได้ · ใช้เทียบกับเวลาที่ใช้จริง (1 วัน = 8 ชั่วโมง)" data-mt-aria="helpStandard"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpStandard">มาจากเทมเพลตได้ · ใช้เทียบกับเวลาที่ใช้จริง (1 วัน = 8 ชั่วโมง)</span></button></label>
+          <select id="ctStandard"></select>
+        </div>
+
+      </div>
+
+      <!-- Headings of the chosen project (SQL 026): HeadUI.html -->
+      <div class="mt-field" id="ctHeadingField" hidden>
+        <label></label>
+        <div id="ctHeadings" class="c-hd-chips"></div>
+      </div>
+
+      <div class="mt-grid c-create-grid">
 
         <div class="mt-field">
           <label for="ctStartDate"><span data-mt="startDate">วันที่เริ่ม</span><button type="button" class="c-tip" data-tip aria-label="ค่าเริ่มต้น: วันนี้ · ลบออกให้ว่างได้" data-mt-aria="helpStart"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpStart">ค่าเริ่มต้น: วันนี้ · ลบออกให้ว่างได้</span></button></label>
-          <input id="ctStartDate" type="date">
-          <div class="c-quick" data-quick-for="ctStartDate">
-            <button type="button" data-quick-days="0" data-mt="today">วันนี้</button>
-            <button type="button" data-quick-days="1" data-mt="tomorrow">พรุ่งนี้</button>
-            <button type="button" data-quick-days="7" data-mt="nextWeek">สัปดาห์หน้า</button>
+          <div class="c-ct-date">
+            <select data-date-menu="ctStartDate" data-mt-aria="dateMenu" aria-label="เลือกวัน"></select>
+            <input id="ctStartDate" type="date">
           </div>
         </div>
 
         <div class="mt-field">
           <label for="ctDueDate"><span data-mt="dueDate">กำหนดส่ง</span><button type="button" class="c-tip" data-tip aria-label="ต้องไม่ก่อนวันที่เริ่ม · เลื่อนออกไปนับเป็นการเลื่อน" data-mt-aria="helpDue"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpDue">ต้องไม่ก่อนวันที่เริ่ม · เลื่อนออกไปนับเป็นการเลื่อน</span></button></label>
-          <input id="ctDueDate" type="date">
-          <div class="c-quick" data-quick-for="ctDueDate">
-            <button type="button" data-quick-days="0" data-mt="today">วันนี้</button>
-            <button type="button" data-quick-days="1" data-mt="tomorrow">พรุ่งนี้</button>
-            <button type="button" data-quick-days="7" data-mt="nextWeek">สัปดาห์หน้า</button>
+          <div class="c-ct-date">
+            <select data-date-menu="ctDueDate" data-mt-aria="dateMenu" aria-label="เลือกวัน"></select>
+            <input id="ctDueDate" type="date">
           </div>
         </div>
 
-        <div class="mt-field">
+        <div class="mt-field c-ct-wide">
           <label for="ctCategory" data-mt="category">ประเภทงาน</label>
           <select id="ctCategory"></select>
-        </div>
-
-        <!-- Design C: standard time (TD_Task.Std_Minutes) -->
-        <div class="mt-field" id="ctStandardField">
-          <label id="ctStandardLabel"><span data-mt="standardTime">ใช้เวลาประมาณ</span><button type="button" class="c-tip" data-tip aria-label="มาจากเทมเพลตได้ · ใช้เทียบกับเวลาที่ใช้จริง (1 วัน = 8 ชั่วโมง)" data-mt-aria="helpStandard"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpStandard">มาจากเทมเพลตได้ · ใช้เทียบกับเวลาที่ใช้จริง (1 วัน = 8 ชั่วโมง)</span></button></label>
-          <div class="c-time-tiles" id="ctStandardTiles"
-            role="radiogroup" aria-labelledby="ctStandardLabel">
-            <button type="button" role="radio" data-minutes="15" data-mt="min15">15 นาที</button>
-            <button type="button" role="radio" data-minutes="30" data-mt="min30">30 นาที</button>
-            <button type="button" role="radio" data-minutes="60" data-mt="hour1">1 ชั่วโมง</button>
-            <button type="button" role="radio" data-minutes="240" data-mt="halfDay">ครึ่งวัน</button>
-            <button type="button" role="radio" data-minutes="480" data-mt="day1">1 วัน</button>
-            <button type="button" role="radio" data-minutes="" data-mt="unknownTime">ไม่ทราบ</button>
-          </div>
         </div>
 
       </div>
@@ -1701,6 +1715,9 @@
     helpDue: ['ต้องไม่ก่อนวันที่เริ่ม · เลื่อนออกไปนับเป็นการเลื่อน', 'Can’t be before the start date · moving it later counts as a postponement', '開始日より前は不可・後ろへの変更は延期として数えます'],
     today: ['วันนี้', 'Today', '今日'],
     tomorrow: ['พรุ่งนี้', 'Tomorrow', '明日'],
+    dateMenu: ['เลือกวันแบบเร็ว', 'Quick date', '日付のクイック選択'],
+    noDate: ['ไม่กำหนด', 'No Date', '指定なし'],
+    ownDate: ['เลือกวันเอง', 'Pick A Date', '日付を選択'],
     nextWeek: ['สัปดาห์หน้า', 'Next Week', '来週'],
     required: ['จำเป็น', 'Required', '必須'],
     createButton: ['สร้างงาน', 'Create Task', 'タスクを作成'],
@@ -2112,21 +2129,35 @@
       ).join('');
   }
 
-  function setStandardTiles(minutes) {
+  function setStandardTime(minutes) {
     UI.standardMinutes =
       minutes === null || minutes === undefined || minutes === ''
         ? null
         : Number(minutes);
-    const buttons = el('ctStandardTiles').querySelectorAll('[data-minutes]');
-    let checked = null;
-    buttons.forEach(button => {
-      const value = button.dataset.minutes === '' ? null : Number(button.dataset.minutes);
-      const on = value === UI.standardMinutes;
-      button.setAttribute('aria-checked', String(on));
-      button.tabIndex = -1;
-      if (on) checked = button;
+    el('ctStandard').innerHTML = standardOptionsHtml(UI.standardMinutes);
+  }
+
+  // New task: the dropdown beside a date (today, tomorrow, next week) and the date follow each other
+  const DATE_MENU = [['0', 'today'], ['1', 'tomorrow'], ['7', 'nextWeek'], ['own', 'ownDate'], ['', 'noDate']];
+
+  function syncDateMenus() {
+    document.querySelectorAll('#createTaskDialog [data-date-menu]').forEach(select => {
+      const date = el(select.dataset.dateMenu).value;
+      const quick = DATE_MENU.find(([days]) => /^\d+$/.test(days) && addDays(todayDate(), Number(days)) === date);
+      const value = !date ? '' : quick ? quick[0] : 'own';
+      select.innerHTML = DATE_MENU.map(([days, key]) =>
+        `<option value="${days}" ${days === value ? 'selected' : ''}>${esc(mt(key))}</option>`).join('');
     });
-    (checked || buttons[0]).tabIndex = 0;
+  }
+
+  function chooseDateMenu(select) {
+    const input = el(select.dataset.dateMenu);
+    if (select.value === 'own') {
+      input.focus();
+      try { input.showPicker(); } catch (error) { /* older browser: the box has the focus */ }
+      return;
+    }
+    input.value = select.value === '' ? '' : addDays(todayDate(), Number(select.value));
   }
 
   function addDays(date, days) {
@@ -2197,11 +2228,11 @@
     el('ctTaskDetail').value = item.taskDetail || '';
     el('ctCategory').value = item.categoryId || 'C03';
     el('ctPriority').value = item.priorityId || 'P02';
-    setChoiceTiles('ctPriorityTiles', 'priorityTile', el('ctPriority').value);
     el('ctDueDate').value = item.dueInDays == null
       ? ''
       : addDays(el('ctStartDate').value || todayDate(), item.dueInDays);
-    setStandardTiles(item.standardMinutes);
+    syncDateMenus();
+    setStandardTime(item.standardMinutes);
   }
 
   // Two clicks instead of a confirm() dialog
@@ -2266,8 +2297,6 @@
       button.setAttribute('aria-checked', String(on));
       button.tabIndex = on ? 0 : -1;
     });
-    if (groupId === 'ctStatusTiles') UI.newStatus = value;
-    if (groupId === 'ctPriorityTiles') el('ctPriority').value = value;
     if (groupId === 'pcTypes') PC.typeId = value;
     if (groupId === 'pcPriorityTiles') PC.priorityId = value;
   }
@@ -2326,12 +2355,13 @@
     el('createTaskForm').reset();
     // The start date of a new task is today unless the user changes it
     el('ctStartDate').value = todayDate();
+    syncDateMenus();
 
     el('ctNameCount').textContent = '0/300';
 
     // Design C: standard time + templates
     const subtask = typeof parentId === 'string';
-    setStandardTiles(null);
+    setStandardTime(null);
     el('ctTemplateRow').hidden = true;
     el('ctDeleteTemplate').hidden = true;
     el('ctUseTemplate').hidden = subtask;
@@ -2362,11 +2392,11 @@
     UI.newWatchers = [];
     renderCreatePeople();
 
-    // Design C: status / priority tiles, typed subtasks
+    // Status, typed subtasks
     // A new task starts as In progress, so it is on the Task Today page at once
     // (a subtask always starts as Not started: the field is hidden for it)
-    setChoiceTiles('ctStatusTiles', 'statusTile', 'S02');
-    setChoiceTiles('ctPriorityTiles', 'priorityTile', 'P02');
+    UI.newStatus = 'S02';
+    el('ctStatus').innerHTML = optionsHtml(['S01', 'S02', 'S05'], 'S02');
     UI.newSubtasks = [];
     renderNewSubtasks();
     el('ctStatusField').hidden = subtask;
@@ -5217,24 +5247,11 @@
         closeCreateTask
       );
 
-      // Design C: standard time tiles, templates
-      el('ctStandardTiles').addEventListener('click', event => {
-        const button = event.target.closest('[data-minutes]');
-        if (!button || UI.busy) return;
-        setStandardTiles(button.dataset.minutes);
+      // Dropdowns of the new-task window: standard time, status
+      el('ctStandard').addEventListener('change', event => {
+        UI.standardMinutes = event.target.value === '' ? null : Number(event.target.value);
       });
-
-      el('ctStandardTiles').addEventListener('keydown', event => {
-        const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
-        if (!step || UI.busy) return;
-        const buttons = [...el('ctStandardTiles').querySelectorAll('[data-minutes]')];
-        const index = buttons.indexOf(document.activeElement);
-        if (index < 0) return;
-        event.preventDefault();
-        const next = buttons[(index + step + buttons.length) % buttons.length];
-        setStandardTiles(next.dataset.minutes);
-        next.focus();
-      });
+      el('ctStatus').addEventListener('change', event => { UI.newStatus = event.target.value; });
 
       el('ctUseTemplate').addEventListener('click', () => {
         if (!UI.busy) showTemplatePicker();
@@ -5346,7 +5363,14 @@
         el('ctNameCount').textContent = el('ctTaskName').value.length + '/300';
       });
 
-      document.querySelectorAll('#createTaskDialog [data-quick-for], #createProjectDialog [data-quick-for]').forEach(group => {
+      document.querySelectorAll('#createTaskDialog [data-date-menu]').forEach(select => {
+        select.addEventListener('change', () => chooseDateMenu(select));
+        // Back to the real choice when no other date was picked
+        el(select.dataset.dateMenu).addEventListener('change', syncDateMenus);
+        el(select.dataset.dateMenu).addEventListener('blur', syncDateMenus);
+      });
+
+      document.querySelectorAll('#createProjectDialog [data-quick-for]').forEach(group => {
         group.addEventListener('click', event => {
           const button = event.target.closest('[data-quick-days]');
           if (!button || UI.busy) return;
@@ -5501,9 +5525,7 @@
         finishTime(false);
       });
 
-      // Design C popup: status / priority tiles, typed subtasks
-      bindChoiceTiles('ctStatusTiles', 'statusTile');
-      bindChoiceTiles('ctPriorityTiles', 'priorityTile');
+      // Design C popup: typed subtasks
 
       el('ctSubtaskInput').addEventListener('keydown', event => {
         if (event.key !== 'Enter') return;

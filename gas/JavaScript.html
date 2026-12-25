@@ -302,8 +302,6 @@ const translations = {
   barRest: ['งานที่เหลือ', 'Remaining Tasks', '残りのタスク'],
   progressOff: ['ความคืบหน้ายังไม่แสดง (ยังไม่ได้ติดตั้ง SQL 006)', 'Progress is not shown yet (SQL 006 is not installed)', '進捗はまだ表示されません（SQL 006 未インストール）'],
   viewDetails: ['รายละเอียด', 'Details', '詳細'],
-  statusBreakdown: ['สัดส่วนสถานะ', 'Status Breakdown', 'ステータス内訳'],
-  totalTasksN: ['ทั้งหมด {n} งาน', '{n} Tasks In Total', '全{n}件'],
   doneOf: ['เสร็จ {d}/{t}', 'Done {d}/{t}', '完了 {d}/{t}'],
   lateStart: ['เริ่มช้า', 'Late Start', '着手遅れ'],
   daysLate: ['เกิน {n} วัน', '{n} Days Overdue', '{n}日超過'],
@@ -1273,7 +1271,6 @@ function setArea(area, view, stay) {
     return;
   }
   // Another start: filters start again
-  App.kanbanProject = '';
   App.kanbanLateOnly = false;
   App.kanbanSet = 'now';
   App.todaySet = 'now';
@@ -1295,7 +1292,6 @@ function navigate(view, area) {
     navigate('dashboard');
     App.kanbanLateOnly = true;
     App.kanbanPerson = '';
-    App.kanbanProject = '';
     renderKanban();
     return;
   }
@@ -1982,10 +1978,13 @@ function readSavedTodayView() {
   }
 }
 
+// The board page has two views; the Today page keeps all of KANBAN_VIEWS
+const BOARD_VIEWS = ['board', 'details'];
+
 function readSavedKanbanView() {
   try {
     const value = window.localStorage.getItem('mytask.kanbanView');
-    return KANBAN_VIEWS.includes(value) ? value : 'board';
+    return BOARD_VIEWS.includes(value) ? value : 'board';
   } catch (error) {
     return 'board';
   }
@@ -3175,7 +3174,7 @@ function kanbanColumnTasks(statusId, shown) {
 
 // Are any filters on? (the large column says so)
 function kanbanFiltersOn() {
-  return Boolean(App.kanbanProject || App.kanbanPerson || App.kanbanLateOnly ||
+  return Boolean(App.kanbanPerson || App.kanbanLateOnly ||
     ($('kanbanPriority') && $('kanbanPriority').value) ||
     ($('kanbanSearch') && $('kanbanSearch').value.trim()));
 }
@@ -3292,11 +3291,12 @@ function renderKanban() {
     'kanbanSummary',
     formatNumber(shown.filter(task => statuses.includes(task.ID_Status)).length) +
       ' / ' +
-      formatNumber(mainTasks(App.kanbanTasks).length)
+      formatNumber(visible.length)
   );
 
-  renderKanbanSummary(visible, statuses);
-  renderKanbanAltView(shown.filter(task => statuses.includes(task.ID_Status)), statuses);
+  // Date only, shown next to the page title
+  setText('kanbanDateLine', localeDateLine());
+  renderKanbanAltView(shown.filter(task => statuses.includes(task.ID_Status)));
   loadTaskExtras(App.kanbanTasks);
   if (window.MyTaskTeam) MyTaskTeam.draw(); // one person's board, when it is shown
 
@@ -3315,7 +3315,6 @@ function setScopeChip(kind) {
   // Admin / Owner: from my own board back to the team's
   if (kind === 'team' && !inOffice()) { MyTaskOffice.setMine(false); return; }
   $('kanbanScope').value = scopeChipValue(kind);
-  App.kanbanProject = '';
   App.kanbanPerson = '';
   loadKanban();
   renderKanbanChips();
@@ -3332,8 +3331,13 @@ function kanbanSet() {
 }
 
 // The task belongs to the chosen side (current / former staff); always true for Staff
+// "Related": tasks where I am only a watcher. They are not split, and not counted, by staff
+function kanbanRelated() {
+  return $('kanbanScope').value === 'related';
+}
+
 function inKanbanSet(task) {
-  return !inOffice() || isFormerStaffTask(task) === (kanbanSet() === 'old');
+  return !inOffice() || kanbanRelated() || isFormerStaffTask(task) === (kanbanSet() === 'old');
 }
 
 function kanbanFilteredTasks() {
@@ -3342,7 +3346,6 @@ function kanbanFilteredTasks() {
     if (isSubtask(task)) return false;
     if (!taskMatchesSearch(task, search)) return false;
     if (!inKanbanSet(task)) return false;
-    if (App.kanbanProject && textValue(task.ID_Project) !== App.kanbanProject) return false;
     if (App.kanbanLateOnly && !kanbanIsLate(task)) return false;
     if (App.kanbanPerson && !textValue(task.Person_In_Charge).split(',').map(personKey).includes(personKey(App.kanbanPerson))) return false;
     return true;
@@ -3352,7 +3355,10 @@ function kanbanFilteredTasks() {
 // Switch current staff / former staff (Admin / Owner, only when former staff have open tasks here)
 function renderKanbanWhoSet() {
   const box = $('kanbanWhoSet');
-  const main = inOffice() ? mainTasks(App.kanbanTasks) : [];
+  // Only tasks that are in a column of this page, each once, under its person in charge
+  const statuses = visibleKanbanStatuses();
+  const main = inOffice() && !kanbanRelated()
+    ? mainTasks(App.kanbanTasks).filter(task => statuses.includes(task.ID_Status)) : [];
   const former = main.filter(isFormerStaffTask);
   if (!former.length) App.kanbanSet = 'now';
   const open = list => list.filter(task => OPEN_STATUS.includes(task.ID_Status)).length;
@@ -3364,34 +3370,6 @@ function renderKanbanWhoSet() {
   box.innerHTML = show ? `
     <button type="button" data-kanban-set="now" class="${old ? '' : 'active'}" aria-pressed="${!old}">${escapeHtml(t('whoNow'))} <span class="c-group-count">${open(main) - formerOpen}</span></button>
     <button type="button" data-kanban-set="old" class="${old ? 'active' : ''}" aria-pressed="${old}" title="${escapeHtml(t('whoOldTitle'))}">${escapeHtml(t('whoOld'))} <span class="c-group-count">${formerOpen}</span></button>` : '';
-}
-
-// The project filter of the board shows names, also of closed projects.
-// Read once; again only when the board has a project that was not asked for yet.
-const projectNames = { rows: {}, asked: new Set(), busy: false };
-
-function projectFilterName(id) {
-  const project = (App.projects || []).find(item => item.ID_Project === id) || projectNames.rows[id];
-  if (project) return localizedName(project, 'Project_Name') || id;
-  if (App.projectTrash && App.projectTrash.has(id)) return t('projectTrash') + ' · ' + id;
-  return projectNames.busy ? t('loading') : id;
-}
-
-async function loadProjectNames(ids) {
-  if (projectNames.busy || !App.user || ids.every(id => projectNames.rows[id] || projectNames.asked.has(id))) return;
-  projectNames.busy = true;
-  try {
-    for (let page = 1, pages = 1; page <= pages && page <= 20; page++) {
-      const result = requireSuccess(await callServer('getMyTaskProjectList', { scope: 'accessible', search: '', status: '', page, pageSize: 100 }));
-      (result.projects || []).forEach(project => { projectNames.rows[project.ID_Project] = project; });
-      pages = Number(result.totalPages) || 1;
-    }
-  } catch (error) {
-    console.error(error);
-  }
-  ids.forEach(id => projectNames.asked.add(id));
-  projectNames.busy = false;
-  renderKanbanChips();
 }
 
 function renderKanbanChips() {
@@ -3415,20 +3393,6 @@ function renderKanbanChips() {
   setText('kanbanCancelledCount',
     '(' + mainTasks(App.kanbanTasks).filter(task => task.ID_Status === STATUS.CANCEL).length + ')');
 
-  // Projects found on the loaded tasks (name when the project list knows it)
-  const select = $('kanbanProject');
-  const ids = Array.from(new Set(
-    App.kanbanTasks.map(task => textValue(task.ID_Project)).filter(Boolean)
-  )).sort();
-  if (App.kanbanProject && !ids.includes(App.kanbanProject)) ids.push(App.kanbanProject);
-  const names = {};
-  ids.forEach(id => { names[id] = projectFilterName(id); });
-  ids.sort((a, b) => names[a].localeCompare(names[b]));
-  loadProjectNames(ids);
-  select.innerHTML = `<option value="">${escapeHtml(t('projects'))}</option>` +
-    ids.map(id => `<option value="${escapeHtml(id)}">${escapeHtml(names[id] || id)}</option>`).join('');
-  select.value = App.kanbanProject || '';
-  select.closest('.c-chip-select').classList.toggle('is-on', Boolean(App.kanbanProject));
 }
 
 
@@ -3666,83 +3630,6 @@ function renderKanbanCard(task, inBoard) {
 
 
 // ==========================================
-// 15b. DESIGN C — SUMMARY STRIP
-// ==========================================
-
-function renderKanbanSummary(visible, statuses) {
-
-  const node = $('kanbanSummaryStrip');
-
-  if (!node) return;
-
-  // Date only, shown next to the page title
-  setText('kanbanDateLine', localeDateLine());
-
-  const counts = statuses
-    .map(id => ({ id, n: visible.filter(task => task.ID_Status === id).length }))
-    .filter(row => row.n > 0 || ['S01', 'S02', 'S05', 'S04'].includes(row.id));
-
-  const bar = visible.length
-    ? counts.filter(row => row.n).map(row =>
-        `<span style="flex:${row.n};background:${STATUS_COLOR[row.id]}" title="${escapeHtml(t(row.id))} ${row.n}">${row.n}</span>`
-      ).join('')
-    : '<span style="flex:1;background:#e3e8f2"></span>';
-
-  const legend = counts.map(row =>
-    `<span><i style="background:${STATUS_COLOR[row.id]}"></i>${escapeHtml(t(row.id))} <b>${row.n}</b></span>`
-  ).join('');
-
-  // People: the four with the most tasks on the board
-  const people = Object.create(null);
-  visible.forEach(task => {
-    const key = personKey(task.Person_In_Charge);
-    if (!people[key]) people[key] = { value: task.Person_In_Charge, total: 0, done: 0 };
-    people[key].total++;
-    if (task.ID_Status === STATUS.COMPLETED) people[key].done++;
-  });
-  const top = Object.keys(people)
-    .sort((a, b) => people[b].total - people[a].total || a.localeCompare(b))
-    .slice(0, 4)
-    .map(key => {
-      const row = people[key];
-      return `
-        <div class="c-person">
-          <span class="c-person-ring">
-            ${ringSvg(row.done * 100 / row.total, 56, 5, '#4765e8', '')}
-            <span class="c-person-avatar">${avatarHtml(row.value, 38)}</span>
-          </span>
-          <strong>${escapeHtml(personName(row.value))}</strong>
-          <small>${escapeHtml(tf('doneOf', { d: row.done, t: row.total }))}</small>
-        </div>
-      `;
-    }).join('');
-
-  const over = visible.filter(task => taskState(task).kind === 'over').length;
-  const late = visible.filter(task => taskState(task).kind === 'late').length;
-  
-
-  node.innerHTML = `
-    <div class="c-summary-status">
-      <div class="c-summary-title">
-        <strong>${escapeHtml(t('statusBreakdown'))}</strong>
-        <span>${escapeHtml(tf('totalTasksN', { n: visible.length }))}</span>
-      </div>
-      <div class="c-stackbar">${bar}</div>
-      <div class="c-legend">${legend}</div>
-    </div>
-    ${top && !todayLite() ? `<div class="c-summary-sep"></div><div class="c-people">${top}</div>` : ''}
-    <div class="c-summary-sep"></div>
-    <div class="c-alerts">
-      <div class="c-alert c-alert-over"><b>${over}</b><span>${escapeHtml(t('overdue'))}</span></div>
-      <div class="c-alert c-alert-late"><b>${late}</b><span>${escapeHtml(t('lateStart'))}</span></div>
-      ${todayLite() ? '' : `<div class="c-alert c-alert-ai" title="${escapeHtml(t('aiNotReady'))}"><b>–</b><span>${escapeHtml(t('suggestion'))}</span></div>`}
-    </div>
-  `;
-
-}
-
-
-// ==========================================
 // 15c. DESIGN C — CARDS / LIST / DETAILS VIEWS
 // ==========================================
 
@@ -3759,7 +3646,7 @@ function setTodayView(view) {
 
 function setKanbanView(view) {
 
-  if (!KANBAN_VIEWS.includes(view)) return;
+  if (!BOARD_VIEWS.includes(view)) return;
 
   App.kanbanView = view;
 
@@ -3773,7 +3660,7 @@ function setKanbanView(view) {
 
 }
 
-function renderKanbanAltView(visible, statuses) {
+function renderKanbanAltView(visible) {
 
   const view = App.kanbanView;
   const board = $('kanbanBoard');
@@ -3793,31 +3680,7 @@ function renderKanbanAltView(visible, statuses) {
     return;
   }
 
-  if (view === 'details') {
-    alt.innerHTML = renderKanbanDetails(visible);
-    return;
-  }
-
-  alt.innerHTML = statuses.map(statusId => {
-    let tasks = visible.filter(task => task.ID_Status === statusId);
-    if (statusId === STATUS.COMPLETED) tasks = kanbanDoneOrder(tasks);
-    if (KANBAN_ALERT_FIRST.includes(statusId)) tasks = kanbanAlertOrder(tasks);
-    if (!tasks.length && [STATUS.PENDING, STATUS.CANCEL].includes(statusId)) return '';
-    const body = !tasks.length
-      ? emptyState()
-      : view === 'cards'
-        ? `<div class="c-cards-grid">${tasks.map(task => renderKanbanCard(task, false)).join('')}</div>`
-        : `<div class="c-list">${tasks.map(renderKanbanListRow).join('')}</div>`;
-    return `
-      <section class="c-group" style="--g:${STATUS_COLOR[statusId]}">
-        <h3 class="c-group-head">
-          <span class="c-dot"></span>${escapeHtml(t(statusId))}
-          <span class="c-group-count">${tasks.length}</span>
-        </h3>
-        ${body}
-      </section>
-    `;
-  }).join('');
+  alt.innerHTML = renderKanbanDetails(visible);
 
 }
 
@@ -4773,11 +4636,6 @@ function bindEvents() {
 
   $('kanbanLateChip').addEventListener('click', () => {
     App.kanbanLateOnly = !App.kanbanLateOnly;
-    renderKanban();
-  });
-
-  $('kanbanProject').addEventListener('change', event => {
-    App.kanbanProject = event.target.value;
     renderKanban();
   });
 

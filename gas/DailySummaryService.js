@@ -4,7 +4,7 @@
  *   getMyTaskDailySummary      every account: own tasks only
  *   getMyTaskTeamDailySummary  Admin / Owner: every active staff member
  *
- * getMyTaskDailySummary({ date: 'yyyy-MM-dd' })   no date = the last working day
+ * getMyTaskDailySummary({ date: 'yyyy-MM-dd' })   no date = the last working day · today is allowed too
  *   date      the day shown · latest: it is the last working day (or after it)
  *   prev/next the working day before / after it (next '' when there is none yet)
  *   done      my tasks finished that day (and still done)
@@ -104,7 +104,7 @@ function myTaskDailyDay_(options) {
   const last = myTaskDailyWorkday_(today, -1);
   const date = String((options && options.date) || '').trim() || last;
 
-  if (!myTaskOverviewIsDate_(date) || date >= today ||
+  if (!myTaskOverviewIsDate_(date) || date > today ||
       date < myTaskOverviewAddDays_(today, -MYTASK_DAILY_MAX_BACK_)) {
     return null;
   }
@@ -220,6 +220,7 @@ function myTaskDailyPerson_(day, data, person) {
   const rows = data.rows;
   const date = day.date;
   const latest = day.latest;
+  const isToday = date === day.today && !day.span;
 
   const isMine = function(row) { return Boolean(row) && myTaskMatchesPerson_(row.Person_In_Charge, person); };
   const parentOf = function(row) { return String(row.Parent_Task_ID || '').trim(); };
@@ -297,11 +298,15 @@ function myTaskDailyPerson_(day, data, person) {
 
     if (own.doneThatDay) result.done.push(own);
     else if (latest ? status === 'S05' : Boolean(own.waitAt)) result.waiting.push(own);
+    else if (isToday && status === 'S01') {
+      // Today: a task is in one list only. Not started yet, and it should be (or was changed today)
+      if (own.mine || (start && start <= date) || (due && due <= date)) result.plan.push(own);
+    }
     else if (own.mine ||
-        (latest && status === 'S02' && (!start || start <= date)) ||
+        (latest && status === 'S02' && (isToday || !start || start <= date)) ||
         (latest && open && due && due < day.today)) result.worked.push(own);
 
-    if (latest && (status === 'S02' ||
+    if (latest && !isToday && (status === 'S02' ||
         (status === 'S01' && ((start && start <= day.today) || (due && due <= day.today))))) {
       result.plan.push(own);
     }

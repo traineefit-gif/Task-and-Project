@@ -55,7 +55,11 @@
 
       <div class="brand">
         <span class="brand-mark">✓</span>
-        <span>Task &amp; Project</span>
+        <span class="brand-name">Task &amp; Project</span>
+        <!-- Keeps the menu open, or back to the strip of icons, LookUI.html -->
+        <button type="button" class="c-fold" id="foldButton" aria-pressed="false">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+        </button>
       </div>
 
       <nav>
@@ -67,13 +71,13 @@
             <span class="nav-icon"><svg class="c-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
             <span data-i18n="todayTasks">งานวันนี้</span>
           </button>
-          <button type="button" class="nav-item" data-view="yesterday">
-            <span class="nav-icon"><svg class="c-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
-            <span data-i18n="yesterday">สรุปงานรายวัน</span>
-          </button>
           <button type="button" class="nav-item active" data-view="dashboard">
             <span class="nav-icon"><svg class="c-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v10"/></svg></span>
             <span data-i18n="dashboard">ภาพรวม</span>
+          </button>
+          <button type="button" class="nav-item" data-view="yesterday">
+            <span class="nav-icon"><svg class="c-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
+            <span data-i18n="yesterday">สรุปงานรายวัน</span>
           </button>
           <!-- Leaders and owners: everyone's tasks today (was the "Team" switch on the Today page) -->
           <button type="button" class="nav-item" data-view="team" hidden>
@@ -193,6 +197,19 @@
             <!-- Admin / Owner: tasks of current staff / of former staff (only when there are some) -->
             <div id="kanbanWhoSet" class="c-viewswitch c-today-who-set" role="group" hidden></div>
           </div>
+          <!-- Search of the board: beside the title -->
+          <label class="c-search c-head-search">
+            <svg class="c-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input
+              id="kanbanSearch"
+              form="kanbanFilterForm"
+              type="search"
+              data-placeholder="searchTasks"
+              placeholder="ค้นหางาน…"
+            >
+            <!-- Cards shown / all (was on its own line under the search box) -->
+            <span id="kanbanSummary" class="c-search-count">—</span>
+          </label>
           <div class="c-hero-actions">
             <button type="button" id="useTemplateButton" class="secondary" disabled>
               <svg class="c-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
@@ -217,9 +234,6 @@
           </div>
         </section>
 
-
-        <!-- DESIGN C: summary strip (status breakdown · people · alerts) -->
-        <section id="kanbanSummaryStrip" class="c-summary" aria-live="polite"></section>
 
         <!-- DESIGN C: the old dashboard blocks below are hidden, not removed -->
         <div class="c-legacy-dashboard" hidden>
@@ -425,16 +439,19 @@
 
           <div class="kanban-sticky-bar">
 
-          <!-- DESIGN C: chips (Mine · Team · Related · Projects · Late), search -->
+          <!-- DESIGN C: chips (Mine · Team · Related · Priority · Late); the search box is beside the title -->
           <form id="kanbanFilterForm" class="c-filterbar">
 
             <div class="c-chips" role="group" data-i18n-aria="filterLabel" aria-label="ตัวกรอง">
               <button type="button" class="c-chip-btn" data-scope-chip="my" aria-pressed="true" data-i18n="chipMine">ของฉัน</button>
               <button type="button" class="c-chip-btn" data-scope-chip="team" aria-pressed="false" data-i18n="chipTeam">ทีม</button>
               <button type="button" class="c-chip-btn" data-scope-chip="related" aria-pressed="false" data-i18n="chipRelated">ที่เกี่ยวข้อง</button>
-              <label class="c-chip-select">
-                <select id="kanbanProject" data-i18n-aria="projects" aria-label="โปรเจกต์">
-                  <option value="" data-i18n="projects">โปรเจกต์</option>
+              <label class="c-chip-select c-chip-small">
+                <select id="kanbanPriority" data-i18n-aria="priority" aria-label="ความสำคัญ">
+                  <option value="" data-i18n="allPriorities">ทุกความสำคัญ</option>
+                  <option value="P01" data-i18n="P01">สูง</option>
+                  <option value="P02" data-i18n="P02">ปานกลาง</option>
+                  <option value="P03" data-i18n="P03">ต่ำ</option>
                 </select>
               </label>
               <button type="button" class="c-chip-btn" id="kanbanPersonChip" aria-pressed="true" hidden></button>
@@ -443,27 +460,6 @@
               </button>
             </div>
 
-            <label class="c-search">
-              <svg class="c-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-              <input
-                id="kanbanSearch"
-                type="search"
-                data-placeholder="searchTasks"
-                placeholder="ค้นหางาน…"
-              >
-              <!-- Cards shown / all (was on its own line under the search box) -->
-              <span id="kanbanSummary" class="c-search-count">—</span>
-            </label>
-
-            <!-- Priority, refresh and view switcher: on the same line as the search box -->
-            <label class="c-chip-select c-chip-small">
-              <select id="kanbanPriority" data-i18n-aria="priority" aria-label="ความสำคัญ">
-                <option value="" data-i18n="allPriorities">ทุกความสำคัญ</option>
-                <option value="P01" data-i18n="P01">สูง</option>
-                <option value="P02" data-i18n="P02">ปานกลาง</option>
-                <option value="P03" data-i18n="P03">ต่ำ</option>
-              </select>
-            </label>
             <!-- Admin / Owner: how far back the "Done" column goes (less to load) -->
             <label class="c-chip-select c-chip-small" hidden>
               <select id="kanbanDoneRange" data-i18n-aria="doneRangeLabel" aria-label="งานที่เสร็จย้อนหลัง">
@@ -480,12 +476,6 @@
             <div class="c-viewswitch" role="group" data-i18n-aria="viewLabel" aria-label="มุมมอง">
               <button type="button" data-kanban-view="board" data-i18n-title="viewBoard" title="" aria-pressed="true">
                 <span aria-hidden="true">▥</span><span data-i18n="viewBoard">บอร์ด</span>
-              </button>
-              <button type="button" data-kanban-view="cards" data-i18n-title="viewCards" title="" aria-pressed="false">
-                <span aria-hidden="true">▦</span><span data-i18n="viewCards">การ์ดใหญ่</span>
-              </button>
-              <button type="button" data-kanban-view="list" data-i18n-title="viewList" title="" aria-pressed="false">
-                <span aria-hidden="true">☰</span><span data-i18n="viewList">รายการ</span>
               </button>
               <button type="button" data-kanban-view="details" data-i18n-title="viewDetails" title="" aria-pressed="false">
                 <span aria-hidden="true">▤</span><span data-i18n="viewDetails">รายละเอียด</span>

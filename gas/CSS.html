@@ -2523,42 +2523,6 @@ dialog::backdrop {
 .c-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .c-hero-actions .secondary { display: inline-flex; align-items: center; gap: 6px; }
 
-/* ---------- Summary strip ---------- */
-.c-summary {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  margin-bottom: 18px;
-  padding: 18px 22px;
-  background: #ffffff;
-  border-radius: 16px;
-  box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 6px 18px rgba(0,0,0,.04);
-}
-.c-summary:empty { display: none; }
-.c-summary-status { flex: 1 1 320px; min-width: 0; }
-.c-summary-title { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
-.c-summary-title span { color: #636366; font-size: 12px; }
-.c-stackbar { display: flex; gap: 2px; height: 26px; border-radius: 8px; overflow: hidden; }
-.c-stackbar span { display: grid; place-items: center; min-width: 22px; color: #ffffff; font-size: 12px; font-weight: 700; }
-.c-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; color: #636366; font-size: 12px; }
-.c-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; }
-.c-summary-sep { align-self: stretch; width: 1px; background: #e5e5ea; }
-.c-people { display: flex; gap: 18px; }
-.c-person { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 60px; }
-.c-person strong { font-size: 12px; }
-.c-person small { color: #636366; font-size: 11px; }
-.c-person-ring { position: relative; display: grid; place-items: center; }
-.c-person-avatar { position: absolute; inset: 0; display: grid; place-items: center; }
-.c-alerts { display: flex; gap: 12px; }
-.c-alert {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  width: 88px; height: 88px; border-radius: 50%; text-align: center;
-}
-.c-alert b { font-size: 28px; line-height: 1; }
-.c-alert span { font-size: 11.5px; font-weight: 600; line-height: 1.25; }
-.c-alert-over { color: #b42318; background: #fdeceb; }
-.c-alert-late { color: #7a4f00; background: #fff4d6; }
-.c-alert-wait { color: #8a4a00; background: #fff1de; }
 
 /* ---------- Shared bits ---------- */
 .c-avatar {
@@ -2857,10 +2821,6 @@ dialog::backdrop {
 
 /* ---------- Phone ---------- */
 @media (max-width: 760px) {
-  .c-summary { flex-direction: column; align-items: stretch; }
-  .c-summary-status { flex: none; }
-  .c-summary-sep { width: auto; height: 1px; }
-  .c-people, .c-alerts { justify-content: center; flex-wrap: wrap; }
   .c-viewswitch { width: 100%; margin-left: 0; }
   .c-viewswitch button { flex: 1; justify-content: center; padding: 0 6px; }
   .c-viewswitch button span[aria-hidden] { display: none; }
@@ -2940,9 +2900,6 @@ dialog::backdrop {
 .c-btn-voice-soft { color: #1c1c1e; background: #f2f2f7; border-color: #d1d1d6; }
 
 /* ---------- Summary ---------- */
-.c-summary { margin-bottom: 14px; }
-.c-alert-ai { color: #1c1c1e; background: #f2f2f7; }
-.c-alert-ai b { opacity: .55; }
 
 /* ---------- Kanban filter bar ---------- */
 .kanban-panel { padding: 0; background: none; border: 0; box-shadow: none; }
@@ -2989,7 +2946,7 @@ dialog::backdrop {
   display: flex; align-items: center; gap: 8px; flex: 1 1 240px; min-width: 200px; height: 38px;
   padding: 0 12px; color: #8e8e93; background: #ffffff; border: 1px solid #d1d1d6; border-radius: 10px;
 }
-.c-filterbar .c-search input { flex: 1; min-width: 0; height: 36px; padding: 0; background: none; border: 0; outline: 0; box-shadow: none; }
+#viewDashboard .c-head-search input, #viewDashboard .c-head-search input:focus { flex: 1; min-width: 0; height: 36px; padding: 0; background: none; border: 0; outline: 0; box-shadow: none; }
 .c-search:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px #e5e5ea; }
 .c-filterbar .check-option, .c-filterbar2 .check-option { color: #636366; font-size: 12.5px; }
 .c-count { color: #8e8e93; }
@@ -3173,7 +3130,6 @@ dialog[open]::backdrop { animation: c-fade-in .22s ease; }
   .c-hero-actions { margin-right: 0; flex-wrap: wrap; }
   .c-hero-actions button { flex: 1 1 auto; justify-content: center; }
   .app-view > .hero:first-child:not(.c-hero) { padding-right: 0; }
-  .c-filterbar .c-search { flex-basis: 100%; order: 2; }
   .c-filterbar2 #kanbanSummary { margin-right: 0; }
 
   /* Today: compact hero (ring · title · chips) */
@@ -3208,7 +3164,10 @@ dialog[open]::backdrop { animation: c-fade-in .22s ease; }
 .c-title-line .c-today-who-set { align-self: center; }
 /* chips · search (with the count inside) · priority · refresh · views, all on one line */
 .c-filterbar { margin-bottom: 12px; }
-.c-filterbar .c-search { flex: 1 1 150px; min-width: 140px; }
+.c-head-search { flex: 1 1 180px; min-width: 160px; max-width: 560px; margin: 0 auto; }
+@media (min-width: 761px) { #viewDashboard > .c-hero { align-items: center; gap: 18px; } }
+.c-filterbar > .c-icon-btn, .c-filterbar > .c-chips + .c-chip-select:not([hidden]) { margin-left: auto; }
+.c-filterbar > .c-chip-select:not([hidden]) ~ .c-icon-btn { margin-left: 0; }
 .c-search-count { flex: none; color: #8e8e93; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .c-filterbar .c-viewswitch { margin-left: 0; }
 #kanbanSummary.c-search-count { flex-basis: auto; margin-left: auto; }
@@ -3219,6 +3178,7 @@ dialog[open]::backdrop { animation: c-fade-in .22s ease; }
   .c-filterbar .c-viewswitch button span[data-i18n] { display: none; }
 }
 @media (max-width: 760px) {
+  .c-head-search { flex: none; width: 100%; max-width: none; }
   .c-title-date { font-size: 12.5px; }
   #kanbanSummary.c-search-count { flex-basis: auto; margin-left: auto; }
 }
@@ -3233,8 +3193,7 @@ dialog[open]::backdrop { animation: c-fade-in .22s ease; }
     display: flex; flex-direction: column;
     height: 100vh; height: 100dvh; padding-bottom: 14px; overflow: hidden;
   }
-  #viewDashboard > .c-hero,
-  #viewDashboard > .c-summary { flex: none; }
+  #viewDashboard > .c-hero { flex: none; }
   #viewDashboard > .kanban-panel {
     display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; margin-bottom: 0;
   }
