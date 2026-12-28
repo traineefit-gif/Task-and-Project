@@ -159,7 +159,7 @@ function updateMyTaskPeople(taskId, input) {
   }
 
   // Staff: the people of a Done task stay as they are
-  const locked = myTaskDoneLockCheck_(task.ID_Task, user, { people: true }, null);
+  const locked = myTaskDoneLockCheck_(task.ID_Task, user, { people: true });
   if (locked) return locked;
 
   return myTaskExecutePeople_(

@@ -331,7 +331,7 @@ function updateMyTaskExtra(taskId, input) {
   // Staff: the estimated time of a Done task stays; the time it took
   // (asked right after ticking it Done) can still be saved
   if (patch.standardMinutes !== undefined) {
-    const locked = myTaskDoneLockCheck_(task.ID_Task, user, { standardMinutes: true }, null);
+    const locked = myTaskDoneLockCheck_(task.ID_Task, user, { standardMinutes: true });
     if (locked) return locked;
   }
 

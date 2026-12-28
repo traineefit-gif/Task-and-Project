@@ -1114,6 +1114,11 @@
 
             </select>
 
+            <button type="button" class="c-top-btn" id="projectFilterOpen" popovertarget="projectFilterPanel" aria-expanded="false">
+              <svg class="c-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+              <span data-i18n="filterLabel">ตัวกรอง</span>
+            </button>
+
             <button
               type="submit"
               id="projectFilterButton"
@@ -1124,6 +1129,13 @@
             </button>
 
           </form>
+
+          <!-- Which projects come first (both can be on) -->
+          <div id="projectFilterPanel" class="c-fpanel c-ptop" popover data-i18n-aria="filterLabel" aria-label="ตัวกรอง">
+            <p data-i18n="ptTitle">ให้อยู่ข้างบน</p>
+            <button type="button" data-project-top="mine" aria-pressed="true"><i aria-hidden="true"></i><span data-i18n="ptMine">โปรเจกต์ที่ฉันรับผิดชอบ</span></button>
+            <button type="button" data-project-top="links" aria-pressed="false"><i aria-hidden="true"></i><span data-i18n="ptLinks">โปรเจกต์ที่มีลิงก์</span></button>
+          </div>
 
           <div id="projectMessage"
                class="message"

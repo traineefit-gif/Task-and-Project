@@ -287,11 +287,10 @@ function myTaskExecuteUpdate_(
 // Everyone except Admin / Owner: a task (main task or subtask) that is
 // Done keeps its status, dates, priority, people and so on. Its name and
 // details can still be changed, and comments can still be added.
-// "Undo" right after ticking a task Done still works: the Done answer
-// carries a short-lived signed token that allows that one step back.
+// To change more, its person opens it again first: one status change back to
+// Not started / In progress (a tick taken off) is always allowed.
 // ==========================================
 
-const MYTASK_DONE_UNDO_SECONDS_ = 20;
 const MYTASK_DONE_OPEN_FIELDS_ = ['taskName', 'taskDetail'];
 
 function myTaskDoneLockFor_(user) {
@@ -304,40 +303,18 @@ function myTaskStatusNow_(taskId) {
   return row ? String(row.ID_Status || '').trim() : '';
 }
 
-function myTaskDoneUndoSign_(taskId, user, expires) {
-  const config = myTaskSupabaseConfig_();
-  const secret = config.SUPABASE_SERVER_KEY || config.SUPABASE_KEY;
-  if (!secret) throw new Error('UNDO_NOT_AVAILABLE');
-  const text = [secret, 'mytask-done-undo', String(taskId), String(user.staffId || ''), normalizeMyTaskEmail_(user.email), String(expires), secret].join('|');
-  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text, Utilities.Charset.UTF_8)
-    .map(function(byte) { return ('0' + (byte & 0xff).toString(16)).slice(-2); }).join('');
-}
-
-function myTaskDoneUndoToken_(taskId, user) {
-  const expires = Date.now() + MYTASK_DONE_UNDO_SECONDS_ * 1000;
-  return expires + '.' + myTaskDoneUndoSign_(taskId, user, expires);
-}
-
-function myTaskDoneUndoValid_(taskId, user, token) {
-  const parts = String(token || '').split('.');
-  if (parts.length !== 2 || !/^\d{10,16}$/.test(parts[0]) || !/^[0-9a-f]{64}$/.test(parts[1])) return false;
-  const expires = Number(parts[0]);
-  if (!(expires > Date.now()) || expires > Date.now() + MYTASK_DONE_UNDO_SECONDS_ * 1000 + 5000) return false;
-  return myTaskDoneUndoSign_(taskId, user, expires) === parts[1];
-}
-
 // null = allowed; otherwise the refusal to send back
-function myTaskDoneLockCheck_(taskId, user, input, undoToken) {
+function myTaskDoneLockCheck_(taskId, user, input) {
   if (!myTaskDoneLockFor_(user)) return null;
   const keys = Object.keys(input || {});
   if (keys.every(function(key) { return MYTASK_DONE_OPEN_FIELDS_.includes(key); })) return null;
   if (myTaskStatusNow_(taskId) !== MYTASK_CONFIG.STATUS.COMPLETED) return null;
-  // Undo of a Done tick, back to Not started / In progress only
+  // Opened again: back to Not started / In progress, nothing else in the same change.
+  // Whether this person may change the task at all is checked with the update itself
   const STATUS = MYTASK_CONFIG.STATUS;
   if (
     keys.length === 1 && keys[0] === 'statusId' &&
-    [STATUS.NOT_START, STATUS.ONGOING].includes(String(input.statusId || '').trim()) &&
-    myTaskDoneUndoValid_(String(taskId || '').trim(), user, undoToken)
+    [STATUS.NOT_START, STATUS.ONGOING].includes(String(input.statusId || '').trim())
   ) return null;
   return { success: false, error: 'DONE_LOCKED', message: 'DONE_LOCKED', taskId: String(taskId || '').trim() };
 }
@@ -362,7 +339,7 @@ function updateMyTask(taskId, input, undoToken) {
   }
 
   // Staff: a Done task is closed (name and details stay open)
-  const locked = myTaskDoneLockCheck_(taskId, user, input, undoToken);
+  const locked = myTaskDoneLockCheck_(taskId, user, input);
   if (locked) return locked;
 
   // A main task moves to Done only when every subtask is ticked
@@ -384,14 +361,6 @@ function updateMyTask(taskId, input, undoToken) {
     user,
     false
   );
-
-  // Staff ticked it Done: a token for "Undo" in the next few seconds
-  if (
-    myTaskDoneLockFor_(user) && result.changed === true &&
-    input && String(input.statusId || '').trim() === MYTASK_CONFIG.STATUS.COMPLETED
-  ) {
-    result.undoToken = myTaskDoneUndoToken_(String(taskId || '').trim(), user);
-  }
 
   // Moved to Waiting: save how long it may wait (answer: result.waiting)
   if (
@@ -516,9 +485,6 @@ function myTaskSyncParentStatus_(childId, parentId, user, childStatus) {
 
   if (!target) return null;
 
-  // Staff: a Done main task is not opened again by its subtasks
-  if (myTaskDoneLockFor_(user)) return null;
-
   myTaskExecuteUpdate_(
     parentId,
     { statusId: target },
@@ -603,7 +569,7 @@ function deleteMyTask(taskId) {
   const user = requireMyTaskUser_();
 
   // Staff: a Done task cannot be deleted (= Cancelled)
-  const locked = myTaskDoneLockCheck_(taskId, user, { statusId: MYTASK_CONFIG.STATUS.CANCEL }, null);
+  const locked = myTaskDoneLockCheck_(taskId, user, { statusId: MYTASK_CONFIG.STATUS.CANCEL });
   if (locked) return locked;
 
   return myTaskDeleteRpc_(taskId, null, user);

@@ -1601,9 +1601,9 @@
     ],
 
     doneClosed: [
-      'งานนี้เสร็จแล้ว แก้ได้เฉพาะชื่องานและรายละเอียด (เปลี่ยนสถานะได้เฉพาะแอดมินและหัวหน้า)',
-      'This task is done: only its name and details can be changed (Admin and Owner can change its status)',
-      'このタスクは完了済みです：名前と詳細のみ変更できます（状態の変更は管理者・オーナーのみ）'
+      'งานนี้เสร็จแล้ว ถ้าต้องการแก้ กด “กำลังทำ” เพื่อเปิดงานอีกครั้ง',
+      'This task is done. To change it, press “In Progress” to open it again',
+      'このタスクは完了済みです。変更するには「進行中」を押して再開してください'
     ],
 
     empty: [
@@ -3989,7 +3989,7 @@
     const current = STEP_STATUSES.indexOf(task.ID_Status);
     const steps = STEP_STATUSES.map((id, index) => `
       <button type="button" class="c-step ${id === task.ID_Status ? 'is-current' : ''} ${current > index ? 'is-past' : ''}"
-        data-step="${id}" aria-pressed="${id === task.ID_Status}" ${lockDis}>
+        data-step="${id}" aria-pressed="${id === task.ID_Status}" ${closed && [STATUS.NOT_START, STATUS.ONGOING].includes(id) ? '' : lockDis}>
         <span class="c-step-dot"></span>
         <span class="c-step-label">${esc(t(id))}</span>
       </button>
@@ -4028,7 +4028,7 @@
       const check = (result.subtaskChecks || {})[sub.ID_Task];
       if (check) return window.MyTaskChecks.row(sub, check, canTickSubtask(sub, task) && !closed && task.ID_Status !== STATUS.CANCEL);
       const subDone = sub.ID_Status === STATUS.COMPLETED;
-      const canTick = canTickSubtask(sub, task) && !closed && !doneClosedFor(sub) &&
+      const canTick = canTickSubtask(sub, task) &&
         [STATUS.NOT_START, STATUS.ONGOING, STATUS.COMPLETED].includes(sub.ID_Status);
       return `
         <div class="c-sub-row ${subDone ? 'is-done' : ''}">

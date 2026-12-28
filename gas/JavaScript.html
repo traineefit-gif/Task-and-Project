@@ -298,6 +298,10 @@ const translations = {
   progressHint: ['ชี้ที่แถบเพื่อดูจำนวนงาน', 'Point at a bar to see the task counts', 'バーを指すと件数が見られます'],
   barLabel: ['เสร็จ {d} · กำลังทำ {g} · จากทั้งหมด {t} งาน', 'Done {d} · In progress {g} · of {t} tasks', '完了 {d}・進行中 {g}・全 {t} 件'],
   barRest: ['งานที่เหลือ', 'Remaining Tasks', '残りのタスク'],
+  ptTitle: ['ให้อยู่ข้างบน', 'Show First', '先に表示'],
+  ptMine: ['โปรเจกต์ที่ฉันรับผิดชอบ', 'Projects I Am In Charge Of', '自分が担当のプロジェクト'],
+  ptLinks: ['โปรเจกต์ที่มีลิงก์', 'Projects With Links', 'リンクのあるプロジェクト'],
+  ptLinksN: ['มี {n} ลิงก์', '{n} links', 'リンク {n} 件'],
   progressOff: ['ความคืบหน้ายังไม่แสดง (ยังไม่ได้ติดตั้ง SQL 006)', 'Progress is not shown yet (SQL 006 is not installed)', '進捗はまだ表示されません（SQL 006 未インストール）'],
   viewDetails: ['รายละเอียด', 'Details', '詳細'],
   doneOf: ['เสร็จ {d}/{t}', 'Done {d}/{t}', '完了 {d}/{t}'],
@@ -356,7 +360,7 @@ const translations = {
   reopenTask: ['เปิดงานอีกครั้ง: {name}', 'Reopen: {name}', '再開: {name}'],
   cannotTick: ['งานที่รอหรือพักไว้ ต้องเปลี่ยนเป็น “กำลังทำ” ก่อน', 'Move a waiting or on-hold task back to In progress first', '待ち・保留のタスクは先に進行中へ戻してください'],
   ymdEmpty: ['ปปปป-ดด-วว', 'YYYY-MM-DD', 'YYYY-MM-DD'],
-  doneClosedShort: ['งานเสร็จแล้ว เปลี่ยนสถานะได้เฉพาะแอดมินและหัวหน้า', 'This task is done: only Admin and Owner can change its status', '完了済みのタスク：状態の変更は管理者・オーナーのみ'],
+  doneClosedShort: ['งานนี้เสร็จแล้ว กดติ๊กออกก่อน แล้วค่อยแก้', 'This task is done: untick it first, then change it', '完了済みです。チェックを外してから変更してください'],
   sortBy: ['เรียงตาม {col}', 'Sort By {col}', '{col}で並べ替え'],
   kanbanWord: ['คัมบัง', 'Kanban', 'かんばん'],
   C01: ['งานประจำ', 'Routine', '定常業務'],
@@ -589,7 +593,7 @@ function doneClosedFor(task) {
 
 // Title of a tick that cannot be used
 function tickBlockedTitle(task) {
-  return t(doneClosedFor(task) ? 'doneClosedShort' : OPEN_STATUS.includes(task.ID_Status) ? 'cannotTick' : 'permissionDenied');
+  return t(OPEN_STATUS.includes(task.ID_Status) ? 'cannotTick' : 'permissionDenied');
 }
 
 // A subtask can be ticked by its own person in charge, and by the person in charge
@@ -2119,6 +2123,38 @@ App.projectView = (() => {
   }
 })();
 
+// Which projects come first (remembered in this browser). At first: one's own
+App.projectTop = (() => {
+  let saved = '';
+  try { saved = localStorage.getItem('mytask.projectTop') || ''; } catch (error) { /* not remembered */ }
+  return { mine: !saved || saved.includes('mine'), links: saved.includes('links') };
+})();
+
+function drawProjectTop() {
+  document.querySelectorAll('[data-project-top]').forEach(button => {
+    button.setAttribute('aria-pressed', String(App.projectTop[button.dataset.projectTop]));
+    if (button.dataset.projectTop === 'links') button.hidden = App.projectLinksAvailable === false;
+  });
+}
+
+function toggleProjectTop(key) {
+  App.projectTop[key] = !App.projectTop[key];
+  try {
+    localStorage.setItem('mytask.projectTop', Object.keys(App.projectTop).filter(name => App.projectTop[name]).join(',') || 'none');
+  } catch (error) { /* only for this visit */ }
+  App.projectPage = 1;
+  drawProjectTop();
+  loadProjects(true);
+}
+
+// "2 links" beside the name of a project
+function projectLinksHtml(project) {
+  const n = Number(project.linkCount) || 0;
+  if (!n) return '';
+  const label = escapeHtml(tf('ptLinksN', { n }));
+  return ` <span class="c-plinks" title="${label}" aria-label="${label}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>${n}</span>`;
+}
+
 function setProjectView(view) {
   if (!PROJECT_VIEWS.includes(view)) return;
   App.projectView = view;
@@ -2729,7 +2765,7 @@ let cardTick = false;
 
 function todayTickHtml(task) {
   const done = task.ID_Status === STATUS.COMPLETED;
-  const canTick = canEditTask(task) && !isLockedTask(task) && !doneClosedFor(task) &&
+  const canTick = canEditTask(task) && !isLockedTask(task) &&
     [STATUS.NOT_START, STATUS.ONGOING, STATUS.COMPLETED].includes(task.ID_Status);
   const label = tf(done ? 'reopenTask' : 'markDone', { name: localizedName(task, 'Task_Name') });
   return `<input type="checkbox" class="c-tick"
@@ -2750,7 +2786,7 @@ function todayRow(task, group) {
   const id = escapeHtml(task.ID_Task);
   const name = localizedName(task, 'Task_Name');
   const done = task.ID_Status === STATUS.COMPLETED;
-  const canTick = canEditTask(task) && !isLockedTask(task) && !doneClosedFor(task) &&
+  const canTick = canEditTask(task) && !isLockedTask(task) &&
     [STATUS.NOT_START, STATUS.ONGOING, STATUS.COMPLETED].includes(task.ID_Status);
   const state = taskState(task);
   const kids = childStats(task, App.todayTasks);
@@ -3035,12 +3071,12 @@ function leaveTodayRow(row) {
 }
 
 // "Undo" on the done toast: back to In progress (ST-08), same as unticking
-async function undoTodayDone(taskId, undoToken) {
+async function undoTodayDone(taskId) {
   for (let i = 0; i < 50 && App.saving; i += 1) {
     await new Promise(resolve => setTimeout(resolve, 100));
   }
   // Staff: the server allows this one step back with the token of the Done tick
-  await moveKanbanTask(taskId, STATUS.ONGOING, { undoToken: undoToken || '' });
+  await moveKanbanTask(taskId, STATUS.ONGOING);
   renderToday();
 }
 
@@ -3341,7 +3377,7 @@ function renderKanbanColumnZoom() {
     </header>
     <div class="c-col-zoom-body">
       ${tasks.length
-        ? `<div class="c-cards-grid">${tasks.map(task => renderBoardCard(task, false, $('kanbanScope').value === 'my')).join('')}</div>`
+        ? `<div class="c-cards-grid">${tasks.map(task => renderBoardCard(task, false)).join('')}</div>`
         : emptyState()}
     </div>`;
   const body = dialog.querySelector('.c-col-zoom-body');
@@ -3397,7 +3433,7 @@ function renderKanban() {
     if (container) {
 
       container.innerHTML = tasks.length
-        ? tasks.map(task => renderBoardCard(task, true, $('kanbanScope').value === 'my')).join('')
+        ? tasks.map(task => renderBoardCard(task, true)).join('')
         : App.loading.kanban ? emptyState()
         : kanbanSearchText() ? '<p class="c-col-none">' + escapeHtml(t('searchNone')) + '</p>' : '';
 
@@ -3502,9 +3538,11 @@ function renderKanbanWhoSet() {
 }
 
 // Filter panel: under its button, inside the window
-function placeKanbanPanel() {
-  const panel = $('kanbanFilterPanel');
-  const box = $('kanbanFilterOpen').getBoundingClientRect();
+function placeKanbanPanel() { placeFilterPanel('kanbanFilterPanel', 'kanbanFilterOpen'); }
+
+function placeFilterPanel(panelId, buttonId) {
+  const panel = $(panelId);
+  const box = $(buttonId).getBoundingClientRect();
   const width = Math.min(340, window.innerWidth - 24);
   panel.style.width = width + 'px';
   panel.style.left = Math.max(12, Math.min(box.right - width, window.innerWidth - width - 12)) + 'px';
@@ -3628,7 +3666,7 @@ function cardSubtasksHtml(task, pool, variant) {
   if (!subs.length) return '';
   const rows = subs.slice(0, CARD_SUBTASKS_MAX).map(sub => {
     const done = sub.ID_Status === STATUS.COMPLETED;
-    const canTick = canTickSubtask(sub, task) && !isLockedTask(sub) && !doneClosedFor(sub) &&
+    const canTick = canTickSubtask(sub, task) && !isLockedTask(sub) &&
       [STATUS.NOT_START, STATUS.ONGOING, STATUS.COMPLETED].includes(sub.ID_Status);
     const name = localizedName(sub, 'Task_Name');
     return `
@@ -3652,9 +3690,8 @@ const subtaskSaving = new Set();
 async function toggleCardSubtask(input) {
   const id = input.dataset.cardSubTick;
   const sub = App.kanbanTasks.find(row => row.ID_Task === id) || App.todayTasks.find(row => row.ID_Task === id);
-  if (!sub || subtaskSaving.has(id) || doneClosedFor(sub)) {
+  if (!sub || subtaskSaving.has(id)) {
     input.checked = !input.checked;
-    if (doneClosedFor(sub)) notify(t('doneClosedShort'), 'warning');
     return;
   }
   const before = sub.ID_Status;
@@ -3747,7 +3784,7 @@ function renderBoardCard(task, inBoard, hidePerson) {
   const [tone, when] = boardCardWhen(task);
   return `
     <article class="kanban-card c-bcard c-state-${state.kind} ${editable ? '' : 'readonly'}"
-      draggable="${editable && !locked && !doneClosedFor(task) && inBoard === true}"
+      draggable="${editable && !locked && inBoard === true}"
       data-task-id="${escapeHtml(task.ID_Task)}"
       data-open-task="${escapeHtml(task.ID_Task)}"
       tabindex="0" role="button">
@@ -3796,7 +3833,7 @@ function renderKanbanCard(task, inBoard) {
       class="kanban-card c-card c-state-${state.kind}
         ${state.kind === 'over' ? 'overdue' : ''}
         ${editable ? '' : 'readonly'}"
-      draggable="${editable && !locked && !doneClosedFor(task) && inBoard === true}"
+      draggable="${editable && !locked && inBoard === true}"
       data-task-id="${escapeHtml(task.ID_Task)}"
       data-open-task="${escapeHtml(task.ID_Task)}"
       tabindex="0"
@@ -4225,9 +4262,8 @@ async function moveKanbanTask(taskId, targetStatus, options) {
     task.ID_Status === targetStatus
   ) return;
 
-  // Staff: a Done task keeps its status (except "Undo" right after ticking it)
-  const undoToken = options && options.undoToken !== undefined ? options.undoToken : null;
-  if (doneClosedFor(task) && undoToken === null) {
+  // Staff: a Done task can only be opened again (Not started / In progress)
+  if (doneClosedFor(task) && ![STATUS.NOT_START, STATUS.ONGOING].includes(targetStatus)) {
     notify(t('doneClosedShort'), 'warning');
     renderKanban();
     return;
@@ -4307,13 +4343,9 @@ async function moveKanbanTask(taskId, targetStatus, options) {
       args.push(reason);
       if (waitingUntil) args.push(null, waitingUntil);
 
-    } else if (undoToken !== null) {
-
-      args.push(null, undoToken);
-
     }
 
-    const saved = requireSuccess(
+    requireSuccess(
       await callServer(
         'updateMyTaskStatus',
         ...args
@@ -4337,7 +4369,7 @@ async function moveKanbanTask(taskId, targetStatus, options) {
       notify(tf('todayDoneToast', { name: localizedName(task, 'Task_Name') }), 'success', {
         bottom: true,
         duration: 4000,
-        undo: () => undoTodayDone(taskId, saved.undoToken)
+        undo: () => undoTodayDone(taskId)
       });
     } else {
       notify(t('saveSuccess'));
@@ -4401,7 +4433,10 @@ async function loadProjects(keep = false) {
           status: $('projectStatus').value,
           page: App.projectPage,
           pageSize: PROJECT_PAGE_SIZE,
-          withProgress: true
+          withProgress: true,
+          withLinks: true,
+          mineFirst: App.projectTop.mine,
+          linksFirst: App.projectTop.links
         }
       )
     );
@@ -4418,6 +4453,7 @@ async function loadProjects(keep = false) {
     setProjectTrash(result.projectTrash);
 
     App.projectProgressAvailable = result.progressAvailable === true;
+    App.projectLinksAvailable = result.linksAvailable === true;
 
     // Setting "Who can create projects" (Administration page)
     if ($('newProjectButton')) $('newProjectButton').hidden = result.canCreateProject === false;
@@ -4494,7 +4530,7 @@ function projectCardHtml(project) {
       <span class="c-proj-top">
         <span class="c-proj-ring">${ring}</span>
         <span class="c-proj-title">
-          <b>${nameHtml(project, 'Project_Name')}</b>
+          <b>${nameHtml(project, 'Project_Name')}${projectLinksHtml(project)}</b>
           <small>${escapeHtml(project.ID_Project)}</small>
         </span>
         ${statusBadge(project.ID_Status)}
@@ -4652,7 +4688,7 @@ function renderProjects() {
               class="project-link"
               data-open-project="${escapeHtml(project.ID_Project)}"
             >
-              ${nameHtml(project, 'Project_Name')}
+              ${nameHtml(project, 'Project_Name')}${projectLinksHtml(project)}
             </button>
 
             <small class="project-id">
@@ -4877,6 +4913,17 @@ function bindEvents() {
   });
   window.addEventListener('resize', () => {
     if ($('kanbanFilterPanel').matches(':popover-open')) placeKanbanPanel();
+    if ($('projectFilterPanel').matches(':popover-open')) placeFilterPanel('projectFilterPanel', 'projectFilterOpen');
+  });
+
+  // Projects page: which ones come first
+  $('projectFilterPanel').addEventListener('beforetoggle', event => {
+    if (event.newState === 'open') { drawProjectTop(); placeFilterPanel('projectFilterPanel', 'projectFilterOpen'); }
+    $('projectFilterOpen').setAttribute('aria-expanded', String(event.newState === 'open'));
+  });
+  $('projectFilterPanel').addEventListener('click', event => {
+    const button = event.target.closest('[data-project-top]');
+    if (button) toggleProjectTop(button.dataset.projectTop);
   });
 
   // Add box under a column: says what to do once it is chosen

@@ -491,6 +491,26 @@ function getMyTaskProjectList(options) {
 
   );
 
+  // Links per project (SQL 028) and the order asked for; the paging comes after it
+  const links = options && options.withLinks === true ? myTaskProjectLinkCounts_() : null;
+
+  if (links) {
+    projects.forEach(function(project) { project.linkCount = links[project.ID_Project] || 0; });
+  }
+
+  const mineFirst = Boolean(options && options.mineFirst === true);
+  const linksFirst = Boolean(links && options.linksFirst === true);
+
+  if (mineFirst || linksFirst) {
+    const rank = function(project) {
+      return (mineFirst && myTaskMatchesPerson_(project.Person_In_Charge, user) ? 2 : 0) +
+        (linksFirst && project.linkCount ? 1 : 0);
+    };
+    projects.map(function(project, index) { return { project: project, rank: rank(project), index: index }; })
+      .sort(function(a, b) { return (b.rank - a.rank) || (a.index - b.index); })
+      .forEach(function(item, index) { projects[index] = item.project; });
+  }
+
   const total = projects.length;
 
   const start =
@@ -523,6 +543,9 @@ function getMyTaskProjectList(options) {
 
     progressAvailable: Boolean(progress),
 
+    // false: SQL 028 is not installed
+    linksAvailable: Boolean(links),
+
     // Setting "Who can create projects" (Administration page)
     canCreateProject: myTaskCanCreateProject_(user),
 
@@ -541,6 +564,23 @@ function getMyTaskProjectList(options) {
 
   };
 
+}
+
+
+// { projectId: number of links }, or null when they cannot be read
+function myTaskProjectLinkCounts_() {
+  const counts = {};
+  try {
+    myTaskProjectPaged_('TD_ProjectLink', { select: 'ID_Link,ID_Project', order: 'ID_Link.asc' }, function(row) {
+      const id = String(row.ID_Project || '').trim();
+      if (id) counts[id] = (counts[id] || 0) + 1;
+      return false; // only counted, not kept
+    });
+    return counts;
+  } catch (error) {
+    console.warn('Project links not counted: ' + error.message);
+    return null;
+  }
 }
 
 

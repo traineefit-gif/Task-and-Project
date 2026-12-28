@@ -3383,6 +3383,16 @@ dialog[open]::backdrop { animation: c-fade-in .22s ease; }
 .c-fpanel-clear:hover:not(:disabled) { background: #f2f2f7; }
 .c-fpanel-clear:disabled { color: #aeaeb2; cursor: default; }
 
+/* Projects page: which projects come first */
+#projectFilterOpen { border: 1px solid #d1d1d6; }
+.c-ptop button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; margin: 0; padding: 0 10px; color: #1c1c1e; background: none; border: 0; border-radius: 10px; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
+.c-ptop button[hidden] { display: none; }
+.c-ptop button:hover { background: #f2f2f7; }
+.c-ptop i { display: grid; flex: none; place-items: center; width: 24px; height: 24px; background: #ffffff; border: 2px solid #c7c7cc; border-radius: 7px; }
+.c-ptop [aria-pressed="true"] i { background: var(--primary); border-color: var(--primary); }
+.c-ptop [aria-pressed="true"] i::after { content: ""; width: 6px; height: 11px; margin-top: -3px; border: solid #ffffff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.c-plinks { display: inline-flex; align-items: center; gap: 4px; height: 22px; margin-left: 6px; padding: 0 8px; color: #0060c7; background: #eaf3ff; border-radius: 11px; font-size: 12px; font-weight: 700; vertical-align: middle; }
+
 .kanban-board { gap: 16px; margin-right: -10px; padding-right: 10px; width: auto; }
 .kanban-column { padding: 0; background: none; border-radius: 16px; overflow: visible; }
 .kanban-column.drag-over { background: rgba(var(--primary-rgb), .08); outline: 2px dashed rgba(var(--primary-rgb), .5); outline-offset: 4px; }
