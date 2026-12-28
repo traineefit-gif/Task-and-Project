@@ -313,7 +313,6 @@ const translations = {
   daysLate: ['เกิน {n} วัน', '{n} Days Overdue', '{n}日超過'],
   dayLate: ['เกิน 1 วัน', '1 day overdue', '1日超過'],
   dueTodayChip: ['ถึงวันนี้', 'Due Today', '今日まで'],
-  notMistake: ['↩ กดผิด เอากลับ', '↩ Undo', '↩ 元に戻す'],
   startedLate: ['เริ่มช้า {n} วัน', 'Started {n} Days Late', '着手遅れ {n}日'],
   startedLate1: ['เริ่มช้า 1 วัน', 'Started 1 Day Late', '着手遅れ 1日'],
   subOf: ['ย่อย {d}/{t}', 'Sub {d}/{t}', 'サブ {d}/{t}'],
@@ -4395,7 +4394,6 @@ async function moveKanbanTask(taskId, targetStatus, options) {
       notify(tf('todayDoneToast', { name: localizedName(task, 'Task_Name') }), 'success', {
         bottom: true,
         duration: 10000,
-        undoLabel: t('notMistake'),
         undo: () => undoTodayDone(taskId, before)
       });
     } else {
