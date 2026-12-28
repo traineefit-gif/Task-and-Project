@@ -3420,14 +3420,43 @@ dialog[open]::backdrop { animation: c-fade-in .22s ease; }
 .c-bcard .kanban-card-title { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; }
 .c-bcard.c-state-done .kanban-card-title { color: #75757a; font-weight: 500; }
 .c-bcard-about { margin-top: 3px; overflow: hidden; color: #75757a; font-size: 12.5px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
-.c-bcard-foot { display: flex; align-items: center; gap: 8px; margin-top: 9px; color: #636366; font-size: 13px; font-weight: 600; }
-.c-bcard .c-card-person { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.c-bcard .c-card-person b { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.c-bcard .c-card-person small { flex: none; color: #75757a; font-size: 12px; }
-.c-bcard-foot em { flex: none; color: #75757a; font-style: normal; white-space: nowrap; }
-.c-bcard-foot .c-card-person + em { margin-left: auto; }
-.c-bcard-foot em.is-over { color: #d92d20; }
-.c-bcard-foot em.is-soon { color: #a15c00; }
+.c-bcard-photo { position: relative; flex: none; height: 28px; margin: -3px 0; }
+.c-bcard-photo small { position: absolute; right: -6px; bottom: -4px; min-width: 18px; padding: 0 3px; color: #ffffff; background: #636366; border: 1.5px solid #ffffff; border-radius: 9px; font-size: 10px; font-weight: 700; line-height: 14px; text-align: center; }
+
+/* The board as sticky notes (view "Notes") */
+.kanban-board.is-notes { align-items: stretch; gap: 0; margin-right: 0; padding: 0; background: #ffffff; border: 3px solid #e1a82d; border-radius: 8px; }
+.is-notes .kanban-column { border-radius: 0; }
+.is-notes .kanban-column + .kanban-column { border-left: 3px solid #e1a82d; }
+.is-notes .kanban-column.drag-over { outline-offset: -4px; }
+.is-notes .kanban-column-header { margin: 0; padding: 9px 14px; color: #1c1c1e; background: #ffffff; border-bottom: 2.5px solid #7cc4ea; border-radius: 0; }
+.is-notes .kanban-column-header .status-dot { display: block; width: 11px; height: 11px; }
+.is-notes .kanban-count { color: var(--status-color); font-size: 20px; font-weight: 800; }
+.is-notes .kanban-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); gap: 9px; margin: 0; padding: 10px 6px 8px 10px; }
+.is-notes .kanban-cards:empty { display: none; }
+.is-notes .kanban-cards > :not(.c-note-card) { grid-column: 1 / -1; }
+.is-notes .c-col-add { margin: 6px 10px 10px; }
+.is-notes form.c-col-add input[type="text"] { background: #eef5ff; border: 1.5px dashed #9ec5f3; }
+.is-notes form.c-col-add input[type="text"]:focus { background: #ffffff; border: 1.5px solid var(--primary); }
+.c-note-card { display: flex; flex-direction: column; min-width: 0; min-height: 112px; margin: 0; padding: 8px 9px; color: #1c1c1e; background: #bfe0ff; border: 0; border-radius: 2px; box-shadow: 1px 2px 4px rgba(0,0,0,.18); transform: rotate(-.7deg); cursor: pointer; }
+.c-note-card:nth-child(3n) { transform: rotate(.8deg); }
+.c-note-card:nth-child(4n+2) { transform: rotate(.4deg); }
+.c-note-card:hover { box-shadow: 2px 5px 12px rgba(0,0,0,.25); transform: none; }
+.c-note-card:focus-visible { outline: 3px solid rgba(var(--primary-rgb), .6); outline-offset: 1px; }
+.c-note-card.is-over { background: #ffb3b3; }
+.c-note-card.is-soon { background: #ffe66b; }
+.c-note-card.is-wait { background: #ffcf8f; }
+.c-note-card.is-done { background: #c3ecb5; }
+.c-note-top { display: flex; align-items: center; gap: 4px; }
+.c-note-top .c-card-person { display: flex; flex: 1; align-items: center; gap: 5px; min-width: 0; }
+.c-note-top b { overflow: hidden; font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.c-note-top small { flex: none; font-size: 11px; font-weight: 700; }
+.c-note-top .c-tick { flex: none; width: 20px; height: 20px; margin: 0; background-color: rgba(255,255,255,.75); border-color: rgba(0,0,0,.35); }
+.c-note-top .c-tick:checked { background-color: #1f7a4a; border-color: #1f7a4a; opacity: 1; }
+.c-note-card .kanban-card-title { display: -webkit-box; flex: none; margin: 6px 0; overflow: hidden; font-size: 13.5px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.c-note-card .kanban-card-title:has(.c-trt) { display: block; }
+.c-note-card .c-trt { background: rgba(255,255,255,.7); }
+.c-note-when { margin-top: auto; font-size: 11.5px; font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) { .c-note-card { transition: transform .15s, box-shadow .15s; } }
 
 .c-col-add { flex: none; margin: 6px 0 0; }
 .kanban-cards:empty + .c-col-add { margin-top: 0; }

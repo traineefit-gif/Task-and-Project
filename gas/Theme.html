@@ -72,7 +72,8 @@ dialog::backdrop, .mt-dialog::backdrop { background: rgba(0,0,0,.28); backdrop-f
 
 /* Toast and loading box */
 .global-message, .c-busy { border: 0; border-radius: 16px; background: rgba(255,255,255,.86); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 10px 40px rgba(0,0,0,.16); }
-.c-toast-undo { color: var(--primary); background: rgba(var(--primary-rgb), .10); border: 0; border-radius: 10px; }
+.c-toast-undo { min-height: 42px; padding: 0 18px; color: #ffffff; background: var(--primary); border: 0; border-radius: 10px; font-size: 14.5px; white-space: nowrap; }
+.c-toast-undo:hover { color: #ffffff; background: var(--primary); filter: brightness(.94); }
 
 .c-userbox { color: #1c1c1e; background: rgba(120,120,128,.10); border: 0; border-radius: 12px; }
 .c-userbox .profile-info strong { color: #1c1c1e; }

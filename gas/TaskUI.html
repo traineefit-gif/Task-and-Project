@@ -731,6 +731,10 @@
 .c-sheet-head { padding: 14px 18px; color: #ffffff; background: linear-gradient(135deg, var(--primary), #8e8e93); }
 .c-sheet-head.is-green { background: linear-gradient(135deg, var(--primary), #8e8e93); }
 .c-sheet-head h2 { margin: 0; color: #ffffff; font-size: 15px; }
+#timeDialog.is-ask .c-sheet-head h2 { font-size: 19px; }
+#timeDialog.is-ask #timeTaskName { font-size: 16.5px; }
+#timeDialog.is-ask .c-sheet-foot { grid-template-columns: 1fr 1fr; }
+#timeDialog.is-ask .c-sheet-foot button { min-height: 48px; font-size: 15px; }
 .c-sheet-body { padding: 16px 18px 18px; }
 .c-sheet-lead { margin: 0 0 12px; font-size: 13px; }
 .c-reasons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
@@ -1886,11 +1890,12 @@
     currentDue: ['กำหนดเดิม', 'Current Due', '現在の期限'],
     newDue: ['กำหนดใหม่', 'New Due', '新しい期限'],
     postponeLogged: ['บันทึกในประวัติเป็นการเลื่อนครั้งที่ {n}', 'Logged in history as postponement #{n}', '延期{n}回目として履歴に記録'],
-    taskDoneTitle: ['งานเสร็จ', 'Task Done', 'タスク完了'],
+    taskDoneTitle: ['งานนี้เสร็จแล้วใช่ไหม?', 'Is this task done?', 'このタスクは完了しましたか？'],
+    notDoneYet: ['ยังไม่เสร็จ', 'Not Yet', 'まだです'],
     howLong: ['ใช้เวลาจริงเท่าไร? (ไม่บังคับ) · วันที่เสร็จ = วันนี้', 'How long did it take? (optional) · done date = today', '実際の所要時間は？（任意）・完了日＝今日'],
     stdQuestion: ['งานนี้ใช้เวลาประมาณเท่าไร', 'About how long does this task take?', 'このタスクの目安時間'],
     skip: ['ข้าม', 'Skip', 'スキップ'],
-    saveAndComplete: ['บันทึกและปิดงาน', 'Save & Complete', '保存して完了'],
+    saveAndComplete: ['✓ ใช่ เสร็จแล้ว', '✓ Yes, It Is Done', '✓ はい、完了'],
     standardTag: ['ประมาณ', 'Estimated', '目安']
   };
 
@@ -3578,7 +3583,8 @@
       el('timeHead').classList.toggle('is-green', mode === 'done');
       el('timeTaskName').textContent = textValue(taskName);
       el('timeQuestion').textContent = mt(mode === 'done' ? 'howLong' : 'stdQuestion');
-      el('timeSkip').textContent = mt('cancel');
+      el('timeSkip').textContent = mt(mode === 'done' ? 'notDoneYet' : 'cancel');
+      el('timeDialog').classList.toggle('is-ask', mode === 'done');
       el('timeSave').textContent = mt(mode === 'done' ? 'saveAndComplete' : 'save');
       el('timeSave').classList.toggle('c-btn-green', mode === 'done');
       // A time that is not one of the tiles: "type the time", filled in
@@ -4000,10 +4006,10 @@
     const total = subtasks.length;
     const done = subtasks.filter(sub => sub.ID_Status === STATUS.COMPLETED).length;
     // Beside "due date": how late it is
+    const waitDays = extra.waitingSince ? daysBetween(normalizeDate(extra.waitingSince), todayDate()) : 0;
     const dueNote = state.kind === 'over'
       ? (state.days === 1 ? t('dayLate') : tf('daysLate', { n: state.days }))
-      : state.kind === 'today' ? t('dueTodayChip')
-      : state.kind === 'late' ? t('lateStart') : '';
+      : state.kind === 'today' ? t('dueTodayChip') : '';
     const stdText = extra.standardMinutes ? formatMinutes(extra.standardMinutes) : mt('notSet');
 
     // ---- estimated time, postponed ----
@@ -4074,7 +4080,7 @@
         <button type="button" class="c-wait-reason" id="dtWaitingEdit" ${dis}>
           ${icon('clock', 15)}
           <span><b>${esc(mt('waitingTitle'))}</b> ${esc(waitingParts(task.Waiting_Reason).reason || '—')}${waitingParts(task.Waiting_Reason).problem ? `<span class="c-wait-why">${esc(waitingParts(task.Waiting_Reason).problem)}</span>` : ''}${waitLineHtml(extra.waiting)}</span>
-          ${extra.waitingSince ? `<small>${esc(t('waitingSince').replace('{d}', shortDate(extra.waitingSince)))}</small>` : ''}
+          ${extra.waitingSince ? `<small>${esc(t('waitingSince').replace('{d}', shortDate(extra.waitingSince)))}${waitDays > 0 ? ' · ' + esc(tf('cardWaited', { n: waitDays })) : ''}</small>` : ''}
         </button>
         ${extra.waiting && extra.waiting.available && editable && !closed ? `
           <div class="c-wait-actions">
@@ -4132,7 +4138,7 @@
           </div>
         </div>
         <div class="mt-field">
-          <label for="dtStartDate">${esc(mt('startDate'))}</label>
+          <label for="dtStartDate">${esc(mt('startDate'))}${state.kind === 'late' ? ` <em class="is-soft">${esc(state.days === 1 ? t('startedLate1') : tf('startedLate', { n: state.days }))}</em>` : ''}</label>
           <input type="date" id="dtStartDate" value="${esc(normalizeDate(task.Start_Date) || '')}" ${lockDis}>
           ${quickDatesHtml('dtStartDate', lockDis)}
         </div>

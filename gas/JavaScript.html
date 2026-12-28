@@ -285,6 +285,10 @@ const translations = {
   // Back office (Admin / Owner)
   meButton: ['ฉัน', 'Me', '自分'],
   officeToday: ['Fit Thai Team', 'Fit Thai Team', 'Fit Thai Team'],
+  viewNotes: ['โน้ต', 'Notes', '付箋'],
+  cardDue: ['ส่ง {d}', 'Due {d}', '期限 {d}'],
+  cardDueToday: ['ส่งวันนี้', 'Due Today', '今日まで'],
+  cardWaitToday: ['รอตั้งแต่วันนี้', 'Waiting Since Today', '今日から待ち'],
   viewBoard: ['บอร์ด', 'Board', 'ボード'],
   viewCards: ['การ์ดใหญ่', 'Large Cards', '大きいカード'],
   viewList: ['รายการ', 'List', '一覧'],
@@ -309,6 +313,7 @@ const translations = {
   daysLate: ['เกิน {n} วัน', '{n} Days Overdue', '{n}日超過'],
   dayLate: ['เกิน 1 วัน', '1 day overdue', '1日超過'],
   dueTodayChip: ['ถึงวันนี้', 'Due Today', '今日まで'],
+  notMistake: ['↩ กดผิด เอากลับ', '↩ Undo', '↩ 元に戻す'],
   startedLate: ['เริ่มช้า {n} วัน', 'Started {n} Days Late', '着手遅れ {n}日'],
   startedLate1: ['เริ่มช้า 1 วัน', 'Started 1 Day Late', '着手遅れ 1日'],
   subOf: ['ย่อย {d}/{t}', 'Sub {d}/{t}', 'サブ {d}/{t}'],
@@ -331,10 +336,7 @@ const translations = {
   fpMonth: ['1 เดือน', '1 Month', '1か月'],
   fpMonths2: ['2 เดือน', '2 Months', '2か月'],
   fpClear: ['ล้างตัวกรอง', 'Clear Filters', '絞り込みを解除'],
-  cardDue: ['ส่ง {d}', 'Due {d}', '期限 {d}'],
-  cardDueToday: ['ส่งวันนี้', 'Due Today', '今日まで'],
   cardWaited: ['รอมา {n} วัน', 'Waiting {n} Days', '{n}日待ち'],
-  cardWaitToday: ['รอตั้งแต่วันนี้', 'Waiting Since Today', '今日から待ち'],
   cardSubs: ['งานย่อย {d}/{t}', 'Subtasks {d}/{t}', 'サブタスク {d}/{t}'],
   parentAutoDone: ['งานย่อยเสร็จครบแล้ว งานหลัก “{name}” เปลี่ยนเป็น “เสร็จ” อัตโนมัติ', 'All subtasks are done. Main task “{name}” is now Done', 'サブタスクがすべて完了しました。親タスク「{name}」を「完了」にしました'],
   parentAutoReopened: ['มีงานย่อยที่ยังไม่เสร็จ งานหลัก “{name}” กลับเป็น “กำลังทำ”', 'A subtask is not done. Main task “{name}” is back to In progress', '未完了のサブタスクがあります。親タスク「{name}」を「進行中」に戻しました'],
@@ -375,7 +377,6 @@ const translations = {
   templatesRecurring: ['เทมเพลต・งานประจำ', 'Templates & Recurring', 'テンプレート・定期タスク'],
   filterLabel: ['ตัวกรอง', 'Filters', '絞り込み'],
   chipMine: ['ของฉัน', 'Mine', '自分'],
-  chipTeam: ['ทีม', 'Team', 'チーム'],
   chipRelated: ['ที่เกี่ยวข้อง', 'Related', '関係'],
   chipLate: ['ล่าช้า', 'Late', '遅延'],
   searchTasks: ['ค้นหางาน…', 'Search tasks…', 'タスクを検索…'],
@@ -2096,8 +2097,9 @@ function readSavedTodayView() {
   }
 }
 
-// The board page has two views; the Today page keeps all of KANBAN_VIEWS
-const BOARD_VIEWS = ['board', 'details'];
+// The board page has three views (notes = the board with sticky notes);
+// the Today page keeps all of KANBAN_VIEWS
+const BOARD_VIEWS = ['board', 'notes', 'details'];
 
 function readSavedKanbanView() {
   try {
@@ -3045,10 +3047,15 @@ async function toggleTodayTask(checkbox) {
   checkbox.disabled = true;
   const row = checkbox.closest('.c-today-row');
   await moveKanbanTask(taskId, target, {
-    undoToast: todayLite() && target === STATUS.COMPLETED,
     // Short page: a done task leaves the page, smoothly (the other tasks do not move or blink)
     onStart: () => todayLite() && target === STATUS.COMPLETED ? leaveTodayRow(row) : null
   });
+  // "Not yet": the tick is taken off again
+  if (checkbox.isConnected) {
+    const task = App.kanbanTasks.concat(App.todayTasks).find(item => item.ID_Task === taskId);
+    checkbox.checked = Boolean(task) && task.ID_Status === STATUS.COMPLETED;
+    checkbox.disabled = false;
+  }
   renderToday();
 }
 
@@ -3070,13 +3077,12 @@ function leaveTodayRow(row) {
   return Promise.all(runs);
 }
 
-// "Undo" on the done toast: back to In progress (ST-08), same as unticking
-async function undoTodayDone(taskId) {
+// "Undo" on the done toast: back to where it was (a Waiting task: In progress)
+async function undoTodayDone(taskId, before) {
   for (let i = 0; i < 50 && App.saving; i += 1) {
     await new Promise(resolve => setTimeout(resolve, 100));
   }
-  // Staff: the server allows this one step back with the token of the Done tick
-  await moveKanbanTask(taskId, STATUS.ONGOING);
+  await moveKanbanTask(taskId, before === STATUS.NOT_START ? STATUS.NOT_START : STATUS.ONGOING);
   renderToday();
 }
 
@@ -3410,6 +3416,9 @@ function renderKanban() {
 
   const shown = kanbanFilteredTasks();
 
+  const notes = App.kanbanView === 'notes';
+  $('kanbanBoard').classList.toggle('is-notes', notes);
+
   STATUS_ORDER.forEach(statusId => {
 
     const tasks = kanbanColumnTasks(statusId, shown);
@@ -3433,7 +3442,7 @@ function renderKanban() {
     if (container) {
 
       container.innerHTML = tasks.length
-        ? tasks.map(task => renderBoardCard(task, true)).join('')
+        ? tasks.map(task => notes ? renderNoteCard(task) : renderBoardCard(task, true)).join('')
         : App.loading.kanban ? emptyState()
         : kanbanSearchText() ? '<p class="c-col-none">' + escapeHtml(t('searchNone')) + '</p>' : '';
 
@@ -3739,25 +3748,6 @@ async function toggleCardSubtask(input) {
   await refreshAll();
 }
 
-// Right side of a board card: when. Coloured only when it needs attention
-function boardCardWhen(task) {
-  const state = taskState(task);
-  if (state.kind === 'done') return ['', boardDate(task.Completed_Date || task.Due_Date)];
-  if (state.kind === 'over') return ['is-over', state.days === 1 ? t('dayLate') : tf('daysLate', { n: state.days })];
-  if (task.ID_Status === STATUS.WAITING) {
-    const since = normalizeDate(taskExtra(task).waitingSince);
-    if (since) {
-      const days = Math.max(0, daysBetween(since, todayDate()));
-      return ['is-soon', days ? tf('cardWaited', { n: days }) : t('cardWaitToday')];
-    }
-  }
-  if (state.kind === 'today') return ['is-soon', t('cardDueToday')];
-  if (state.kind === 'late') return ['is-soon', t('lateStart')];
-  if (state.due) return ['', tf('cardDue', { d: boardDate(state.due) })];
-  if (task.ID_Status === STATUS.NOT_START && normalizeDate(task.Start_Date) === todayDate()) return ['', t('startsToday')];
-  return ['', ''];
-}
-
 // "30 ธ.ค."
 function boardDate(value) {
   const date = normalizeDate(value);
@@ -3766,7 +3756,8 @@ function boardDate(value) {
   return new Intl.DateTimeFormat(locale, { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(date + 'T00:00:00Z'));
 }
 
-// Card of the boards (Overview, one person's board, a column opened large): name first, little else.
+// Card of the boards (Overview, one person's board, a column opened large): photo and name, little else.
+// How late a task is, or how long it waits, is in its detail window.
 // hidePerson: a board with only one person's tasks
 function renderBoardCard(task, inBoard, hidePerson) {
   const editable = canEditTask(task);
@@ -3781,7 +3772,6 @@ function renderBoardCard(task, inBoard, hidePerson) {
     locked ? t('linked') : '',
     kids.total ? tf('cardSubs', { d: kids.done, t: kids.total }) : ''
   ].filter(Boolean).join(' · ');
-  const [tone, when] = boardCardWhen(task);
   return `
     <article class="kanban-card c-bcard c-state-${state.kind} ${editable ? '' : 'readonly'}"
       draggable="${editable && !locked && inBoard === true}"
@@ -3789,13 +3779,47 @@ function renderBoardCard(task, inBoard, hidePerson) {
       data-open-task="${escapeHtml(task.ID_Task)}"
       tabindex="0" role="button">
       ${todayTickHtml(task)}
+      ${hidePerson ? '' : `<span class="c-bcard-photo c-card-person" data-person="${escapeHtml(assignees[0] || '')}" title="${escapeHtml(assignees.map(personName).join(', '))}">${avatarHtml(task.Person_In_Charge, 28)}${assignees.length > 1 ? `<small>+${assignees.length - 1}</small>` : ''}</span>`}
       <div class="c-bcard-body">
         <div class="kanban-card-title">${nameHtml(task, 'Task_Name', true)}</div>
         ${about ? `<div class="c-bcard-about"${wait && wait.problem ? ` title="${escapeHtml(wait.problem)}"` : ''}>${escapeHtml(about)}</div>` : ''}
-        ${hidePerson && !when ? '' : `<div class="c-bcard-foot">
-          ${hidePerson ? '' : `<span class="c-card-person" data-person="${escapeHtml(assignees[0] || '')}">${avatarHtml(task.Person_In_Charge, 24)}<b>${escapeHtml(personName(task.Person_In_Charge))}</b>${assignees.length > 1 ? `<small>+${assignees.length - 1}</small>` : ''}</span>`}
-          ${when ? `<em class="${tone}">${escapeHtml(when)}</em>` : ''}</div>`}
       </div>
+    </article>`;
+}
+
+// Last line of a sticky note: when, or what it waits for
+function noteWhen(task) {
+  const state = taskState(task);
+  if (state.kind === 'done') return ['done', '✓ ' + boardDate(task.Completed_Date || task.Due_Date)];
+  if (task.ID_Status === STATUS.WAITING) {
+    const since = normalizeDate(taskExtra(task).waitingSince);
+    const days = since ? Math.max(0, daysBetween(since, todayDate())) : 0;
+    return ['wait', days ? tf('cardWaited', { n: days }) : waitingParts(textValue(task.Waiting_Reason)).reason || t('cardWaitToday')];
+  }
+  if (state.kind === 'over') return ['over', state.days === 1 ? t('dayLate') : tf('daysLate', { n: state.days })];
+  if (state.kind === 'today') return ['soon', t('cardDueToday')];
+  if (state.kind === 'late') return ['soon', t('lateStart')];
+  return ['', state.due ? tf('cardDue', { d: boardDate(state.due) }) : ''];
+}
+
+// The board as sticky notes. Red: overdue · yellow: due today or started late · orange: waiting · green: done
+function renderNoteCard(task) {
+  const editable = canEditTask(task);
+  const [tone, when] = noteWhen(task);
+  const kids = childStats(task, App.kanbanTasks);
+  const people = textValue(task.Person_In_Charge).split(',').map(item => item.trim()).filter(Boolean);
+  return `
+    <article class="kanban-card c-note-card ${tone ? 'is-' + tone : ''} ${editable ? '' : 'readonly'}"
+      draggable="${editable && !isLockedTask(task)}"
+      data-task-id="${escapeHtml(task.ID_Task)}"
+      data-open-task="${escapeHtml(task.ID_Task)}"
+      tabindex="0" role="button">
+      <div class="c-note-top">
+        <span class="c-card-person" data-person="${escapeHtml(people[0] || '')}">${avatarHtml(task.Person_In_Charge, 22)}<b>${escapeHtml(personName(task.Person_In_Charge))}</b>${people.length > 1 ? `<small>+${people.length - 1}</small>` : ''}</span>
+        ${todayTickHtml(task)}
+      </div>
+      <div class="kanban-card-title">${nameHtml(task, 'Task_Name', true)}</div>
+      <small class="c-note-when">${escapeHtml([when, kids.total ? kids.done + '/' + kids.total : ''].filter(Boolean).join(' · '))}</small>
     </article>`;
 }
 
@@ -3929,10 +3953,10 @@ function renderKanbanAltView(visible) {
     button.setAttribute('aria-pressed', String(active));
   });
 
-  board.hidden = view !== 'board';
-  alt.hidden = view === 'board';
+  board.hidden = view === 'details';
+  alt.hidden = view !== 'details';
 
-  if (view === 'board') {
+  if (view !== 'details') {
     alt.innerHTML = '';
     return;
   }
@@ -4269,6 +4293,8 @@ async function moveKanbanTask(taskId, targetStatus, options) {
     return;
   }
 
+  const before = task.ID_Status;
+
   // A main task moves to Done only when every subtask is ticked
   if (targetStatus === STATUS.COMPLETED && blockDoneForSubtasks(task)) {
     renderKanban();
@@ -4365,11 +4391,12 @@ async function moveKanbanTask(taskId, targetStatus, options) {
       }
     }
 
-    if (options && options.undoToast) {
+    if (targetStatus === STATUS.COMPLETED) {
       notify(tf('todayDoneToast', { name: localizedName(task, 'Task_Name') }), 'success', {
         bottom: true,
-        duration: 4000,
-        undo: () => undoTodayDone(taskId)
+        duration: 10000,
+        undoLabel: t('notMistake'),
+        undo: () => undoTodayDone(taskId, before)
       });
     } else {
       notify(t('saveSuccess'));
