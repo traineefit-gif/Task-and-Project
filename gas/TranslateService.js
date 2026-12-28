@@ -22,13 +22,16 @@ function myTaskTranslateRpc_(name, payload) {
 }
 
 function myTaskTranslatePending_(limit) {
-  const answer = myTaskTranslateRpc_('mytask_translation_pending_v1', { p_limit: Math.min(Math.max(Number(limit) || 40, 1), 200) });
+  const ask = { p_limit: Math.min(Math.max(Number(limit) || 40, 1), 200) };
+  // v2 (SQL 029): new comments too
+  let answer = myTaskTranslateRpc_('mytask_translation_pending_v2', ask);
+  if (!Array.isArray(answer)) answer = myTaskTranslateRpc_('mytask_translation_pending_v1', ask);
   return Array.isArray(answer) ? { success: true, items: answer } : answer;
 }
 
 function myTaskTranslateSave_(items) {
   if (!Array.isArray(items) || items.length > 200) throw new Error('INVALID_ITEMS');
-  return myTaskTranslateRpc_('mytask_save_translations_v1', {
+  const payload = {
     p_items: items.map(function(item) {
       const row = {};
       ['kind', 'id', 'field', 'text', 'TH', 'EN', 'JP'].forEach(function(key) {
@@ -36,5 +39,7 @@ function myTaskTranslateSave_(items) {
       });
       return row;
     })
-  });
+  };
+  const answer = myTaskTranslateRpc_('mytask_save_translations_v2', payload);
+  return answer && answer.error === 'TRANSLATE_NOT_INSTALLED' ? myTaskTranslateRpc_('mytask_save_translations_v1', payload) : answer;
 }

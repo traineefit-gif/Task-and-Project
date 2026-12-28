@@ -455,12 +455,12 @@
 #entityDetailDialog.is-project #entityMessage { grid-column: 1 / -1; grid-row: 2; }
 #entityDetailDialog.is-project #entityContent { display: contents; }
 #entityDetailDialog.is-project .c-p-about { grid-column: 1; grid-row: 3; padding: 16px 22px; overflow-y: auto; border-right: 1px solid #ebebf0; }
-#entityDetailDialog.is-project :is(.c-p-tasks, #entityComments, #entityActivity) { grid-column: 2; grid-row: 3; min-width: 0; padding: 16px 22px; overflow-y: auto; background: #f9f9fb; }
+#entityDetailDialog.is-project :is(.c-p-tasks, #entityActivity) { grid-column: 2; grid-row: 3; min-width: 0; padding: 16px 22px; overflow-y: auto; background: #f9f9fb; }
 #entityDetailDialog.is-project.is-tab .c-p-tasks { display: none; }
 #entityDetailDialog.is-project #entityTabs { grid-column: 1 / -1; grid-row: 4; margin: 0; padding: 11px 22px; border-top: 1px solid #e5e5ea; }
 #entityDetailDialog.is-project .mt-tabs button { min-height: 38px; border-radius: 10px; font-weight: 700; }
 #entityDetailDialog.is-project .mt-tabs button.active { color: #ffffff; background: var(--primary); border-color: var(--primary); }
-#entityDetailDialog.is-project .c-detail-foot { grid-column: 2; grid-row: 4; justify-self: end; padding: 11px 22px; background: none; border: 0; }
+#entityDetailDialog.is-project .c-detail-foot { grid-column: 2 / -1; grid-row: 4; justify-self: end; padding: 11px 22px; background: none; border: 0; }
 .c-p-about h3, .c-p-tasks h3 { margin: 0 0 8px; font-size: 14px; }
 .c-p-about h3 small, .c-p-tasks h3 small { margin-left: 5px; color: #636366; font-size: 12.5px; font-weight: 500; }
 .c-p-people { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 15px; font-size: 14px; font-weight: 700; }
@@ -787,7 +787,6 @@
 }
 #entityDetailDialog .c-title-input:hover { border-color: #e5e5ea; }
 #entityDetailDialog .c-title-input:focus { background: #ffffff; border-color: var(--primary); outline: 0; box-shadow: 0 0 0 3px #e5e5ea; }
-.c-title-tr { margin: 0 6px 2px; color: #636366; font-size: 12px; }
 #entityDetailDialog .c-detail-input { min-height: 30px; padding: 4px 6px; border: 1px solid transparent; background: transparent; }
 /* Task details: a visible box (people could not find the old borderless one) */
 #entityDetailDialog .c-detail-label { display: flex; align-items: center; gap: 5px; margin: 10px 0 4px; color: #636366; font-size: 12px; font-weight: 700; }
@@ -1196,52 +1195,12 @@
   <div class="mt-tabs" id="entityTabs">
 
     <button type="button"
-      data-detail-tab="comments"
-      data-mt="comments">
-      ความคิดเห็น
-    </button>
-
-    <button type="button"
       data-detail-tab="activity"
       data-mt="activity">
       ประวัติ
     </button>
 
   </div>
-
-  <section id="entityComments" hidden>
-
-    <div id="commentList"></div>
-
-    <button type="button"
-      id="commentMore"
-      data-mt="loadMore"
-      hidden>โหลดเพิ่มเติม</button>
-
-    <form id="commentForm">
-
-      <div class="mt-field">
-
-        <textarea id="commentInput"
-          maxlength="5000"
-          required></textarea>
-
-      </div>
-
-      <div class="mt-footer">
-
-        <button type="submit"
-          class="primary"
-          id="commentSave"
-          data-mt="addComment">
-          เพิ่มความคิดเห็น
-        </button>
-
-      </div>
-
-    </form>
-
-  </section>
 
   <section id="entityActivity" hidden>
 
@@ -1429,7 +1388,6 @@
     parentId: null,
     waitingResolver: null,
     tab: null,
-    commentPage: 0,
     activityPage: 0,
     timelineLoading: false,
 
@@ -1840,7 +1798,6 @@
     pcBadType: ['ไม่พบประเภทโปรเจกต์นี้แล้ว เลือกใหม่', 'This project type was not found. Pick again', 'この種類が見つかりません。選び直してください'],
     pcMasterFailed: ['โหลดประเภทโปรเจกต์ไม่สำเร็จ ลองปิดแล้วเปิดใหม่', 'Couldn’t load the project types. Close and open again', 'プロジェクトの種類を読み込めませんでした。閉じて開き直してください'],
     createFollowUpFailed: ['สร้างงานแล้ว แต่ตั้งสถานะหรืองานย่อยบางส่วนไม่สำเร็จ', 'Task created, but the status or some subtasks weren’t set', 'タスクは作成しましたが、状態や一部のサブタスクを設定できませんでした'],
-    translations: ['คำแปล', 'Translations', '翻訳'],
     detailPlaceholder: ['รายละเอียด…', 'Details…', '詳細…'],
     detailPlaceholderEdit: ['เพิ่มรายละเอียดงานที่นี่ (กดเพื่อพิมพ์)', 'Add the task details here (click to type)', 'ここにタスクの詳細を入力（クリックして入力）'],
     statusNow: ['สถานะตอนนี้', 'Current Status', '現在の状態'],
@@ -1879,7 +1836,6 @@
     autoSaveError: ['บันทึกไม่สำเร็จ', 'Couldn’t Save', '保存できませんでした'],
     actCreated: ['สร้างงาน', 'created the task', 'タスクを作成'],
     actStatus: ['เปลี่ยนสถานะ', 'changed the status', '状態を変更'],
-    commentWord: ['ความคิดเห็น', 'Comment', 'コメント'],
     noActivity: ['ยังไม่มีกิจกรรม', 'No Activity Yet', 'まだ活動はありません'],
     waitingSheetTitle: ['เปลี่ยนสถานะ · รอ', 'Change Status · Waiting', '状態の変更・待ち'],
     chooseReason: ['เลือกเหตุผล', 'choose a reason', '理由を選択'],
@@ -3837,22 +3793,16 @@
     UI.entityId = id;
     UI.detail = null;
     UI.tab = null;
-    UI.commentPage = 0;
     UI.activityPage = 0;
     UI.timelineLoading = false;
 
     el('entityContent').replaceChildren();
 
-    el('entityComments').hidden = true;
     el('entityActivity').hidden = true;
     el('entityTabs').hidden = true;
 
-    el('commentList').replaceChildren();
     el('activityList').replaceChildren();
 
-    el('commentInput').value = '';
-
-    el('commentMore').hidden = true;
     el('activityMore').hidden = true;
 
     el('entityDetailId').textContent = id;
@@ -3879,6 +3829,7 @@
     }
 
     // Speed: comments + activity load at the same time as the detail
+    window.MyTaskComments.open(type === 'project' ? id : '');
     if (type === 'task') loadFeed(1);
     window.MyTaskPhotos.open(type === 'task' ? id : '');
     window.MyTaskChecks.openProject(type === 'project' ? id : '');
@@ -3918,15 +3869,9 @@
 
       }
 
-      // A project can be seen by everyone; its own people write the comments
-      el('commentForm').hidden = type === 'project' &&
-        Boolean(result.permissions) && result.permissions.canComment === false;
-
       document.querySelectorAll('[data-detail-tab]').forEach(button => button.classList.remove('active'));
-      el('entityTabs').hidden = type === 'task';
-      // The work history tab: Admin / Owner only
-      const historyTab = document.querySelector('[data-detail-tab="activity"]');
-      if (historyTab) historyTab.hidden = !isPrivileged();
+      // The work history of a project: Admin / Owner only
+      el('entityTabs').hidden = type === 'task' || !isPrivileged();
 
     } catch (error) {
 
@@ -4031,15 +3976,14 @@
         <span class="c-head-meta">${esc(task.ID_Task)}</span>
         ${result.parent ? `<button type="button" class="c-head-link"
           data-mt-open-task="${esc(result.parent.ID_Task)}">${esc(mt('parentTask'))}: ${esc(localizedName(result.parent, 'Task_Name'))}</button>` : ''}
-        <span class="c-head-link is-off" title="${esc(mt('notReady'))}">${esc(mt('translations'))}</span>
       </div>
     `;
     el('entityDetailTitle').hidden = true;
-    el('entityDetailStatus').innerHTML = (editable
+    el('entityDetailStatus').innerHTML = '<div class="c-title-line">' + (editable
       ? `<input id="dtTaskName" class="c-title-input" value="${esc(task.Task_Name)}" maxlength="300"
            aria-label="${esc(mt('taskName'))}">`
       : `<h2 class="c-title-text">${esc(name)}</h2>`) +
-      (editable && name !== textValue(task.Task_Name) ? `<p class="c-title-tr">${esc(name)}</p>` : '');
+      rowTr(task, 'Task_Name') + '</div>';
 
     // ---- status steps ----
     const current = STEP_STATUSES.indexOf(task.ID_Status);
@@ -4091,7 +4035,7 @@
           <input type="checkbox" class="c-tick" data-sub-tick="${esc(sub.ID_Task)}"
             aria-label="${esc(localizedName(sub, 'Task_Name'))}"
             ${subDone ? 'checked' : ''} ${canTick ? '' : 'disabled'}>
-          <span class="c-sub-name">${esc(localizedName(sub, 'Task_Name'))}</span>
+          <span class="c-sub-name">${esc(localizedName(sub, 'Task_Name'))}</span>${rowTr(sub, 'Task_Name')}
         </div>
       `;
     }).join('');
@@ -4111,12 +4055,10 @@
       <div class="c-w-col">
 
       <!-- Details: a box that is easy to see, with its name above it -->
-      <label class="c-detail-label" for="dtTaskDetail">${icon('edit', 13)}<span>${esc(mt('detail'))}</span></label>
+      <div class="c-tr-line"><label class="c-detail-label" for="dtTaskDetail">${icon('edit', 13)}<span>${esc(mt('detail'))}</span></label>${rowTr(task, 'Task_Detail')}</div>
       <textarea id="dtTaskDetail" class="c-detail-input c-detail-box" maxlength="10000" rows="2"
         placeholder="${esc(mt(editable ? 'detailPlaceholderEdit' : 'detailPlaceholder'))}" aria-label="${esc(mt('detail'))}"
         ${dis}>${esc(task.Task_Detail)}</textarea>
-      ${textValue(task.Task_Detail) && localizedName(task, 'Task_Detail') !== textValue(task.Task_Detail)
-        ? `<p class="c-tr-note">${esc(localizedName(task, 'Task_Detail'))}</p>` : ''}
 
       <div class="c-stepper ${otherStatus ? 'is-other' : ''}" role="group" aria-label="${esc(mt('status'))}">
         ${steps}
@@ -4254,6 +4196,7 @@
     `;
 
     bindTaskDetail(task, extra, editable);
+    if (UI.feed) window.MyTaskComments.showTarget(UI.feed.complete);
     window.MyTaskHeads.drawTask(task, editable && !closed);
     window.MyTaskPhotos.draw();
 
@@ -4568,16 +4511,14 @@
     if (!feed) return `<p class="mt-muted">${esc(mt('loading'))}</p>`;
     if (!feed.items.length) return `<p class="mt-muted">${esc(feed.error ? mt('loadError') : mt('noActivity'))}</p>`;
     return feed.items.map(item => {
-      const who = item.kind === 'comment' ? item.row.InputBy : item.row.ID_Staff;
-      const body = item.kind === 'comment'
-        ? `<b>${esc(personName(who))}</b> “${esc(localizedName(item.row, 'Comment'))}”`
-        : `<b>${esc(personName(who))}</b> ${esc(activityText(item.row))}`;
+      if (item.kind === 'comment') return window.MyTaskComments.rowHtml(item.row);
+      const who = item.row.ID_Staff;
       return `
         <div class="c-feed-row">
           ${avatarHtml(who, 26)}
           <div>
-            <p>${body}</p>
-            <small>${esc(feedWhen(item.when))}${item.kind === 'comment' ? ' · ' + esc(mt('commentWord')) : ''}</small>
+            <p><b>${esc(personName(who))}</b> ${esc(activityText(item.row))}</p>
+            <small>${esc(feedWhen(item.when))}</small>
           </div>
         </div>
       `;
@@ -4603,11 +4544,22 @@
     UI.feed.more = page < Math.max(Number(comments.totalPages || 0), Number(activity.totalPages || 0));
     // The feed may arrive before this task's detail is drawn: then the
     // detail draws it (renderTaskDetail uses UI.feed)
-    const drawn = UI.detail && UI.detail.task && UI.detail.task.ID_Task === id;
-    if (drawn && el('dtFeed')) {
-      el('dtFeed').innerHTML = feedHtml();
-      el('dtFeedMore').hidden = !UI.feed.more;
+    window.MyTaskComments.seen(comments.comments || []);
+    // The bell opened one comment: read on until it is there
+    const target = window.MyTaskComments.waiting();
+    if (target && !comments.error && page < Number(comments.totalPages || 0) && !UI.feed.items.some(item => item.row.ID_Comment === target)) {
+      return loadFeed(page + 1);
     }
+    UI.feed.complete = !comments.error;
+    drawFeed();
+    window.MyTaskComments.showTarget(UI.feed.complete);
+  }
+
+  function drawFeed() {
+    const drawn = UI.feed && UI.entityType === 'task' && UI.detail && UI.detail.task && UI.detail.task.ID_Task === UI.entityId;
+    if (!drawn || !el('dtFeed')) return;
+    el('dtFeed').innerHTML = feedHtml();
+    el('dtFeedMore').hidden = !UI.feed.more;
   }
 
   async function postDetailComment(event) {
@@ -4634,6 +4586,9 @@
     get: () => (UI.entityType === 'task' && el('entityDetailDialog').open ? UI.detail : null),
     draw: () => { if (UI.detail) keepPlace(() => renderTaskDetail(UI.detail)); },
     reload: () => reloadDetail(),
+    // CommentUI.html: the list of comments and history
+    drawFeed: () => drawFeed(),
+    reloadFeed: () => loadFeed(1),
     // HeadUI.html: the open project
     project: () => (UI.entityType === 'project' && el('entityDetailDialog').open ? UI.detail : null),
     drawProject: () => { if (UI.entityType === 'project' && UI.detail) keepPlace(() => renderProjectDetail(UI.detail)); },
@@ -4684,7 +4639,7 @@
     const tag = task.locked ? 'div' : 'button';
     const meta = [task.Due_Date ? displayDate(task.Due_Date) : '', personNames(task.Person_In_Charge)].filter(Boolean).join(' · ');
     return `<${tag} class="c-p-row"${task.locked ? '' : ` type="button" data-mt-open-task="${esc(task.ID_Task)}"`}>
-      <span><b>${esc(localizedName(task, 'Task_Name'))}</b><small>${esc(meta)}</small></span>
+      <span><b>${nameHtml(task, 'Task_Name')}</b><small>${esc(meta)}</small></span>
       ${statusBadge(task.ID_Status)}<i aria-hidden="true">${task.locked ? '' : '›'}</i></${tag}>`;
   }
 
@@ -4703,8 +4658,8 @@
       )
     );
 
-    el('entityDetailTitle').textContent =
-      localizedName(project,'Project_Name');
+    el('entityDetailTitle').innerHTML =
+      nameHtml(project, 'Project_Name');
 
     el('entityDetailStatus').innerHTML =
       statusBadge(project.ID_Status);
@@ -4748,6 +4703,9 @@
         ${tasks.map(taskRow).join('') || `<p class="mt-muted">${esc(mt('empty'))}</p>`}`}
       </div>
 
+      <!-- Comments of the project: CommentUI.html -->
+      <section class="c-cm" id="dtComments"></section>
+
       ${App.user && App.user.role === 'Admin' ? `
       <div class="c-detail-foot">
         <button type="button" class="c-btn-danger" id="dtDeleteProject" title="${esc(mt('deleteProjectHelp'))}">
@@ -4759,6 +4717,7 @@
 
     window.MyTaskLinks.drawProject(project.ID_Project);
     window.MyTaskChecks.drawProject();
+    window.MyTaskComments.draw(!result.permissions || result.permissions.canComment !== false);
 
   }
 
@@ -4830,9 +4789,6 @@
     UI.tab = tab;
     el('entityDetailDialog').classList.toggle('is-tab', Boolean(tab));
 
-    el('entityComments').hidden =
-      tab !== 'comments';
-
     el('entityActivity').hidden =
       tab !== 'activity';
 
@@ -4848,27 +4804,18 @@
     });
 
     if (
-      tab === 'comments' &&
-      UI.commentPage === 0
-    ) {
-
-      loadTimeline('comments', 1);
-
-    }
-
-    if (
       tab === 'activity' &&
       UI.activityPage === 0
     ) {
 
-      loadTimeline('activity', 1);
+      loadTimeline(1);
 
     }
 
   }
 
 
-  async function loadTimeline(type, page) {
+  async function loadTimeline(page) {
 
     if (
       !UI.entityId ||
@@ -4877,19 +4824,9 @@
 
     const requestId = UI.requestId;
 
-    const isComment = type === 'comments';
+    const list = el('activityList');
 
-    const list = el(
-      isComment
-        ? 'commentList'
-        : 'activityList'
-    );
-
-    const more = el(
-      isComment
-        ? 'commentMore'
-        : 'activityMore'
-    );
+    const more = el('activityMore');
 
     UI.timelineLoading = true;
 
@@ -4905,9 +4842,7 @@
 
       const result = requireSuccess(
         await callServer(
-          isComment
-            ? 'getMyTaskComments'
-            : 'getMyTaskActivity',
+          'getMyTaskActivity',
 
           UI.entityType,
 
@@ -4922,9 +4857,7 @@
 
       if (requestId !== UI.requestId) return;
 
-      const rows = isComment
-        ? result.comments || []
-        : result.activity || [];
+      const rows = result.activity || [];
 
       if (page === 1) {
 
@@ -4940,24 +4873,12 @@
 
         list.insertAdjacentHTML(
           'beforeend',
-          rows.map(
-            isComment
-              ? commentRow
-              : activityRow
-          ).join('')
+          rows.map(activityRow).join('')
         );
 
       }
 
-      if (isComment) {
-
-        UI.commentPage = page;
-
-      } else {
-
-        UI.activityPage = page;
-
-      }
+      UI.activityPage = page;
 
       more.hidden =
         page >= Number(result.totalPages || 0);
@@ -4991,31 +4912,6 @@
       }
 
     }
-
-  }
-
-
-  function commentRow(row) {
-
-    return `
-
-      <div class="mt-comment">
-
-        <strong>
-          ${esc(row.InputBy || '—')}
-        </strong>
-
-        <div class="mt-muted">
-          ${esc(row.InputDate || '')}
-        </div>
-
-        <div class="mt-comment-text">
-          ${esc(localizedName(row,'Comment'))}
-        </div>
-
-      </div>
-
-    `;
 
   }
 
@@ -5065,86 +4961,6 @@
       </div>
 
     `;
-
-  }
-
-
-  // ==========================================
-  // 13. CREATE COMMENT
-  // ==========================================
-
-  async function submitComment(event) {
-
-    event.preventDefault();
-
-    if (
-      UI.busy ||
-      App.saving ||
-      UI.timelineLoading ||
-      !UI.entityId
-    ) return;
-
-    const comment =
-      el('commentInput').value.trim();
-
-    if (!comment || comment.length > 5000) {
-
-      return;
-
-    }
-
-    const requestId = UI.requestId;
-
-    setBusy(true);
-
-    el('commentInput').disabled = true;
-
-    let saved = false;
-
-    try {
-
-      requireSuccess(
-        await callServer(
-          'createMyTaskComment',
-          UI.entityType,
-          UI.entityId,
-          comment
-        )
-      );
-
-      saved = true;
-
-    } catch (error) {
-
-      safeError(error, 'entityMessage');
-
-    } finally {
-
-      setBusy(false);
-
-      el('commentInput').disabled = false;
-
-    }
-
-    if (
-      saved &&
-      requestId === UI.requestId
-    ) {
-
-      el('commentInput').value = '';
-
-      UI.commentPage = 0;
-      UI.activityPage = 0;
-
-      message(
-        'entityMessage',
-        mt('success'),
-        'success'
-      );
-
-      await loadTimeline('comments', 1);
-
-    }
 
   }
 
@@ -5662,25 +5478,9 @@
 
       });
 
-      el('commentForm').addEventListener(
-        'submit',
-        submitComment
-      );
-
-      el('commentMore').addEventListener(
-        'click',
-        () => loadTimeline(
-          'comments',
-          UI.commentPage + 1
-        )
-      );
-
       el('activityMore').addEventListener(
         'click',
-        () => loadTimeline(
-          'activity',
-          UI.activityPage + 1
-        )
+        () => loadTimeline(UI.activityPage + 1)
       );
 
       document.addEventListener(

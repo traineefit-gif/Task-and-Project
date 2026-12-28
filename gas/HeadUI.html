@@ -231,7 +231,7 @@ window.MyTaskHeads = (() => {
       : mine ? `<button type="button" class="c-hd-tick" data-head-tick="${esc(task.ID_Task)}" aria-label="${esc(tx('tick', { t: name }))}" title="${esc(tx('tick', { t: name }))}"></button>` : '<span class="c-hd-tick"></span>';
     const meta = [task.ID_Status === STATUS.WAITING ? t('S05') : '', personName(textValue(task.Person_In_Charge).split(',')[0].trim()), !done && due ? shortDate(due) : ''].filter(Boolean).join(' · ');
     const tag = task.locked ? 'div' : 'button';
-    return `<div class="c-hd-row">${tick}<${tag} class="c-hd-task${done ? ' is-done' : ''}"${task.locked ? '' : ` type="button" data-mt-open-task="${esc(task.ID_Task)}"`}><span>${esc(name)}</span><small class="${over ? 'is-over' : ''}">${esc(meta)}</small></${tag}></div>`;
+    return `<div class="c-hd-row">${tick}<${tag} class="c-hd-task${done ? ' is-done' : ''}"${task.locked ? '' : ` type="button" data-mt-open-task="${esc(task.ID_Task)}"`}><span>${esc(name)}${rowTr(task, 'Task_Name')}</span><small class="${over ? 'is-over' : ''}">${esc(meta)}</small></${tag}></div>`;
   }
 
   function addHtml(group) {

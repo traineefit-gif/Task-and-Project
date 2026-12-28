@@ -1,0 +1,440 @@
+<!-- Comments (SQL 029): shown in the project window and the task window, edited and deleted
+     there; the bell with new comments on the Today page.
+     Server: CommentService.js, CommentWriteService.js, CommentAlertService.js.
+     window.MyTaskComments is used by TaskUI.html and JavaScript.html. -->
+<style>
+.c-cm { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #ffffff; }
+.c-cm h3 { flex: none; margin: 0 0 12px; font-size: 14px; }
+.c-cm h3 small { margin-left: 6px; color: #75757a; font-weight: 600; }
+.c-cm-list { flex: 1 1 0; min-height: 90px; margin: 0 -10px 10px; padding: 3px 10px 0; overflow-y: auto; overscroll-behavior: contain; }
+.c-cm-list > p { margin: 0; color: #75757a; font-size: 13.5px; }
+.mt-dialog .c-cm-old { min-height: 34px; margin: 0 0 10px; padding: 0 10px; color: var(--primary); background: none; border: 0; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.c-cm-row { display: flex; gap: 10px; margin: 0 -8px 6px; padding: 6px 8px; border-radius: 12px; transition: background-color .8s, box-shadow .8s; }
+.c-cm-row.is-target { background: #fff4cc; box-shadow: 0 0 0 2px #f5c542; }
+.c-cm-body { flex: 1; min-width: 0; }
+.c-cm-head { display: flex; align-items: center; gap: 7px; min-height: 26px; font-size: 13px; font-weight: 700; }
+.c-cm-head small { color: #75757a; font-size: 12px; font-weight: 500; }
+.c-cm-tools { display: flex; margin-left: auto; }
+.mt-dialog .c-cm-tools button { display: grid; place-items: center; width: 30px; min-height: 30px; margin: -2px 0; padding: 0; color: #75757a; background: none; border: 0; border-radius: 8px; cursor: pointer; }
+.mt-dialog .c-cm-tools button:hover { color: var(--primary); background: #f0f0f4; }
+.mt-dialog .c-cm-tools button[data-cm-del]:hover { color: #b42318; background: #fdeceb; }
+.c-cm-text { font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.c-cm-text a { color: var(--primary); }
+.mt-dialog .c-cm-edit textarea { width: 100%; min-height: 64px; margin: 2px 0 6px; padding: 9px 12px; background: #ffffff; border: 1.5px solid var(--primary); border-radius: 11px; font: inherit; font-size: 14px; line-height: 1.45; resize: vertical; }
+.c-cm-acts { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.c-cm-acts span { flex: 1; font-size: 13px; font-weight: 600; }
+.mt-dialog .c-cm-acts button { min-height: 36px; margin: 0; padding: 0 14px; border-radius: 9px; font-size: 13px; font-weight: 600; }
+.mt-dialog .c-cm-acts .is-del { color: #ffffff; background: #d92d20; border-color: #d92d20; }
+.c-cm-form { display: flex; flex: none; gap: 8px; }
+.mt-dialog .c-cm-form input { flex: 1; min-width: 0; height: 44px; margin: 0; padding: 0 13px; background: #ffffff; border: 1px solid #d1d1d6; border-radius: 12px; font-size: 14px; }
+.mt-dialog .c-cm-form button { flex: none; min-height: 44px; margin: 0; padding: 0 18px; border-radius: 12px; font-size: 14px; font-weight: 600; }
+.c-cm-note { flex: none; margin: 0; color: #75757a; font-size: 12.5px; }
+
+/* The project window: about it · its tasks · the comments ("dialog" = before the rules of TaskUI.html) */
+dialog#entityDetailDialog.is-project .c-cm { margin: 0; padding: 16px 20px 14px; }
+dialog#entityDetailDialog.is-project .c-cm h3 { margin: 0 0 8px; }
+dialog#entityDetailDialog.is-project .c-p-facts { gap: 6px; }
+dialog#entityDetailDialog.is-project .c-p-facts div { padding: 8px 9px; font-size: 12.5px; white-space: nowrap; }
+@media (min-width: 761px) {
+  dialog#entityDetailDialog.is-project { width: min(1280px, calc(100vw - 40px)); }
+  dialog#entityDetailDialog.is-project[open] { grid-template-columns: minmax(290px, 350px) minmax(0, 1fr) minmax(300px, 385px); }
+  dialog#entityDetailDialog.is-project .c-cm { grid-column: 3; grid-row: 3; border-left: 1px solid #ebebf0; }
+}
+@media (min-width: 761px) and (max-width: 1099px) {
+  dialog#entityDetailDialog.is-project[open] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: auto auto minmax(0, 1fr) minmax(0, 1.2fr) auto; }
+  dialog#entityDetailDialog.is-project .c-p-about { grid-row: 3 / span 2; }
+  dialog#entityDetailDialog.is-project .c-cm { grid-column: 2; grid-row: 4; border-top: 1px solid #ebebf0; }
+  dialog#entityDetailDialog.is-project :is(#entityTabs, .c-detail-foot) { grid-row: 5; }
+}
+@media (max-width: 760px) {
+  dialog#entityDetailDialog.is-project .c-cm { border-top: 1px solid #ebebf0; }
+  dialog#entityDetailDialog.is-project .c-cm-list { flex: none; overflow: visible; }
+}
+
+/* The bell on the Today page */
+.c-bell { position: relative; display: grid; flex: none; place-items: center; width: 40px; min-width: 40px; height: 40px; min-height: 40px; margin: 0; padding: 0; color: #3a3a3c; background: #f2f2f7; border: 0; border-radius: 50%; cursor: pointer; }
+.c-bell[hidden] { display: none; }
+.c-bell:hover, .c-bell[aria-expanded="true"] { color: var(--primary); background: #e4efff; }
+.c-bell:focus-visible { outline: 3px solid rgba(var(--primary-rgb), .45); outline-offset: 2px; }
+.c-bell em { position: absolute; top: -3px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; color: #ffffff; background: #d92d20; border-radius: 9px; font-size: 11px; font-style: normal; font-weight: 700; line-height: 18px; text-align: center; }
+.c-bell-panel { position: fixed; z-index: 70; display: flex; flex-direction: column; width: min(400px, calc(100vw - 24px)); max-height: min(520px, calc(100dvh - 130px)); padding: 14px 8px 8px; background: #ffffff; border-radius: 18px; box-shadow: 0 14px 48px rgba(0,0,0,.24); }
+.c-bell-panel header { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 10px; min-height: 32px; margin: 0 12px 6px; }
+.c-bell-panel h2 { margin: 0; font-size: 17px; }
+.c-bell-panel header button { min-height: 32px; margin: 0; padding: 0 6px; color: var(--primary); background: none; border: 0; font-size: 13px; font-weight: 600; cursor: pointer; }
+.c-bell-list { overflow-y: auto; }
+.c-bell-list > p { margin: 10px 12px 16px; color: #75757a; font-size: 14px; }
+.c-bell-row { display: flex; gap: 11px; width: 100%; min-height: 56px; margin: 0 0 2px; padding: 10px 12px; color: #1c1c1e; background: none; border: 0; border-radius: 12px; font: inherit; font-size: 14px; line-height: 1.45; text-align: left; cursor: pointer; }
+.c-bell-row:hover { background: #f5f5f8; }
+.c-bell-row.is-new { background: #eaf3ff; }
+.c-bell-row:focus-visible { outline: 3px solid rgba(var(--primary-rgb), .45); outline-offset: -3px; }
+.c-bell-row > span:last-of-type { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.c-bell-row q { display: -webkit-box; overflow: hidden; quotes: none; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.c-bell-row small { display: block; color: #636366; font-size: 12.5px; }
+.c-bell-row i { flex: none; width: 10px; height: 10px; margin-top: 6px; background: var(--primary); border-radius: 50%; }
+@media (prefers-reduced-motion: reduce) { .c-cm-row { transition: none; } }
+</style>
+<script>
+window.MyTaskComments = (() => {
+  const TEXT = {
+    title: ['ความคิดเห็น', 'Comments', 'コメント'],
+    none: ['ยังไม่มีความคิดเห็น', 'No comments yet', 'コメントはまだありません'],
+    loading: ['กำลังโหลด…', 'Loading…', '読み込み中…'],
+    loadError: ['โหลดไม่สำเร็จ ปิดแล้วเปิดใหม่อีกครั้ง', 'Not loaded. Close this window and open it again', '読み込めませんでした。閉じてからもう一度開いてください'],
+    older: ['ดูความคิดเห็นเก่ากว่านี้', 'Show older comments', '以前のコメントを表示'],
+    type: ['พิมพ์ความคิดเห็น…', 'Write a comment…', 'コメントを入力…'],
+    send: ['ส่ง', 'Send', '送信'],
+    onlyPeople: ['ผู้รับผิดชอบและผู้เกี่ยวข้องของโปรเจกต์นี้แสดงความคิดเห็นได้', 'The people of this project can write comments', 'このプロジェクトの担当者と関係者がコメントできます'],
+    edited: ['แก้ไขแล้ว', 'Edited', '編集済み'],
+    edit: ['แก้ไขความคิดเห็น', 'Edit the comment', 'コメントを編集'],
+    del: ['ลบความคิดเห็น', 'Delete the comment', 'コメントを削除'],
+    sure: ['ลบความคิดเห็นนี้ไหม?', 'Delete this comment?', 'このコメントを削除しますか？'],
+    yes: ['ลบ', 'Delete', '削除'],
+    cancel: ['ยกเลิก', 'Cancel', 'キャンセル'],
+    save: ['บันทึก', 'Save', '保存'],
+    failed: ['ไม่สำเร็จ ลองอีกครั้ง', 'It did not work. Try again', '失敗しました。もう一度お試しください'],
+    denied: ['คุณไม่มีสิทธิ์แก้ความคิดเห็นนี้', 'You may not change this comment', 'このコメントは変更できません'],
+    gone: ['ความคิดเห็นนี้ถูกลบไปแล้ว', 'This comment was deleted', 'このコメントは削除されました'],
+    bell: ['ความคิดเห็นใหม่', 'New Comments', '新しいコメント'],
+    bellN: ['ความคิดเห็นใหม่ {n} รายการ', '{n} new comments', '新しいコメント {n} 件'],
+    allRead: ['อ่านทั้งหมดแล้ว', 'Mark All As Read', 'すべて既読にする'],
+    bellNone: ['ยังไม่มีความคิดเห็นใหม่', 'No new comments yet', '新しいコメントはありません'],
+    task: ['งาน', 'Task', 'タスク'],
+    project: ['โปรเจกต์', 'Project', 'プロジェクト'],
+    now: ['เมื่อสักครู่', 'Just now', 'たった今'],
+    minutes: ['{n} นาทีที่แล้ว', '{n} min ago', '{n} 分前'],
+    today: ['วันนี้ {t}', 'Today {t}', '今日 {t}'],
+    yesterday: ['เมื่อวาน {t}', 'Yesterday {t}', '昨日 {t}']
+  };
+  const tx = (key, values) => Object.entries(values || {}).reduce((text, [name, value]) => text.split('{' + name + '}').join(value),
+    TEXT[key][{ TH: 0, EN: 1, JP: 2 }[App.language] || 0]);
+  const esc = escapeHtml;
+  const byId = id => document.getElementById(id);
+
+  // One comment is edited or about to be deleted at a time
+  const E = { id: '', mode: '', text: '', busy: false };
+  const rows = new Map(); // the comments on the screen
+  let target = '';        // the comment the bell opened
+
+  // ---------- time ----------
+  // "2026/12/28 09:12:00" (written in Bangkok time) or an ISO time
+  function timeOf(value) {
+    const text = String(value || '').trim();
+    const match = text.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+    return match ? Date.UTC(+match[1], match[2] - 1, +match[3], +(match[4] || 0) - 7, +(match[5] || 0), +(match[6] || 0)) : Date.parse(text);
+  }
+  function when(value) {
+    const time = timeOf(value);
+    if (!Number.isFinite(time)) return textValue(value);
+    const minutes = Math.floor((Date.now() - time) / 60000);
+    if (minutes >= -5 && minutes < 1) return tx('now');
+    if (minutes >= 1 && minutes < 60) return tx('minutes', { n: minutes });
+    const local = new Date(time + 7 * 3600000).toISOString();
+    const clock = local.slice(11, 16);
+    const days = daysBetween(local.slice(0, 10), todayDate());
+    if (days === 0) return tx('today', { t: clock });
+    if (days === 1) return tx('yesterday', { t: clock });
+    return boardDate(local.slice(0, 10)) + (local.slice(0, 4) === todayDate().slice(0, 4) ? '' : ' ' + local.slice(0, 4)) + ' ' + clock;
+  }
+  const personText = value => { const name = personName(value); return name === '—' ? textValue(value) || '—' : name; };
+
+  // ---------- one comment ----------
+  function textHtml(text) {
+    return String(text).split(/(https?:\/\/[^\s<>"']+)/g).map((part, at) => at % 2
+      ? `<a href="${esc(part)}" target="_blank" rel="noopener noreferrer">${esc(part.length > 60 ? part.slice(0, 57) + '…' : part)}</a>`
+      : esc(part)).join('');
+  }
+
+  function rowHtml(row) {
+    const id = textValue(row.ID_Comment);
+    rows.set(id, row);
+    const mode = E.id === id ? E.mode : '';
+    const lock = E.busy ? 'disabled' : '';
+    return `<div class="c-cm-row${id && id === target ? ' is-target' : ''}" data-cm="${esc(id)}">
+      ${avatarHtml(row.InputBy, 32)}
+      <div class="c-cm-body">
+        <div class="c-cm-head">${esc(personText(row.InputBy))} <small>${esc(when(row.InputDate))}${row.Edited_At ? ' · ' + esc(tx('edited')) : ''}</small>
+          ${(row.canEdit || row.canDelete) && !mode ? `<span class="c-cm-tools">${row.canEdit ? `<button type="button" data-cm-edit title="${esc(tx('edit'))}" aria-label="${esc(tx('edit'))}">${icon('edit', 15)}</button>` : ''}${row.canDelete ? `<button type="button" data-cm-del title="${esc(tx('del'))}" aria-label="${esc(tx('del'))}">${icon('trash', 15)}</button>` : ''}</span>` : ''}</div>
+        ${mode === 'edit' ? `<div class="c-cm-edit"><textarea data-cm-text maxlength="5000" aria-label="${esc(tx('edit'))}" ${lock}>${esc(E.text)}</textarea>
+          <div class="c-cm-acts"><button type="button" data-cm-cancel ${lock}>${esc(tx('cancel'))}</button><button type="button" class="primary" data-cm-save ${lock}>${esc(tx('save'))}</button></div></div>`
+          : `<div class="c-cm-text">${textHtml(textValue(row.Comment))}${rowTr(row, 'Comment')}</div>`}
+        ${mode === 'del' ? `<div class="c-cm-acts"><span>${esc(tx('sure'))}</span><button type="button" data-cm-cancel ${lock}>${esc(tx('cancel'))}</button><button type="button" class="is-del" data-cm-yes ${lock}>${esc(tx('yes'))}</button></div>` : ''}
+      </div></div>`;
+  }
+
+  // The task window draws its own list (comments and history together)
+  const inProject = () => Boolean(P.id && byId('dtComments'));
+  const redraw = () => (inProject() ? drawList() : MyTaskDetailNow.drawFeed());
+
+  function start(id, mode) {
+    const row = rows.get(id);
+    if (!row || E.busy) return;
+    Object.assign(E, { id, mode, text: textValue(row.Comment) });
+    redraw();
+    const box = document.querySelector('[data-cm-text]');
+    if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); }
+    else { const yes = document.querySelector('[data-cm-yes]'); if (yes) yes.focus(); }
+    const line = document.querySelector('.c-cm-row .c-cm-acts');
+    if (line) line.scrollIntoView({ block: 'nearest' });
+  }
+  function stop() { Object.assign(E, { id: '', mode: '', text: '', busy: false }); }
+
+  async function change() {
+    const text = E.text.trim();
+    if (E.busy || !E.id || (E.mode === 'edit' && !text)) return;
+    const row = rows.get(E.id);
+    if (E.mode === 'edit' && row && text === textValue(row.Comment)) { stop(); redraw(); return; }
+    const project = P.id;
+    E.busy = true;
+    redraw();
+    let result = null;
+    try {
+      result = await callServer('changeMyTaskComment', E.mode === 'del' ? { id: E.id, remove: true } : { id: E.id, text });
+    } catch (error) { console.error(error); }
+    const gone = result && result.error === 'COMMENT_NOT_FOUND';
+    if ((result && result.success === true) || gone) {
+      if (gone) notify(tx('gone'), 'warning');
+      stop();
+      if (project && project === P.id) await load(); else if (!project) await MyTaskDetailNow.reloadFeed();
+    } else {
+      E.busy = false;
+      redraw();
+      notify(tx(result && result.error === 'ACCESS_DENIED' ? 'denied' : 'failed'), 'error');
+    }
+  }
+
+  // ---------- the comments of a project ----------
+  let P = { id: '' };
+  const PAGE = 50;
+
+  // Each time the window opens: '' = a task
+  function open(projectId) {
+    P = { id: projectId, items: null, total: 0, page: 1, pages: 1, draft: '', can: false, error: false };
+    stop();
+    rows.clear();
+    if (projectId) load();
+  }
+
+  async function load(more) {
+    const S = P;
+    try {
+      // After a change: everything that was on the screen is read again
+      const pages = more ? [S.page + 1] : Array.from({ length: S.page }, (_, at) => at + 1);
+      const read = await Promise.all(pages.map(page => callServer('getMyTaskComments', 'project', S.id, { page, pageSize: PAGE }).then(requireSuccess)));
+      if (P !== S) return;
+      const found = read.flatMap(result => result.comments || []);
+      const known = more ? S.items : [];
+      const have = new Set(known.map(row => row.ID_Comment));
+      S.items = known.concat(found.filter(row => !have.has(row.ID_Comment)));
+      S.page = pages[pages.length - 1];
+      S.pages = Number(read[0].totalPages) || 1;
+      S.total = Number(read[0].total) || S.items.length;
+      S.error = false;
+      seen(found);
+      if (target && S.page < S.pages && !S.items.some(row => row.ID_Comment === target)) { await load(true); return; }
+    } catch (error) {
+      if (P !== S) return;
+      console.error(error);
+      S.error = true;
+    }
+    drawList(!more);
+    showTarget(!S.error);
+  }
+
+  function draw(canComment) {
+    const box = byId('dtComments');
+    if (!box) return;
+    P.can = canComment;
+    box.innerHTML = `<h3>${esc(tx('title'))}<small id="cmTotal"></small></h3><div class="c-cm-list" id="cmList"></div>
+      ${canComment ? `<form class="c-cm-form" id="cmForm"><input id="cmInput" maxlength="5000" autocomplete="off" placeholder="${esc(tx('type'))}" aria-label="${esc(tx('type'))}" value="${esc(P.draft)}"><button type="submit" class="primary">${esc(tx('send'))}</button></form>` : `<p class="c-cm-note">${esc(tx('onlyPeople'))}</p>`}`;
+    drawList(true);
+    showTarget(Boolean(P.items));
+  }
+
+  // The newest is at the bottom, beside the box to write in
+  function drawList(toEnd) {
+    const list = byId('cmList');
+    if (!list) return;
+    const place = list.scrollTop;
+    byId('cmTotal').textContent = P.total || '';
+    list.innerHTML = !P.items ? `<p>${esc(tx(P.error ? 'loadError' : 'loading'))}</p>`
+      : (P.page < P.pages ? `<button type="button" class="c-cm-old" data-cm-old>${esc(tx('older'))}</button>` : '') +
+        (P.items.slice().reverse().map(rowHtml).join('') || `<p>${esc(tx('none'))}</p>`);
+    list.scrollTop = toEnd ? list.scrollHeight : place;
+  }
+
+  async function send(input) {
+    const text = input.value.trim();
+    const S = P;
+    if (!text || S.sending) return;
+    S.sending = true;
+    input.disabled = true;
+    try {
+      requireSuccess(await callServer('createMyTaskComment', 'project', S.id, text));
+      S.draft = '';
+      if (P === S) { input.value = ''; await load(); }
+    } catch (error) {
+      console.error(error);
+      notify(tx('failed'), 'error');
+    }
+    S.sending = false;
+    const now = byId('cmInput');
+    if (P === S && now) { now.disabled = false; now.focus(); }
+  }
+
+  // ---------- the comment the bell opened ----------
+  // complete: every comment was read, so a missing one was deleted
+  function showTarget(complete) {
+    if (!target) return;
+    const row = document.querySelector(`.c-cm-row[data-cm="${CSS.escape(target)}"]`);
+    if (!row) {
+      // (the window may not be drawn yet)
+      if (complete && (byId('cmList') || byId('dtFeed'))) { target = ''; notify(tx('gone'), 'warning'); }
+      return;
+    }
+    row.scrollIntoView({ block: 'center' });
+    const id = target;
+    setTimeout(() => {
+      if (target === id) target = '';
+      document.querySelectorAll('.c-cm-row.is-target').forEach(node => { if (node.dataset.cm === id) node.classList.remove('is-target'); });
+    }, 5000);
+  }
+
+  // ---------- the bell ----------
+  const B = { alerts: [], installed: true, at: 0, busy: false, ready: false };
+  const unread = () => B.alerts.filter(item => item.unread).length;
+
+  function drawBell() {
+    const button = byId('todayBell');
+    if (!button) return;
+    const n = unread();
+    button.hidden = !B.installed || !B.ready;
+    button.title = tx('bell');
+    button.setAttribute('aria-label', n ? tx('bellN', { n }) : tx('bell'));
+    button.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.500 7 2.500 7h-17S6 15 6 9M10 20a2.200 2.200 0 0 0 4 0"/></svg>' + (n ? `<em>${n > 49 ? '49+' : n}</em>` : '');
+    drawPanel();
+  }
+
+  function drawPanel() {
+    const panel = byId('bellPanel');
+    if (!panel) return;
+    const list = panel.querySelector('.c-bell-list');
+    const place = list ? list.scrollTop : 0;
+    panel.innerHTML = `<header><h2>${esc(tx('bell'))}</h2>${unread() ? `<button type="button" data-bell-all>${esc(tx('allRead'))}</button>` : ''}</header>
+      <div class="c-bell-list">${B.alerts.map(item => `
+        <button type="button" class="c-bell-row ${item.unread ? 'is-new' : ''}" data-bell-open="${esc(item.id)}">
+          ${avatarHtml(item.by, 36)}
+          <span><q><b>${esc(personText(item.by))}</b>: ${esc(item.text)}</q><small>${esc(tx(item.type))}: ${esc(item.name)}</small><small>${esc(when(item.at))}</small></span>${item.unread ? '<i></i>' : ''}
+        </button>`).join('') || `<p>${esc(tx('bellNone'))}</p>`}</div>`;
+    panel.querySelector('.c-bell-list').scrollTop = place;
+  }
+
+  function togglePanel(show) {
+    const button = byId('todayBell');
+    let panel = byId('bellPanel');
+    if (panel) { panel.remove(); button.setAttribute('aria-expanded', 'false'); }
+    if (!show) return;
+    panel = document.createElement('section');
+    panel.id = 'bellPanel';
+    panel.className = 'c-bell-panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', tx('bell'));
+    const box = button.getBoundingClientRect();
+    panel.style.top = box.bottom + 8 + 'px';
+    panel.style.right = Math.max(12, document.documentElement.clientWidth - box.right) + 'px';
+    document.body.append(panel);
+    button.setAttribute('aria-expanded', 'true');
+    drawPanel();
+    refresh(true);
+  }
+
+  // Read again when the Today page is shown and once a minute while it is on the screen
+  async function refresh(now) {
+    if (!App.user || !B.installed || B.busy || (!now && Date.now() - B.at < 50000)) return;
+    B.busy = true;
+    B.at = Date.now();
+    try {
+      const result = requireSuccess(await callServer('getMyTaskCommentAlerts'));
+      B.installed = result.installed !== false;
+      B.alerts = result.alerts || [];
+      B.ready = true;
+      drawBell();
+    } catch (error) {
+      console.warn('New comments not read', error);
+    }
+    B.busy = false;
+  }
+
+  function markRead(ids) {
+    const list = ids.filter(id => B.alerts.some(item => item.id === id && item.unread));
+    if (!list.length) return;
+    B.alerts.forEach(item => { if (list.includes(item.id)) item.unread = false; });
+    drawBell();
+    callServer('readMyTaskComments', list).catch(error => console.warn('Not marked as read', error));
+  }
+  // Comments shown in a window are read
+  const seen = list => markRead(list.map(row => textValue(row.ID_Comment)));
+
+  setInterval(() => { if (App.view === 'today' && !document.hidden) refresh(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (App.view === 'today' && !document.hidden) refresh(); });
+
+  // ---------- clicks and keys ----------
+  document.addEventListener('click', event => {
+    const at = selector => event.target.closest(selector);
+    const panel = byId('bellPanel');
+    if (at('#todayBell')) { togglePanel(!panel); return; }
+    if (panel) {
+      const row = at('[data-bell-open]');
+      if (row) {
+        const item = B.alerts.find(one => one.id === row.dataset.bellOpen);
+        togglePanel(false);
+        if (!item) return;
+        target = item.id;
+        markRead([item.id]);
+        if (item.type === 'task') window.openTaskDetail(item.entityId); else window.openProjectDetail(item.entityId);
+        return;
+      }
+      if (at('[data-bell-all]')) { markRead(B.alerts.map(item => item.id)); return; }
+      if (!at('#bellPanel')) togglePanel(false);
+    }
+    const line = at('.c-cm-row');
+    if (line) {
+      if (at('[data-cm-edit]')) start(line.dataset.cm, 'edit');
+      else if (at('[data-cm-del]')) start(line.dataset.cm, 'del');
+      else if (at('[data-cm-cancel]')) { stop(); redraw(); }
+      else if (at('[data-cm-save]') || at('[data-cm-yes]')) change();
+      return;
+    }
+    const old = at('[data-cm-old]');
+    if (old) { old.disabled = true; load(true); }
+  });
+  document.addEventListener('input', event => {
+    if (event.target.matches('[data-cm-text]')) E.text = event.target.value;
+    if (event.target.id === 'cmInput') P.draft = event.target.value;
+  });
+  document.addEventListener('submit', event => {
+    if (event.target.id !== 'cmForm') return;
+    event.preventDefault();
+    send(byId('cmInput'));
+  });
+  // Escape closes the box that is open here, not the whole window
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    if (byId('bellPanel')) { togglePanel(false); byId('todayBell').focus(); return; }
+    if (E.id && !E.busy && event.target.closest && event.target.closest('.c-cm-row')) {
+      event.preventDefault();
+      event.stopPropagation();
+      stop();
+      redraw();
+    }
+  }, true);
+
+  return {
+    open, draw, rowHtml, seen, showTarget,
+    waiting: () => target,
+    forget: () => { target = ''; stop(); },
+    today: () => { drawBell(); refresh(); },
+    language: () => drawBell(),
+    leave: () => togglePanel(false)
+  };
+})();
+</script>

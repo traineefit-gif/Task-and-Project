@@ -863,7 +863,7 @@
     const row = (task, note, tone) => `
       <button type="button" class="c-sm-row" data-open-task="${esc(task.ID_Task)}">
         ${avatarHtml(task.Person_In_Charge, 28)}
-        <span><b>${esc(localizedName(task, 'Task_Name'))}</b><small>${esc(personName(task.Person_In_Charge))}</small></span>
+        <span><b>${nameHtml(task, 'Task_Name')}</b><small>${esc(personName(task.Person_In_Charge))}</small></span>
         <em class="${tone}">${esc(note)}</em>
       </button>`;
     const doneRow = task => row(task, [shortDate(task.closedDate) + (task.closedTime ? ' ' + task.closedTime : ''),

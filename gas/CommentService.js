@@ -352,27 +352,8 @@ function getMyTaskComments(
 
   const query = {
 
-    select: [
-
-      'ID_Comment',
-      'ID_Task',
-      'ID_Project',
-
-      'Comment',
-
-      'InputDate',
-      'InputBy',
-
-      'UpdateDate',
-      'UpdateBy',
-
-      'Source',
-
-      'Comment_TrTH',
-      'Comment_TrEN',
-      'Comment_TrJP'
-
-    ].join(','),
+    // Every column: Edited_At exists only after SQL 029
+    select: '*',
 
     order: 'ID_Comment.asc'
 
@@ -438,7 +419,7 @@ function getMyTaskComments(
 
     entityId: entity.id,
 
-    comments: result.items,
+    comments: myTaskCommentRights_(result.items, user),
 
     total: result.total,
 

@@ -8,7 +8,7 @@ import { translateNow } from '@/server/translateNow';
 // Only the functions the MyTask pages call (Apps Script allowed every function
 // whose name does not end with "_"; here the list is explicit)
 const ALLOWED = new Set([
-  'createMyTask', 'createMyTaskComment', 'createMyTaskProject', 'getMyTaskProjectOptions', 'createMyTaskSubtask', 'deleteMyTask', 'restoreMyTask', 'deleteMyTaskTemplate',
+  'createMyTask', 'createMyTaskComment', 'changeMyTaskComment', 'getMyTaskCommentAlerts', 'readMyTaskComments', 'createMyTaskProject', 'getMyTaskProjectOptions', 'createMyTaskSubtask', 'deleteMyTask', 'restoreMyTask', 'deleteMyTaskTemplate',
   'getMasterData', 'getMyTaskActivity', 'getMyTaskBoard', 'getMyTaskComments',
   'getMyTaskCurrentUser', 'getMyTaskDashboard', 'getMyTaskDetail', 'getMyTaskExtras',
   'getMyTaskList', 'getMyTaskPeople', 'getMyTaskProjectDetail', 'getMyTaskProjectList', 'getMyTaskProjectMasterData',

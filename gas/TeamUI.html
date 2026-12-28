@@ -174,7 +174,7 @@ window.MyTaskTeam = (() => {
     const name = localizedName(project, 'Project_Name') || project.ID_Project;
     const tag = link ? 'button' : 'span';
     return `<${tag} class="c-ft-project" title="${esc(name)}"${link ? ` type="button" data-open-project="${esc(project.ID_Project)}"` : ''}>
-      <span class="c-ft-line"><b>${esc(name)}</b>${p ? `<strong>${projectPercent(p) || 0}%</strong>` : ''}</span>
+      <span class="c-ft-line"><b>${esc(name)}</b>${rowTr(project, 'Project_Name')}${p ? `<strong>${projectPercent(p) || 0}%</strong>` : ''}</span>
       ${p ? `<span class="c-pbar"><span style="flex:${p.done};background:${STATUS_COLOR.S04}"></span><span style="flex:${p.doing};background:${STATUS_COLOR.S02}"></span><span style="flex:${Math.max(0, p.total - p.done - p.doing)}"></span></span>
       <span class="c-ft-line"><small>${esc(tx('doneOf', { d: p.done, t: p.total }))}</small>${p.late ? `<em>${esc(tx('lateN', { n: p.late }))}</em>` : ''}</span>` : ''}
     </${tag}>`;

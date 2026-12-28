@@ -1316,7 +1316,7 @@
       return `
         <button type="button" class="c-late-row" data-open-task="${esc(task.ID_Task)}">
           ${avatarHtml(task.Person_In_Charge, 32)}
-          <span><b>${esc(localizedName(task, 'Task_Name'))}</b><small>${esc(meta)}</small></span>
+          <span><b>${nameHtml(task, 'Task_Name')}</b><small>${esc(meta)}</small></span>
           <span class="c-days"><strong>${row.kinds[S.lateType]}</strong><span>${esc(pt(unit))}</span></span>
         </button>`;
     }).join('');
@@ -1897,7 +1897,7 @@
     const projects = dayProjects(data);
     const row = (item, key) => {
       const line = dayLineHtml(item, key);
-      return `<button type="button" class="c-day-row" data-open-task="${esc(item.task.ID_Task)}"><b>${esc(localizedName(item.task, 'Task_Name'))}</b>${line ? `<small>${line}</small>` : ''}${dayProblemHtml(item, key)}${window.MyTaskPhotos.strip(item.photos)}</button>`;
+      return `<button type="button" class="c-day-row" data-open-task="${esc(item.task.ID_Task)}"><b>${nameHtml(item.task, 'Task_Name')}</b>${line ? `<small>${line}</small>` : ''}${dayProblemHtml(item, key)}${window.MyTaskPhotos.strip(item.photos)}</button>`;
     };
     // Four boxes; the projects are next to the name
     showDay(

@@ -1,4 +1,4 @@
-// Translates one short name at once, through our Apps Script web app (TranslateNow.gs).
+// Translates one text at once, through our Apps Script web app (TranslateNow.gs).
 //   TRANSLATE_URL   https://script.google.com/.../exec   (.env.local and Vercel)
 //   NOTIFY_SECRET   the same one as for the email alerts
 // Not set up, or Google does not answer: { success: false }. The name is then translated
@@ -12,7 +12,7 @@ export async function translateNow(value) {
   const url = String(process.env.TRANSLATE_URL || '').trim();
   const secret = String(process.env.NOTIFY_SECRET || '').trim();
 
-  if (!text || text.length > 200) return { success: false, error: 'INVALID_TEXT' };
+  if (!text || text.length > 4000) return { success: false, error: 'INVALID_TEXT' };
   if (!/^https:\/\/script\.google\.com\/[^?#]+\/exec$/.test(url) || secret.length < 32) return { success: false, error: 'NOT_CONFIGURED' };
   if (known.has(text)) return { success: true, names: known.get(text) };
 

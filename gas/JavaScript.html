@@ -309,6 +309,9 @@ const translations = {
   startedLate1: ['เริ่มช้า 1 วัน', 'Started 1 Day Late', '着手遅れ 1日'],
   subOf: ['ย่อย {d}/{t}', 'Sub {d}/{t}', 'サブ {d}/{t}'],
   startDate: ['วันเริ่ม', 'Start Date', '開始日'],
+  trShow: ['แปล', 'Translate', '翻訳'],
+  trHide: ['ซ่อนคำแปล', 'Hide The Translation', '翻訳を隠す'],
+  trNone: ['ยังไม่มีคำแปล ลองกดใหม่อีกสักครู่', 'No translation yet. Try again in a few minutes', 'まだ翻訳がありません。少し待ってからもう一度お試しください'],
   subtasks: ['งานย่อย', 'Subtasks', 'サブタスク'],
   colAddPlaceholder: ['+ เพิ่มงาน', '+ Add Task', '＋ タスクを追加'],
   colAddTyping: ['พิมพ์ชื่องาน แล้วกด Enter', 'Type A Name, Then Enter', '名前を入力してEnter'],
@@ -617,11 +620,109 @@ function localizedName(row, field) {
     JP: 'TrJP'
   }[App.language];
 
-  return textValue(
+  // The text as it was typed. Its translation is behind the button beside it (trHtml)
+  return textValue(row[field]) || textValue(
     row[field + '_' + suffix]
-  ) || textValue(row[field]) || '—';
+  ) || '—';
 
 }
+
+// ---------- Translate button beside a text ----------
+// The same rule as mytask_text_lang_ (SQL 023); '' = nothing to translate (codes, numbers)
+function textLang(text) {
+  if (/[ก-๛]/.test(text)) return 'TH';
+  if (/[ぁ-ヿ一-鿿]/.test(text)) return 'JP';
+  return /[a-z]{2}|[\u1000-\u109f\uac00-\ud7a3]/.test(text) ? 'EN' : '';
+}
+
+const TR = { open: new Set(), known: new Map(), busy: new Set() };
+const TR_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h9M8.5 3v2M11 5c-.8 4-3.5 7-7 8.5M6 8c1 2.500 3 4.500 6 5.500M12 21l4.500-10L21 21M13.700 17.500h5.600"/></svg>';
+const trKey = text => App.language + '|' + text;
+
+// A small button, and the translation under the text while it is open.
+// Only for a text in another language than the page. saved: the translation kept in the database
+function trHtml(text, saved) {
+  text = textValue(text);
+  const lang = textLang(text);
+  if (!lang || lang === App.language) return '';
+  const key = trKey(text);
+  saved = textValue(saved);
+  if (saved && saved !== text) TR.known.set(key, saved);
+  const open = TR.open.has(key) && TR.known.has(key);
+  return `<u class="c-trb ${open ? 'is-on' : ''}" role="button" tabindex="0" data-tr="${escapeHtml(text)}" aria-expanded="${open}"` +
+    ` title="${escapeHtml(t(open ? 'trHide' : 'trShow'))}" aria-label="${escapeHtml(t(open ? 'trHide' : 'trShow'))}">${TR_ICON}</u>` +
+    (open ? `<u class="c-trt">${escapeHtml(TR.known.get(key))}</u>` : '');
+}
+
+function rowTr(row, field) {
+  return row ? trHtml(row[field], row[field + '_' + { TH: 'TrTH', EN: 'TrEN', JP: 'TrJP' }[App.language]]) : '';
+}
+
+// A name as HTML with its translate button. mark: found search text is marked
+function nameHtml(row, field, mark) {
+  const name = localizedName(row, field);
+  return (mark ? searchMarkHtml(name) : escapeHtml(name)) + rowTr(row, field);
+}
+
+// The same text everywhere on the page opens and closes together
+function trDraw(text) {
+  const key = trKey(text);
+  const open = TR.open.has(key);
+  document.querySelectorAll('.c-trb').forEach(button => {
+    if (button.dataset.tr !== text) return;
+    const next = button.nextElementSibling;
+    if (next && next.classList.contains('c-trt')) next.remove();
+    button.classList.toggle('is-on', open);
+    button.classList.toggle('is-busy', TR.busy.has(key));
+    button.setAttribute('aria-expanded', String(open));
+    button.title = t(open ? 'trHide' : 'trShow');
+    button.setAttribute('aria-label', button.title);
+    if (open) {
+      const out = document.createElement('u');
+      out.className = 'c-trt';
+      out.textContent = TR.known.get(key);
+      button.after(out);
+    }
+  });
+}
+
+async function trToggle(text) {
+  const key = trKey(text);
+  const lang = App.language;
+  if (TR.busy.has(key)) return;
+  if (TR.open.has(key)) { TR.open.delete(key); trDraw(text); return; }
+  if (!TR.known.has(key)) {
+    TR.busy.add(key);
+    trDraw(text);
+    try {
+      const result = await callServer('translateMyTaskName', text);
+      const found = result && result.success && result.names ? textValue(result.names[lang]) : '';
+      if (found) TR.known.set(key, found);
+    } catch (error) {
+      console.error(error);
+    }
+    TR.busy.delete(key);
+    if (lang !== App.language) return;
+    if (!TR.known.has(key)) { trDraw(text); notify(t('trNone'), 'warning'); return; }
+  }
+  TR.open.add(key);
+  trDraw(text);
+}
+
+// Before the card, row or label around the button gets the click
+document.addEventListener('click', event => {
+  const button = event.target.closest && event.target.closest('.c-trb');
+  if (!button) return;
+  event.preventDefault();
+  event.stopPropagation();
+  trToggle(button.dataset.tr);
+}, true);
+document.addEventListener('keydown', event => {
+  if (!['Enter', ' '].includes(event.key) || !event.target.classList || !event.target.classList.contains('c-trb')) return;
+  event.preventDefault();
+  event.stopPropagation();
+  trToggle(event.target.dataset.tr);
+}, true);
 
 
 function statusBadge(statusId) {
@@ -1663,7 +1764,7 @@ function renderSmallTaskList(id, tasks) {
         data-open-task="${escapeHtml(task.ID_Task)}"
       >
         <div class="dashboard-task-name">
-          ${escapeHtml(localizedName(task, 'Task_Name'))}
+          ${nameHtml(task, 'Task_Name')}
         </div>
 
         <div class="dashboard-task-meta">
@@ -1769,7 +1870,7 @@ function renderTasks() {
               class="task-link"
               data-open-task="${escapeHtml(task.ID_Task)}"
             >
-              ${escapeHtml(localizedName(task, 'Task_Name'))}
+              ${nameHtml(task, 'Task_Name')}
             </button>
 
             <small class="task-id">
@@ -2680,7 +2781,7 @@ function todayRow(task, group) {
         ${canTick ? '' : 'disabled'}
         ${canTick ? '' : 'title="' + escapeHtml(tickBlockedTitle(task)) + '"'}>
       <button type="button" class="c-today-name" data-open-task="${id}">
-        ${ownMarkHtml(task)}${escapeHtml(name)}
+        ${ownMarkHtml(task)}${nameHtml(task, 'Task_Name')}
       </button>${todayEveryone() && !isMyTask(task) ? `<span class="c-today-who">${avatarHtml(task.Person_In_Charge, 18)}${escapeHtml(todayWhoName(task.Person_In_Charge))}</span>` : ''}
       ${chips.join('')}
       ${due ? `<span class="c-chip c-date-${group}">${escapeHtml(shortDate(due))}</span>` : ''}
@@ -2774,6 +2875,8 @@ function renderToday() {
   else renderLoadMessage('today', 'todayMessage');
 
   if (!$('todayGroups')) return;
+
+  if (window.MyTaskComments && App.view === 'today') MyTaskComments.today();
 
   const lite = todayLite();
   $('viewToday').classList.toggle('c-today-lite', lite);
@@ -3533,7 +3636,7 @@ function cardSubtasksHtml(task, pool, variant) {
         <input type="checkbox" class="c-tick" data-card-sub-tick="${escapeHtml(sub.ID_Task)}"
           aria-label="${escapeHtml(tf(done ? 'reopenTask' : 'markDone', { name }))}"
           ${done ? 'checked' : ''} ${canTick ? '' : 'disabled'}>
-        <span>${escapeHtml(name)}</span>
+        <span>${escapeHtml(name)}</span>${rowTr(sub, 'Task_Name')}
       </label>
     `;
   }).join('');
@@ -3650,7 +3753,7 @@ function renderBoardCard(task, inBoard, hidePerson) {
       tabindex="0" role="button">
       ${todayTickHtml(task)}
       <div class="c-bcard-body">
-        <div class="kanban-card-title">${searchMarkHtml(localizedName(task, 'Task_Name'))}</div>
+        <div class="kanban-card-title">${nameHtml(task, 'Task_Name', true)}</div>
         ${about ? `<div class="c-bcard-about"${wait && wait.problem ? ` title="${escapeHtml(wait.problem)}"` : ''}>${escapeHtml(about)}</div>` : ''}
         ${hidePerson && !when ? '' : `<div class="c-bcard-foot">
           ${hidePerson ? '' : `<span class="c-card-person" data-person="${escapeHtml(assignees[0] || '')}">${avatarHtml(task.Person_In_Charge, 24)}<b>${escapeHtml(personName(task.Person_In_Charge))}</b>${assignees.length > 1 ? `<small>+${assignees.length - 1}</small>` : ''}</span>`}
@@ -3712,7 +3815,7 @@ function renderKanbanCard(task, inBoard) {
       </div>
 
       <div class="kanban-card-title${cardTick ? ' c-title-tick' : ''}">
-        ${cardTick ? todayTickHtml(task) + ownMarkHtml(task) : ''}${searchMarkHtml(localizedName(task, 'Task_Name'))}
+        ${cardTick ? todayTickHtml(task) + ownMarkHtml(task) : ''}${nameHtml(task, 'Task_Name', true)}
       </div>
 
       ${cardSubtasksHtml(task, cardPool || App.kanbanTasks)}
@@ -3830,7 +3933,7 @@ function renderKanbanListRow(task) {
       tabindex="0" role="button">
       ${cardTick ? todayTickHtml(task) : `<span class="c-dot" style="background:${STATUS_COLOR[task.ID_Status] || '#8a97b4'}"></span>`}
       <span class="c-list-name">
-        ${cardTick ? ownMarkHtml(task) : ''}${searchMarkHtml(localizedName(task, 'Task_Name'))}
+        ${cardTick ? ownMarkHtml(task) : ''}${nameHtml(task, 'Task_Name', true)}
         ${tag ? `<small>${escapeHtml(tag)}</small>` : ''}
       </span>
       <span class="c-list-who">
@@ -3910,7 +4013,7 @@ function renderKanbanDetails(visible) {
     return `
       <tr class="c-keyopen c-state-${taskState(task).kind}"
         data-open-task="${escapeHtml(task.ID_Task)}" tabindex="0">
-        <td class="c-td-name">${cardTick ? todayTickHtml(task) + ownMarkHtml(task) : ''}${searchMarkHtml(localizedName(task, 'Task_Name'))}
+        <td class="c-td-name">${cardTick ? todayTickHtml(task) + ownMarkHtml(task) : ''}${nameHtml(task, 'Task_Name', true)}
           ${isLockedTask(task) ? '<span class="c-lock" title="Locked">🔒</span>' : ''}</td>
         <td>${task.ID_Project ? projectTagHtml(task.ID_Project) : escapeHtml(project || '—')}</td>
         <td><span class="c-list-who">${avatarHtml(task.Person_In_Charge, 22)}${escapeHtml(personLabel(task.Person_In_Charge))}</span></td>
@@ -4391,7 +4494,7 @@ function projectCardHtml(project) {
       <span class="c-proj-top">
         <span class="c-proj-ring">${ring}</span>
         <span class="c-proj-title">
-          <b>${escapeHtml(localizedName(project, 'Project_Name'))}</b>
+          <b>${nameHtml(project, 'Project_Name')}</b>
           <small>${escapeHtml(project.ID_Project)}</small>
         </span>
         ${statusBadge(project.ID_Status)}
@@ -4549,7 +4652,7 @@ function renderProjects() {
               class="project-link"
               data-open-project="${escapeHtml(project.ID_Project)}"
             >
-              ${escapeHtml(localizedName(project, 'Project_Name'))}
+              ${nameHtml(project, 'Project_Name')}
             </button>
 
             <small class="project-id">

@@ -740,6 +740,8 @@
             <div id="todayWhoSet" class="c-viewswitch c-today-who-set" role="group" hidden></div>
             <div id="todayTiles" class="c-tiles"></div>
           </div>
+          <!-- new comments: CommentUI.html -->
+          <button type="button" id="todayBell" class="c-bell" aria-haspopup="dialog" aria-expanded="false" hidden></button>
         </section>
 
         <!-- DESIGN C: add a task for today (start date = today) -->
@@ -1283,6 +1285,8 @@
   <?!= myTaskUiInclude_('HeadUI'); ?>
 
   <?!= myTaskUiInclude_('LinkUI'); ?>
+
+  <?!= myTaskUiInclude_('CommentUI'); ?>
 
   <?!= myTaskUiInclude_('TaskUI'); ?>
 

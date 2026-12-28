@@ -408,13 +408,13 @@ window.MyTaskChecks = (() => {
 
   // ---------- checklist lines (in a project, and the subtasks of projects made with v13.20) ----------
   function row(sub, check, can) {
-    return lineHtml(sub.ID_Task, localizedName(sub, 'Task_Name'), check, can);
+    return lineHtml(sub.ID_Task, localizedName(sub, 'Task_Name'), check, can, rowTr(sub, 'Task_Name'));
   }
 
-  function lineHtml(id, name, check, can) {
+  function lineHtml(id, name, check, can, extra) {
     const showNote = check.result === 'FAIL' || check.result === 'NA' || check.note;
     return `<div class="c-chk is-${check.result || 'none'}" data-check-row="${esc(id)}">
-      <div class="c-chk-top"><p>${esc(name)}</p>
+      <div class="c-chk-top"><p>${esc(name)}${extra || ''}</p>
         <div class="c-chk-set" role="group" aria-label="${esc(name)}">${['PASS', 'FAIL', 'NA'].map(answer =>
           `<button type="button" id="chk-${answer}-${esc(id)}" data-check="${answer}" aria-pressed="${check.result === answer}" ${can ? '' : 'disabled'}>${esc(tx(answer))}</button>`).join('')}</div></div>
       ${!showNote ? '' : can
