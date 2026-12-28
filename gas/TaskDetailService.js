@@ -98,11 +98,13 @@ function myTaskFindRecord_(taskId, columns) {
 
 
 // ==========================================
-// 4. FILTER SUBTASK PERMISSION
+// 4. SUBTASKS OF A TASK THE USER MAY READ
 // ==========================================
 
+// Whoever may open the main task sees all of its subtasks, also those with another
+// person in charge (the cards on the board list them the same way). getMyTaskDetail
+// checks the main task before it returns anything.
 function myTaskVisibleSubtasks_(
-  user,
   rows,
   parentId
 ) {
@@ -113,9 +115,7 @@ function myTaskVisibleSubtasks_(
 
       task.Parent_Task_ID === parentId &&
 
-      task.ID_Task !== parentId &&
-
-      myTaskCanReadTask_(user, task)
+      task.ID_Task !== parentId
 
     );
 
@@ -169,7 +169,7 @@ function myTaskSubtaskQuery_(parentId, offset) {
 }
 
 // firstRows (optional): page 1, already read together with the task
-function myTaskReadSubtasks_(user, parentId, firstRows) {
+function myTaskReadSubtasks_(parentId, firstRows) {
 
   const tasks = [];
 
@@ -190,7 +190,6 @@ function myTaskReadSubtasks_(user, parentId, firstRows) {
     }
 
     const visible = myTaskVisibleSubtasks_(
-      user,
       rows,
       parentId
     );
@@ -456,7 +455,6 @@ function getMyTaskDetail(taskId) {
   // READ SUBTASKS (more pages only if the first one was full)
 
   const subtasks = myTaskReadSubtasks_(
-    user,
     taskId,
     myTaskParallelValue_(reads[1])
   );
@@ -474,7 +472,7 @@ function getMyTaskDetail(taskId) {
   }
 
 
-  // SUBTASK STANDARD TIMES (only for the subtasks this user can see)
+  // SUBTASK STANDARD TIMES
 
   let subtaskMinutes = null;
 
@@ -749,8 +747,6 @@ function testMyTaskDetailService() {
 
   const visible = myTaskVisibleSubtasks_(
 
-    mockUser,
-
     mockTasks,
 
     'P001'
@@ -760,9 +756,9 @@ function testMyTaskDetailService() {
 
   assertTest(
 
-    'Subtasks filtered by permissions',
+    'All subtasks of the task are listed',
 
-    visible.length === 2
+    visible.length === 3
 
   );
 
@@ -857,7 +853,7 @@ function testMyTaskDetailService() {
 
     'Mock progress calculated correctly',
 
-    mockSummary.progress === 50
+    mockSummary.progress === 33
 
   );
 

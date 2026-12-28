@@ -1,0 +1,217 @@
+<!-- Links of a project (SQL 028): in the project window and in the new-project form.
+     Server: LinkService.js. window.MyTaskLinks is used by TaskUI.html. -->
+<style>
+.c-lk { margin: 0 0 18px; }
+.c-lk[hidden] { display: none; }
+.c-lk h3 { margin: 0 0 8px; font-size: 14px; }
+.c-lk h3 small { margin-left: 6px; color: #75757a; font-weight: 600; }
+.c-lk-row { display: flex; align-items: center; gap: 2px; margin-bottom: 6px; padding-right: 6px; background: #f2f2f7; border-radius: 12px; }
+.c-lk-row a { display: flex; flex: 1; align-items: center; gap: 11px; min-width: 0; min-height: 52px; padding: 6px 6px 6px 13px; color: var(--primary); border-radius: 12px; text-decoration: none; }
+.c-lk-row a:hover b { text-decoration: underline; }
+.c-lk-row a:focus-visible { outline: 3px solid rgba(var(--primary-rgb), .45); outline-offset: -2px; }
+.c-lk-row a > svg { flex: none; }
+.c-lk-row a > span { min-width: 0; }
+.c-lk-row b, .c-lk-row small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-lk-row b { font-size: 14px; font-weight: 600; }
+.c-lk-row small { color: #75757a; font-size: 12px; }
+.mt-dialog .c-lk-tool { flex: none; display: grid; place-items: center; width: 36px; min-height: 36px; margin: 0; padding: 0; color: #636366; background: none; border: 0; border-radius: 9px; cursor: pointer; }
+.mt-dialog .c-lk-tool:hover { color: var(--primary); background: #ffffff; }
+.mt-dialog .c-lk-tool.is-del:hover, .mt-dialog .c-lk-tool.is-sure { color: #b42318; background: #fdeceb; }
+.mt-dialog .c-lk-tool.is-sure { width: auto; padding: 0 10px; font-size: 12.5px; font-weight: 700; }
+.mt-dialog .c-lk-add { min-height: 38px; margin: 0; padding: 0 6px; color: var(--primary); background: none; border: 0; border-radius: 9px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.mt-dialog .c-lk-add:hover { background: #eef4ff; }
+.c-lk-form { margin-bottom: 6px; padding: 12px; background: #ffffff; border: 1.5px solid var(--primary); border-radius: 14px; }
+.mt-dialog .c-lk-form label { display: block; margin: 0 0 4px; font-size: 12.5px; font-weight: 600; }
+.mt-dialog .c-lk-form input { width: 100%; height: 42px; margin: 0 0 10px; }
+.c-lk-form p { margin: -4px 0 10px; color: #b42318; font-size: 12.5px; font-weight: 600; }
+.c-lk-form p:empty { display: none; }
+.c-lk-form div { display: flex; justify-content: flex-end; gap: 8px; }
+.mt-dialog .c-lk-form button { min-height: 40px; margin: 0; padding: 0 16px; font-size: 13.5px; font-weight: 600; }
+</style>
+<script>
+window.MyTaskLinks = (() => {
+  const TEXT = {
+    title: ['ลิงก์', 'Links', 'リンク'],
+    add: ['+ เพิ่มลิงก์', '+ Add A Link', '+ リンクを追加'],
+    url: ['ลิงก์', 'Link', 'リンク'],
+    urlHint: ['วางลิงก์ที่นี่ เช่น https://…', 'Paste the link here, e.g. https://…', 'ここにリンクを貼り付け（例：https://…）'],
+    name: ['ชื่อที่ใช้แสดง (ไม่บังคับ)', 'Name To Show (Optional)', '表示名（任意）'],
+    nameHint: ['เช่น ไฟล์ออกแบบ', 'e.g. Design file', '例：デザインファイル'],
+    save: ['เพิ่มลิงก์', 'Add Link', 'リンクを追加'],
+    change: ['บันทึก', 'Save', '保存'],
+    cancel: ['ยกเลิก', 'Cancel', 'キャンセル'],
+    edit: ['แก้ไขลิงก์', 'Edit the link', 'リンクを編集'],
+    del: ['ลบลิงก์', 'Delete the link', 'リンクを削除'],
+    sure: ['ยืนยันลบ', 'Confirm Delete', '削除を確定'],
+    open: ['เปิด {n} ในแท็บใหม่', 'Open {n} in a new tab', '{n} を新しいタブで開く'],
+    bad: ['ลิงก์ไม่ถูกต้อง ให้ก๊อปที่อยู่เว็บมาวาง เช่น https://figma.com/…', 'This is not a web address. Copy it from the browser, e.g. https://figma.com/…', 'Webアドレスではありません。例：https://figma.com/…'],
+    max: ['ใส่ได้ไม่เกิน 30 ลิงก์', 'At most 30 links', 'リンクは30件までです'],
+    denied: ['คุณไม่มีสิทธิ์แก้ลิงก์นี้', 'You may not change this link', 'このリンクは変更できません'],
+    failed: ['บันทึกไม่สำเร็จ ลองอีกครั้ง', 'Not saved. Try again.', '保存できませんでした。もう一度お試しください。'],
+    notInstalled: ['ยังใช้ไม่ได้ ผู้ดูแลต้องรัน SQL 028 ก่อน', 'Not available yet: SQL 028 must be run first', 'まだ使えません。先に SQL 028 の実行が必要です'],
+    notSaved: ['สร้างโปรเจกต์แล้ว แต่ลิงก์ยังไม่ได้บันทึก เพิ่มใหม่ในหน้าโปรเจกต์ได้', 'The project was created, but its links were not saved. Add them in the project window', 'プロジェクトは作成されましたが、リンクは保存されていません']
+  };
+  const tx = (key, values) => Object.entries(values || {}).reduce((text, [name, value]) => text.split('{' + name + '}').join(value),
+    TEXT[key][{ TH: 0, EN: 1, JP: 2 }[App.language] || 0]);
+  const esc = escapeHtml;
+  const byId = id => document.getElementById(id);
+  const LINK = '<svg class="c-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>';
+
+  // The same rule as on the server (LinkService.js): '' = not a web address
+  function cleanUrl(value) {
+    let url = String(value || '').trim();
+    if (url && !/^[a-z][a-z0-9+.-]*:/i.test(url)) url = 'https://' + url;
+    return url.length <= 2000 && /^https?:\/\/[^\s\/?#@\\]+\.[^\s\/?#@\\]+([\/?#][^\s\\]*)?$/i.test(url) ? url : '';
+  }
+  const siteOf = url => url.replace(/^https?:\/\/(www\.)?/i, '').split(/[\/?#]/)[0];
+
+  // Two places: D = the open project (saved at once), N = the new project (saved with it).
+  // form: '' closed · 'new' · the id of the link being changed
+  const fresh = more => Object.assign({ links: [], canAdd: false, form: '', url: '', name: '', error: '', sure: '', busy: false }, more);
+  let D = fresh({ box: 'dtLinks', project: '', ready: false });
+  let N = fresh({ box: 'pcLinks', canAdd: true });
+  const placeOf = node => (node.closest('#pcLinks') ? N : D);
+
+  function draw(S) {
+    const box = byId(S.box);
+    if (!box) return;
+    box.hidden = !S.links.length && !S.canAdd;
+    const form = () => `<div class="c-lk-form">
+        <label for="${S.box}Url">${esc(tx('url'))}</label>
+        <input id="${S.box}Url" data-lk-field="url" type="text" inputmode="url" maxlength="2000" autocomplete="off" spellcheck="false" placeholder="${esc(tx('urlHint'))}" value="${esc(S.url)}" ${S.busy ? 'disabled' : ''}>
+        <p role="alert">${esc(S.error)}</p>
+        <label for="${S.box}Name">${esc(tx('name'))}</label>
+        <input id="${S.box}Name" data-lk-field="name" type="text" maxlength="100" autocomplete="off" placeholder="${esc(tx('nameHint'))}" value="${esc(S.name)}" ${S.busy ? 'disabled' : ''}>
+        <div><button type="button" data-lk-cancel ${S.busy ? 'disabled' : ''}>${esc(tx('cancel'))}</button>
+          <button type="button" class="primary" data-lk-save ${S.busy ? 'disabled' : ''}>${esc(tx(S.form === 'new' ? 'save' : 'change'))}</button></div></div>`;
+    box.innerHTML = `<h3>${esc(tx('title'))}${S.links.length ? `<small>${S.links.length}</small>` : ''}</h3>` + S.links.map(link => S.form === link.id ? form() : `
+      <div class="c-lk-row"><a href="${esc(link.url)}" target="_blank" rel="noopener noreferrer" title="${esc(tx('open', { n: link.name }))}">${LINK}
+          <span><b>${esc(link.name)}</b><small>${esc(siteOf(link.url))}</small></span></a>${link.canEdit ? `
+        <button type="button" class="c-lk-tool" data-lk-edit="${esc(link.id)}" title="${esc(tx('edit'))}" aria-label="${esc(tx('edit') + ' ' + link.name)}">${icon('edit', 16)}</button>
+        <button type="button" class="c-lk-tool is-del${S.sure === link.id ? ' is-sure' : ''}" data-lk-del="${esc(link.id)}" title="${esc(tx('del'))}" aria-label="${esc(tx(S.sure === link.id ? 'sure' : 'del') + ' ' + link.name)}">${S.sure === link.id ? esc(tx('sure')) : icon('trash', 16)}</button>` : ''}</div>`).join('') +
+      (S.form === 'new' ? form() : S.canAdd && !S.form ? `<button type="button" class="c-lk-add" data-lk-add>${esc(tx('add'))}</button>` : '');
+  }
+
+  function openForm(S, id, link) {
+    Object.assign(S, { form: id, url: link ? link.url : '', name: link ? link.name : '', error: '', sure: '' });
+    draw(S);
+    const input = byId(S.box + 'Url');
+    input.focus();
+    input.closest('.c-lk-form').scrollIntoView({ block: 'nearest' });
+  }
+
+  // Each time the project window is drawn
+  function drawProject(projectId) {
+    if (D.project !== projectId) D = fresh({ box: 'dtLinks', project: projectId, ready: false });
+    draw(D);
+    if (!D.ready) load();
+  }
+
+  async function load() {
+    const S = D;
+    S.ready = true; // asked
+    try {
+      const result = requireSuccess(await callServer('getMyTaskProjectLinks', S.project));
+      if (D !== S) return false;
+      S.links = result.links;
+      S.canAdd = result.canAdd;
+      draw(S);
+      return true;
+    } catch (error) {
+      S.ready = false;
+      console.warn('Links not loaded', error);
+      return false;
+    }
+  }
+
+  const errorText = result => tx({ INVALID_LINK_URL: 'bad', TOO_MANY_LINKS: 'max', ACCESS_DENIED: 'denied', LINK_NOT_FOUND: 'denied',
+    LINKS_NOT_INSTALLED: 'notInstalled' }[result && result.error] || 'failed');
+
+  async function send(S, change) {
+    let result = null;
+    try { result = await callServer('saveMyTaskProjectLink', change); } catch (error) { console.error(error); }
+    if (result && result.success === true) return '';
+    return errorText(result);
+  }
+
+  // Adds or changes the link in the form; false = it stays open
+  async function saveForm(S) {
+    if (S.busy || !S.form) return true;
+    const url = cleanUrl(S.url);
+    if (!url) {
+      S.error = tx('bad');
+      draw(S);
+      byId(S.box + 'Url').focus();
+      return false;
+    }
+    const link = { name: S.name.trim() || siteOf(url).slice(0, 100), url };
+    if (S === N) {
+      if (S.form !== 'new') Object.assign(S.links.find(row => row.id === S.form), link);
+      else if (S.links.length >= 30) { S.error = tx('max'); draw(S); return false; }
+      else S.links.push(Object.assign({ id: 'n' + Date.now() + S.links.length, canEdit: true }, link));
+      S.form = '';
+      draw(S);
+      return true;
+    }
+    S.busy = true;
+    S.error = '';
+    draw(S);
+    const error = await send(S, S.form === 'new' ? Object.assign({ projectId: S.project }, link) : Object.assign({ id: S.form }, link));
+    S.busy = false;
+    if (error) { S.error = error; draw(S); return false; }
+    S.form = '';
+    if (D === S) { await load(); draw(S); }
+    return true;
+  }
+
+  async function remove(S, id) {
+    if (S.busy) return;
+    if (S.sure !== id) { S.sure = id; draw(S); const again = byId(S.box).querySelector('.is-sure'); if (again) again.focus(); return; }
+    S.sure = '';
+    if (S === N) { S.links = S.links.filter(link => link.id !== id); draw(S); return; }
+    S.busy = true;
+    const error = await send(S, { id, remove: true });
+    S.busy = false;
+    if (error) notify(error, 'error');
+    if (D === S) { await load(); draw(S); }
+  }
+
+  document.addEventListener('click', event => {
+    const button = event.target.closest('#dtLinks button, #pcLinks button');
+    if (!button) return;
+    const S = placeOf(button);
+    if ('lkAdd' in button.dataset) openForm(S, 'new');
+    else if (button.dataset.lkEdit) openForm(S, button.dataset.lkEdit, S.links.find(link => link.id === button.dataset.lkEdit));
+    else if (button.dataset.lkDel) remove(S, button.dataset.lkDel);
+    else if ('lkCancel' in button.dataset) { S.form = ''; draw(S); }
+    else if ('lkSave' in button.dataset) saveForm(S);
+  });
+  document.addEventListener('input', event => {
+    const field = event.target.dataset && event.target.dataset.lkField;
+    if (field) placeOf(event.target)[field] = event.target.value;
+  });
+  document.addEventListener('keydown', event => {
+    if (!event.target.dataset || !event.target.dataset.lkField || event.isComposing) return;
+    if (event.key === 'Enter') { event.preventDefault(); saveForm(placeOf(event.target)); }
+    if (event.key === 'Escape') { event.preventDefault(); const S = placeOf(event.target); S.form = ''; draw(S); } // the window stays open
+  });
+
+  // Read again the next time the window opens
+  document.addEventListener('close', event => {
+    if (event.target.id === 'entityDetailDialog') D = fresh({ box: 'dtLinks', project: '', ready: false });
+  }, true);
+
+  return {
+    drawProject,
+    // The new-project form
+    reset: () => { N = fresh({ box: 'pcLinks', canAdd: true }); draw(N); },
+    // A link typed but not yet added is taken too; null = it is not right, the form shows why
+    take: async () => {
+      if (N.form && !N.url.trim()) { N.form = ''; draw(N); }
+      if (N.form && !await saveForm(N)) return null;
+      return N.links.map(link => ({ name: link.name, url: link.url }));
+    },
+    notSaved: () => tx('notSaved')
+  };
+})();
+</script>

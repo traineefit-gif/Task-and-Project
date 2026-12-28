@@ -280,8 +280,6 @@ const translations = {
 
   // Design C (kanban views, summary strip, Today page)
   teamTasks: ['งานของทีม', 'Team Tasks', 'チームのタスク'],
-  useTemplate: ['ใช้เทมเพลต', 'Use Template', 'テンプレートを使う'],
-  voiceInput: ['ป้อนด้วยเสียง', 'Voice Input', '音声入力'],
   notReadyShort: ['ยังไม่เปิดใช้งาน', 'Not Available Yet', 'まだ利用できません'],
   viewLabel: ['มุมมอง', 'View', '表示'],
   // Back office (Admin / Owner)
@@ -312,7 +310,25 @@ const translations = {
   subOf: ['ย่อย {d}/{t}', 'Sub {d}/{t}', 'サブ {d}/{t}'],
   startDate: ['วันเริ่ม', 'Start Date', '開始日'],
   subtasks: ['งานย่อย', 'Subtasks', 'サブタスク'],
-  colAddPlaceholder: ['เพิ่มงาน… (กด Enter)', 'Add a task… (Enter)', 'タスクを追加…(Enter)'],
+  colAddPlaceholder: ['+ เพิ่มงาน', '+ Add Task', '＋ タスクを追加'],
+  colAddTyping: ['พิมพ์ชื่องาน แล้วกด Enter', 'Type A Name, Then Enter', '名前を入力してEnter'],
+  fpScope: ['แสดงงานของ', 'Show Tasks Of', '表示するタスク'],
+  fpMine: ['ฉัน', 'Me', '自分'],
+  fpStaff: ['พนักงาน', 'Staff', 'スタッフ'],
+  fpNow: ['ปัจจุบัน', 'Current', '在籍'],
+  fpOld: ['คนที่ออกแล้ว', 'Left', '退職'],
+  fpAll: ['ทั้งหมด', 'All', 'すべて'],
+  fpDue: ['กำหนดส่ง', 'Due Date', '期限'],
+  fpLate: ['เฉพาะล่าช้า', 'Late Only', '遅れのみ'],
+  fpWeek: ['1 สัปดาห์', '1 Week', '1週間'],
+  fpMonth: ['1 เดือน', '1 Month', '1か月'],
+  fpMonths2: ['2 เดือน', '2 Months', '2か月'],
+  fpClear: ['ล้างตัวกรอง', 'Clear Filters', '絞り込みを解除'],
+  cardDue: ['ส่ง {d}', 'Due {d}', '期限 {d}'],
+  cardDueToday: ['ส่งวันนี้', 'Due Today', '今日まで'],
+  cardWaited: ['รอมา {n} วัน', 'Waiting {n} Days', '{n}日待ち'],
+  cardWaitToday: ['รอตั้งแต่วันนี้', 'Waiting Since Today', '今日から待ち'],
+  cardSubs: ['งานย่อย {d}/{t}', 'Subtasks {d}/{t}', 'サブタスク {d}/{t}'],
   parentAutoDone: ['งานย่อยเสร็จครบแล้ว งานหลัก “{name}” เปลี่ยนเป็น “เสร็จ” อัตโนมัติ', 'All subtasks are done. Main task “{name}” is now Done', 'サブタスクがすべて完了しました。親タスク「{name}」を「完了」にしました'],
   parentAutoReopened: ['มีงานย่อยที่ยังไม่เสร็จ งานหลัก “{name}” กลับเป็น “กำลังทำ”', 'A subtask is not done. Main task “{name}” is back to In progress', '未完了のサブタスクがあります。親タスク「{name}」を「進行中」に戻しました'],
   todayAddPlaceholder: ['+ เพิ่มงานวันนี้… (กด Enter · วันเริ่ม = วันนี้)', '+ Add a task for today… (Enter · start = today)', '+ 今日のタスクを追加…(Enter · 開始日＝今日)'],
@@ -1099,8 +1115,6 @@ async function initializeApp() {
 
     $('newTaskButton').disabled = false;
 
-    $('useTemplateButton').disabled = false;
-
     if (window.MyTaskPages) MyTaskPages.afterLogin();
 
     // Leaders start with the team's tasks, everyone else on their own tasks
@@ -1256,9 +1270,9 @@ function setArea(area, view, stay) {
     setText('dashboardTitle', t($('dashboardTitle').dataset.i18n));
   }
   // Admin / Owner: "mine" is the button "Me" in the sidebar
-  document.querySelectorAll('[data-scope-chip="my"]').forEach(button => { button.hidden = isPrivileged(); });
+  document.querySelectorAll('[data-scope-chip="my"]').forEach(button => { button.hidden = office; });
   document.querySelectorAll('[data-scope-chip="team"]').forEach(button => { button.hidden = !isPrivileged(); });
-  if ($('kanbanDoneRange')) $('kanbanDoneRange').closest('label').hidden = !office;
+  if ($('kanbanDoneSection')) $('kanbanDoneSection').hidden = !office;
   $('kanbanScope').value = office ? scopeChipValue('team') : 'my';
   App.kanbanPerson = '';
   App.projectPage = 1;
@@ -3163,6 +3177,19 @@ function kanbanAlertOrder(tasks) {
     .map(item => item.task);
 }
 
+// Names of the projects on the cards (read in the background, kept 5 minutes)
+let boardProjectsAt = 0;
+
+function loadBoardProjects() {
+  if (!App.user || !window.MyTaskTeam || Date.now() - boardProjectsAt < 300000) return;
+  if (!App.kanbanTasks.some(task => textValue(task.ID_Project))) return;
+  boardProjectsAt = Date.now();
+  const user = App.user;
+  MyTaskTeam.freshProjects(300000).then(() => {
+    if (App.user === user && !App.draggedTaskId) renderKanban();
+  }).catch(error => console.warn('Project names not read', error)); // the cards work without them
+}
+
 // Tasks of one kanban column, in the board's order, with the chosen filters
 function kanbanColumnTasks(statusId, shown) {
   let tasks = (shown || kanbanFilteredTasks()).filter(task => task.ID_Status === statusId);
@@ -3211,7 +3238,7 @@ function renderKanbanColumnZoom() {
     </header>
     <div class="c-col-zoom-body">
       ${tasks.length
-        ? `<div class="c-cards-grid">${tasks.map(task => renderKanbanCard(task, false)).join('')}</div>`
+        ? `<div class="c-cards-grid">${tasks.map(task => renderBoardCard(task, false, $('kanbanScope').value === 'my')).join('')}</div>`
         : emptyState()}
     </div>`;
   const body = dialog.querySelector('.c-col-zoom-body');
@@ -3267,7 +3294,7 @@ function renderKanban() {
     if (container) {
 
       container.innerHTML = tasks.length
-        ? tasks.map(task => renderKanbanCard(task, true)).join('')
+        ? tasks.map(task => renderBoardCard(task, true, $('kanbanScope').value === 'my')).join('')
         : App.loading.kanban ? emptyState()
         : kanbanSearchText() ? '<p class="c-col-none">' + escapeHtml(t('searchNone')) + '</p>' : '';
 
@@ -3293,8 +3320,8 @@ function renderKanban() {
       formatNumber(visible.length)
   );
 
-  // Date only, shown next to the page title
-  setText('kanbanDateLine', localeDateLine());
+  $('kanbanSummary').hidden = !kanbanSearchText(); // only while searching
+  loadBoardProjects();
   renderKanbanAltView(shown.filter(task => statuses.includes(task.ID_Status)));
   loadTaskExtras(App.kanbanTasks);
   if (window.MyTaskTeam) MyTaskTeam.draw(); // one person's board, when it is shown
@@ -3364,11 +3391,29 @@ function renderKanbanWhoSet() {
   const formerOpen = open(former);
   const show = formerOpen > 0 || (kanbanSet() === 'old' && former.length > 0);
   if (!box) return;
-  box.hidden = !show;
+  box.closest('section').hidden = !show;
   const old = kanbanSet() === 'old';
   box.innerHTML = show ? `
-    <button type="button" data-kanban-set="now" class="${old ? '' : 'active'}" aria-pressed="${!old}">${escapeHtml(t('whoNow'))} <span class="c-group-count">${open(main) - formerOpen}</span></button>
-    <button type="button" data-kanban-set="old" class="${old ? 'active' : ''}" aria-pressed="${old}" title="${escapeHtml(t('whoOldTitle'))}">${escapeHtml(t('whoOld'))} <span class="c-group-count">${formerOpen}</span></button>` : '';
+    <button type="button" data-kanban-set="now" aria-pressed="${!old}">${escapeHtml(t('fpNow'))} <b>${open(main) - formerOpen}</b></button>
+    <button type="button" data-kanban-set="old" aria-pressed="${old}" title="${escapeHtml(t('whoOldTitle'))}">${escapeHtml(t('fpOld'))} <b>${formerOpen}</b></button>` : '';
+}
+
+// Filter panel: under its button, inside the window
+function placeKanbanPanel() {
+  const panel = $('kanbanFilterPanel');
+  const box = $('kanbanFilterOpen').getBoundingClientRect();
+  const width = Math.min(340, window.innerWidth - 24);
+  panel.style.width = width + 'px';
+  panel.style.left = Math.max(12, Math.min(box.right - width, window.innerWidth - width - 12)) + 'px';
+  panel.style.top = box.bottom + 8 + 'px';
+  panel.style.maxHeight = Math.max(220, window.innerHeight - box.bottom - 20) + 'px';
+}
+
+function clearKanbanFilters() {
+  $('kanbanPriority').value = '';
+  App.kanbanLateOnly = false;
+  App.kanbanSet = 'now';
+  setScopeChip(inOffice() ? 'team' : 'my');
 }
 
 function renderKanbanChips() {
@@ -3385,7 +3430,20 @@ function renderKanbanChips() {
   const personChip = $('kanbanPersonChip');
   personChip.hidden = !App.kanbanPerson;
   personChip.textContent = App.kanbanPerson ? personLabel(App.kanbanPerson) + ' ✕' : '';
-  $('kanbanLateChip').setAttribute('aria-pressed', String(Boolean(App.kanbanLateOnly)));
+  document.querySelectorAll('[data-late-only]').forEach(button => {
+    button.setAttribute('aria-pressed', String(Boolean(button.dataset.lateOnly) === Boolean(App.kanbanLateOnly)));
+  });
+  document.querySelectorAll('[data-seg-for]').forEach(group => {
+    const value = $(group.dataset.segFor).value;
+    group.querySelectorAll('[data-seg]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.seg === value)));
+  });
+
+  // How many filters are on: said on the button, so nobody wonders where the tasks are
+  const count = [kanbanRelated(), kanbanSet() === 'old', Boolean($('kanbanPriority').value), Boolean(App.kanbanLateOnly)].filter(Boolean).length;
+  $('kanbanFilterCount').hidden = !count;
+  setText('kanbanFilterCount', count);
+  $('kanbanFilterOpen').classList.toggle('is-on', count > 0);
+  $('kanbanFilterClear').disabled = !count;
 
   setText('kanbanPendingCount',
     '(' + mainTasks(App.kanbanTasks).filter(task => task.ID_Status === STATUS.PENDING).length + ')');
@@ -3539,6 +3597,66 @@ async function toggleCardSubtask(input) {
   if (subtaskSaving.size) return;
   App.confirmedBoardRefresh = true;
   await refreshAll();
+}
+
+// Right side of a board card: when. Coloured only when it needs attention
+function boardCardWhen(task) {
+  const state = taskState(task);
+  if (state.kind === 'done') return ['', boardDate(task.Completed_Date || task.Due_Date)];
+  if (state.kind === 'over') return ['is-over', state.days === 1 ? t('dayLate') : tf('daysLate', { n: state.days })];
+  if (task.ID_Status === STATUS.WAITING) {
+    const since = normalizeDate(taskExtra(task).waitingSince);
+    if (since) {
+      const days = Math.max(0, daysBetween(since, todayDate()));
+      return ['is-soon', days ? tf('cardWaited', { n: days }) : t('cardWaitToday')];
+    }
+  }
+  if (state.kind === 'today') return ['is-soon', t('cardDueToday')];
+  if (state.kind === 'late') return ['is-soon', t('lateStart')];
+  if (state.due) return ['', tf('cardDue', { d: boardDate(state.due) })];
+  if (task.ID_Status === STATUS.NOT_START && normalizeDate(task.Start_Date) === todayDate()) return ['', t('startsToday')];
+  return ['', ''];
+}
+
+// "30 ธ.ค."
+function boardDate(value) {
+  const date = normalizeDate(value);
+  if (!date) return '';
+  const locale = { TH: 'th-TH-u-ca-gregory', EN: 'en-GB', JP: 'ja-JP' }[App.language] || 'th-TH-u-ca-gregory';
+  return new Intl.DateTimeFormat(locale, { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(date + 'T00:00:00Z'));
+}
+
+// Card of the boards (Overview, one person's board, a column opened large): name first, little else.
+// hidePerson: a board with only one person's tasks
+function renderBoardCard(task, inBoard, hidePerson) {
+  const editable = canEditTask(task);
+  const locked = isLockedTask(task);
+  const state = taskState(task);
+  const kids = childStats(task, App.kanbanTasks);
+  const assignees = textValue(task.Person_In_Charge).split(',').map(item => item.trim()).filter(Boolean);
+  const wait = task.ID_Status === STATUS.WAITING ? waitingParts(textValue(task.Waiting_Reason)) : null;
+  const about = [
+    task.ID_Project && window.MyTaskTeam ? MyTaskTeam.nameOfProject(task.ID_Project) : '',
+    wait && wait.reason,
+    locked ? t('linked') : '',
+    kids.total ? tf('cardSubs', { d: kids.done, t: kids.total }) : ''
+  ].filter(Boolean).join(' · ');
+  const [tone, when] = boardCardWhen(task);
+  return `
+    <article class="kanban-card c-bcard c-state-${state.kind} ${editable ? '' : 'readonly'}"
+      draggable="${editable && !locked && !doneClosedFor(task) && inBoard === true}"
+      data-task-id="${escapeHtml(task.ID_Task)}"
+      data-open-task="${escapeHtml(task.ID_Task)}"
+      tabindex="0" role="button">
+      ${todayTickHtml(task)}
+      <div class="c-bcard-body">
+        <div class="kanban-card-title">${searchMarkHtml(localizedName(task, 'Task_Name'))}</div>
+        ${about ? `<div class="c-bcard-about"${wait && wait.problem ? ` title="${escapeHtml(wait.problem)}"` : ''}>${escapeHtml(about)}</div>` : ''}
+        ${hidePerson && !when ? '' : `<div class="c-bcard-foot">
+          ${hidePerson ? '' : `<span class="c-card-person" data-person="${escapeHtml(assignees[0] || '')}">${avatarHtml(task.Person_In_Charge, 24)}<b>${escapeHtml(personName(task.Person_In_Charge))}</b>${assignees.length > 1 ? `<small>+${assignees.length - 1}</small>` : ''}</span>`}
+          ${when ? `<em class="${tone}">${escapeHtml(when)}</em>` : ''}</div>`}
+      </div>
+    </article>`;
 }
 
 function renderKanbanCard(task, inBoard) {
@@ -4633,9 +4751,35 @@ function bindEvents() {
     renderKanban();
   });
 
-  $('kanbanLateChip').addEventListener('click', () => {
-    App.kanbanLateOnly = !App.kanbanLateOnly;
-    renderKanban();
+  document.querySelectorAll('[data-late-only]').forEach(button => {
+    button.addEventListener('click', () => {
+      App.kanbanLateOnly = Boolean(button.dataset.lateOnly);
+      renderKanban();
+    });
+  });
+
+  document.querySelectorAll('[data-seg-for] [data-seg]').forEach(button => {
+    button.addEventListener('click', () => {
+      const select = $(button.closest('[data-seg-for]').dataset.segFor);
+      if (select.value === button.dataset.seg) return;
+      select.value = button.dataset.seg;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  });
+
+  $('kanbanFilterClear').addEventListener('click', clearKanbanFilters);
+  $('kanbanFilterPanel').addEventListener('beforetoggle', event => {
+    if (event.newState === 'open') placeKanbanPanel();
+    $('kanbanFilterOpen').setAttribute('aria-expanded', String(event.newState === 'open'));
+  });
+  window.addEventListener('resize', () => {
+    if ($('kanbanFilterPanel').matches(':popover-open')) placeKanbanPanel();
+  });
+
+  // Add box under a column: says what to do once it is chosen
+  document.querySelectorAll('form[data-col-add] input').forEach(input => {
+    input.addEventListener('focus', () => { input.placeholder = t('colAddTyping'); });
+    input.addEventListener('blur', () => { input.placeholder = t('colAddPlaceholder'); });
   });
 
   $('kanbanPriority').addEventListener('change', () => loadKanban());
@@ -4684,11 +4828,6 @@ function bindEvents() {
   );
 
   $('kanbanSearch').addEventListener('input', kanbanSearchTyped);
-
-  $('kanbanRefreshButton').addEventListener(
-    'click',
-    () => loadKanban(true)
-  );
 
   $('kanbanShowPending').addEventListener(
     'change',

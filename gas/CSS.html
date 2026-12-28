@@ -3334,4 +3334,91 @@ dialog[open]::backdrop { animation: c-fade-in .22s ease; }
 .c-page-info:hover, .c-page-info:focus-visible { color: var(--primary); background: rgba(var(--primary-rgb), .08); outline: 0; }
 .c-page-info .c-page-tip { position: absolute; top: calc(100% + 6px); left: -6px; z-index: 60; display: none; width: max-content; max-width: min(340px, 78vw); padding: 8px 11px; color: #ffffff; background: #1c1c1e; border-radius: 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, .18); font-size: 12.5px; font-weight: 500; line-height: 1.45; letter-spacing: 0; text-align: left; white-space: normal; pointer-events: none; }
 .c-page-info:hover .c-page-tip, .c-page-info:focus .c-page-tip { display: block; }
+
+/* =========================================
+   BOARD, CLEAN: one line on top, plain columns, cards with little text
+========================================= */
+#viewDashboard > .c-hero { margin-bottom: 20px; }
+#viewDashboard > .kanban-panel { box-shadow: none; border-radius: 0; }
+.c-head-search { flex: 0 1 300px; max-width: 300px; height: 42px; margin: 0 0 0 auto; }
+#viewDashboard .c-search { background: #ffffff; }
+#viewDashboard .c-hero h1 { font-size: 27px; }
+#viewDashboard .c-hero-actions #newTaskButton { min-height: 42px; padding: 0 20px; font-size: 14px; }
+@media (min-width: 761px) { #viewDashboard > .c-hero { gap: 12px; } }
+.c-top-btn {
+  display: inline-flex; align-items: center; flex: none; gap: 8px; height: 42px; padding: 0 16px; color: #1c1c1e;
+  background: #ffffff; border: 0; border-radius: 12px; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.c-top-btn[hidden] { display: none; }
+.c-top-btn:hover { background: #e9e9ee; }
+.c-top-btn.is-on, #kanbanPersonChip { color: var(--primary); background: rgba(var(--primary-rgb), .14); }
+.c-top-btn b { display: grid; place-items: center; min-width: 20px; height: 20px; color: #ffffff; background: var(--primary); border-radius: 10px; font-size: 12px; }
+.c-top-btn b[hidden] { display: none; }
+
+.c-fpanel { position: fixed; inset: auto; margin: 0; padding: 18px; overflow-y: auto; color: #1c1c1e; background: #ffffff; border: 0; border-radius: 16px; box-shadow: 0 12px 40px rgba(0,0,0,.2); }
+.c-fpanel section { margin-bottom: 14px; }
+.c-fpanel p { margin: 0 0 6px; color: #636366; font-size: 13px; font-weight: 600; }
+.c-fseg { display: flex; gap: 2px; padding: 3px; background: #ededf2; border-radius: 10px; }
+.c-fseg button { flex: 1 1 auto; min-height: 34px; padding: 0 8px; color: #1c1c1e; background: none; border: 0; border-radius: 8px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.c-fseg button[hidden] { display: none; }
+.c-fseg button[aria-pressed="true"] { color: var(--primary); background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,.14); }
+.c-fseg b { color: #75757a; font-weight: 600; }
+.c-fpanel-clear { display: block; width: 100%; min-height: 36px; color: var(--primary); background: none; border: 0; border-radius: 10px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.c-fpanel-clear:hover:not(:disabled) { background: #f2f2f7; }
+.c-fpanel-clear:disabled { color: #aeaeb2; cursor: default; }
+
+.kanban-board { gap: 16px; margin-right: -10px; padding-right: 10px; width: auto; }
+.kanban-column { padding: 0; background: none; border-radius: 16px; overflow: visible; }
+.kanban-column.drag-over { background: rgba(var(--primary-rgb), .08); outline: 2px dashed rgba(var(--primary-rgb), .5); outline-offset: 4px; }
+.kanban-column.drop-denied { background: #fff0f0; }
+.kanban-column-header { justify-content: flex-start; gap: 9px; margin: 0; padding: 0 4px 12px; color: #1c1c1e; background: none; border-radius: 8px; }
+.kanban-column-title { gap: 9px; font-size: 16px; }
+.kanban-column-header .status-dot { display: block; width: 10px; height: 10px; }
+.kanban-count { min-width: 0; color: #75757a; font-size: 15px; font-weight: 600; }
+#kanbanBoard .kanban-column-header:hover { filter: none; }
+#kanbanBoard .kanban-column-header:hover strong { color: var(--primary); }
+/* The list is as high as its cards, so the add box is right under the last one */
+.kanban-cards { flex: 0 1 auto; margin-right: -10px; padding: 0 2px 2px 0; overflow-y: auto; scrollbar-gutter: stable; scrollbar-width: auto; scrollbar-color: auto; }
+.kanban-cards::-webkit-scrollbar { width: 8px; }
+.kanban-cards::-webkit-scrollbar-button { display: none; }
+.kanban-cards::-webkit-scrollbar-track { background: none; }
+.kanban-cards::-webkit-scrollbar-thumb { background: transparent; border-radius: 4px; }
+.kanban-column:hover .kanban-cards::-webkit-scrollbar-thumb { background: #c7c7cc; }
+.kanban-cards:empty { display: none; }
+.c-col-none { margin: 0; padding: 6px; color: #75757a; font-size: 13.5px; }
+
+.c-bcard { display: flex; flex: none; align-items: flex-start; gap: 10px; padding: 14px 16px; border: 0; border-radius: 14px; box-shadow: none; }
+.c-bcard:hover { box-shadow: 0 2px 10px rgba(0,0,0,.09); }
+.c-bcard:focus-visible { outline: 3px solid rgba(var(--primary-rgb), .45); outline-offset: -2px; }
+.c-bcard .c-tick { flex: none; width: 20px; height: 20px; margin: 1px 0 0; border-width: 2px; }
+.c-bcard .c-tick:not(:disabled):hover { border-color: #34a867; }
+.c-bcard .c-tick:checked { border-color: #34a867; background-color: #34a867; opacity: 1; }
+.c-bcard-body { flex: 1; min-width: 0; }
+.c-bcard .kanban-card-title { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; }
+.c-bcard.c-state-done .kanban-card-title { color: #75757a; font-weight: 500; }
+.c-bcard-about { margin-top: 3px; overflow: hidden; color: #75757a; font-size: 12.5px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.c-bcard-foot { display: flex; align-items: center; gap: 8px; margin-top: 9px; color: #636366; font-size: 13px; font-weight: 600; }
+.c-bcard .c-card-person { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.c-bcard .c-card-person b { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.c-bcard .c-card-person small { flex: none; color: #75757a; font-size: 12px; }
+.c-bcard-foot em { flex: none; color: #75757a; font-style: normal; white-space: nowrap; }
+.c-bcard-foot .c-card-person + em { margin-left: auto; }
+.c-bcard-foot em.is-over { color: #d92d20; }
+.c-bcard-foot em.is-soon { color: #a15c00; }
+
+.c-col-add { flex: none; margin: 6px 0 0; }
+.kanban-cards:empty + .c-col-add { margin-top: 0; }
+.c-col-add::before { display: none; }
+form.c-col-add input[type="text"] { height: 40px; padding: 0 12px; background: transparent; border: 1.5px solid transparent; border-radius: 12px; font-size: 14px; }
+form.c-col-add input[type="text"]::placeholder { color: #75757a; }
+form.c-col-add input[type="text"]:hover { background: #e6e6eb; border-color: transparent; }
+form.c-col-add input[type="text"]:focus { background: #ffffff; border-color: var(--primary); }
+@media (max-width: 760px) {
+  .c-head-search { flex: none; width: 100%; max-width: none; margin: 0; }
+  #viewDashboard > .c-hero { flex-flow: row wrap; gap: 10px; }
+  #viewDashboard > .c-hero > .c-title-line { flex: 1 1 100%; }
+  #viewDashboard .c-hero-actions { flex: 1 1 auto; }
+  .kanban-column { min-height: 0; height: auto; }
+  .kanban-cards { max-height: 65vh; }
+}
 </style>

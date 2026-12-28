@@ -387,13 +387,16 @@ function createMyTaskProject(input) {
     return { success: false, error: 'PROJECT_CREATE_LEADERS_ONLY' };
   }
 
+  // Links (SQL 028) are checked first, saved after the project. LinkService.js
+  const links = myTaskProjectLinks_(input && input.links);
+
   // With headings (SQL 027): each task is under one of them. HeadingService.js
   if (input && Array.isArray(input.headings) && input.headings.length) {
-    return myTaskCreateProjectWithHeadings_(input, user);
+    return myTaskApplyProjectLinks_(myTaskCreateProjectWithHeadings_(input, user), links, user);
   }
 
   // SQL 007: the form with an editable ID, company, watchers and tasks
-  return myTaskExecuteProjectCreateV3_(
+  return myTaskApplyProjectLinks_(myTaskExecuteProjectCreateV3_(
 
     input,
 
@@ -401,7 +404,7 @@ function createMyTaskProject(input) {
 
     false
 
-  );
+  ), links, user);
 
 }
 

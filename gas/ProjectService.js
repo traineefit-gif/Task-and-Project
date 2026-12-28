@@ -265,7 +265,8 @@ function myTaskProjectPaged_(
 // ==========================================
 
 // Projects the user can read that are still open (not completed, not cancelled),
-// the busiest first: most open tasks (not done / not cancelled), then most tasks,
+// first the ones this user puts tasks in most often (main tasks the user made in the
+// last 30 days), then the busiest: most open tasks (not done / not cancelled), then most tasks,
 // then the newest ID. Only what the "Project" box needs.
 function getMyTaskProjectOptions() {
 
@@ -291,9 +292,9 @@ function getMyTaskProjectOptions() {
     order: 'ID_Project.desc'
   };
 
-  // Only two small columns of the tasks that belong to a project (for the counts)
+  // Only small columns of the tasks that belong to a project (for the counts)
   const taskQuery = {
-    select: 'ID_Task,ID_Project,ID_Status',
+    select: 'ID_Task,ID_Project,ID_Status,Parent_Task_ID,Created_By,Created_Date',
     ID_Project: 'not.is.null',
     order: 'ID_Task.asc'
   };
@@ -319,6 +320,8 @@ function getMyTaskProjectOptions() {
   );
 
   // Task counts per project. Without them the list still works (newest first).
+  const mineFrom = myTaskOverviewAddDays_(myTaskDashboardToday_(), -29);
+
   const counts = {};
 
   try {
@@ -329,9 +332,15 @@ function getMyTaskProjectOptions() {
       function(task) {
         const id = String(task.ID_Project || '').trim();
         if (!id) return false;
-        const count = counts[id] || (counts[id] = { open: 0, total: 0 });
+        const count = counts[id] || (counts[id] = { mine: 0, open: 0, total: 0 });
         count.total++;
         if (!closed.includes(task.ID_Status)) count.open++;
+
+        if (
+          !String(task.Parent_Task_ID || '').trim() &&
+          myTaskMatchesPerson_(task.Created_By, user) &&
+          (myTaskDashboardDate_(String(task.Created_Date || '').trim().split(/[ T]/)[0]) || '') >= mineFrom
+        ) count.mine++;
         return false; // only counted, not kept
       },
       reads[1].ok ? reads[1].value : undefined
@@ -344,16 +353,16 @@ function getMyTaskProjectOptions() {
   }
 
   const countOf = function(project) {
-    return counts[String(project.ID_Project || '').trim()] || { open: 0, total: 0 };
+    return counts[String(project.ID_Project || '').trim()] || { mine: 0, open: 0, total: 0 };
   };
 
-  // Busiest first; the original order (newest ID first) breaks ties
+  // Used most by this user, then busiest; the original order (newest ID first) breaks ties
   projects.forEach(function(project, index) { project.__order = index; });
 
   projects.sort(function(a, b) {
     const ca = countOf(a);
     const cb = countOf(b);
-    return (cb.open - ca.open) || (cb.total - ca.total) || (a.__order - b.__order);
+    return (cb.mine - ca.mine) || (cb.open - ca.open) || (cb.total - ca.total) || (a.__order - b.__order);
   });
 
   // Project types, to narrow the list by type. Without them the list still works.

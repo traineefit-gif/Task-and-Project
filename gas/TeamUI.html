@@ -1,6 +1,6 @@
 <!-- "Fit Thai Team" (Admin / Owner): everyone with their projects and task numbers; a click on a
      person shows all of that person's tasks as a kanban board.
-     window.MyTaskTeam { load, draw, reset, freshProjects, card } is used by PagesUI.html and JavaScript.html. -->
+     window.MyTaskTeam { load, draw, reset, freshProjects, card, nameOfProject } is used by PagesUI.html and JavaScript.html. -->
 <style>
 .c-ft-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 14px; }
 .c-ft-head h1 { margin: 0; font-size: 26px; letter-spacing: -.01em; }
@@ -262,8 +262,8 @@ window.MyTaskTeam = (() => {
       <div id="teamBoard" class="kanban-board">${columns.map(id => {
         const cards = kanbanColumnTasks(id, shown);
         return `<article class="kanban-column status-${id}" data-status="${id}">
-          <header class="kanban-column-header"><div class="kanban-column-title"><strong>${esc(t(id))}</strong></div><span class="kanban-count">${cards.length}</span></header>
-          <div class="kanban-cards">${cards.map(task => renderKanbanCard(task, true)).join('')}</div></article>`;
+          <header class="kanban-column-header"><div class="kanban-column-title"><span class="status-dot"></span><strong>${esc(t(id))}</strong></div><span class="kanban-count">${cards.length}</span></header>
+          <div class="kanban-cards">${cards.map(task => renderBoardCard(task, true, true)).join('')}</div></article>`;
       }).join('')}</div>`, true);
     document.querySelectorAll('#teamBoard .kanban-column').forEach(node => { node.querySelector('.kanban-cards').scrollTop = scroll[node.dataset.status] || 0; });
     if (left) document.querySelector('.c-ft-strip') && (document.querySelector('.c-ft-strip').scrollLeft = left);
@@ -291,6 +291,10 @@ window.MyTaskTeam = (() => {
     return T.projects[id] ? projectHtml(T.projects[id], true) : '';
   }
 
-  return { load, draw, reset, clear, freshProjects, card };
+  function nameOfProject(id) {
+    return T.projects[id] ? localizedName(T.projects[id], 'Project_Name') : '';
+  }
+
+  return { load, draw, reset, clear, freshProjects, card, nameOfProject };
 })();
 </script>

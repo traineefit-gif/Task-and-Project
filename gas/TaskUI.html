@@ -1327,6 +1327,9 @@
         <textarea id="pcDetail" maxlength="10000"></textarea>
       </div>
 
+      <!-- Links of the project: LinkUI.html -->
+      <div class="c-lk" id="pcLinks"></div>
+
       <div class="mt-grid c-create-grid">
 
         <div class="mt-field">
@@ -3011,6 +3014,7 @@
     renderPcCompanies();
     renderPcPeople();
     renderPcTasks();
+    window.MyTaskLinks.reset();
     PC.suggestedCode = '';
     el('pcCode').placeholder = '…';
 
@@ -3214,6 +3218,8 @@
       if (!addPcHead(typedHead)) return;
       el('pcHeadInput').value = '';
     }
+    const links = await window.MyTaskLinks.take();
+    if (!links) return;
 
     const input = {
       projectCode: el('pcCode').value.trim() || PC.suggestedCode,
@@ -3233,7 +3239,8 @@
         heading: PC.heads.indexOf(task.head)
       })),
       headings: PC.heads.map(head => head.names && head.names[App.language] === head.name
-        ? head.names : { TH: head.name })
+        ? head.names : { TH: head.name }),
+      links
     };
 
     if (input.projectCode && !/^[A-Za-z0-9][A-Za-z0-9_-]{0,29}$/.test(input.projectCode)) {
@@ -3298,6 +3305,7 @@
     notify(input.tasks.length
       ? mt('pcCreatedTasks').replace('{id}', id).replace('{n}', input.tasks.length)
       : mt('pcCreated').replace('{id}', id));
+    if (result.linksSaved === false) notify(window.MyTaskLinks.notSaved(), 'warning');
 
     refreshAll();
 
@@ -4727,6 +4735,9 @@
           <span><b>${progress}%</b> ${esc(mt('doneOfTasks').replace('{d}', done).replace('{t}', total))}</span></div>
         <div class="c-p-bar"><span style="flex:${done};background:${STATUS_COLOR.S04}"></span><span style="flex:${doing};background:${STATUS_COLOR.S02}"></span><span style="flex:${Math.max(0, total - done - doing) || (total ? 0 : 1)}"></span></div>
 
+        <!-- Links of the project: LinkUI.html -->
+        <div class="c-lk mt-section" id="dtLinks" hidden></div>
+
         <!-- Checklists of the project: CheckUI.html -->
         <div class="mt-section" id="dtChecklists" hidden></div>
 
@@ -4746,6 +4757,7 @@
 
     `;
 
+    window.MyTaskLinks.drawProject(project.ID_Project);
     window.MyTaskChecks.drawProject();
 
   }
@@ -5260,13 +5272,6 @@
       });
 
       el('ctDeleteTemplate').addEventListener('click', deleteSelectedTemplate);
-
-      if (el('useTemplateButton')) {
-        el('useTemplateButton').addEventListener('click', () => {
-          // Design C (SCR-05): the template page
-          navigate('templatePick');
-        });
-      }
 
       el('entityContent').addEventListener('click', event => {
         if (event.target.closest('#dtSaveTemplate')) saveTemplateFromTask();

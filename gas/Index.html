@@ -190,12 +190,9 @@
 
         <!-- DESIGN C: page header (title + date + actions) -->
         <section class="hero c-hero">
-          <!-- Title with the date beside it (no second line) -->
+          <!-- One line: title, search, filters, new task -->
           <div class="c-title-line">
             <h1 id="dashboardTitle" data-i18n="teamTasks">งานของทีม</h1>
-            <span class="c-title-date" id="kanbanDateLine">—</span>
-            <!-- Admin / Owner: tasks of current staff / of former staff (only when there are some) -->
-            <div id="kanbanWhoSet" class="c-viewswitch c-today-who-set" role="group" hidden></div>
           </div>
           <!-- Search of the board: beside the title -->
           <label class="c-search c-head-search">
@@ -210,17 +207,12 @@
             <!-- Cards shown / all (was on its own line under the search box) -->
             <span id="kanbanSummary" class="c-search-count">—</span>
           </label>
+          <button type="button" class="c-top-btn" id="kanbanPersonChip" hidden></button>
+          <button type="button" class="c-top-btn" id="kanbanFilterOpen" popovertarget="kanbanFilterPanel" aria-expanded="false">
+            <svg class="c-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            <span data-i18n="filterLabel">ตัวกรอง</span> <b id="kanbanFilterCount" hidden></b>
+          </button>
           <div class="c-hero-actions">
-            <button type="button" id="useTemplateButton" class="secondary" disabled>
-              <svg class="c-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
-              <span data-i18n="useTemplate">ใช้เทมเพลต</span>
-            </button>
-            <!-- Voice input: shown as in the design, not available yet -->
-            <button type="button" class="c-btn-voice" disabled
-              data-i18n-title="notReadyShort" title="ยังไม่เปิดใช้งาน">
-              <svg class="c-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-              <span data-i18n="voiceInput">ป้อนด้วยเสียง</span>
-            </button>
             <button
               type="button"
               id="newTaskButton"
@@ -233,6 +225,45 @@
             </button>
           </div>
         </section>
+
+        <!-- Filters of the board: everything that is not needed every time -->
+        <div id="kanbanFilterPanel" class="c-fpanel" popover data-i18n-aria="filterLabel" aria-label="ตัวกรอง">
+          <section><p data-i18n="fpScope">แสดงงานของ</p>
+            <div class="c-fseg" role="group">
+              <button type="button" data-scope-chip="my" aria-pressed="true" data-i18n="fpMine">ฉัน</button>
+              <button type="button" data-scope-chip="team" aria-pressed="false" data-i18n="chipTeam">ทีม</button>
+              <button type="button" data-scope-chip="related" aria-pressed="false" data-i18n="chipRelated">ที่เกี่ยวข้อง</button>
+            </div></section>
+          <!-- Admin / Owner: tasks of current staff / of former staff (only when there are some) -->
+          <section hidden><p data-i18n="fpStaff">พนักงาน</p>
+            <div class="c-fseg" role="group" id="kanbanWhoSet"></div></section>
+          <section><p data-i18n="priority">ความสำคัญ</p>
+            <div class="c-fseg" role="group" data-seg-for="kanbanPriority">
+              <button type="button" data-seg="" data-i18n="fpAll">ทั้งหมด</button>
+              <button type="button" data-seg="P01" data-i18n="P01">สูง</button>
+              <button type="button" data-seg="P02" data-i18n="P02">ปานกลาง</button>
+              <button type="button" data-seg="P03" data-i18n="P03">ต่ำ</button>
+            </div></section>
+          <section><p data-i18n="fpDue">กำหนดส่ง</p>
+            <div class="c-fseg" role="group">
+              <button type="button" data-late-only="" data-i18n="fpAll">ทั้งหมด</button>
+              <button type="button" data-late-only="1"><span data-i18n="fpLate">เฉพาะล่าช้า</span> <b id="kanbanLateCount">0</b></button>
+            </div></section>
+          <!-- Admin / Owner: how far back the "Done" column goes (less to load) -->
+          <section id="kanbanDoneSection" hidden><p data-i18n="doneRangeLabel">งานที่เสร็จย้อนหลัง</p>
+            <div class="c-fseg" role="group" data-seg-for="kanbanDoneRange">
+              <button type="button" data-seg="7" data-i18n="fpWeek">1 สัปดาห์</button>
+              <button type="button" data-seg="30" data-i18n="fpMonth">1 เดือน</button>
+              <button type="button" data-seg="60" data-i18n="fpMonths2">2 เดือน</button>
+            </div></section>
+          <section><p data-i18n="viewLabel">มุมมอง</p>
+            <div class="c-fseg" role="group">
+              <button type="button" data-kanban-view="board" data-i18n="viewBoard" aria-pressed="true">บอร์ด</button>
+              <button type="button" data-kanban-view="details" data-i18n="viewDetails" aria-pressed="false">รายละเอียด</button>
+            </div></section>
+          <button type="button" class="c-fpanel-clear" id="kanbanFilterClear" data-i18n="fpClear">ล้างตัวกรอง</button>
+        </div>
+
 
 
         <!-- DESIGN C: the old dashboard blocks below are hidden, not removed -->
@@ -435,54 +466,18 @@
           </div>
 
 
-          <!-- KANBAN FILTERS (sticky: stays visible while the board scrolls) -->
-
           <div class="kanban-sticky-bar">
 
-          <!-- DESIGN C: chips (Mine · Team · Related · Priority · Late); the search box is beside the title -->
-          <form id="kanbanFilterForm" class="c-filterbar">
+          <!-- Not on screen: the values of the filters (the panel "Filters" sets them) -->
+          <form id="kanbanFilterForm" class="c-filterbar" hidden>
 
-            <div class="c-chips" role="group" data-i18n-aria="filterLabel" aria-label="ตัวกรอง">
-              <button type="button" class="c-chip-btn" data-scope-chip="my" aria-pressed="true" data-i18n="chipMine">ของฉัน</button>
-              <button type="button" class="c-chip-btn" data-scope-chip="team" aria-pressed="false" data-i18n="chipTeam">ทีม</button>
-              <button type="button" class="c-chip-btn" data-scope-chip="related" aria-pressed="false" data-i18n="chipRelated">ที่เกี่ยวข้อง</button>
-              <label class="c-chip-select c-chip-small">
-                <select id="kanbanPriority" data-i18n-aria="priority" aria-label="ความสำคัญ">
-                  <option value="" data-i18n="allPriorities">ทุกความสำคัญ</option>
-                  <option value="P01" data-i18n="P01">สูง</option>
-                  <option value="P02" data-i18n="P02">ปานกลาง</option>
-                  <option value="P03" data-i18n="P03">ต่ำ</option>
-                </select>
-              </label>
-              <button type="button" class="c-chip-btn" id="kanbanPersonChip" aria-pressed="true" hidden></button>
-              <button type="button" class="c-chip-btn c-chip-late" id="kanbanLateChip" aria-pressed="false">
-                <span data-i18n="chipLate">ล่าช้า</span> <b id="kanbanLateCount">0</b>
-              </button>
-            </div>
-
-            <!-- Admin / Owner: how far back the "Done" column goes (less to load) -->
-            <label class="c-chip-select c-chip-small" hidden>
-              <select id="kanbanDoneRange" data-i18n-aria="doneRangeLabel" aria-label="งานที่เสร็จย้อนหลัง">
-                <option value="7" data-i18n="doneRange7">เสร็จใน 1 สัปดาห์</option>
-                <option value="30" data-i18n="doneRange30" selected>เสร็จใน 1 เดือน</option>
-                <option value="60" data-i18n="doneRange60">เสร็จใน 2 เดือน</option>
-              </select>
-            </label>
-            <button type="button" id="kanbanRefreshButton" class="c-icon-btn"
-              data-i18n-title="refresh" title="รีเฟรชข้อมูล" data-i18n-aria="refresh" aria-label="รีเฟรชข้อมูล">
-              <svg class="c-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
-            </button>
-            <!-- DESIGN C: view switcher (like the view options of a file manager) -->
-            <div class="c-viewswitch" role="group" data-i18n-aria="viewLabel" aria-label="มุมมอง">
-              <button type="button" data-kanban-view="board" data-i18n-title="viewBoard" title="" aria-pressed="true">
-                <span aria-hidden="true">▥</span><span data-i18n="viewBoard">บอร์ด</span>
-              </button>
-              <button type="button" data-kanban-view="details" data-i18n-title="viewDetails" title="" aria-pressed="false">
-                <span aria-hidden="true">▤</span><span data-i18n="viewDetails">รายละเอียด</span>
-              </button>
-            </div>
-
-            <!-- kept for the existing filter code: the chips above set it -->
+            <!-- kept for the existing filter code: the filter panel sets these -->
+            <select id="kanbanPriority" hidden>
+              <option value=""></option><option value="P01"></option><option value="P02"></option><option value="P03"></option>
+            </select>
+            <select id="kanbanDoneRange" hidden>
+              <option value="7"></option><option value="30" selected></option><option value="60"></option>
+            </select>
             <select id="kanbanScope" hidden>
               <option value="my" data-i18n="myTasks">งานของฉัน</option>
               <option value="related" data-i18n="relatedTasks">งานที่เกี่ยวข้อง</option>
@@ -655,11 +650,6 @@
               <div id="kanbanCardsS04"
                    class="kanban-cards"></div>
               <!-- DESIGN C: add straight into this column -->
-              <form class="c-col-add" data-col-add="S04">
-                <input type="text" maxlength="200" required autocomplete="off"
-                  data-placeholder="colAddPlaceholder" placeholder="เพิ่มงาน… (กด Enter)">
-                <button type="submit" class="c-col-add-btn" data-i18n-aria="addTask" aria-label="+ เพิ่มงาน">↵</button>
-              </form>
 
             </article>
 
@@ -1291,6 +1281,8 @@
   <?!= myTaskUiInclude_('CheckUI'); ?>
 
   <?!= myTaskUiInclude_('HeadUI'); ?>
+
+  <?!= myTaskUiInclude_('LinkUI'); ?>
 
   <?!= myTaskUiInclude_('TaskUI'); ?>
 
