@@ -939,9 +939,9 @@ function getMyTaskProjectDetail(
       canEdit:
         myTaskCanManageProject_(user),
 
-      // Comments are written by the project's own people
+      // Everyone who can see the project may comment on it
       canComment:
-        myTaskCanReadProject_(user, project)
+        myTaskCanViewProject_(user, project)
 
     }
 

@@ -185,11 +185,26 @@ function createMyTaskComment(
 
   );
 
-  return myTaskExecuteCommentCreate_(
+  // Everyone may comment on every project (SQL 031). Without it: the older function,
+  // which lets only the project's people, Admin and Owner write.
+  if (request.p_entity_type === 'project') {
 
-    request
+    const added = myTaskCommentRpc_('mytask_add_project_comment_v1', {
+      p_change: {
+        id: request.p_comment_id,
+        logId: request.p_log_id,
+        projectId: request.p_entity_id,
+        text: request.p_comment
+      },
+      p_actor: request.p_actor,
+      p_dry_run: false
+    });
 
-  );
+    if (!added || added.error !== 'COMMENTS_NOT_INSTALLED') return added;
+
+  }
+
+  return myTaskExecuteCommentCreate_(request);
 
 }
 

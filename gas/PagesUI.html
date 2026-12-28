@@ -84,6 +84,24 @@
 .c-dock button[aria-current="true"] .c-avatar { box-shadow: 0 0 0 2px #ffffff, 0 0 0 5px var(--primary); }
 .c-dock i { position: absolute; top: 3px; left: 50%; z-index: 1; width: 14px; height: 14px; margin-left: 13px; background: #d92d20; border: 2px solid #ffffff; border-radius: 50%; }
 
+/* The circles: with a mouse they wait behind the button at the bottom and come up when it is pointed at.
+   Touch screens and small windows cannot point: there they stay as they are. */
+.c-day-tray { display: contents; }
+.c-day-tray[hidden], .c-day-tab { display: none; }
+@media (hover: hover) and (min-width: 861px) {
+  .c-day-tray:not([hidden]) { position: sticky; bottom: 0; z-index: 20; display: flex; justify-content: center; align-self: stretch; margin-top: auto; pointer-events: none; }
+  .c-day-tab { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 20px; color: #1c1c1e; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 999px; box-shadow: 0 2px 10px rgba(0,0,0,.12); font-size: 14px; font-weight: 700; pointer-events: auto; }
+  .c-day-tab::after { position: absolute; inset: -4px -24px -32px; content: ''; }
+  .c-day-tab > .c-ic { color: var(--primary); }
+  .c-day-tab > .c-ic:last-child { transform: rotate(180deg); }
+  .c-day-tray .c-day-dock { position: absolute; bottom: 0; margin: 0; background: #ffffff; visibility: hidden; opacity: 0; transform: translateY(14px); transition: opacity .16s ease .25s, transform .16s ease .25s, visibility 0s linear .41s; }
+  .c-day-tray:hover .c-day-dock, .c-day-tray:has(:focus-visible) .c-day-dock { visibility: visible; opacity: 1; transform: none; pointer-events: auto; transition-delay: 0s; }
+  /* The space under the open circles belongs to them, so they do not close on the way */
+  .c-day-tray:hover::after { position: absolute; top: 100%; right: 0; left: 0; height: 32px; content: ''; pointer-events: auto; }
+  #viewYesterday.has-dock .c-day-body { padding-bottom: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .c-day-tray .c-day-dock { transform: none; transition-duration: 0s; } }
+
 /* what the person typed about the problem */
 .c-day-problem { display: block; margin: 5px 0 2px; padding: 6px 9px; color: #1c1c1e; background: #ffffff; border-left: 3px solid #b42318; font-size: 12.5px; font-weight: 400; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
 .c-day-row .c-day-problem { background: #fff6f5; }
@@ -378,7 +396,6 @@
     dayCopy: ['คัดลอกสรุป', 'Copy Summary', 'まとめをコピー'],
     dayCopied: ['คัดลอกแล้ว วางในแชตได้เลย', 'Copied · paste it in a chat', 'コピーしました'],
     dayCopyFailed: ['คัดลอกไม่ได้', 'Couldn’t copy', 'コピーできませんでした'],
-    dayPick: ['เลือกวันเอง', 'Pick A Date', '日付を選択'],
     catLabel: ['หมวดหมู่', 'Category', 'カテゴリー'],
     catManage: ['จัดการหมวดหมู่', 'Manage Categories', 'カテゴリーを管理'],
     catSave: ['บันทึกชื่อ', 'Save Name', '名前を保存'],
@@ -1376,7 +1393,7 @@
     if (!node) return;
     let box = node.querySelector('.c-day-body');
     if (!box) {
-      node.innerHTML = '<div class="c-day-bar"><div class="c-day-top"></div><div class="c-day-projects"></div><div class="c-day-when"></div><div class="c-day-tools"></div></div><div class="c-day-body"></div><div class="c-dock c-day-dock" role="group"></div>';
+      node.innerHTML = '<div class="c-day-bar"><div class="c-day-top"></div><div class="c-day-projects"></div><div class="c-day-when"></div><div class="c-day-tools"></div></div><div class="c-day-body"></div><div class="c-day-tray"><button type="button" class="c-day-tab"></button><div class="c-dock c-day-dock" role="group"></div></div>';
       box = node.querySelector('.c-day-body');
     }
     const people = inOffice() ? dayPeople() : [];
@@ -1398,7 +1415,8 @@
     setPart(node.querySelector('.c-day-tools'), tools);
     node.classList.toggle('has-dock', people.length > 0);
     const dock = node.querySelector('.c-day-dock');
-    dock.hidden = !people.length;
+    dock.hidden = dock.parentNode.hidden = !people.length;
+    setPart(node.querySelector('.c-day-tab'), `${icon('user', 16)} ${esc(pt('dayWho'))} ${icon('chev', 14)}`);
     dock.setAttribute('aria-label', pt('dayWho'));
     const left = dock.scrollLeft;
     setPart(dock, dockHtml(people, people.indexOf(person), 'data-day-person'));
