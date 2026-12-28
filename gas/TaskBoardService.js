@@ -64,7 +64,7 @@ function myTaskBoardCore_(options) {
 }
 
 
-// Everyone's open tasks (Not started, In progress, On hold, Waiting) and the tasks
+// Everyone's open tasks (Not started, In progress, Waiting) and the tasks
 // finished today, read straight from TD_Task. Same answer shape as the board.
 const MYTASK_OPEN_BOARD_COLUMNS = [
   'ID_Task', 'Parent_Task_ID', 'ID_Project',
@@ -115,7 +115,7 @@ function myTaskOpenBoard_(user, config, withExtras, doneDays) {
   const today = myTaskDashboardToday_();                  // yyyy-MM-dd
   const days = myTaskDoneDays_(doneDays);
 
-  const openQuery = { select: MYTASK_OPEN_BOARD_COLUMNS, ID_Status: 'in.(S01,S02,S03,S05)', order: 'ID_Task.asc' };
+  const openQuery = { select: MYTASK_OPEN_BOARD_COLUMNS, ID_Status: 'in.(S01,S02,S05)', order: 'ID_Task.asc' };
   const doneQuery = {
     select: MYTASK_OPEN_BOARD_COLUMNS, ID_Status: 'eq.S04',
     or: myTaskDoneSinceFilter_(today, days), order: 'ID_Task.asc', limit: 5000

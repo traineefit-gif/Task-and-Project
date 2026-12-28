@@ -12,8 +12,8 @@
  */
 
 
-// Open = not started, in progress, on hold, waiting
-var MYTASK_PEOPLE_OPEN_ = ['S01', 'S02', 'S03', 'S05'];
+// Open = not started, in progress, waiting ("On hold", S03, is not used any more)
+var MYTASK_PEOPLE_OPEN_ = ['S01', 'S02', 'S05'];
 
 // At most this many "in progress" task names per person in the answer
 var MYTASK_PEOPLE_DOING_ = 5;
@@ -60,6 +60,7 @@ function getMyTaskPeople() {
   const taskQuery = {
     select: [
       'ID_Task',
+      'Parent_Task_ID',
       'Task_Name',
       'Task_Name_TrTH',
       'Task_Name_TrEN',
@@ -124,6 +125,8 @@ function getMyTaskPeople() {
       function(task) {
         return Boolean(String(task.ID_Task || '').trim()) &&
           MYTASK_PEOPLE_OPEN_.includes(task.ID_Status) &&
+          // Main tasks only, as on the board (subtasks of a cancelled task stay open in the data)
+          !String(task.Parent_Task_ID || '').trim() &&
           (manager || myTaskMatchesPerson_(task.Person_In_Charge, user));
       },
       myTaskParallelValue_(reads[index + 1])

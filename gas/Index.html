@@ -88,11 +88,6 @@
             <span class="nav-icon"><svg class="c-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
             <span data-i18n="projects">โปรเจกต์</span>
           </button>
-          <button type="button" class="nav-item" data-view="late" disabled>
-            <span class="nav-icon"><svg class="c-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
-            <span data-i18n="lateWaiting">รายการล่าช้า・รอ</span>
-            <span class="nav-badge" id="navLateBadge" hidden>0</span>
-          </button>
           <button type="button" class="nav-item" data-view="templates" disabled>
             <span class="nav-icon"><svg class="c-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></span>
             <span data-i18n="templatesRecurring">เทมเพลต・งานประจำ</span>
@@ -1232,7 +1227,6 @@
 
       <section id="viewTemplatePick" class="app-view" data-page="templatePick" hidden></section>
 
-      <section id="viewLate" class="app-view" data-page="late" hidden></section>
 
       <!-- Team (leaders and owners): everyone's tasks today -->
       <section id="viewTeam" class="app-view" data-page="team" hidden><div id="todayTeam"></div></section>
@@ -1290,6 +1284,8 @@
   <!-- FrontendCacheTest (DEV ONLY) ไม่ include ในหน้าจริง -->
 
   <?!= myTaskUiInclude_('JavaScript'); ?>
+
+  <?!= myTaskUiInclude_('BackUI'); ?>
 
   <?!= myTaskUiInclude_('PhotoUI'); ?>
 

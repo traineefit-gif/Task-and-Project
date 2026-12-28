@@ -589,7 +589,7 @@ function myTaskProjectLinkCounts_() {
 // ==========================================
 
 // { projectId: { total, done, doing, waiting, pending, notStarted, late } }
-// Main tasks only, cancelled left out (see sql/006_project_progress.sql).
+// Main tasks only, cancelled and old "On hold" ones left out (see sql/030_no_on_hold.sql).
 // null when it cannot be read; SQL 006 not run yet is remembered 10 minutes.
 function myTaskProjectProgress_(projects) {
 
@@ -618,7 +618,7 @@ function myTaskProjectProgress_(projects) {
     (Array.isArray(rows) ? rows : []).forEach(function(row) {
       if (!row || !row.projectId) return;
       map[row.projectId] = {
-        total: Number(row.total) || 0,
+        total: Math.max(0, (Number(row.total) || 0) - (Number(row.pending) || 0)),
         done: Number(row.done) || 0,
         doing: Number(row.doing) || 0,
         waiting: Number(row.waiting) || 0,
@@ -918,10 +918,12 @@ function getMyTaskProjectDetail(
       start + config.pageSize
     ),
 
-    // % of the project: main tasks only (subtasks are a checklist inside them)
+    // % of the project: main tasks only (subtasks are a checklist inside them),
+    // cancelled and old "On hold" ones not counted
     taskSummary:
       myTaskProjectSummary_(tasks.filter(function(task) {
-        return !String(task.Parent_Task_ID || '').trim();
+        return !String(task.Parent_Task_ID || '').trim() &&
+          ![MYTASK_CONFIG.STATUS.PENDING, MYTASK_CONFIG.STATUS.CANCEL].includes(task.ID_Status);
       })),
 
     page: config.page,

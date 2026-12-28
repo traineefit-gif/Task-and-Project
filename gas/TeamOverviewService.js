@@ -2,13 +2,13 @@
  * MyTask V2
  * Team Overview Service (leaders: Owner and Admin)
  * Read only. Main tasks only (subtasks are checklists inside their main task),
- * cancelled tasks left out.
+ * cancelled and old "On hold" tasks left out.
  *
  * getMyTaskTeamOverview({ period: 'today' | 'week' | 'month' | 'custom',
  *                         offset: 0 (now), -1 (the one before), …,
  *                         from, to: 'yyyy-MM-dd' (custom only, at most 366 days) })
  *   range     the period shown, the period it is compared with, the chart range
- *   open      main tasks not done yet (Not started, In progress, On hold, Waiting)
+ *   open      main tasks not done yet (Not started, In progress, Waiting)
  *   done      main tasks finished from the earliest compared day up to today,
  *             each with closedDate (yyyy-MM-dd) and closedTime (HH:mm, '' if unknown)
  *   dueMoved  how many times a due date was changed in the chart range
@@ -16,7 +16,8 @@
  */
 
 
-var MYTASK_OVERVIEW_OPEN_ = ['S01', 'S02', 'S03', 'S05'];
+var MYTASK_OVERVIEW_OPEN_ = ['S01', 'S02', 'S05'];
+var MYTASK_OVERVIEW_OPEN_PROJECTS_ = ['S01', 'S02', 'S03', 'S05'];
 
 var MYTASK_OVERVIEW_COLUMNS_ = [
   'ID_Task', 'Parent_Task_ID', 'ID_Project',
@@ -285,7 +286,7 @@ function getMyTaskTeamOverview(options) {
       table: 'TD_Project',
       query: {
         select: 'ID_Project,Project_Name,Project_Name_TrTH,Project_Name_TrEN,Project_Name_TrJP,ID_Status,Due_Date',
-        ID_Status: 'in.(' + MYTASK_OVERVIEW_OPEN_.join(',') + ')',
+        ID_Status: 'in.(' + MYTASK_OVERVIEW_OPEN_PROJECTS_.join(',') + ')',
         order: 'ID_Project.asc',
         limit: 1000
       }

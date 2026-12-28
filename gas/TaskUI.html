@@ -354,11 +354,7 @@
 #createTaskDialog .mt-field :is(.c-fake-select, select, input[type="date"], #ctTaskName) { height: 40px; min-height: 0; }
 #createTaskDialog .c-watchers { min-height: 40px; flex-wrap: wrap; }
 .c-ct-row { gap: 0 18px; }
-.c-ct-date { display: flex; gap: 8px; }
-.c-ct-date > select { flex: 0 0 44%; min-width: 0; }
-.c-ct-date > .c-ymd, .c-ct-date > input { flex: 1; min-width: 0; }
-.c-ct-wide { grid-column: 1 / -1; }
-.mt-dialog .c-ct-row select, .mt-dialog .c-ct-wide select, .mt-dialog .c-ct-date select {
+.mt-dialog .c-ct-row select {
   appearance: none; padding-right: 36px; font-size: 13px; font-weight: 600; cursor: pointer;
   background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;
 }
@@ -882,6 +878,7 @@
 
   <!-- DESIGN C: popup header -->
   <div class="mt-header c-create-head">
+    <button type="button" class="c-back" id="ctBack" data-mt-aria="goBack" data-mt-title="goBack" aria-label="ย้อนกลับ" title="ย้อนกลับ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <span class="c-create-icon" aria-hidden="true"><svg class="c-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
     <div>
       <h2 data-mt="createTitle">สร้างงานใหม่</h2>
@@ -978,25 +975,19 @@
         <div id="ctHeadings" class="c-hd-chips"></div>
       </div>
 
-      <div class="mt-grid c-create-grid">
+      <div class="c-ct-row">
 
         <div class="mt-field">
           <label for="ctStartDate"><span data-mt="startDate">วันที่เริ่ม</span><button type="button" class="c-tip" data-tip aria-label="ค่าเริ่มต้น: วันนี้ · ลบออกให้ว่างได้" data-mt-aria="helpStart"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpStart">ค่าเริ่มต้น: วันนี้ · ลบออกให้ว่างได้</span></button></label>
-          <div class="c-ct-date">
-            <input id="ctStartDate" type="date">
-            <select data-date-menu="ctStartDate" data-mt-aria="dateMenu" aria-label="เลือกวัน"></select>
-          </div>
+          <input id="ctStartDate" type="date">
         </div>
 
         <div class="mt-field">
           <label for="ctDueDate"><span data-mt="dueDate">กำหนดส่ง</span><button type="button" class="c-tip" data-tip aria-label="ต้องไม่ก่อนวันที่เริ่ม · เลื่อนออกไปนับเป็นการเลื่อน" data-mt-aria="helpDue"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpDue">ต้องไม่ก่อนวันที่เริ่ม · เลื่อนออกไปนับเป็นการเลื่อน</span></button></label>
-          <div class="c-ct-date">
-            <input id="ctDueDate" type="date">
-            <select data-date-menu="ctDueDate" data-mt-aria="dateMenu" aria-label="เลือกวัน"></select>
-          </div>
+          <input id="ctDueDate" type="date">
         </div>
 
-        <div class="mt-field c-ct-wide">
+        <div class="mt-field">
           <label for="ctCategory" data-mt="category">ประเภทงาน</label>
           <select id="ctCategory"></select>
         </div>
@@ -1170,9 +1161,11 @@
      3. TASK / PROJECT DETAIL DIALOG
      ========================================== -->
 
-<dialog id="entityDetailDialog" class="mt-dialog">
+<dialog id="entityDetailDialog" class="mt-dialog" tabindex="-1">
 
   <div class="mt-header">
+
+    <button type="button" class="c-back" id="entityBack" data-mt-aria="goBack" data-mt-title="goBack" aria-label="ย้อนกลับ" title="ย้อนกลับ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
 
     <div>
 
@@ -1227,6 +1220,7 @@
 <dialog id="createProjectDialog" class="mt-dialog small c-create c-pcreate">
 
   <div class="mt-header c-create-head">
+    <button type="button" class="c-back" id="pcBack" data-mt-aria="goBack" data-mt-title="goBack" aria-label="ย้อนกลับ" title="ย้อนกลับ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <span class="c-create-icon" aria-hidden="true"><svg class="c-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/></svg></span>
     <div>
       <h2 data-mt="pcTitle">สร้างโปรเจกต์ใหม่</h2>
@@ -1490,6 +1484,7 @@
       'ステータス'
     ],
 
+    goBack: ['ย้อนกลับ', 'Back', '戻る'],
     cancel: [
       'ยกเลิก',
       'Cancel',
@@ -1679,9 +1674,6 @@
     helpDue: ['ต้องไม่ก่อนวันที่เริ่ม · เลื่อนออกไปนับเป็นการเลื่อน', 'Can’t be before the start date · moving it later counts as a postponement', '開始日より前は不可・後ろへの変更は延期として数えます'],
     today: ['วันนี้', 'Today', '今日'],
     tomorrow: ['พรุ่งนี้', 'Tomorrow', '明日'],
-    dateMenu: ['เลือกวันแบบเร็ว', 'Quick date', '日付のクイック選択'],
-    noDate: ['ไม่กำหนด', 'No Date', '指定なし'],
-    ownDate: ['เลือกวันเอง', 'Pick A Date', '日付を選択'],
     nextWeek: ['สัปดาห์หน้า', 'Next Week', '来週'],
     required: ['จำเป็น', 'Required', '必須'],
     createButton: ['สร้างงาน', 'Create Task', 'タスクを作成'],
@@ -2099,29 +2091,6 @@
     el('ctStandard').innerHTML = standardOptionsHtml(UI.standardMinutes);
   }
 
-  // New task: the dropdown beside a date (today, tomorrow, next week) and the date follow each other
-  const DATE_MENU = [['0', 'today'], ['1', 'tomorrow'], ['7', 'nextWeek'], ['own', 'ownDate'], ['', 'noDate']];
-
-  function syncDateMenus() {
-    document.querySelectorAll('#createTaskDialog [data-date-menu]').forEach(select => {
-      const date = el(select.dataset.dateMenu).value;
-      const quick = DATE_MENU.find(([days]) => /^\d+$/.test(days) && addDays(todayDate(), Number(days)) === date);
-      const value = !date ? '' : quick ? quick[0] : 'own';
-      select.innerHTML = DATE_MENU.map(([days, key]) =>
-        `<option value="${days}" ${days === value ? 'selected' : ''}>${esc(mt(key))}</option>`).join('');
-    });
-  }
-
-  function chooseDateMenu(select) {
-    const input = el(select.dataset.dateMenu);
-    if (select.value === 'own') {
-      input.focus();
-      try { input.showPicker(); } catch (error) { /* older browser: the box has the focus */ }
-      return;
-    }
-    input.value = select.value === '' ? '' : addDays(todayDate(), Number(select.value));
-  }
-
   function addDays(date, days) {
     const value = new Date(date + 'T00:00:00Z');
     value.setUTCDate(value.getUTCDate() + days);
@@ -2193,7 +2162,6 @@
     el('ctDueDate').value = item.dueInDays == null
       ? ''
       : addDays(el('ctStartDate').value || todayDate(), item.dueInDays);
-    syncDateMenus();
     setStandardTime(item.standardMinutes);
   }
 
@@ -2317,7 +2285,6 @@
     el('createTaskForm').reset();
     // The start date of a new task is today unless the user changes it
     el('ctStartDate').value = todayDate();
-    syncDateMenus();
 
     el('ctNameCount').textContent = '0/200';
 
@@ -2386,6 +2353,36 @@
 
   };
 
+
+  // Typed text that closing would lose
+  const typed = selector => [...document.querySelectorAll(selector)].some(box => box.value.trim());
+  const changed = selector => [...document.querySelectorAll(selector)].some(box => box.value.trim() && box.value !== box.defaultValue);
+
+  // ‹ ✕ Esc, outside, the browser's ←: ask first when something was typed
+  function leaveCreateTask() {
+    if (UI.busy) return;
+    window.MyTaskBack.leave(typed('#ctTaskName, #ctTaskDetail, #ctSubtaskInput') || el('ctSubtaskList').childElementCount > 0, closeCreateTask);
+  }
+
+  function leaveCreateProject() {
+    if (UI.busy) return;
+    window.MyTaskBack.leave(typed('#pcName, #pcDetail, #pcHeadInput') || changed('#pcLinks input'), closeCreateProject);
+  }
+
+  function entityTyped() {
+    return typed('#dtCommentInput, #cmInput, #dtSubtaskInput') || changed('#dtLinks input, #entityDetailDialog [data-cm-text]');
+  }
+
+  // A box that saves when it is left (name, details) saves now
+  function leaveEntity(back) {
+    const box = document.activeElement;
+    if (box && el('entityContent').contains(box) && !entityTyped()) box.blur();
+    if (UI.busy) return;
+    window.MyTaskBack.leave(entityTyped(), () => {
+      const before = back === true ? (UI.trail || []).pop() : null;
+      if (before) openEntity(before.type, before.id, true); else closeEntity();
+    });
+  }
 
   function closeCreateTask() {
 
@@ -3785,9 +3782,18 @@
   };
 
 
-  async function openEntity(type, id) {
+  // back: shown again with ‹, or the question about typed text was answered
+  async function openEntity(type, id, back) {
 
     if (!App.user || UI.busy || App.saving || !id) return;
+
+    // Opened from another task / project in the same window: ‹ returns to it
+    if (!el('entityDetailDialog').open) UI.trail = [];
+    else if (back !== true && UI.entityId && (UI.entityType !== type || UI.entityId !== id)) {
+      if (entityTyped() && !await window.MyTaskBack.ask()) return;
+      UI.trail.push({ type: UI.entityType, id: UI.entityId });
+      window.MyTaskBack.push();
+    }
 
     const requestId = ++UI.requestId;
 
@@ -4672,7 +4678,7 @@
 
     const people = textValue(project.Person_In_Charge).split(',').map(value => value.trim()).filter(Boolean);
     const nameOf = value => { const name = personName(value); return name === '—' ? value : name; };
-    const tasks = (result.tasks || []).filter(task => !task.Parent_Task_ID);
+    const tasks = (result.tasks || []).filter(task => !task.Parent_Task_ID && ![STATUS.PENDING, STATUS.CANCEL].includes(task.ID_Status));
     const total = Number(summary.total) || 0;
     const done = Number(summary.completed) || 0;
     const doing = Number(summary.ongoing) || 0;
@@ -5036,6 +5042,7 @@
     UI.detail = null;
     UI.entityId = null;
     UI.entityType = null;
+    UI.trail = [];
     UI.timelineLoading = false;
 
     el('entityDetailDialog').close();
@@ -5076,7 +5083,7 @@
 
       el('ctCancel').addEventListener(
         'click',
-        closeCreateTask
+        leaveCreateTask
       );
 
       // Dropdowns of the new-task window: standard time, status
@@ -5102,7 +5109,10 @@
       });
 
       // Design C popup: close button, name counter, quick date buttons
-      el('ctClose').addEventListener('click', closeCreateTask);
+      el('ctClose').addEventListener('click', leaveCreateTask);
+      el('ctBack').addEventListener('click', leaveCreateTask);
+      el('pcBack').addEventListener('click', leaveCreateProject);
+      el('entityBack').addEventListener('click', () => leaveEntity(true));
 
       // Assignee / watchers lists (SQL 005)
       el('ctAssigneeBtn').addEventListener('click', () => { if (!UI.busy) pickCreateAssignee(); });
@@ -5119,11 +5129,11 @@
         el('newProjectButton').addEventListener('click', () => window.openCreateProject());
       }
       el('createProjectForm').addEventListener('submit', submitCreateProject);
-      el('pcCancel').addEventListener('click', closeCreateProject);
-      el('pcClose').addEventListener('click', closeCreateProject);
+      el('pcCancel').addEventListener('click', leaveCreateProject);
+      el('pcClose').addEventListener('click', leaveCreateProject);
       el('createProjectDialog').addEventListener('cancel', event => {
         event.preventDefault();
-        closeCreateProject();
+        leaveCreateProject();
       });
       el('pcName').addEventListener('input', () => {
         el('pcNameCount').textContent = el('pcName').value.length + '/300';
@@ -5186,13 +5196,6 @@
 
       el('ctTaskName').addEventListener('input', () => {
         el('ctNameCount').textContent = el('ctTaskName').value.length + '/200';
-      });
-
-      document.querySelectorAll('#createTaskDialog [data-date-menu]').forEach(select => {
-        select.addEventListener('change', () => chooseDateMenu(select));
-        // Back to the real choice when no other date was picked
-        el(select.dataset.dateMenu).addEventListener('change', syncDateMenus);
-        el(select.dataset.dateMenu).addEventListener('blur', syncDateMenus);
       });
 
       document.querySelectorAll('#createProjectDialog [data-quick-for]').forEach(group => {
@@ -5415,7 +5418,7 @@
 
       el('entityClose').addEventListener(
         'click',
-        closeEntity
+        () => leaveEntity()
       );
 
       el('entityDetailDialog').addEventListener(
@@ -5424,7 +5427,8 @@
 
           event.preventDefault();
 
-          closeEntity();
+          // The browser's ← goes to the project the task was opened from
+          leaveEntity(event.detail === 'back');
 
         }
       );
@@ -5435,7 +5439,7 @@
 
           event.preventDefault();
 
-          closeCreateTask();
+          leaveCreateTask();
 
         }
       );

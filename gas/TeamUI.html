@@ -244,8 +244,7 @@ window.MyTaskTeam = (() => {
     const value = tasks.length ? peopleOf(tasks[0]).find(item => personKey(item) === key) : key;
     const info = personInfo(value);
     const projects = projectsOf(tasks);
-    // "On hold" only when there is something in it
-    const columns = ['S01', 'S02', 'S05', 'S03', 'S04'].filter(id => id !== 'S03' || tasks.some(task => task.ID_Status === id));
+    const columns = ['S01', 'S02', 'S05', 'S04'];
     const shown = tasks.filter(task => columns.includes(task.ID_Status));
     const scroll = {};
     document.querySelectorAll('#teamBoard .kanban-column').forEach(node => { scroll[node.dataset.status] = node.querySelector('.kanban-cards').scrollTop; });
@@ -272,13 +271,22 @@ window.MyTaskTeam = (() => {
   document.addEventListener('click', event => {
     const hit = name => event.target.closest('#viewTeam [data-ft-' + name + ']');
     const person = hit('person');
-    if (person) { T.person = person.dataset.ftPerson; draw(); window.scrollTo(0, 0); return; }
-    if (hit('back')) { T.person = ''; draw(); window.scrollTo(0, 0); return; }
+    if (person) { T.person = person.dataset.ftPerson; MyTaskBack.push(); draw(); window.scrollTo(0, 0); return; }
+    if (hit('back')) { back(); return; }
     const set = hit('set');
     if (set) { T.set = set.dataset.ftSet; draw(); return; }
     const all = hit('all');
     if (all && T.all !== Boolean(all.dataset.ftAll)) { T.all = !T.all; load(); }
   });
+
+  // From one person's board to the list; false = the list is shown already
+  function back() {
+    if (!T.person) return false;
+    T.person = '';
+    draw();
+    window.scrollTo(0, 0);
+    return true;
+  }
 
   // The menu always opens the list
   function reset() { T.person = ''; }
@@ -295,6 +303,6 @@ window.MyTaskTeam = (() => {
     return T.projects[id] ? localizedName(T.projects[id], 'Project_Name') : '';
   }
 
-  return { load, draw, reset, clear, freshProjects, card, nameOfProject };
+  return { load, draw, reset, back, clear, freshProjects, card, nameOfProject };
 })();
 </script>

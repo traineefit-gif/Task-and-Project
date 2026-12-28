@@ -626,7 +626,7 @@
     const due = normalizeDate(task.Due_Date);
     if (due && due < today) return 'over';
     if (task.ID_Status === STATUS.ONGOING) return 'doing';
-    if (task.ID_Status === STATUS.WAITING || task.ID_Status === STATUS.PENDING) return 'wait';
+    if (task.ID_Status === STATUS.WAITING) return 'wait';
     return 'start';
   }
 

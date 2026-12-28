@@ -186,7 +186,7 @@ window.MyTaskHeads = (() => {
     const heads = detail.heads.headings;
     const at = detail.heads.tasks;
     const real = new Set(heads.map(head => head.id));
-    const tasks = (detail.tasks || []).filter(task => !task.Parent_Task_ID && task.ID_Status !== STATUS.CANCEL)
+    const tasks = (detail.tasks || []).filter(task => !task.Parent_Task_ID && ![STATUS.PENDING, STATUS.CANCEL].includes(task.ID_Status))
       // In the order they were added
       .sort((a, b) => textValue(a.Created_Date).replace(/-/g, '/').localeCompare(textValue(b.Created_Date).replace(/-/g, '/')) || a.ID_Task.localeCompare(b.ID_Task));
     const groups = heads.map(head => ({ id: head.id, name: nameOf(head), tasks: tasks.filter(task => at[task.ID_Task] === head.id) }));

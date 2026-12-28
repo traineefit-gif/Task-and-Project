@@ -48,8 +48,9 @@ const STATUS_ORDER = [
   'S03', 'S04', 'S06'
 ];
 
+// "On hold" (S03) is not used any more: such an old task is in no list and no number
 const OPEN_STATUS = [
-  'S01', 'S02', 'S05', 'S03'
+  'S01', 'S02', 'S05'
 ];
 
 const PAGE_SIZE = 25;
@@ -336,6 +337,7 @@ const translations = {
   fpMonths2: ['2 เดือน', '2 Months', '2か月'],
   fpClear: ['ล้างตัวกรอง', 'Clear Filters', '絞り込みを解除'],
   cardWaited: ['รอมา {n} วัน', 'Waiting {n} Days', '{n}日待ち'],
+  relatedAre: ['ผู้เกี่ยวข้อง: {names}', 'Related: {names}', '関係者: {names}'],
   cardSubs: ['งานย่อย {d}/{t}', 'Subtasks {d}/{t}', 'サブタスク {d}/{t}'],
   parentAutoDone: ['งานย่อยเสร็จครบแล้ว งานหลัก “{name}” เปลี่ยนเป็น “เสร็จ” อัตโนมัติ', 'All subtasks are done. Main task “{name}” is now Done', 'サブタスクがすべて完了しました。親タスク「{name}」を「完了」にしました'],
   parentAutoReopened: ['มีงานย่อยที่ยังไม่เสร็จ งานหลัก “{name}” กลับเป็น “กำลังทำ”', 'A subtask is not done. Main task “{name}” is back to In progress', '未完了のサブタスクがあります。親タスク「{name}」を「進行中」に戻しました'],
@@ -372,7 +374,6 @@ const translations = {
 
   // Design C (exact): layout, chips, cards
   newTaskLabel: ['สร้างงานใหม่', 'New Task', '新規タスク'],
-  lateWaiting: ['รายการล่าช้า・รอ', 'Late & Waiting', '遅延・待ち一覧'],
   templatesRecurring: ['เทมเพลต・งานประจำ', 'Templates & Recurring', 'テンプレート・定期タスク'],
   filterLabel: ['ตัวกรอง', 'Filters', '絞り込み'],
   chipMine: ['ของฉัน', 'Mine', '自分'],
@@ -1254,7 +1255,7 @@ function openTaskFromLink() {
     if (!taskId) return;
     params.delete('task');
     const rest = params.toString();
-    window.history.replaceState(null, '', window.location.pathname + (rest ? '?' + rest : '') + window.location.hash);
+    window.history.replaceState(window.history.state, '', window.location.pathname + (rest ? '?' + rest : '') + window.location.hash);
   } catch (error) {
     return;
   }
@@ -1404,16 +1405,6 @@ function navigate(view, area) {
 
   if (!App.user) return;
 
-  // Admin / Owner have no late page: the board with its late filter on
-  if (view === 'late' && isPrivileged()) {
-    $('kanbanScope').value = inOffice() ? scopeChipValue('team') : 'my';
-    navigate('dashboard');
-    App.kanbanLateOnly = true;
-    App.kanbanPerson = '';
-    renderKanban();
-    return;
-  }
-
   const allowed = [
     'dashboard',
     'today',
@@ -1424,7 +1415,6 @@ function navigate(view, area) {
     'teamOverview',
     'admin',
     'templatePick',
-    'late',
     'templates',
     'settings'
   ];
@@ -1447,6 +1437,7 @@ function navigate(view, area) {
   }
 
   App.view = view;
+  if (window.MyTaskBack) MyTaskBack.view(view);
 
   document.querySelectorAll('[data-page]')
     .forEach(page => {
@@ -2052,11 +2043,6 @@ async function fetchAllTasks(options, stillCurrent) {
     result.extras.forEach(row => {
       if (row && ids.has(textValue(row.taskId))) App.taskExtras[row.taskId] = row;
     });
-  }
-
-  // New pages (late badge) reuse this list when it is the same one
-  if (window.MyTaskPages && MyTaskPages.onBoardRows) {
-    try { MyTaskPages.onBoardRows(options, rows); } catch (error) { console.warn(error); }
   }
 
   // Return complete task records
@@ -3672,7 +3658,8 @@ function cardSubtasksHtml(task, pool, variant) {
     return true;
   });
   if (!subs.length) return '';
-  const rows = subs.slice(0, CARD_SUBTASKS_MAX).map(sub => {
+  const max = variant === 'board' ? subs.length : CARD_SUBTASKS_MAX; // opened by hand: all of them
+  const rows = subs.slice(0, max).map(sub => {
     const done = sub.ID_Status === STATUS.COMPLETED;
     const canTick = canTickSubtask(sub, task) && !isLockedTask(sub) &&
       [STATUS.NOT_START, STATUS.ONGOING, STATUS.COMPLETED].includes(sub.ID_Status);
@@ -3686,9 +3673,28 @@ function cardSubtasksHtml(task, pool, variant) {
       </label>
     `;
   }).join('');
-  const more = subs.length - CARD_SUBTASKS_MAX;
+  const more = subs.length - max;
   return `<div class="c-card-subs${variant ? ' c-subs-' + variant : ''}">${rows}${more > 0
     ? `<span class="c-card-sub-more">${escapeHtml(tf('moreSubtasks', { n: more }))}</span>` : ''}</div>`;
+}
+
+// Overview cards and notes: a "Subtasks 2/5" button, the list opens under it
+App.openSubtasks = new Set();
+
+function boardSubtasksHtml(task, kids) {
+  if (!kids.total) return '';
+  const open = App.openSubtasks.has(task.ID_Task);
+  return `<button type="button" class="c-subs-open" data-subs-open="${escapeHtml(task.ID_Task)}" aria-expanded="${open}">${escapeHtml(tf('cardSubs', { d: kids.done, t: kids.total }))}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>` +
+    (open ? cardSubtasksHtml(task, App.kanbanTasks, 'board') : '');
+}
+
+function toggleBoardSubtasks(button) {
+  const id = button.dataset.subsOpen;
+  const place = [...document.querySelectorAll('[data-subs-open]')].filter(item => item.dataset.subsOpen === id).indexOf(button);
+  if (!App.openSubtasks.delete(id)) App.openSubtasks.add(id);
+  renderKanban();
+  const again = [...document.querySelectorAll('[data-subs-open]')].filter(item => item.dataset.subsOpen === id)[place];
+  if (again) again.focus({ preventScroll: true });
 }
 
 // Tick a subtask on a card: shown at once, saved in the background, then one quiet re-read
@@ -3758,6 +3764,21 @@ function boardDate(value) {
 // Card of the boards (Overview, one person's board, a column opened large): photo and name, little else.
 // How late a task is, or how long it waits, is in its detail window.
 // hidePerson: a board with only one person's tasks
+// Small photos of the related people (not the ones in charge): 3 at most, then "+2"
+function relatedPhotosHtml(task, size) {
+  const list = value => textValue(value).split(',').map(item => item.trim()).filter(Boolean);
+  const names = new Set(list(task.Person_In_Charge).map(personName));
+  const people = list(task.Related_Person_In_Charge).filter(person => {
+    const name = personName(person);
+    if (name === '—' || names.has(name)) return false;
+    names.add(name);
+    return true;
+  });
+  if (!people.length) return '';
+  const label = escapeHtml(tf('relatedAre', { names: people.map(personName).join(', ') }));
+  return `<span class="c-related" role="img" title="${label}" aria-label="${label}">${people.slice(0, 3).map(person => `<span>${avatarHtml(person, size)}</span>`).join('')}${people.length > 3 ? `<small>+${people.length - 3}</small>` : ''}</span>`;
+}
+
 function renderBoardCard(task, inBoard, hidePerson) {
   const editable = canEditTask(task);
   const locked = isLockedTask(task);
@@ -3768,8 +3789,7 @@ function renderBoardCard(task, inBoard, hidePerson) {
   const about = [
     task.ID_Project && window.MyTaskTeam ? MyTaskTeam.nameOfProject(task.ID_Project) : '',
     wait && wait.reason,
-    locked ? t('linked') : '',
-    kids.total ? tf('cardSubs', { d: kids.done, t: kids.total }) : ''
+    locked ? t('linked') : ''
   ].filter(Boolean).join(' · ');
   return `
     <article class="kanban-card c-bcard c-state-${state.kind} ${editable ? '' : 'readonly'}"
@@ -3782,7 +3802,9 @@ function renderBoardCard(task, inBoard, hidePerson) {
       <div class="c-bcard-body">
         <div class="kanban-card-title">${nameHtml(task, 'Task_Name', true)}</div>
         ${about ? `<div class="c-bcard-about"${wait && wait.problem ? ` title="${escapeHtml(wait.problem)}"` : ''}>${escapeHtml(about)}</div>` : ''}
+        ${boardSubtasksHtml(task, kids)}
       </div>
+      ${relatedPhotosHtml(task, 24)}
     </article>`;
 }
 
@@ -3818,7 +3840,8 @@ function renderNoteCard(task) {
         ${todayTickHtml(task)}
       </div>
       <div class="kanban-card-title">${nameHtml(task, 'Task_Name', true)}</div>
-      <small class="c-note-when">${escapeHtml([when, kids.total ? kids.done + '/' + kids.total : ''].filter(Boolean).join(' · '))}</small>
+      ${boardSubtasksHtml(task, kids)}
+      <div class="c-note-foot"><small class="c-note-when">${escapeHtml(when)}</small>${relatedPhotosHtml(task, 20)}</div>
     </article>`;
 }
 
@@ -5082,6 +5105,9 @@ function bindEvents() {
 
     // A "done" tick inside a card or row: the tick only, the task does not open
     if (target.closest('[data-today-tick], [data-card-sub-tick], .c-card-sub')) return;
+
+    const subsButton = target.closest('[data-subs-open]');
+    if (subsButton) { toggleBoardSubtasks(subsButton); return; }
 
     // Kanban: the coloured head of a column opens the whole column large
     const columnHead = target.closest('#kanbanBoard .kanban-column-header');

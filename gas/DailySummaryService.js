@@ -294,7 +294,7 @@ function myTaskDailyPerson_(day, data, person) {
     const due = myTaskOverviewStamp_(task.Due_Date).date;
     const open = status === 'S01' || status === 'S02';
 
-    if (status === 'S06') return;
+    if (status === 'S03' || status === 'S06') return; // on hold (old) and cancelled
 
     if (own.doneThatDay) result.done.push(own);
     else if (latest ? status === 'S05' : Boolean(own.waitAt)) result.waiting.push(own);

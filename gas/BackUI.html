@@ -1,0 +1,126 @@
+<!-- Going back: the browser's ← (and the phone's back button) closes the top window or
+     returns to the page before it; the round ‹ button of the big windows; and the question
+     before typed text is thrown away. window.MyTaskBack is used by JavaScript, TaskUI, TeamUI. -->
+<style>
+.mt-dialog button.c-back { display: inline-flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; width: 38px; min-width: 38px; height: 38px; min-height: 38px; margin: 0; padding: 0; color: #1c1c1e; background: #ececf1; border: 0; border-radius: 50%; line-height: 0; cursor: pointer; }
+.mt-dialog button.c-back:hover { background: #dfdfe6; }
+.mt-dialog button.c-back:focus-visible { outline: 3px solid rgba(var(--primary-rgb), .45); outline-offset: 2px; }
+.c-back svg { display: block; flex: none; width: 20px; height: 20px; margin: 0; }
+#entityDetailDialog .mt-header { gap: 12px; }
+#entityDetailDialog:focus { outline: none; }
+.mt-dialog.c-ask { width: min(400px, calc(100vw - 32px)); padding: 24px; text-align: center; border-radius: 20px; }
+.c-ask h2 { margin: 0 0 8px; font-size: 19px; }
+.c-ask p { margin: 0 0 20px; color: #636366; font-size: 14px; }
+.c-ask div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mt-dialog.c-ask button { min-height: 48px; margin: 0; border-radius: 12px; font-size: 15px; font-weight: 600; }
+.mt-dialog.c-ask [data-ask="yes"] { color: #b42318; }
+</style>
+<script>
+window.MyTaskBack = (() => {
+  const TEXT = {
+    title: ['ทิ้งข้อความที่พิมพ์ไว้ไหม?', 'Discard what you typed?', '入力した内容を破棄しますか？'],
+    note: ['ข้อความนี้ยังไม่ได้บันทึก', 'It is not saved yet', 'まだ保存されていません'],
+    keep: ['พิมพ์ต่อ', 'Keep Typing', '入力を続ける'],
+    drop: ['ทิ้ง', 'Discard', '破棄']
+  };
+  const tx = key => TEXT[key][{ TH: 0, EN: 1, JP: 2 }[App.language] || 0];
+
+  // ---------- Browser history ----------
+  // One step for every page, window and person's board that is opened. A window closed in
+  // another way leaves its step behind; it is passed over when the user goes back.
+  let at = -1; // -1: no step of this app yet
+  let going = false;
+  const openNow = [];
+
+  function step(replace) {
+    const state = { mytask: true, i: replace ? Math.max(at, 0) : at + 1, view: App.view };
+    try {
+      window.history[replace ? 'replaceState' : 'pushState'](state, '');
+      at = state.i;
+    } catch (error) { /* history not available: the buttons in the page still work */ }
+  }
+
+  // Something opened that "back" should close again
+  function push() { if (!going && App.user && at >= 0) step(false); }
+
+  let shown = '';
+  function view(name) {
+    if (at < 0) {
+      const old = window.history.state;
+      at = old && old.mytask ? old.i : 0; // the page was loaded again
+      step(true);
+    } else if (name !== shown) push();
+    shown = name;
+  }
+
+  const showModal = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function() {
+    const was = this.open;
+    showModal.call(this);
+    if (was) return;
+    // The browser gives the focus (and its blue ring) to the first button: the window itself takes it
+    if (this.tabIndex < 0 && document.activeElement && document.activeElement.classList.contains('c-back')) this.focus();
+    openNow.push(this);
+    this.addEventListener('close', () => { const i = openNow.lastIndexOf(this); if (i >= 0) openNow.splice(i, 1); }, { once: true });
+    if (!this.classList.contains('c-ask')) push();
+  };
+  const top = () => openNow.filter(dialog => dialog.open).pop();
+
+  window.addEventListener('popstate', event => {
+    const state = event.state;
+    if (!state || !state.mytask || !App.user) return;
+    const forward = state.i > at;
+    at = state.i;
+    const dialog = top();
+
+    if (dialog) {
+      if (forward) return;
+      // The same as Esc: the window decides (it may ask first, or show the project again)
+      if (dialog.dispatchEvent(new CustomEvent('cancel', { cancelable: true, detail: 'back' }))) dialog.close();
+      if (dialog.open) step(false);
+      return;
+    }
+    if (!forward && App.view === 'team' && MyTaskTeam.back()) return;
+    if (state.view && state.view !== App.view) {
+      going = true;
+      try { navigate(state.view); } finally { going = false; }
+      return;
+    }
+    // A step left behind by a closed window: pass over it (never out of the app)
+    if (!forward && state.i > 0) window.history.back();
+  });
+
+  // ---------- "Discard what you typed?" ----------
+  let asking = null;
+  function ask() {
+    if (asking) return asking;
+    asking = new Promise(resolve => {
+      const box = document.createElement('dialog');
+      box.className = 'mt-dialog c-ask';
+      box.setAttribute('aria-labelledby', 'askTitle');
+      box.innerHTML = `<h2 id="askTitle">${escapeHtml(tx('title'))}</h2><p>${escapeHtml(tx('note'))}</p>
+        <div><button type="button" data-ask="yes">${escapeHtml(tx('drop'))}</button><button type="button" class="primary" data-ask="no" autofocus>${escapeHtml(tx('keep'))}</button></div>`;
+      let answer = false;
+      box.addEventListener('click', event => {
+        const button = event.target.closest('[data-ask]');
+        if (button) { answer = button.dataset.ask === 'yes'; box.close(); }
+      });
+      box.addEventListener('close', () => { box.remove(); asking = null; resolve(answer); });
+      document.body.append(box);
+      box.showModal();
+    });
+    return asking;
+  }
+
+  // Close at once, or ask first when text would be lost
+  function leave(dirty, close) {
+    if (!dirty) { close(); return; }
+    ask().then(yes => { if (yes) close(); });
+  }
+
+  // The first page may have been shown before this file was read
+  if (App.user && App.view) view(App.view);
+
+  return { view, push, ask, leave };
+})();
+</script>

@@ -40,7 +40,6 @@
   .is-folded:not(.is-peek) .nav-item > [data-i18n], .is-folded:not(.is-peek) .brand-name { opacity: 0; }
   .is-folded:not(.is-peek) .brand { overflow: hidden; }
   .is-folded:not(.is-peek) .c-fold { visibility: hidden; }
-  .is-folded:not(.is-peek) .nav-badge { position: absolute; top: 1px; right: 1px; min-width: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; }
   .is-folded:not(.is-peek) .c-me { min-width: 0; width: 42px; padding: 0; font-size: 12px; }
   .is-folded:not(.is-peek) .language-switch button:not(.active) { display: none; }
   .is-folded:not(.is-peek) .language-switch button { padding: 0; font-size: 11px; }
@@ -52,7 +51,7 @@
 </style>
 <script>
 window.MyTaskOffice = (() => {
-  const WORK = ['today', 'dashboard', 'yesterday', 'projects', 'late', 'templates', 'settings'];
+  const WORK = ['today', 'dashboard', 'yesterday', 'projects', 'templates', 'settings'];
   // [page, name]; no late page: the board has a "late" filter
   const LEADER = [
     ['today'], ['dashboard'], ['yesterday'], ['projects'], ['templates'],

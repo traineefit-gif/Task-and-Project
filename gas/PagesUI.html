@@ -207,55 +207,6 @@
 .c-pick-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
 .c-pick-actions button { min-height: 40px; padding: 0 18px; border-radius: 10px; font-weight: 700; }
 
-/* ---------- SCR-06 late & waiting ---------- */
-.c-late-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
-.c-late-tile {
-  display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 12px; color: #1c1c1e;
-  background: #ffffff; border: 1px solid #e5e5ea; border-radius: 14px; text-align: left; cursor: pointer;
-}
-.c-late-tile b { display: block; font-size: 12.5px; }
-.c-late-tile small { color: #636366; font-size: 11px; }
-.c-late-tile[aria-pressed="true"] { color: #b42318; background: #fdeceb; border: 2px solid #d64545; }
-.c-late-tile[aria-pressed="true"] b { color: #b42318; }
-.c-late-tile.is-off { cursor: not-allowed; opacity: .6; }
-.c-late-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 14px; align-items: start; }
-.c-heat { padding: 14px; }
-.c-heat-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-.c-heat-head h3 { margin: 0; font-size: 14px; }
-.c-heat-scale { display: flex; align-items: center; gap: 4px; color: #636366; font-size: 11px; }
-.c-heat-scale i { width: 14px; height: 8px; border-radius: 3px; }
-.c-heat { overflow-x: auto; }
-.c-heat table { width: 100%; min-width: 460px; table-layout: fixed; border-collapse: separate; border-spacing: 4px; }
-.c-heat th, .c-heat td { padding: 0; background: none; border: 0; }
-.c-heat th { padding: 2px 2px 4px; color: #636366; font-size: 10.5px; font-weight: 700; line-height: 1.25; text-align: center; white-space: normal; vertical-align: bottom; }
-.c-heat th:first-child { width: 26%; }
-.c-heat th:first-child { text-align: left; }
-.c-heat th button { padding: 0; color: inherit; background: none; border: 0; font: inherit; cursor: pointer; }
-.c-heat th.is-on, .c-heat th.is-on button { color: #b42318; }
-.c-heat td.c-heat-who { white-space: nowrap; font-size: 12.5px; font-weight: 700; }
-.c-heat td.c-heat-who > span { display: inline-flex; align-items: center; gap: 8px; }
-.c-heat-cell {
-  width: 100%; height: 34px; padding: 0; color: #b42318; background: #fff4f3; border: 0; border-radius: 8px;
-  font-weight: 800; font-size: 13px; cursor: pointer;
-}
-.c-heat-cell.h0 { color: #b9c1d0; background: #f9f9fb; cursor: default; }
-.c-heat-cell.h1 { background: #fde2df; }
-.c-heat-cell.h2 { background: #f8b4ad; }
-.c-heat-cell.h3 { color: #ffffff; background: #e0675c; }
-.c-heat-cell.is-on { outline: 2px solid var(--primary); outline-offset: -2px; }
-.c-heat-cell:disabled { cursor: not-allowed; }
-.c-late-list h3 { margin: 0 0 8px; color: #b42318; font-size: 14px; }
-.c-late-row {
-  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; width: 100%; margin-bottom: 8px;
-  padding: 12px; color: #1c1c1e; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 14px; text-align: left; cursor: pointer;
-}
-.c-late-row b { display: block; font-size: 13px; }
-.c-late-row small { color: #636366; font-size: 11px; }
-.c-days { display: grid; justify-items: center; min-width: 42px; padding: 4px 6px; color: #b42318; background: #fdeceb; border-radius: 10px; }
-.c-days strong { font-size: 18px; line-height: 1; }
-.c-days span { font-size: 9.5px; font-weight: 700; }
-.c-late-filter { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding: 2px 8px; color: #1c1c1e; background: #f2f2f7; border: 0; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer; }
-
 /* ---------- SCR-07 templates & recurring ---------- */
 .c-edit { padding: 16px; }
 .c-edit-names { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -338,7 +289,7 @@
 .c-out { padding: 0 7px; height: 20px; color: var(--g, #636366); background: #ffffff; border: 1px solid currentColor; }
 
 @media (max-width: 1100px) {
-  .c-late-body, .c-edit-body, .c-set-grid { grid-template-columns: minmax(0, 1fr); }
+  .c-edit-body, .c-set-grid { grid-template-columns: minmax(0, 1fr); }
   .c-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
@@ -350,7 +301,6 @@
   .c-pick-form, .c-edit-names, .c-edit-row3, .c-edit-row2, .c-edit-row2.has-owner { grid-template-columns: minmax(0, 1fr); }
   .c-tree { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .c-tree-line { display: none; }
-  .c-late-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .c-steps { grid-template-columns: minmax(0, 1fr); }
   .c-lang-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -483,30 +433,6 @@
     projectNotSaved: ['สร้างงานแล้ว แต่ใส่โปรเจกต์ไม่ได้', 'Tasks created, but not added to the project', 'タスクは作成しましたが、プロジェクトに追加できませんでした'],
     emptyName: ['กรุณาใส่ชื่องาน', 'Please enter a task name', 'タスク名を入力してください'],
 
-    lateTitle: ['รายการล่าช้า・รอ', 'Late & Waiting', '遅延・待ち一覧'],
-    asOf: ['ข้อมูล ณ {t}', 'As Of {t}', '{t} 時点'],
-    team: ['ทีม', 'Team', 'チーム'],
-    allTeams: ['ทุกทีม', 'All Teams', '全チーム'],
-    typeOver: ['เลยกำหนด', 'Overdue', '期限超過'],
-    typeLate: ['เริ่มช้า', 'Late Start', '着手遅れ'],
-    typeStall: ['หยุดนิ่ง', 'Stalled', '停滞'],
-    typeAi: ['ข้อเสนอที่ยังไม่ตอบ', 'Unanswered Suggestions', '未回答の提案'],
-    typeWait: ['รอนาน', 'Long Wait', '長期待ち'],
-    ofN: ['จาก {n}', 'of {n}', '{n}件中'],
-    heatmap: ['ฮีตแมป: ผู้รับผิดชอบ × ประเภท', 'Heatmap: assignee × type', 'ヒートマップ：担当者 × 種類'],
-    few: ['น้อย', 'Few', '少'],
-    many: ['มาก', 'Many', '多'],
-    lateLegend: ['เลยกำหนด = เลยวันส่งและยังไม่เสร็จ · หยุดนิ่ง = กำลังทำแต่ไม่อัปเดต 3 วัน · รอนาน = อยู่ใน “รอ” 3 วันขึ้นไป', 'Overdue = past due, not done · Stalled = in progress, no update for 3 days · Long wait = “Waiting” for 3+ days', '期限超過＝期限切れ未完了・停滞＝進行中で3日更新なし・長期待ち＝「待ち」3日以上'],
-    nTasks: ['{n} งาน', '{n} Tasks', '{n}件'],
-    daysLate: ['วันที่ช้า', 'days late', '日遅れ'],
-    daysWaiting: ['วันที่รอ', 'days waiting', '日待ち'],
-    daysStill: ['วันที่นิ่ง', 'days idle', '日停滞'],
-    dueOn: ['ส่ง {d}', 'due {d}', '期限 {d}'],
-    clickHint: ['คลิกช่องเพื่อกรองตามคนและประเภท · คลิกการ์ดเพื่อดูรายละเอียด', 'Click a cell to filter by person and type · click a card for details', 'セルで担当者と種類を絞り込み・カードで詳細'],
-    clearFilter: ['ล้างตัวกรอง', 'Clear Filter', '絞り込み解除'],
-    nothingLate: ['ไม่มีงานในกลุ่มนี้', 'Nothing In This Group', 'この種類のタスクはありません'],
-    assigneeCol: ['ผู้รับผิดชอบ', 'Assignee', '担当者'],
-
     tplTitle: ['เทมเพลต・งานประจำ', 'Templates & Recurring', 'テンプレート・定期タスク'],
     tplSub: ['ทุกคนสร้างเทมเพลตได้ · แก้ได้เฉพาะคนสร้างกับแอดมิน ส่วนเทมเพลตเดิมของบริษัททุกคนแก้ได้', 'Everyone can make templates · the maker and admins can change them · everyone can change the old company templates', '誰でも作成できます・編集は作成者と管理者のみ、会社の既存テンプレートは全員が編集できます'],
     byPerson: ['โดย {p}', 'By {p}', '作成：{p}'],
@@ -574,7 +500,6 @@
     templates: null, canManage: false, templatesError: '',
     pickId: null, pickCat: '', pickSearch: '', pickName: '', pickStart: '', pickAssignee: '', pickProject: null, tplOnlyMine: false,
     groups: null, group: '', groupOpen: false, groupMore: new Set(),
-    late: null, lateType: 'over', latePerson: '',
     editId: null, draft: null, dragIndex: null,
     daily: null, dailyKey: '', day: '', daySpan: false, dayMenu: false, dayPerson: ''
   };
@@ -604,16 +529,6 @@
     return value.toISOString().slice(0, 10);
   }
 
-  function nowLine() {
-    const locale = { TH: 'th-TH-u-ca-gregory', EN: 'en-US', JP: 'ja-JP' }[App.language] || 'th-TH';
-    try {
-      const time = new Intl.DateTimeFormat(locale, { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit' }).format(new Date());
-      return time + ', ' + localeDateLine();
-    } catch (error) {
-      return localeDateLine();
-    }
-  }
-
   function pageHead(title, sub, tools) {
     return `
       <section class="c-page-head">
@@ -626,82 +541,6 @@
   function show(id, html) {
     const node = $p(id);
     if (node) node.innerHTML = html;
-  }
-
-  // Extras for many tasks, 1,000 ids per call
-  async function extrasFor(rows) {
-    const out = {};
-    // Speed: the board answer normally carries them (fetchAllTasks)
-    rows.forEach(row => { if (App.taskExtras[row.ID_Task]) out[row.ID_Task] = App.taskExtras[row.ID_Task]; });
-    const ids = rows.map(row => row.ID_Task).filter(id => !App.taskExtras[id]);
-    for (let i = 0; i < ids.length; i += 1000) {
-      try {
-        const result = await callServer('getMyTaskExtras', ids.slice(i, i + 1000));
-        (result && result.extras || []).forEach(row => { out[row.taskId] = row; });
-      } catch (error) {
-        console.warn('[Pages] extras not loaded', error);
-      }
-    }
-    Object.assign(App.taskExtras, out);
-    return out;
-  }
-
-
-  // Speed: the same task lists as the kanban, so both share the browser cache
-  function boardParams(scope) {
-    return { scope, status: '', priority: '', search: '' };
-  }
-
-  // Speed (Admin, Owner): the Team page and the late / waiting list ask for everyone's
-  // open tasks and the ones finished today only, not every task ever made.
-  // Kept apart from the kanban's full list in the browser cache.
-  function openParams() {
-    return Object.assign(boardParams('all'), { openOnly: true });
-  }
-
-  function cachedOpenRows() {
-    const rows = MyTaskFrontendCache.get('kanban', openParams()) || MyTaskFrontendCache.get('kanban', boardParams('all'));
-    return Array.isArray(rows) ? rows : null;
-  }
-
-  async function freshOpenRows() {
-    const generation = MyTaskFrontendCache.getGeneration();
-    const rows = (await fetchAllTasks(openParams())) || [];
-    if (dashboardWritesPending === 0) MyTaskFrontendCache.set('kanban', openParams(), rows, generation);
-    return rows;
-  }
-
-  function cachedRows(scope) {
-    const rows = MyTaskFrontendCache.get('kanban', boardParams(scope));
-    return Array.isArray(rows) ? rows : null;
-  }
-
-  async function freshRows(scope) {
-    const generation = MyTaskFrontendCache.getGeneration();
-    const rows = (await fetchAllTasks(boardParams(scope))) || [];
-    if (dashboardWritesPending === 0) MyTaskFrontendCache.set('kanban', boardParams(scope), rows, generation);
-    return rows;
-  }
-
-  function lateScope() {
-    return inOffice() ? 'all' : 'my';
-  }
-
-  function lateFrom(rows) {
-    return mainTasks(rows).map(task => ({ task, kinds: lateKinds(task, App.taskExtras[task.ID_Task]) }))
-      .filter(row => Object.keys(row.kinds).length);
-  }
-
-  // Run when the first screen has finished loading (or after 15 s at most)
-  function whenIdle(run) {
-    const started = Date.now();
-    const timer = setInterval(() => {
-      const busy = Object.values(App.loading || {}).some(Boolean);
-      if ((!busy && Date.now() - started > 1500) || Date.now() - started > 15000) {
-        clearInterval(timer);
-        run();
-      }
-    }, 300);
   }
 
 
@@ -1200,144 +1039,6 @@
 
   function markTemplatesNav() {
     document.querySelectorAll('[data-view="templates"]').forEach(button => button.classList.add('active'));
-  }
-
-
-  // ==========================================
-  // 4. SCR-06 LATE & WAITING
-  // ==========================================
-
-  const LATE_TYPES = ['over', 'late', 'stall', 'ai', 'wait'];
-  const LATE_LABEL = { over: 'typeOver', late: 'typeLate', stall: 'typeStall', ai: 'typeAi', wait: 'typeWait' };
-
-  function textDay(value) {
-    const match = String(value || '').match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
-    return match ? match[1] + '-' + ('0' + match[2]).slice(-2) + '-' + ('0' + match[3]).slice(-2) : '';
-  }
-
-  // Which late groups a task is in, with "days" for the badge
-  function lateKinds(task, extra) {
-    const today = todayDate();
-    const open = OPEN_STATUS.includes(task.ID_Status);
-    const due = normalizeDate(task.Due_Date);
-    const start = normalizeDate(task.Start_Date);
-    const kinds = {};
-    if (open && due && due < today) kinds.over = daysBetween(due, today);
-    if (task.ID_Status === STATUS.NOT_START && start && start < today) kinds.late = daysBetween(start, today);
-    const updated = textDay(extra && extra.updateDate);
-    if (task.ID_Status === STATUS.ONGOING && updated && daysBetween(updated, today) >= 3) kinds.stall = daysBetween(updated, today);
-    const since = textDay(extra && extra.waitingSince);
-    if (task.ID_Status === STATUS.WAITING && since && daysBetween(since, today) >= 3) kinds.wait = daysBetween(since, today);
-    return kinds;
-  }
-
-  async function loadLate(quiet) {
-    if (!App.user) return;
-    const area = App.area;
-    if (!quiet && !S.late) show('viewLate', pageHead(pt('lateTitle'), ptf('asOf', { t: nowLine() })) + `<p class="muted">${esc(pt('loading'))}</p>`);
-    try {
-      const rows = inOffice() ? await freshOpenRows() : await freshRows(lateScope());
-      await extrasFor(rows);
-      if (App.area !== area) return;
-      S.late = lateFrom(rows);
-      setBadge();
-      if (!quiet && App.view === 'late') renderLate();
-    } catch (error) {
-      console.error(error);
-      if (!quiet) show('viewLate', pageHead(pt('lateTitle'), '') + `<p class="message error">${esc(pt('loadError'))}</p>`);
-    }
-  }
-
-  function setBadge() {
-    const badge = $p('navLateBadge');
-    if (!badge || !S.late) return;
-    badge.textContent = String(S.late.length);
-    badge.hidden = S.late.length === 0;
-  }
-
-  function renderLate() {
-    const rows = S.late || [];
-    const total = rows.length;
-    const count = type => rows.filter(row => type in row.kinds).length;
-
-    const tiles = LATE_TYPES.map(type => {
-      const n = type === 'ai' ? null : count(type);
-      const pct = total && n ? n * 100 / total : 0;
-      const color = { over: '#d64545', late: '#4765e8', stall: '#4765e8', ai: '#4765e8', wait: '#4765e8' }[type];
-      return `
-        <button type="button" class="c-late-tile ${type === 'ai' ? 'is-off' : ''}" data-late-type="${type}"
-          aria-pressed="${S.lateType === type}" ${type === 'ai' ? `disabled title="${esc(pt('notReady'))}"` : ''}>
-          ${ringSvg(pct, 40, 4, color, n === null ? '–' : String(n))}
-          <span><b>${esc(pt(LATE_LABEL[type]))}</b><small>${esc(ptf('ofN', { n: total }))}</small></span>
-        </button>`;
-    }).join('');
-
-    // Heatmap: assignee × type
-    const people = Object.create(null);
-    rows.forEach(row => {
-      const key = personKey(row.task.Person_In_Charge);
-      if (!people[key]) people[key] = { value: row.task.Person_In_Charge, counts: {} };
-      Object.keys(row.kinds).forEach(type => { people[key].counts[type] = (people[key].counts[type] || 0) + 1; });
-    });
-    const names = Object.keys(people).sort((a, b) =>
-      Object.values(people[b].counts).reduce((x, y) => x + y, 0) - Object.values(people[a].counts).reduce((x, y) => x + y, 0) || a.localeCompare(b));
-    const level = n => n >= 3 ? 'h3' : n === 2 ? 'h2' : n === 1 ? 'h1' : 'h0';
-    const heat = `
-      <section class="c-card-box c-heat">
-        <div class="c-heat-head"><h3>${esc(pt('heatmap'))}</h3>
-          <span class="c-heat-scale">${esc(pt('few'))} <i style="background:#f6f7fb"></i><i style="background:#fde2df"></i><i style="background:#f8b4ad"></i><i style="background:#e0675c"></i> ${esc(pt('many'))}</span></div>
-        <table>
-          <thead><tr><th>${esc(pt('assigneeCol'))}</th>
-            ${LATE_TYPES.map(type => `<th class="${S.lateType === type ? 'is-on' : ''}">${type === 'ai' ? esc(pt(LATE_LABEL[type])) :
-              `<button type="button" data-late-type="${type}">${esc(pt(LATE_LABEL[type]))}</button>`}</th>`).join('')}</tr></thead>
-          <tbody>
-            ${names.map(name => `<tr>
-              <td class="c-heat-who"><span>${avatarHtml(people[name].value, 24)}${esc(personName(people[name].value))}</span></td>
-              ${LATE_TYPES.map(type => {
-                const n = type === 'ai' ? 0 : (people[name].counts[type] || 0);
-                const on = S.latePerson && personKey(S.latePerson) === name && S.lateType === type;
-                return `<td><button type="button" class="c-heat-cell ${level(n)} ${on ? 'is-on' : ''}"
-                  data-heat-person="${esc(people[name].value)}" data-heat-type="${type}" ${n && type !== 'ai' ? '' : 'disabled'}>${type === 'ai' ? '–' : n}</button></td>`;
-              }).join('')}
-            </tr>`).join('') || `<tr><td colspan="6" class="muted">${esc(pt('nothingLate'))}</td></tr>`}
-          </tbody>
-        </table>
-        <p class="c-note">${esc(pt('lateLegend'))}</p>
-      </section>`;
-
-    const list = rows
-      .filter(row => S.lateType in row.kinds && (!S.latePerson || personKey(row.task.Person_In_Charge) === personKey(S.latePerson)))
-      .sort((a, b) => b.kinds[S.lateType] - a.kinds[S.lateType]);
-    const unit = { over: 'daysLate', late: 'daysLate', stall: 'daysStill', wait: 'daysWaiting' }[S.lateType] || 'daysLate';
-    const cards = list.map(row => {
-      const task = row.task;
-      const meta = [personLabel(task.Person_In_Charge), task.Type_Task_Category ? t(task.Type_Task_Category) : '',
-        task.Due_Date ? ptf('dueOn', { d: shortDate(task.Due_Date) }) : ''].filter(Boolean).join(' · ');
-      return `
-        <button type="button" class="c-late-row" data-open-task="${esc(task.ID_Task)}">
-          ${avatarHtml(task.Person_In_Charge, 32)}
-          <span><b>${nameHtml(task, 'Task_Name')}</b><small>${esc(meta)}</small></span>
-          <span class="c-days"><strong>${row.kinds[S.lateType]}</strong><span>${esc(pt(unit))}</span></span>
-        </button>`;
-    }).join('');
-
-    const tools = `
-      <label class="c-note" for="lateTeam">${esc(pt('team'))}</label>
-      <label class="c-chip-select c-off" title="${esc(pt('notReady'))}">
-        <select id="lateTeam" disabled><option>${esc(pt('allTeams'))}</option></select>
-      </label>`;
-
-    show('viewLate', pageHead(pt('lateTitle'), ptf('asOf', { t: nowLine() }), tools) + `
-      <div class="c-late-tiles">${tiles}</div>
-      <div class="c-late-body">
-        ${heat}
-        <section class="c-late-list">
-          <h3>${esc(pt(LATE_LABEL[S.lateType]))} · ${esc(ptf('nTasks', { n: list.length }))}
-            ${S.latePerson ? `<button type="button" class="c-late-filter" data-late-clear>${esc(personName(S.latePerson))} ✕</button>` : ''}</h3>
-          ${cards || `<p class="muted">${esc(pt('nothingLate'))}</p>`}
-          <p class="c-note">${esc(pt('clickHint'))}</p>
-        </section>
-      </div>`);
   }
 
 
@@ -2115,13 +1816,6 @@
     }
     if (target.closest('#pickCancel')) { closeTplDialog(); return; }
 
-    // SCR-06
-    const lateType = target.closest('[data-late-type]');
-    if (lateType && !lateType.disabled) { S.lateType = lateType.dataset.lateType; renderLate(); return; }
-    const cell = target.closest('[data-heat-person]');
-    if (cell && !cell.disabled) { S.latePerson = cell.dataset.heatPerson; S.lateType = cell.dataset.heatType; renderLate(); return; }
-    if (target.closest('[data-late-clear]')) { S.latePerson = ''; renderLate(); return; }
-
     // SCR-07
     const editId = target.closest('[data-edit-id]');
     if (editId) {
@@ -2240,13 +1934,6 @@
   window.MyTaskPages = {
     yesterday: loadYesterday,
     templatePick: loadPick,
-    late: () => {
-      // Speed: last result, or the kanban's list if it is the same one
-      const known = inOffice() ? cachedOpenRows() : cachedRows(lateScope());
-      if (!S.late && known) S.late = lateFrom(known);
-      if (S.late) renderLate();
-      return loadLate(false);
-    },
     templates: loadTemplatesPage,
     drawTemplates: renderTemplates,
     settings: renderSettings,
@@ -2256,14 +1943,13 @@
     onPeople() {
       if (App.view === 'yesterday' && S.daily && S.daily.people && !S.dayBusy) renderYesterday();
       if (App.view === 'team') MyTaskTeam.draw();
-      if (App.view === 'late' && S.late) renderLate();
       if (App.view === 'settings') renderSettings();
       if (App.view === 'templatePick' && S.templates) renderPick();
     },
 
-    // After sign-in: enable the new menu items (the badge: onArea)
+    // After sign-in: enable the new menu items
     afterLogin() {
-      document.querySelectorAll('[data-view="late"], [data-view="templates"], [data-view="settings"]')
+      document.querySelectorAll('[data-view="templates"], [data-view="settings"]')
         .forEach(button => { button.disabled = false; });
     },
 
@@ -2273,25 +1959,11 @@
       S.daily = null;
       if (!stay) { S.day = ''; S.daySpan = false; }
       if (isPrivileged()) S.tplOnlyMine = !inOffice();
-      S.late = null;
-      if ($p('navLateBadge')) $p('navLateBadge').hidden = true;
-      whenIdle(() => { if (App.user && !isPrivileged() && !S.late && App.view !== 'late') loadLate(true); });
-    },
-
-    // The kanban / Today loaded a list: keep the late badge up to date for free
-    onBoardRows(options, rows) {
-      const params = boardParams(lateScope());
-      const same = Object.keys(params).every(key => String(options[key] || '') === params[key]);
-      if (!same || !Array.isArray(rows)) return;
-      S.late = lateFrom(rows);
-      setBadge();
-      if (App.view === 'late') renderLate();
     },
 
     onLanguage() {
       if (!App.user) return;
       if (App.view === 'templatePick') renderPick();
-      if (App.view === 'late' && S.late) renderLate();
       if (App.view === 'templates' && S.templates) renderTemplates();
       if (App.view === 'yesterday' && S.daily) { if (S.dayBusy) showDay(null); else renderYesterday(); }
       if (App.view === 'settings') renderSettings();
