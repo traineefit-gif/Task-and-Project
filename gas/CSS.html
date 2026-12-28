@@ -3423,12 +3423,12 @@ dialog[open]::backdrop { animation: c-fade-in .22s ease; }
 .c-bcard-photo { position: relative; flex: none; height: 28px; margin: -3px 0; }
 .c-bcard-photo small { position: absolute; right: -6px; bottom: -4px; min-width: 18px; padding: 0 3px; color: #ffffff; background: #636366; border: 1.5px solid #ffffff; border-radius: 9px; font-size: 10px; font-weight: 700; line-height: 14px; text-align: center; }
 
-/* The board as sticky notes (view "Notes") */
-.kanban-board.is-notes { align-items: stretch; gap: 0; margin-right: 0; padding: 0; background: #ffffff; border: 3px solid #e1a82d; border-radius: 8px; }
+/* The board as sticky notes (view "Color Notes") */
+.kanban-board.is-notes { align-items: stretch; gap: 0; margin-right: 0; padding: 0; background: #ffffff; border: 0; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 .is-notes .kanban-column { border-radius: 0; }
-.is-notes .kanban-column + .kanban-column { border-left: 3px solid #e1a82d; }
+.is-notes .kanban-column + .kanban-column { border-left: 1px solid #e5e5ea; }
 .is-notes .kanban-column.drag-over { outline-offset: -4px; }
-.is-notes .kanban-column-header { margin: 0; padding: 9px 14px; color: #1c1c1e; background: #ffffff; border-bottom: 2.5px solid #7cc4ea; border-radius: 0; }
+.is-notes .kanban-column-header { margin: 0; padding: 9px 14px; color: #1c1c1e; background: none; border-bottom: 1px solid #e5e5ea; border-radius: 0; }
 .is-notes .kanban-column-header .status-dot { display: block; width: 11px; height: 11px; }
 .is-notes .kanban-count { color: var(--status-color); font-size: 20px; font-weight: 800; }
 .is-notes .kanban-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); gap: 9px; margin: 0; padding: 10px 6px 8px 10px; }
