@@ -3108,10 +3108,7 @@ dialog[open]::backdrop { animation: c-fade-in .22s ease; }
 
 /* ---------- Today ---------- */
 .c-today-icon { width: 26px; height: 26px; border-radius: 7px; }
-.c-today-add .c-btn-more {
-  min-height: 44px; padding: 0 14px; color: #636366; background: #ffffff;
-  border: 1px solid #d1d1d6; border-radius: 12px; font-size: 13px; font-weight: 600;
-}
+.c-today-add .c-btn-new { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; font-size: 13px; white-space: nowrap; }
 .c-today-add .c-btn-voice { min-height: 44px; padding: 0 16px; }
 .c-today-mobile { display: none; }
 
@@ -3149,7 +3146,7 @@ dialog[open]::backdrop { animation: c-fade-in .22s ease; }
   .c-mchip-doing { color: #2b45b8; background: #edf1ff; }
   .c-today-add { flex-wrap: nowrap; }
   .c-today-add input { flex-basis: auto; }
-  .c-today-add .c-btn-more { display: none; }
+  .c-today-add .c-btn-new { display: none; }
   .c-today-add .c-btn-voice span { display: none; }
   /* Phone: the view switcher gets its own line under the add box */
   .c-today-add { flex-wrap: wrap; }

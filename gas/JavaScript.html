@@ -323,7 +323,6 @@ const translations = {
   todayDoneToast: ['เสร็จแล้ว: {name}', 'Done: {name}', '完了: {name}'],
   undo: ['ยกเลิก', 'Undo', '元に戻す'],
   todayAddNotStarted: ['สร้างงานแล้ว แต่เปลี่ยนเป็น “กำลังทำ” ไม่สำเร็จ งานอยู่ในคัมบัง ช่อง “ยังไม่เริ่ม”', 'Task created, but it could not be set to “In progress”. It is in the kanban’s “Not started” column', 'タスクは作成されましたが「進行中」にできませんでした。カンバンの「未着手」列にあります'],
-  moreDetails: ['ใส่รายละเอียด…', 'Add details…', '詳細を入力…'],
   doneToday: ['เสร็จวันนี้', 'Done Today', '今日完了'],
   openNow: ['งานค้าง', 'Open', '未完了'],
   startsToday: ['เริ่มวันนี้', 'Starts Today', '今日開始'],
@@ -2932,7 +2931,7 @@ async function submitTodayAdd(event) {
   event.preventDefault();
   if (!App.user || App.saving) return;
   const name = $('todayTaskName').value.trim();
-  if (!name || name.length > 300) return;
+  if (!name || name.length > 200) return;
   // Every new task: which project? (null = closed without choosing, nothing is made)
   const projectId = await window.MyTaskPickers.ask($('todayTaskName'));
   if (projectId === null || App.saving) return;
@@ -3403,7 +3402,7 @@ async function submitColumnAdd(form) {
   const input = form.querySelector('input');
   const target = form.dataset.colAdd;
   const name = input.value.trim();
-  if (!name || name.length > 300) return;
+  if (!name || name.length > 200) return;
 
   // Every new task: which project? (null = closed without choosing, nothing is made)
   const projectId = await window.MyTaskPickers.ask(input);

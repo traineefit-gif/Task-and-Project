@@ -30,9 +30,6 @@
 .c-day-projects { flex: 1 1 260px; min-width: 0; }
 .c-day-projects .c-ft-strip { grid-auto-columns: minmax(250px, 330px); margin: 0; padding: 1px 1px 3px; }
 .c-day-projects .c-ft-strip .c-ft-project { padding: 8px 14px; }
-.c-day-pj { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 5px; padding-top: 5px; border-top: 1px solid #ebebf0; font-size: 12px; font-weight: 600; }
-.c-day-pj > span { display: flex; align-items: center; gap: 6px; }
-.c-day-pj i { width: 8px; height: 8px; background: var(--g); border-radius: 50%; }
 .c-day-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; flex: 1; gap: 14px; }
 .c-day-box { padding: 16px 22px 14px; background: #ffffff; border-radius: 20px; }
 .c-day-box h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; color: var(--g); font-size: 19px; }
@@ -399,8 +396,6 @@
     dayDoing: ['กำลังทำ', 'In Progress', '進行中'],
     dayToStart: ['ยังไม่เริ่ม', 'Not Started', '未着手'],
     dayDidNow: ['ทำวันนี้', 'worked on today', '今日作業'],
-    dayPjDoing: ['กำลังทำ {n}', '{n} in progress', '進行中 {n}'],
-    dayPjToStart: ['ยังไม่เริ่ม {n}', '{n} not started', '未着手 {n}'],
     dayWorked: ['ยังไม่เสร็จ', 'Not Finished', '未完了'],
     dayDone3: ['เสร็จใน 3 วัน', 'Done In 3 Days', '3日間の完了'],
     dayDid3: ['ทำใน 3 วันนี้', 'worked on in these 3 days', 'この3日間に作業'],
@@ -420,10 +415,6 @@
     dayWaiting: ['ติดปัญหา / รอ', 'Blocked / Waiting', '待ち・問題'],
     dayPlan: ['วันนี้จะทำ', 'Plan For Today', '今日の予定'],
     dayProjects: ['โปรเจกต์', 'Projects', 'プロジェクト'],
-    dayPjDone: ['เสร็จ {n}', '{n} done', '完了 {n}'],
-    dayPjWorked: ['ยังไม่เสร็จ {n}', '{n} not finished', '未完了 {n}'],
-    dayPjWaiting: ['รอ {n}', '{n} waiting', '待ち {n}'],
-    dayPjPlan: ['วันนี้จะทำ {n}', '{n} planned today', '本日の予定 {n}'],
     dayNone: ['ไม่มีงาน', 'Nothing Here', 'なし'],
     dayDoneAt: ['เสร็จ {t}', 'done {t}', '{t} 完了'],
     dayAt: ['อัปเดต {t}', 'updated {t}', '{t} 更新'],
@@ -1882,7 +1873,7 @@
     return text ? `<span class="c-day-problem">${esc(text)}</span>` : '';
   }
 
-  // The projects of the tasks shown: progress now, and what was done in each of them
+  // The projects of the tasks shown, with their progress now
   function dayProjects(data) {
     const found = {};
     const boxes = dayBoxes(S.daily);
@@ -1893,12 +1884,9 @@
       (found[id][box.key] = found[id][box.key] || []).push(item);
     }));
     const n = (id, key) => (found[id][key] || []).length;
-    const now = dayIsToday(S.daily);
-    const words = { done: 'dayPjDone', worked: now ? 'dayPjDoing' : 'dayPjWorked', waiting: 'dayPjWaiting', plan: now ? 'dayPjToStart' : 'dayPjPlan' };
     return Object.keys(found)
       .sort((a, b) => n(b, 'done') - n(a, 'done') || n(b, 'worked') - n(a, 'worked') || a.localeCompare(b))
-      .map(id => window.MyTaskTeam.card(id, `<span class="c-day-pj">${boxes.filter(box => n(id, box.key)).map(box =>
-        `<span style="--g:${box.color}"><i></i>${esc(ptf(words[box.key], { n: n(id, box.key) }))}</span>`).join('')}</span>`))
+      .map(id => window.MyTaskTeam.card(id))
       .filter(Boolean);
   }
 

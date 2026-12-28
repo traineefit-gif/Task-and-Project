@@ -548,7 +548,7 @@
                 <input
                   id="quickTaskName"
                   type="text"
-                  maxlength="300"
+                  maxlength="200"
                   required
                   autocomplete="off"
                   data-placeholder="colAddPlaceholder"
@@ -594,7 +594,7 @@
                    class="kanban-cards"></div>
               <!-- DESIGN C: add straight into this column -->
               <form class="c-col-add" data-col-add="S02">
-                <input type="text" maxlength="300" required autocomplete="off"
+                <input type="text" maxlength="200" required autocomplete="off"
                   data-placeholder="colAddPlaceholder" placeholder="เพิ่มงาน… (กด Enter)">
                 <button type="submit" class="c-col-add-btn" data-i18n-aria="addTask" aria-label="+ เพิ่มงาน">↵</button>
               </form>
@@ -625,7 +625,7 @@
                    class="kanban-cards"></div>
               <!-- DESIGN C: add straight into this column -->
               <form class="c-col-add" data-col-add="S05">
-                <input type="text" maxlength="300" required autocomplete="off"
+                <input type="text" maxlength="200" required autocomplete="off"
                   data-placeholder="colAddPlaceholder" placeholder="เพิ่มงาน… (กด Enter)">
                 <button type="submit" class="c-col-add-btn" data-i18n-aria="addTask" aria-label="+ เพิ่มงาน">↵</button>
               </form>
@@ -656,7 +656,7 @@
                    class="kanban-cards"></div>
               <!-- DESIGN C: add straight into this column -->
               <form class="c-col-add" data-col-add="S04">
-                <input type="text" maxlength="300" required autocomplete="off"
+                <input type="text" maxlength="200" required autocomplete="off"
                   data-placeholder="colAddPlaceholder" placeholder="เพิ่มงาน… (กด Enter)">
                 <button type="submit" class="c-col-add-btn" data-i18n-aria="addTask" aria-label="+ เพิ่มงาน">↵</button>
               </form>
@@ -757,16 +757,17 @@
           <input
             id="todayTaskName"
             type="text"
-            maxlength="300"
+            maxlength="200"
             required
             autocomplete="off"
             data-placeholder="todayAddPlaceholder"
             placeholder="+ เพิ่มงานวันนี้… (กด Enter · วันเริ่ม = วันนี้)"
           >
           <button type="submit" id="todayAddButton" hidden data-i18n="addTask">+ เพิ่มงาน</button>
-          <!-- Kept from the current app: open the full create form -->
-          <button type="button" class="c-btn-more" data-action="create-task" data-i18n="moreDetails">
-            ใส่รายละเอียด…
+          <!-- The full form: the same button as "New task" on the board page -->
+          <button type="button" class="primary c-btn-new" data-action="create-task">
+            <svg class="c-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span data-i18n="newTaskLabel">สร้างงานใหม่</span>
           </button>
           <!-- Voice: shown as in the design, not available yet -->
           <button type="button" class="c-btn-voice c-btn-voice-soft" disabled

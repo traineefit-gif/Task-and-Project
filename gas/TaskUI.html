@@ -338,13 +338,21 @@
 .c-ct-row > .mt-field { flex: 1 1 0; min-width: 0; }
 .c-ct-row > .c-ct-name { flex-grow: 1.6; }
 .c-ct-row > .c-ct-project { flex-grow: 1.9; }
-#createTaskDialog.c-create form { padding-top: 16px; }
-#createTaskDialog .mt-field { margin-bottom: 10px; }
-#createTaskDialog .mt-field > label { margin-bottom: 5px; }
+/* The whole form fits a notebook screen (about 610 px high) without scrolling */
+@media (min-width: 761px) {
+  #createTaskDialog.c-create { max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); }
+  #createTaskDialog .c-create-head { padding-top: 7px; padding-bottom: 7px; }
+  #createTaskDialog .c-create-foot { margin-top: 4px; padding-top: 9px; padding-bottom: 9px; }
+}
+#createTaskDialog.c-create form { padding-top: 12px; }
+#createTaskDialog .mt-field { margin-bottom: 8px; }
+#createTaskDialog .mt-field > label { margin-bottom: 4px; }
 #createTaskDialog .mt-grid { gap: 0 18px; }
-#createTaskDialog #ctTaskDetail { display: block; min-height: 58px; height: 58px; }
-#createTaskDialog .mt-field :is(.c-fake-select, select, input[type="date"], #ctTaskName) { height: 42px; min-height: 0; }
-#createTaskDialog .c-watchers { min-height: 42px; flex-wrap: wrap; }
+#createTaskDialog .c-sub-list:empty { display: none; }
+#createTaskDialog .mt-field select { padding-top: 0; padding-bottom: 0; }
+#createTaskDialog #ctTaskDetail { display: block; min-height: 50px; height: 50px; }
+#createTaskDialog .mt-field :is(.c-fake-select, select, input[type="date"], #ctTaskName) { height: 40px; min-height: 0; }
+#createTaskDialog .c-watchers { min-height: 40px; flex-wrap: wrap; }
 .c-ct-row { gap: 0 18px; }
 .c-ct-date { display: flex; gap: 8px; }
 .c-ct-date > select { flex: 0 0 44%; min-width: 0; }
@@ -714,10 +722,6 @@
   display: grid; place-items: center; width: 26px; height: 26px; padding: 0;
   color: #8e8e93; background: none; border: 0; border-radius: 6px;
 }
-.c-ai-note {
-  display: flex; align-items: center; gap: 10px; margin: 6px 0 4px; padding: 10px 12px;
-  color: #1c1c1e; background: #f2f2f7; border-radius: 12px; font-size: 12px;
-}
 .mt-dialog .c-foot-btn { display: inline-flex; align-items: center; gap: 6px; }
 .mt-dialog .c-foot-btn:disabled { opacity: .5; cursor: not-allowed; }
 .c-create .c-create-foot #ctSave { display: inline-flex; align-items: center; gap: 6px; }
@@ -910,8 +914,8 @@
           <span data-mt="nameLabel">ชื่องาน</span><span class="c-req">*</span>
         <button type="button" class="c-tip" data-tip aria-label="พิมพ์ได้ทุกภาษา ระบบแปลชื่องานให้อัตโนมัติ" data-mt-aria="helpName"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpName">พิมพ์ได้ทุกภาษา ระบบแปลชื่องานให้อัตโนมัติ</span></button></label>
         <div class="c-name-box">
-          <input id="ctTaskName" maxlength="300" required>
-          <span id="ctNameCount" class="c-count">0/300</span>
+          <input id="ctTaskName" maxlength="200" required>
+          <span id="ctNameCount" class="c-count">0/200</span>
         </div>
       </div>
 
@@ -976,16 +980,16 @@
         <div class="mt-field">
           <label for="ctStartDate"><span data-mt="startDate">วันที่เริ่ม</span><button type="button" class="c-tip" data-tip aria-label="ค่าเริ่มต้น: วันนี้ · ลบออกให้ว่างได้" data-mt-aria="helpStart"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpStart">ค่าเริ่มต้น: วันนี้ · ลบออกให้ว่างได้</span></button></label>
           <div class="c-ct-date">
-            <select data-date-menu="ctStartDate" data-mt-aria="dateMenu" aria-label="เลือกวัน"></select>
             <input id="ctStartDate" type="date">
+            <select data-date-menu="ctStartDate" data-mt-aria="dateMenu" aria-label="เลือกวัน"></select>
           </div>
         </div>
 
         <div class="mt-field">
           <label for="ctDueDate"><span data-mt="dueDate">กำหนดส่ง</span><button type="button" class="c-tip" data-tip aria-label="ต้องไม่ก่อนวันที่เริ่ม · เลื่อนออกไปนับเป็นการเลื่อน" data-mt-aria="helpDue"><svg class="c-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span class="c-tip-pop" role="tooltip" data-mt="helpDue">ต้องไม่ก่อนวันที่เริ่ม · เลื่อนออกไปนับเป็นการเลื่อน</span></button></label>
           <div class="c-ct-date">
-            <select data-date-menu="ctDueDate" data-mt-aria="dateMenu" aria-label="เลือกวัน"></select>
             <input id="ctDueDate" type="date">
+            <select data-date-menu="ctDueDate" data-mt-aria="dateMenu" aria-label="เลือกวัน"></select>
           </div>
         </div>
 
@@ -1005,11 +1009,6 @@
             data-mt-placeholder="addSubtaskType" placeholder="+ เพิ่มงานย่อย (พิมพ์แล้วกด Enter)">
           <button type="button" class="c-add-go" data-add-for="ctSubtaskInput" data-mt-aria="addIt" data-mt-title="addIt" aria-label="เพิ่ม" title="เพิ่ม"><svg class="c-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
         </div>
-      </div>
-
-      <div class="c-ai-note">
-        <span class="c-ai-dot"><svg class="c-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></span>
-        <span data-mt="aiCreateNote">หลังสร้าง AI จะแปลชื่องานและเสนอค่าให้ช่องที่ว่าง (RULE-11) — ยังไม่เปิดใช้งาน</span>
       </div>
 
     </fieldset>
@@ -1787,7 +1786,6 @@
     helpPriority: ['เลือก สูง ปานกลาง หรือ ต่ำ', 'Pick High, Medium or Low', '高・中・低から選択'],
     helpProject: ['ต้องเลือกทุกงาน · งานที่ไม่ใช่ของโปรเจกต์ไหน ให้เลือก “ไม่อยู่ในโปรเจกต์” · พิมพ์ค้นหาได้', 'Every task needs a choice · for work outside any project choose “Not in a project” · type to search', '必ず選択してください · どのプロジェクトにも属さない場合は「プロジェクトなし」 · 検索できます'],
     helpSubtasks: ['ไม่บังคับ · ใช้เทมเพลตเพื่อเพิ่มหลายงานพร้อมกัน', 'Optional · use a template to add several at once', '任意・テンプレートでまとめて追加'],
-    aiCreateNote: ['หลังสร้าง AI จะแปลชื่องานและเสนอค่าให้ช่องที่ว่าง (RULE-11) — ยังไม่เปิดใช้งาน', 'After you create it, AI translates it and suggests values for blank fields (RULE-11) — not available yet', '作成後、AIが翻訳し空欄の値を提案します（RULE-11）— まだ使えません'],
     voiceInput: ['ป้อนด้วยเสียง', 'Voice Input', '音声入力'],
     notReady: ['ยังไม่เปิดใช้งาน', 'Not Available Yet', 'まだ使えません'],
     chooseProject: ['เลือกโปรเจกต์', 'Choose a project', 'プロジェクトを選択'],
@@ -2224,7 +2222,7 @@
     remove.textContent = mt('deleteTemplate');
     if (!item) return;
     el('ctTaskName').value = item.taskName;
-    el('ctNameCount').textContent = item.taskName.length + '/300';
+    el('ctNameCount').textContent = item.taskName.length + '/200';
     el('ctTaskDetail').value = item.taskDetail || '';
     el('ctCategory').value = item.categoryId || 'C03';
     el('ctPriority').value = item.priorityId || 'P02';
@@ -2357,7 +2355,7 @@
     el('ctStartDate').value = todayDate();
     syncDateMenus();
 
-    el('ctNameCount').textContent = '0/300';
+    el('ctNameCount').textContent = '0/200';
 
     // Design C: standard time + templates
     const subtask = typeof parentId === 'string';
@@ -5360,7 +5358,7 @@
       });
 
       el('ctTaskName').addEventListener('input', () => {
-        el('ctNameCount').textContent = el('ctTaskName').value.length + '/300';
+        el('ctNameCount').textContent = el('ctTaskName').value.length + '/200';
       });
 
       document.querySelectorAll('#createTaskDialog [data-date-menu]').forEach(select => {
